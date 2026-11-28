@@ -14,7 +14,10 @@ import {
   Star,
   TextBubble,
   User,
+  Volume,
+  VolumeCross,
 } from '@getpapillon/papicons';
+import { isMuted, setGlobalMuted, startAppSound, stopAppSound } from '@/lib/appSound';
 import { useAnnee, useMyModules } from '@/state/useAnnee';
 import { levelProgress } from '@/lib/gamification';
 import { cn, fmtNum } from '@/lib/utils';
@@ -208,6 +211,24 @@ export default function Layout() {
   const { unread: notifUnread } = useNotifications();
   const inReader = loc.pathname.includes('/lire/');
 
+  // Musique de fond générative, discrète, sur toute la plateforme — sauf en mission active
+  // (/quetes/:id), qui garde sa propre ambiance sonore gérée par QuestPage.
+  const inActiveQuest = /\/quetes\/[^/]+$/.test(loc.pathname);
+  const [soundMuted, setSoundMuted] = useState(isMuted());
+  useEffect(() => {
+    setSoundMuted(isMuted());
+    if (inActiveQuest) { stopAppSound(); return; }
+    const start = () => startAppSound();
+    window.addEventListener('pointerdown', start, { once: true });
+    window.addEventListener('keydown', start, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', start);
+      window.removeEventListener('keydown', start);
+      stopAppSound();
+    };
+  }, [inActiveQuest]);
+  const toggleSound = () => { const next = !soundMuted; setGlobalMuted(next); setSoundMuted(next); };
+
   const [battle, setBattle] = useState<WeeklyBattleInfo | null>(null);
   const inBattle = isBattleClass(identity.programme, identity.annee);
 
@@ -350,6 +371,16 @@ export default function Layout() {
           </div>
           <div className="flex items-center gap-2">
             <XpChip />
+            <button
+              type="button"
+              onClick={toggleSound}
+              className="flex h-9 w-9 items-center justify-center rounded-2xl border border-line/80 bg-card text-muted hover:text-brand shadow-card transition"
+              aria-label={soundMuted ? 'Activer le son' : 'Couper le son'}
+              aria-pressed={!soundMuted}
+              title={soundMuted ? 'Activer le son' : 'Couper le son'}
+            >
+              {soundMuted ? <VolumeCross size={18} /> : <Volume size={18} />}
+            </button>
             <ModeToggle />
             <Link
               to="/recherche"
