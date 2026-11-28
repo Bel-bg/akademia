@@ -5,6 +5,11 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.31.0] — 2026-11-28
+
+### Ajouté
+- **Musique de fond sur toute la plateforme** : une nappe douce et un arpège entraînant, en boucle, discrets, jouent désormais sur les pages de la plateforme (tableau de bord, modules, formations, QCM, flashcards, carte des missions…), en plus de l'ambiance tendue déjà présente pendant une mission en cours. Un seul bouton (icône haut-parleur, dans l'en-tête) coupe ou réactive le son partout, missions comprises.
+
 ## [1.30.0] — 2026-11-28
 
 ### Ajouté
