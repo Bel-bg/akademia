@@ -5,6 +5,11 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.32.0] — 2026-11-28
+
+### Changé
+- **Son de la plateforme** : remplacement de la musique de fond en continu (ajoutée la veille) par des petits sons ponctuels, déclenchés par des événements précis — un clic sur un bouton, Nimbo ou le contact mystérieux des missions qui prend la parole, un badge débloqué, un passage de niveau, une mission terminée. Plus aucun son ne joue en permanence. Le même bouton (icône haut-parleur, dans l'en-tête) coupe ou réactive tous ces sons d'un coup.
+
 ## [1.31.0] — 2026-11-28
 
 ### Ajouté
