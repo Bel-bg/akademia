@@ -5,6 +5,12 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.33.0] — 2026-11-28
+
+### Ajouté
+- **Étiquettes « Nouveau », « Terminé », « Mis à jour »** sur les cartes de modules (page Modules) et de formations (page Formations) : « Terminé » d'après ta progression réelle ; « Nouveau » si le contenu a été publié il y a moins de trois semaines et que tu ne l'as pas encore commencé ; « Mis à jour » si son contenu a changé depuis ta dernière visite. Pour piloter « Nouveau »/« Mis à jour », ajoute `publishedAt`/`updatedAt` (date ISO) dans `module.json` ou le JSON d'une formation — ces champs sont optionnels, rien ne change pour le contenu qui ne les a pas.
+- **Notification de mise à jour** : une petite pastille apparaît sur « Modules » et « Formations » dans la navigation dès qu'un module ou une formation que tu suis a été mis à jour ; elle disparaît dès que tu l'ouvres.
+
 ## [1.32.0] — 2026-11-28
 
 ### Changé
