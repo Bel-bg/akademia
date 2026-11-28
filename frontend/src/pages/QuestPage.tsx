@@ -9,6 +9,7 @@ import { ShellConsole } from '@/components/quest/ShellConsole';
 import { rich, sub } from '@/components/quest/rich';
 import '@/components/quest/quest.css';
 import { cue, isMuted, setMuted, startAmbience, stopAmbience } from '@/lib/ambience';
+import { sfxMissionComplete, sfxSpeak } from '@/lib/sfx';
 import { getModule, loadQuests } from '@/lib/content';
 import { levelFromXp } from '@/lib/gamification';
 import type { OracleSession, StmtResult } from '@/lib/oracleSession';
@@ -34,6 +35,7 @@ function useTyped(text: string) {
   const skipped = useRef(false);
   useEffect(() => {
     skipped.current = false;
+    if (text) sfxSpeak();
     if (reduced()) { setN(text.length); return; }
     setN(0);
     let i = 0;
@@ -257,6 +259,7 @@ function QuestRunner() {
     setPhase('done'); setTense(false); audioOn.current = false; stopAmbience();
     say(sub(quest.outro, name));
     fireConfetti(true);
+    sfxMissionComplete();
     try { localStorage.removeItem(storeKey); } catch { /* ignoré */ }
     try { setSummary(await finishQuest(quest, quests?.length ?? 1)); } catch { setSummary(null); }
   };

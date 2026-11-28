@@ -3,6 +3,7 @@ import { badgeById, tierFor } from '@/lib/gamification';
 import { useStore } from '@/state/Store';
 import { Mascot } from './Mascot';
 import { ConfettiBackdrop, FlameBadgeIcon, HexStarMedal } from './Decor';
+import { sfxBadge, sfxLevelUp } from '@/lib/sfx';
 
 export function fireConfetti(big = false) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,8 +33,8 @@ export default function Celebrations() {
     if (!dlg) return;
     if (ev) {
       if (!dlg.open) dlg.showModal();
-      if (ev.type === 'level') fireConfetti(true);
-      if (ev.type === 'badge') fireConfetti(false);
+      if (ev.type === 'level') { fireConfetti(true); sfxLevelUp(); }
+      if (ev.type === 'badge') { fireConfetti(false); sfxBadge(); }
     } else if (dlg.open) {
       dlg.close();
     }

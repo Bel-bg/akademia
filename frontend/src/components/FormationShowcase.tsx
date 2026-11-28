@@ -8,6 +8,7 @@ import { CoachBubble, UserBubble } from './CoachBubble';
 import { FourPointStar } from './Decor';
 import { AnimatedEmoji } from './AnimatedEmoji';
 import { FormationShareAction } from './FormationShareModal';
+import { sfxSpeak } from '@/lib/sfx';
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const typingTime = (t: string) => Math.min(1700, 650 + t.length * 13);
@@ -130,6 +131,7 @@ function FormationChat({ module: m, formations, startAt, onClose, onPick }: {
     setTyping(true); await wait(typingTime(text));
     if (token !== run.current) return false;
     setTyping(false);
+    sfxSpeak();
     setMsgs((x) => [...x, { id: x.length + Math.random(), who: 'coach', text }]);
     await wait(260);
     return token === run.current;
@@ -145,6 +147,7 @@ function FormationChat({ module: m, formations, startAt, onClose, onPick }: {
       if (token !== run.current) return;
       setTyping(true); await wait(700); setTyping(false);
       if (token !== run.current) return;
+      sfxSpeak();
       setMsgs((x) => [...x, { id: Math.random(), who: 'coach', text: 'Alors, on se lance ensemble ?' }]);
       setReady(true);
     })();

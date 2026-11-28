@@ -17,7 +17,7 @@ import {
   Volume,
   VolumeCross,
 } from '@getpapillon/papicons';
-import { isMuted, setGlobalMuted, startAppSound, stopAppSound } from '@/lib/appSound';
+import { isMuted, setGlobalMuted, sfxClick } from '@/lib/sfx';
 import { useAnnee, useMyModules } from '@/state/useAnnee';
 import { levelProgress } from '@/lib/gamification';
 import { cn, fmtNum } from '@/lib/utils';
@@ -211,22 +211,17 @@ export default function Layout() {
   const { unread: notifUnread } = useNotifications();
   const inReader = loc.pathname.includes('/lire/');
 
-  // Musique de fond générative, discrète, sur toute la plateforme — sauf en mission active
-  // (/quetes/:id), qui garde sa propre ambiance sonore gérée par QuestPage.
-  const inActiveQuest = /\/quetes\/[^/]+$/.test(loc.pathname);
+  // Petit clic sonore sur tout bouton de l'interface (délégation : un seul écouteur pour toute l'appli).
   const [soundMuted, setSoundMuted] = useState(isMuted());
   useEffect(() => {
-    setSoundMuted(isMuted());
-    if (inActiveQuest) { stopAppSound(); return; }
-    const start = () => startAppSound();
-    window.addEventListener('pointerdown', start, { once: true });
-    window.addEventListener('keydown', start, { once: true });
-    return () => {
-      window.removeEventListener('pointerdown', start);
-      window.removeEventListener('keydown', start);
-      stopAppSound();
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest('button, [role="button"]') as HTMLButtonElement | null;
+      if (btn && !btn.disabled) sfxClick();
     };
-  }, [inActiveQuest]);
+    window.addEventListener('click', onClick);
+    return () => window.removeEventListener('click', onClick);
+  }, []);
   const toggleSound = () => { const next = !soundMuted; setGlobalMuted(next); setSoundMuted(next); };
 
   const [battle, setBattle] = useState<WeeklyBattleInfo | null>(null);

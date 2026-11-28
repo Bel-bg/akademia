@@ -7,6 +7,7 @@ import { GlassesCloud } from '@/components/GlassesCloud';
 import { Inline } from '@/components/Markdown';
 import { PrereqCard } from '@/components/PrereqCard';
 import { fireConfetti } from '@/components/Celebrations';
+import { sfxSpeak } from '@/lib/sfx';
 import { AnimatedEmoji, renderWithAnimatedEmojis } from '@/components/AnimatedEmoji';
 import { TerminalMissionView } from '@/components/TerminalMissionView';
 import { getModule, loadFormations } from '@/lib/content';
@@ -82,7 +83,12 @@ function Player({ f, lessonId, moduleTitle }: { f: Formation; lessonId: string; 
   const finished = pos >= steps.length && !waiting;
   const typing = !finished && !waiting;
 
-  const advance = useCallback(() => setPos((p) => Math.min(steps.length, p + 1)), [steps.length]);
+  const advance = useCallback(() => {
+    setPos((p) => {
+      if (steps[p]?.type === 'say') sfxSpeak();
+      return Math.min(steps.length, p + 1);
+    });
+  }, [steps]);
 
   useEffect(() => {
     if (!typing) return;
