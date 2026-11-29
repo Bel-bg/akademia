@@ -1,0 +1,225 @@
+{
+  "id": "hachage-mdp-hmac",
+  "order": 6,
+  "title": "Audit d'une base de mots de passe fuitée",
+  "ticket": "CRY-1006",
+  "priority": "Critique",
+  "client": "Clinique Les Cocotiers",
+  "minutes": 35,
+  "level": "Intermédiaire",
+  "chapters": [
+    "7-1-hachage",
+    "7-2-mac-hmac",
+    "7-3-mots-de-passe"
+  ],
+  "teaser": "Une base d'authentification du personnel a fuité. Avant de paniquer, il faut comprendre exactement ce qui a été exposé.",
+  "dialogue": [
+    "{user}, la Clinique Les Cocotiers a eu une fuite : la table des comptes du personnel (hachages de mots de passe) a circulé.",
+    "Avant de tout faire réinitialiser dans la panique, je veux savoir précisément ce que cette table révèle — et ce qu'elle ne révèle pas.",
+    "On va d'abord comprendre comment fonctionne leur fonction de hachage (une version simplifiée, pour l'exercice), puis regarder leur table.",
+    "Et on terminera sur ce qu'ils auraient dû faire depuis le début."
+  ],
+  "outro": "Les comptes à risque sont identifiés, le défaut de conception documenté, et la clinique migre vers un stockage salé avec Argon2 avant la fin de semaine.",
+  "context": [
+    "La Clinique Les Cocotiers gère les accès de son personnel avec une table de comptes (identifiant + hachage du mot de passe). Cette table a fuité.",
+    "Pour les besoins de l'exercice, on utilise une fonction de hachage simplifiée, non cryptographique : H(texte) = (somme des codes ASCII des caractères × 31 + 7) mod 1000. Ce n'est PAS un vrai algorithme de hachage (SHA-256 par exemple) — seulement un outil pédagogique pour manipuler le concept à la main."
+  ],
+  "objectives": [
+    "Citer les propriétés attendues d'une fonction de hachage cryptographique",
+    "Calculer un hachage à la main avec une fonction simplifiée",
+    "Détecter des mots de passe identiques dans une base non salée",
+    "Expliquer l'effet du salage sur la détection de doublons",
+    "Distinguer hachage simple et HMAC",
+    "Justifier le choix d'Argon2/bcrypt pour stocker des mots de passe"
+  ],
+  "reference": [
+    {
+      "title": "Propriétés d'un bon hachage",
+      "sql": "Déterministe, rapide à calculer, résistant aux préimages (retrouver l'entrée depuis la sortie), résistant aux collisions (deux entrées différentes, même sortie), effet d'avalanche (un bit change = sortie très différente)."
+    },
+    {
+      "title": "Stockage de mots de passe",
+      "sql": "Jamais en clair, jamais avec un simple hachage rapide non salé. On utilise un sel (unique par utilisateur) et une fonction lente et coûteuse en mémoire : Argon2, bcrypt, scrypt."
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Une collision, c'est grave comment ?",
+      "task": "Deux mots de passe **différents** produisent exactement le **même** hachage. Quelle propriété d'une bonne fonction de hachage est ici mise en défaut ?",
+      "options": [
+        "La résistance aux collisions",
+        "Le déterminisme",
+        "La rapidité de calcul",
+        "La taille fixe de la sortie"
+      ],
+      "answer": 0,
+      "explain": "Une fonction de hachage cryptographique doit rendre extrêmement improbable de trouver deux entrées différentes produisant la même sortie (résistance aux collisions). MD5 et SHA-1 sont aujourd'hui déconseillés précisément parce que des collisions pratiques y ont été démontrées."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Calculer le hachage jouet",
+      "task": "Avec H(texte) = (somme des codes ASCII × 31 + 7) mod 1000, calcule **H(\"ABC\")**. (Codes ASCII : A=65, B=66, C=67.)",
+      "fields": [
+        {
+          "id": "h",
+          "label": "H(\"ABC\")",
+          "answer": 145
+        }
+      ],
+      "solution": "Somme = 65+66+67 = 198. 198 × 31 + 7 = 6145. 6145 mod 1000 = 145.",
+      "explain": "C'est une fonction déterministe et facile à calculer — exactement comme un vrai hachage, mais sans aucune des garanties cryptographiques de résistance aux collisions ou aux préimages d'un algorithme comme SHA-256."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "La table fuitée (sans sel)",
+      "task": "Voici la table du personnel, avec le hachage jouet (sans sel) de chaque mot de passe. Deux comptes ont, à l'évidence, le **même mot de passe**. Lesquels ?",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Comptes du personnel (hachage non salé)",
+          "columns": [
+            "Utilisateur",
+            "Hachage"
+          ],
+          "rows": [
+            [
+              "alice",
+              "586"
+            ],
+            [
+              "bob",
+              "295"
+            ],
+            [
+              "chloe",
+              "586"
+            ],
+            [
+              "david",
+              "451"
+            ],
+            [
+              "eve",
+              "394"
+            ]
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "id": "paire",
+          "label": "Les deux comptes au **même** mot de passe",
+          "answer": "alice,chloe"
+        }
+      ],
+      "solution": "alice et chloe partagent le même hachage (586) : sans sel, deux mots de passe identiques produisent toujours le même hachage, ce qui les expose immédiatement — y compris via des tables précalculées (rainbow tables).",
+      "explain": "Sans sel, un attaquant qui a cassé le hachage d'un seul compte connaît aussitôt tous les comptes partageant ce même mot de passe — souvent des mots de passe très communs (« 123456 », « password »…), parmi les premiers testés dans une attaque par dictionnaire."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Pourquoi c'est possible",
+      "task": "Qu'est-ce qui rend cette détection de mots de passe identiques possible dans cette table ?",
+      "options": [
+        "L'absence de sel : la même entrée produit toujours la même sortie, pour tout le monde",
+        "Le fait que la fonction de hachage soit trop lente",
+        "Le fait que les identifiants soient en clair",
+        "Le fait que la table contienne des dates de connexion"
+      ],
+      "answer": 0,
+      "explain": "Un sel est une valeur aléatoire, unique par utilisateur, concaténée au mot de passe avant hachage. Sans lui, « même mot de passe » = « même hachage », quel que soit l'utilisateur."
+    },
+    {
+      "id": "s5",
+      "kind": "fields",
+      "title": "Avec un sel, cette fois",
+      "task": "Voici la même table, mais hachée avec un sel propre à chaque utilisateur (H(mot_de_passe + sel)). Alice et Chloé ont-elles encore le même hachage ?",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Comptes du personnel (hachage salé)",
+          "columns": [
+            "Utilisateur",
+            "Sel",
+            "Hachage salé"
+          ],
+          "rows": [
+            [
+              "alice",
+              "a1x9",
+              "599"
+            ],
+            [
+              "bob",
+              "7qpz",
+              "757"
+            ],
+            [
+              "chloe",
+              "k2m0",
+              "320"
+            ],
+            [
+              "david",
+              "z9t3",
+              "177"
+            ],
+            [
+              "eve",
+              "m4u8",
+              "748"
+            ]
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "id": "identiques",
+          "label": "Hachages d'Alice et Chloé encore identiques ? (oui/non)",
+          "answer": "non"
+        }
+      ],
+      "solution": "Non : 599 ≠ 320. Même si Alice et Chloé ont toujours le même mot de passe en réalité, le sel différent fait que leurs hachages n'ont plus rien en commun.",
+      "explain": "Le sel ne rend pas un mot de passe individuel plus difficile à casser par force brute pure (il faut toujours tester chaque mot de passe pour ce sel précis), mais il empêche les tables précalculées (rainbow tables) et la détection de mots de passe réutilisés entre comptes."
+    },
+    {
+      "id": "s6",
+      "kind": "choice",
+      "title": "Hachage simple ou HMAC ?",
+      "task": "Qu'est-ce qu'un **HMAC** garantit, que ne garantit pas un simple hachage du message ?",
+      "options": [
+        "L'authenticité : seul celui qui connaît la clé secrète partagée peut produire ou vérifier un HMAC valide — un simple hachage ne nécessite aucune clé",
+        "Un HMAC est toujours plus court qu'un hachage simple",
+        "Un HMAC ne peut être calculé qu'une seule fois",
+        "Il n'y a aucune différence, HMAC n'est qu'un nom marketing"
+      ],
+      "answer": 0,
+      "explain": "HMAC(clé, message) combine une clé secrète partagée à un hachage, dans une construction qui résiste aux attaques d'extension de longueur. Un hachage simple (SHA-256(message)) ne prouve que l'intégrité contre une modification accidentelle, pas l'authenticité : n'importe qui peut recalculer un hachage, mais seul le détenteur de la clé peut produire un HMAC valide."
+    },
+    {
+      "id": "s7",
+      "kind": "choice",
+      "title": "La bonne pratique pour la suite",
+      "task": "Pour stocker les mots de passe à l'avenir, que doit utiliser la Clinique Les Cocotiers ?",
+      "options": [
+        "Une fonction lente et gourmande en mémoire, avec sel unique par utilisateur : Argon2 (ou bcrypt/scrypt à défaut)",
+        "SHA-256 simple, sans sel, car c'est la plus rapide",
+        "Un chiffrement AES réversible du mot de passe en clair",
+        "Aucun hachage : stocker le mot de passe en clair dans une colonne chiffrée au niveau disque suffit"
+      ],
+      "answer": 0,
+      "explain": "Argon2 (vainqueur du concours Password Hashing Competition) et bcrypt sont volontairement lents et coûteux en mémoire : ils ralentissent délibérément les attaques par force brute ou par GPU, contrairement à un hachage rapide comme SHA-256, conçu au contraire pour être rapide — une qualité pour l'intégrité de fichiers, un défaut pour les mots de passe."
+    }
+  ],
+  "debrief": [
+    "Une bonne fonction de hachage est déterministe, rapide, résistante aux collisions et aux préimages, avec un effet d'avalanche.",
+    "Sans sel, deux mots de passe identiques produisent le même hachage, ce qui expose des comptes entiers dès qu'un seul mot de passe est cassé.",
+    "Un sel unique par utilisateur casse cette détection et neutralise les tables précalculées (rainbow tables).",
+    "HMAC ajoute une clé secrète à un hachage pour garantir l'authenticité, pas seulement l'intégrité.",
+    "Pour les mots de passe : Argon2/bcrypt (lents, coûteux en mémoire, salés), jamais un hachage rapide type SHA-256 seul."
+  ]
+}

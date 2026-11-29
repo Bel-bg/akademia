@@ -1,0 +1,173 @@
+{
+  "id": "signature-pki-certificats",
+  "order": 7,
+  "title": "Vérifier une chaîne de certificats pour la Chambre de Commerce",
+  "ticket": "CRY-1007",
+  "priority": "Haute",
+  "client": "Chambre de Commerce et d'Industrie du Bénin",
+  "minutes": 35,
+  "level": "Intermédiaire",
+  "chapters": [
+    "7-4-signature-numerique",
+    "8-1-pki-certificats"
+  ],
+  "teaser": "Un prestataire a fourni un certificat pour signer électroniquement des documents officiels. Encore faut-il vérifier qu'il tient la route.",
+  "dialogue": [
+    "{user}, la Chambre de Commerce veut faire signer électroniquement ses attestations par son prestataire. On m'a transmis deux certificats à examiner.",
+    "Avant de valider quoi que ce soit, je veux comprendre comment une signature numérique se vérifie, puis lire ces certificats comme il faut.",
+    "On va d'abord refaire à la main une signature et sa vérification, avec les petits nombres RSA que tu connais déjà.",
+    "Puis on regarde les deux certificats : lequel est l'autorité racine, lequel est le certificat serveur, et si tout est cohérent."
+  ],
+  "outro": "La chaîne de confiance est vérifiée de bout en bout : la Chambre de Commerce peut signer ses attestations en toute confiance, et sait désormais quoi vérifier elle-même la prochaine fois.",
+  "context": [
+    "La Chambre de Commerce et d'Industrie veut faire signer électroniquement des attestations par un prestataire, avec une valeur légale.",
+    "Avant de valider le dispositif, tu dois vérifier le mécanisme de signature numérique, puis lire la chaîne de certificats fournie par le prestataire : certificat racine, certificat serveur, dates de validité, algorithmes."
+  ],
+  "objectives": [
+    "Expliquer pourquoi on signe l'empreinte (hachée) d'un message et non le message entier",
+    "Signer et vérifier une signature RSA",
+    "Lire les champs essentiels d'un certificat X.509",
+    "Distinguer un certificat auto-signé d'un certificat délivré par une autorité",
+    "Expliquer la chaîne de confiance et la révocation (CRL/OCSP)"
+  ],
+  "reference": [
+    {
+      "title": "Signature numérique",
+      "sql": "Signer : s = h(message)^d mod n. Vérifier : s^e mod n doit redonner h(message) recalculée par le vérificateur."
+    },
+    {
+      "title": "Certificat X.509 (champs essentiels)",
+      "sql": "Subject (à qui appartient la clé publique), Issuer (qui a signé le certificat), Validity (Not Before / Not After), Public Key, Signature Algorithm. Si Subject = Issuer : certificat auto-signé."
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Pourquoi signer le haché, pas le message",
+      "task": "Pourquoi signe-t-on toujours l'**empreinte** (le haché) d'un document, plutôt que le document entier ?",
+      "options": [
+        "RSA est lent et limité en taille (le message à signer doit être plus petit que n) : le haché est court et de taille fixe, quelle que soit la taille du document",
+        "Parce que le haché est plus facile à lire",
+        "Parce que la loi interdit de signer un document en entier",
+        "Parce que ça évite d'avoir besoin d'une clé privée"
+      ],
+      "answer": 0,
+      "explain": "Un document peut faire plusieurs mégaoctets ; signer directement avec RSA serait lent et dépasserait la taille du module n. On calcule d'abord une empreinte de taille fixe (SHA-256, 256 bits) puis on la signe : toute modification du document change complètement son empreinte, donc invalide la signature."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Signer l'empreinte",
+      "task": "Reprends la clé RSA (e=7, d=23, n=55) de la mission précédente. L'empreinte du document (simplifiée pour l'exercice) vaut **h = 3**. Calcule la signature.",
+      "fields": [
+        {
+          "id": "s",
+          "label": "s = h^d mod n = 3²³ mod 55",
+          "answer": 27
+        }
+      ],
+      "solution": "3²³ mod 55 = 27.",
+      "explain": "Seul le détenteur de la clé privée (d=23) peut produire cette signature : c'est ce qui garantit la non-répudiation, le prestataire ne pourra pas nier avoir signé le document."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Vérifier la signature",
+      "task": "La Chambre reçoit le document, recalcule son empreinte (h=3), et reçoit la signature s=27. Vérifie-la avec la clé publique (e=7, n=55).",
+      "fields": [
+        {
+          "id": "verif",
+          "label": "s⁷ mod 55 (doit redonner h = 3)",
+          "answer": 3
+        }
+      ],
+      "solution": "27⁷ mod 55 = 3 = h. La signature est valide : le document n'a pas été modifié, et il a bien été signé par le détenteur de la clé privée.",
+      "explain": "Si l'empreinte recalculée ne correspondait pas, cela signifierait soit que le document a été modifié après signature, soit que la signature ne provient pas de la bonne clé privée : dans les deux cas, la vérification doit échouer et le document être rejeté."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Lire la chaîne de certificats",
+      "task": "Voici les deux certificats fournis par le prestataire. Identifie lequel est le certificat **racine** (auto-signé) et lequel est le certificat **serveur**.",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Certificats fournis",
+          "columns": [
+            "",
+            "Subject (CN)",
+            "Issuer (CN)",
+            "Validité",
+            "Algorithme de signature"
+          ],
+          "rows": [
+            [
+              "Certificat 1",
+              "signature.ccib.bj",
+              "CCIB Root CA",
+              "2025-01-01 → 2027-01-01",
+              "SHA256withRSA"
+            ],
+            [
+              "Certificat 2",
+              "CCIB Root CA",
+              "CCIB Root CA",
+              "2020-01-01 → 2040-01-01",
+              "SHA256withRSA"
+            ]
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "id": "racine",
+          "label": "Numéro du certificat **auto-signé** (racine)",
+          "answer": 2
+        },
+        {
+          "id": "serveur",
+          "label": "Numéro du certificat **serveur** (celui qui signera les attestations)",
+          "answer": 1
+        }
+      ],
+      "solution": "Le certificat 2 a Subject = Issuer = « CCIB Root CA » : il est auto-signé, c'est la racine de confiance. Le certificat 1 a un Issuer différent de son Subject (signé par la racine) : c'est le certificat serveur, celui qui servira réellement à signer les attestations.",
+      "explain": "Une autorité racine signe elle-même son propre certificat (il n'y a personne au-dessus d'elle dans la hiérarchie) ; c'est la seule situation où un certificat auto-signé est normal et attendu. Tout certificat serveur doit être signé par une autorité (directement ou via une chaîne d'intermédiaires), jamais auto-signé en production."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "La chaîne de confiance",
+      "task": "Quand un navigateur (ou un logiciel de vérification) reçoit le certificat serveur, comment sait-il qu'il peut lui faire confiance ?",
+      "options": [
+        "Il vérifie la signature du certificat serveur avec la clé publique de l'autorité qui l'a signé, et remonte ainsi jusqu'à une autorité racine déjà présente dans son magasin de confiance",
+        "Il fait confiance à n'importe quel certificat présenté, par défaut",
+        "Il envoie le certificat par email à l'administrateur pour validation manuelle",
+        "Il vérifie uniquement que le nom de domaine contient le mot « sécurisé »"
+      ],
+      "answer": 0,
+      "explain": "C'est la **chaîne de confiance** : chaque certificat est vérifié avec la clé publique de son émetteur, jusqu'à atteindre une autorité racine déjà considérée de confiance (préinstallée dans le système d'exploitation ou le navigateur). Si la chaîne casse à un maillon (signature invalide, certificat expiré, racine inconnue), la vérification échoue."
+    },
+    {
+      "id": "s6",
+      "kind": "choice",
+      "title": "Et si une clé privée est compromise ?",
+      "task": "Le prestataire découvre que la clé privée de son certificat serveur a été compromise. Que doit-il faire, et comment les autres sauront-ils que ce certificat n'est plus valable **avant** sa date d'expiration ?",
+      "options": [
+        "Révoquer le certificat auprès de l'autorité de certification ; les vérificateurs consultent une liste de révocation (CRL) ou interrogent un répondeur en ligne (OCSP) pour s'en assurer",
+        "Rien à faire, le certificat reste valide jusqu'à sa date d'expiration",
+        "Changer uniquement le mot de passe du compte administrateur du serveur",
+        "Supprimer le certificat du disque suffit, tout le monde le saura automatiquement"
+      ],
+      "answer": 0,
+      "explain": "Une liste de révocation de certificats (CRL) est publiée par l'autorité de certification et téléchargeable ; OCSP (Online Certificate Status Protocol) permet d'interroger en temps réel si un certificat précis est révoqué, sans télécharger toute la liste. Sans ce mécanisme, un certificat compromis resterait considéré comme valide jusqu'à l'expiration, parfois des mois ou des années plus tard."
+    }
+  ],
+  "debrief": [
+    "On signe toujours l'empreinte (le haché) d'un document, jamais le document entier : rapidité et taille fixe.",
+    "Signer : s = h^d mod n (clé privée). Vérifier : s^e mod n doit redonner l'empreinte recalculée (clé publique).",
+    "Un certificat auto-signé (Subject = Issuer) n'est normal que pour une autorité racine ; tout certificat serveur doit être signé par une autorité.",
+    "La chaîne de confiance remonte de certificat en certificat jusqu'à une racine déjà connue du vérificateur.",
+    "La révocation (CRL/OCSP) permet d'invalider un certificat avant sa date d'expiration en cas de compromission."
+  ]
+}

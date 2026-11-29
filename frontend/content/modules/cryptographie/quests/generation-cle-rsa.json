@@ -1,0 +1,170 @@
+{
+  "id": "generation-cle-rsa",
+  "order": 3,
+  "title": "Monter une paire de clés RSA pour la coopérative TonTine Digitale",
+  "ticket": "CRY-1003",
+  "priority": "Haute",
+  "client": "TonTine Digitale (coopérative d'épargne)",
+  "minutes": 35,
+  "level": "Intermédiaire",
+  "chapters": [
+    "2-2-cryptosystemes-kerckhoffs",
+    "6-1-rsa"
+  ],
+  "teaser": "Une petite coopérative veut chiffrer ses échanges avec RSA, mais personne dans l'équipe ne sait comment une clé est réellement fabriquée.",
+  "dialogue": [
+    "{user}, TonTine Digitale veut sécuriser les échanges entre leurs agents de terrain avec une clé publique/privée.",
+    "Leur développeur sait utiliser OpenSSL, mais personne ne sait expliquer *comment* une clé RSA se construit. Si on ne comprend pas, impossible de diagnostiquer un problème le jour où ça casse.",
+    "On va donc fabriquer une paire de clés nous-mêmes, à la main, sur un petit exemple, puis chiffrer, déchiffrer et signer.",
+    "Suis la méthode du cours à la lettre : p, q, n, φ(n), e, d."
+  ],
+  "outro": "Clé publique, clé privée, chiffrement, déchiffrement, signature : tout fonctionne, et surtout, tout est compris. TonTine Digitale peut passer à OpenSSL en confiance.",
+  "context": [
+    "TonTine Digitale est une coopérative d'épargne qui veut protéger les échanges entre son siège et ses agents de terrain par chiffrement asymétrique.",
+    "Avant de passer à une vraie taille de clé (2048 bits) avec OpenSSL, tu dois fabriquer une paire de clés RSA « jouet » à la main, pour être certain(e) de maîtriser chaque étape."
+  ],
+  "objectives": [
+    "Énoncer le principe de Kerckhoffs",
+    "Générer un module n et un indicateur d'Euler φ(n)",
+    "Calculer l'exposant privé d par inversion modulaire",
+    "Chiffrer et déchiffrer un message avec RSA",
+    "Signer un message (haché) et vérifier la signature",
+    "Justifier l'usage de RSA en chiffrement hybride"
+  ],
+  "reference": [
+    {
+      "title": "Génération de clé RSA",
+      "sql": "p, q premiers distincts → n = p×q → φ(n) = (p-1)(q-1) → choisir e avec pgcd(e,φ)=1 → d = e⁻¹ mod φ(n)."
+    },
+    {
+      "title": "Chiffrement / déchiffrement",
+      "sql": "Chiffrement : c = m^e mod n. Déchiffrement : m = c^d mod n."
+    },
+    {
+      "title": "Signature",
+      "sql": "Signer : s = h^d mod n (h = empreinte du message). Vérifier : s^e mod n doit redonner h."
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Le principe de Kerckhoffs",
+      "task": "Selon le **principe de Kerckhoffs**, la sécurité d'un cryptosystème ne doit reposer que sur un seul élément tenu secret. Lequel ?",
+      "options": [
+        "La clé, et seulement la clé — l'algorithme peut être public",
+        "L'algorithme utilisé, qui doit rester confidentiel",
+        "Le nom du fournisseur du logiciel de chiffrement",
+        "La langue dans laquelle le message est écrit"
+      ],
+      "answer": 0,
+      "explain": "Un algorithme publié et étudié par toute la communauté scientifique (comme RSA ou AES) inspire plus confiance qu'un algorithme secret « maison », jamais audité. La sécurité doit reposer uniquement sur le secret de la clé."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Choisir p, q et calculer n, φ(n)",
+      "task": "On choisit **p = 5** et **q = 11** (des nombres jouets, pour calculer à la main). Calcule **n** et **φ(n)**.",
+      "fields": [
+        {
+          "id": "n",
+          "label": "**n** = p × q",
+          "answer": 55
+        },
+        {
+          "id": "phi",
+          "label": "**φ(n)** = (p-1)(q-1)",
+          "answer": 40
+        }
+      ],
+      "solution": "n = 5 × 11 = 55. φ(n) = 4 × 10 = 40.",
+      "explain": "n est public et fait partie de la clé publique comme de la clé privée. φ(n), lui, ne doit jamais être révélé : il ne peut se calculer facilement qu'en connaissant p et q."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Choisir e et calculer d",
+      "task": "On choisit l'exposant public **e = 7** (vérifie que pgcd(7, 40) = 1). Calcule l'exposant privé **d**, inverse de e modulo φ(n) = 40.",
+      "fields": [
+        {
+          "id": "d",
+          "label": "**d** = 7⁻¹ mod 40",
+          "answer": 23
+        }
+      ],
+      "solution": "7 × 23 = 161 = 4×40 + 1, donc d = 23 (obtenu par Euclide étendu). Clé publique : (7, 55). Clé privée : (23, 55).",
+      "explain": "d est calculé une fois pour toutes à la génération de la clé, puis détruit avec p, q et φ(n) si l'on souhaite ne garder que la clé privée (d, n). Sans φ(n), retrouver d à partir de e est aussi difficile que factoriser n."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Chiffrer un message",
+      "task": "Avec la clé publique **(e=7, n=55)**, chiffre le message **m = 2**.",
+      "fields": [
+        {
+          "id": "c",
+          "label": "c = 2⁷ mod 55",
+          "answer": 18
+        }
+      ],
+      "solution": "2⁷ = 128 = 2×55 + 18, donc c = 18.",
+      "explain": "Le chiffrement RSA « scolaire » est une simple exponentiation modulaire. En pratique, on ajoute toujours un bourrage (OAEP) avant de chiffrer, pour éviter qu'un même message clair ne donne toujours le même chiffré."
+    },
+    {
+      "id": "s5",
+      "kind": "fields",
+      "title": "Déchiffrer",
+      "task": "Avec la clé privée **(d=23, n=55)**, déchiffre **c = 18** et vérifie que tu retrouves le message d'origine.",
+      "fields": [
+        {
+          "id": "m",
+          "label": "m = 18²³ mod 55",
+          "answer": 2
+        }
+      ],
+      "solution": "18²³ mod 55 = 2 : on retrouve exactement le message de départ, grâce au théorème d'Euler (e·d ≡ 1 mod φ(n)).",
+      "explain": "C'est ce calcul qui justifie tout RSA : parce que e·d = 1 + k·φ(n), on a c^d = m^(e·d) = m·(m^φ(n))^k ≡ m (mod n), par le théorème d'Euler."
+    },
+    {
+      "id": "s6",
+      "kind": "fields",
+      "title": "Signer et vérifier",
+      "task": "TonTine Digitale veut aussi signer ses messages. L'empreinte (hachée) d'un message vaut **h = 3**. Signe-la avec la clé privée (d=23, n=55), puis vérifie la signature avec la clé publique (e=7, n=55).",
+      "fields": [
+        {
+          "id": "s",
+          "label": "Signature : s = 3²³ mod 55",
+          "answer": 27
+        },
+        {
+          "id": "verif",
+          "label": "Vérification : s⁷ mod 55 (doit redonner h)",
+          "answer": 3
+        }
+      ],
+      "solution": "s = 3²³ mod 55 = 27. Vérification : 27⁷ mod 55 = 3 = h. ✔ La signature est valide.",
+      "explain": "Signer, c'est appliquer la fonction privée à l'empreinte du message (jamais au message entier, trop long et trop lent). Vérifier, c'est appliquer la fonction publique au résultat et comparer à l'empreinte recalculée du message reçu."
+    },
+    {
+      "id": "s7",
+      "kind": "choice",
+      "title": "RSA en pratique",
+      "task": "Pourquoi, en pratique, n'utilise-t-on jamais RSA pour chiffrer directement un gros fichier (une vidéo, une base de données) ?",
+      "options": [
+        "RSA est lent et limité par la taille du module n (m doit être < n) : on l'utilise pour chiffrer une clé de session AES (chiffrement hybride), pas le fichier lui-même",
+        "RSA ne fonctionne qu'avec des nombres pairs",
+        "RSA est interdit par la loi pour les gros fichiers",
+        "RSA ne peut chiffrer qu'une seule fois par clé"
+      ],
+      "answer": 0,
+      "explain": "Le chiffrement hybride tire parti des deux mondes : RSA (lent, asymétrique) chiffre une clé de session AES courte ; AES (rapide, symétrique) chiffre le volume réel de données. C'est exactement ce que fait TLS."
+    }
+  ],
+  "debrief": [
+    "Le principe de Kerckhoffs : la sécurité repose sur le secret de la clé, jamais sur le secret de l'algorithme.",
+    "Génération RSA : p, q premiers → n = pq → φ(n) = (p-1)(q-1) → e premier avec φ(n) → d = e⁻¹ mod φ(n).",
+    "Chiffrement c = m^e mod n, déchiffrement m = c^d mod n : ça marche grâce au théorème d'Euler.",
+    "Signer, c'est appliquer la clé privée à l'empreinte du message, jamais au message entier.",
+    "RSA chiffre une clé de session AES (chiffrement hybride) ; il ne chiffre jamais lui-même un gros volume de données."
+  ]
+}

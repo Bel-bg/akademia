@@ -1,0 +1,172 @@
+{
+  "id": "cryptanalyse-cesar-vigenere",
+  "order": 1,
+  "title": "Cryptanalyse : le message intercepté de Radio Alafia",
+  "ticket": "CRY-1001",
+  "priority": "Haute",
+  "client": "Radio Alafia (station communautaire)",
+  "minutes": 35,
+  "level": "Fondamental",
+  "chapters": [
+    "1-1-securite-information",
+    "2-1-historique-definitions",
+    "4-1-cesar-atbash-affine",
+    "4-2-vigenere-hill-vernam"
+  ],
+  "teaser": "Un message chiffré à la main, trouvé dans les affaires d'un ancien technicien. Je te l'envoie tel quel.",
+  "dialogue": [
+    "{user}, Radio Alafia m'a contacté : ils ont retrouvé un carnet avec des messages chiffrés « à l'ancienne », laissés par un technicien parti sans explication.",
+    "Ils veulent savoir ce que ça raconte avant de changer toutes leurs procédures internes.",
+    "Rien de moderne ici : substitution, décalage, peut-être une clé répétée. Exactement ce qu'on étudie avant d'arriver à RSA.",
+    "Prends ton temps, compte les lettres, et reviens-moi avec le texte clair."
+  ],
+  "outro": "Décrypté, relu, confirmé : Radio Alafia sait maintenant ce qu'ils doivent surveiller. Ils passent au chiffrement moderne dès la semaine prochaine.",
+  "context": [
+    "Radio Alafia est une petite station communautaire. Un ancien technicien a quitté l'équipe du jour au lendemain, laissant un carnet avec plusieurs messages manuscrits, visiblement chiffrés à la main.",
+    "Tu interviens comme consultant en sécurité pour aider l'équipe à comprendre ce que contenait ce carnet, et pourquoi ces méthodes ne doivent plus jamais servir à protéger quoi que ce soit de sérieux."
+  ],
+  "objectives": [
+    "Identifier le pilier de sécurité menacé par une fuite de ce type",
+    "Casser un chiffrement de César par analyse fréquentielle",
+    "Déchiffrer un message de Vigenère connaissant la longueur de clé",
+    "Déchiffrer un chiffrement affine en calculant l'inverse modulaire du coefficient",
+    "Expliquer pourquoi ces chiffrements historiques sont cassés en quelques minutes aujourd'hui"
+  ],
+  "reference": [
+    {
+      "title": "Chiffre de César",
+      "sql": "c = (p + k) mod 26 ; déchiffrement : p = (c - k) mod 26. En français, la lettre la plus fréquente d'un texte est en général E."
+    },
+    {
+      "title": "Chiffre de Vigenère",
+      "sql": "Chaque lettre est décalée par la lettre correspondante de la clé (répétée), convertie en 0-25 (A=0). Déchiffrement : on retranche le décalage de la clé."
+    },
+    {
+      "title": "Chiffre affine",
+      "sql": "c = (a·p + b) mod 26, avec pgcd(a,26) = 1. Déchiffrement : p = a⁻¹·(c - b) mod 26, où a⁻¹ est l'inverse de a modulo 26."
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Avant de casser quoi que ce soit",
+      "task": "Si ce carnet était tombé entre de mauvaises mains et que son contenu avait fuité publiquement, quel pilier de la **triade CIA** aurait été directement violé ?",
+      "options": [
+        "La confidentialité",
+        "La disponibilité",
+        "L'intégrité",
+        "La non-répudiation"
+      ],
+      "answer": 0,
+      "explain": "La confidentialité garantit que seules les personnes autorisées accèdent à l'information. Un message chiffré qui fuite en clair, c'est une violation de confidentialité — même si le contenu n'a pas été modifié (intégrité) ni rendu indisponible."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Premier message : un chiffre de César",
+      "task": "Le premier message ne contient que des lettres et des espaces. Compte les lettres : une seule revient très souvent. En français, c'est presque toujours **E**. Déduis-en le décalage, puis déchiffre tout le message.",
+      "artifact": [
+        {
+          "kind": "text",
+          "title": "Message 1 (chiffré)",
+          "text": "QJ WJSIJE ATZX JXY KNCJ IJRFNS F QF RJRJ MJZWJ UWJX IJ QF LFWJ HJSYWFQJ"
+        }
+      ],
+      "fields": [
+        {
+          "id": "freq",
+          "label": "Lettre la **plus fréquente** dans le texte chiffré",
+          "answer": "J"
+        },
+        {
+          "id": "shift",
+          "label": "**Décalage** (clé de César) déduit, sachant que E devient cette lettre",
+          "answer": 5
+        },
+        {
+          "id": "clair",
+          "label": "**Message déchiffré** en entier",
+          "answer": "LE RENDEZ VOUS EST FIXE DEMAIN A LA MEME HEURE PRES DE LA GARE CENTRALE"
+        }
+      ],
+      "solution": "La lettre J revient 15 fois : c'est presque certainement E décalé. J (9) - E (4) = 5 : le décalage est 5. En retranchant 5 à chaque lettre : « LE RENDEZ VOUS EST FIXE DEMAIN A LA MEME HEURE PRES DE LA GARE CENTRALE ».",
+      "explain": "L'analyse fréquentielle fonctionne parce qu'un chiffre de César conserve la distribution des lettres du texte clair : il la décale juste toutes du même nombre de rangs. Avec un texte assez long, retrouver E (ou une autre lettre très fréquente) suffit à retrouver tout le décalage — et donc toute la clé, car l'espace des clés ne compte que 26 possibilités."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Deuxième message : du Vigenère",
+      "task": "Le deuxième message est plus résistant : la fréquence des lettres y est plate, signe d'un chiffrement polyalphabétique. Une note en marge indique une clé de **3 lettres : C L E**. Déchiffre le message.",
+      "artifact": [
+        {
+          "kind": "text",
+          "title": "Message 2 (chiffré, clé CLE)",
+          "text": "NTZTLMUZR C XMPFMV"
+        }
+      ],
+      "fields": [
+        {
+          "id": "longueur",
+          "label": "**Longueur** de la clé",
+          "answer": 3
+        },
+        {
+          "id": "clair",
+          "label": "**Message déchiffré** en entier",
+          "answer": "LIVRAISON A MINUIT"
+        }
+      ],
+      "solution": "Avec la clé CLE (C=2, L=11, E=4) répétée sur chaque lettre, on retranche le décalage correspondant à chaque position : N-C=L, T-L=I, Z-E=V, T-C=R, L-L=A, M-E=I, etc. On retrouve « LIVRAISON A MINUIT ».",
+      "explain": "Vigenère utilise une clé répétée comme suite de décalages différents : la fréquence des lettres du texte chiffré s'aplatit, car une même lettre claire peut devenir plusieurs lettres chiffrées différentes selon sa position. Sans la longueur de la clé (ici donnée, mais normalement retrouvée par l'indice de coïncidence ou la méthode de Kasiski), l'analyse fréquentielle simple ne suffit plus."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Troisième message : un chiffre affine",
+      "task": "Le dernier message porte en en-tête « a=5, b=8 ». C'est un chiffrement affine : c = (5·p + 8) mod 26. Calcule l'inverse de 5 modulo 26, puis déchiffre.",
+      "artifact": [
+        {
+          "kind": "text",
+          "title": "Message 3 (chiffré, a=5, b=8)",
+          "text": "IZZIKEC I LIENC"
+        }
+      ],
+      "fields": [
+        {
+          "id": "inv",
+          "label": "**Inverse** de a=5 modulo 26",
+          "answer": 21
+        },
+        {
+          "id": "clair",
+          "label": "**Message déchiffré** en entier",
+          "answer": "ATTAQUE A LAUBE"
+        }
+      ],
+      "solution": "5 × 21 = 105 = 4×26 + 1, donc 5⁻¹ ≡ 21 (mod 26). Pour chaque lettre : p = 21 × (c - 8) mod 26. On retrouve « ATTAQUE A LAUBE ».",
+      "explain": "Le chiffre affine n'est cassable que si pgcd(a,26) = 1 (sinon plusieurs lettres claires donneraient la même lettre chiffrée, et le déchiffrement serait ambigu). Ici 5 est bien premier avec 26 : l'inverse modulaire existe, calculable par Euclide étendu (chapitre 3.3)."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "Pourquoi ces méthodes sont obsolètes",
+      "task": "César, Vigenère et le chiffre affine partagent tous le même défaut fatal face à un cryptanalyste moderne. Lequel ?",
+      "options": [
+        "Un espace de clés bien trop petit et/ou une structure qui préserve les régularités du texte clair, cassable par analyse fréquentielle",
+        "Ils sont trop lents à calculer pour un ordinateur",
+        "Ils ne fonctionnent qu'avec l'alphabet anglais",
+        "Ils nécessitent une connexion Internet pour être déchiffrés"
+      ],
+      "answer": 0,
+      "explain": "César : 26 clés possibles, cassable en quelques secondes par force brute. Vigenère : une fois la longueur de clé trouvée (Kasiski, indice de coïncidence), il se réduit à plusieurs Césars. Affine : au plus 12×26 clés valides. Tous préservent trop de structure du texte clair pour résister à un ordinateur, même modeste."
+    }
+  ],
+  "debrief": [
+    "La triade CIA (confidentialité, intégrité, disponibilité) sert de grille de lecture à tout incident de sécurité.",
+    "L'analyse fréquentielle casse tout chiffrement par substitution monoalphabétique : la lettre la plus fréquente du texte chiffré trahit presque toujours E en français.",
+    "Vigenère aplatit la fréquence apparente, mais une fois la longueur de clé connue, il se réduit à plusieurs chiffres de César indépendants.",
+    "Le chiffre affine n'est inversible que si a est premier avec 26 : son inverse modulaire se calcule par Euclide étendu.",
+    "Aucun de ces chiffrements n'a sa place en dehors d'un contexte pédagogique : direction le chapitre 5 (AES) pour la suite."
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "id": "calculs-arithmetiques-crypto",
+  "order": 2,
+  "title": "Les calculs avant la clé : audit d'un script de génération RSA",
+  "ticket": "CRY-1002",
+  "priority": "Normale",
+  "client": "Incubateur numérique ENEAM",
+  "minutes": 30,
+  "level": "Intermédiaire",
+  "chapters": [
+    "3-2-arithmetique-modulaire",
+    "3-3-pgcd-euclide",
+    "3-4-fermat-euler-crt"
+  ],
+  "teaser": "Un étudiant a écrit un script de génération de clés RSA « from scratch », mais ses calculs intermédiaires ne sont pas commentés. Peux-tu les vérifier à la main ?",
+  "dialogue": [
+    "{user}, un étudiant de l'incubateur a codé un générateur de clés RSA pour son projet de fin d'année.",
+    "Le code tourne, mais il ne sait plus justifier certains calculs intermédiaires : PGCD, inverse modulaire, petit théorème de Fermat, restes chinois…",
+    "Avant de le laisser présenter ça devant un jury, je veux être sûr qu'il comprend vraiment ce que fait son script, pas seulement qu'il l'a copié.",
+    "Refais les calculs à la main avec moi, étape par étape."
+  ],
+  "outro": "Tous les calculs vérifiés à la main : l'étudiant peut présenter son projet en toute confiance, et toi, tu es prêt(e) pour RSA pour de vrai.",
+  "context": [
+    "L'incubateur numérique de l'ENEAM héberge des projets étudiants. L'un d'eux implémente RSA « from scratch », en pur Python, sans bibliothèque cryptographique.",
+    "Avant la soutenance, tu dois vérifier à la main les briques mathématiques que son code utilise en coulisses : ce sont exactement celles du chapitre 3, qui serviront ensuite directement pour RSA."
+  ],
+  "objectives": [
+    "Calculer un PGCD par l'algorithme d'Euclide et retrouver une identité de Bézout",
+    "Calculer un inverse modulaire par Euclide étendu",
+    "Appliquer le petit théorème de Fermat",
+    "Calculer l'indicatrice d'Euler φ(n)",
+    "Résoudre un système de congruences par le théorème des restes chinois (CRT)"
+  ],
+  "reference": [
+    {
+      "title": "Euclide",
+      "sql": "pgcd(a,b) = pgcd(b, a mod b), jusqu'à atteindre un reste nul. L'identité de Bézout donne u,v tels que a·u + b·v = pgcd(a,b)."
+    },
+    {
+      "title": "Petit théorème de Fermat",
+      "sql": "Si p est premier et a non multiple de p : a^(p-1) ≡ 1 (mod p)."
+    },
+    {
+      "title": "Indicatrice d'Euler",
+      "sql": "φ(n) = nombre d'entiers de 1 à n premiers avec n. Pour n = p×q (p, q premiers distincts) : φ(n) = (p-1)(q-1)."
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "PGCD par Euclide",
+      "task": "Le script calcule `pgcd(252, 105)` avant de choisir ses paramètres. Refais ce calcul à la main avec l'algorithme d'Euclide (divisions successives).",
+      "fields": [
+        {
+          "id": "pgcd",
+          "label": "**PGCD**(252, 105)",
+          "answer": 21
+        }
+      ],
+      "solution": "252 = 2×105 + 42 ; 105 = 2×42 + 21 ; 42 = 2×21 + 0. Le dernier reste non nul est 21 : pgcd(252,105) = 21.",
+      "explain": "L'algorithme d'Euclide remplace (a,b) par (b, a mod b) jusqu'à obtenir un reste nul : l'avant-dernier reste est le PGCD. C'est la méthode la plus rapide pour de grands nombres, bien plus rapide qu'une décomposition en facteurs premiers."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Identité de Bézout",
+      "task": "D'après Euclide étendu, il existe des entiers u et v tels que **252u + 105v = 21**. Vérifie : avec v = 5, quel est u ?",
+      "fields": [
+        {
+          "id": "u",
+          "label": "Valeur de **u**",
+          "answer": -2
+        }
+      ],
+      "solution": "252×(-2) + 105×5 = -504 + 525 = 21. ✔",
+      "explain": "L'algorithme d'Euclide étendu remonte les divisions successives pour exprimer le PGCD comme combinaison linéaire des deux nombres de départ. C'est exactement ce mécanisme qui sert, avec des nombres bien plus grands, à calculer l'exposant privé d de RSA."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Inverse modulaire",
+      "task": "Le script a ensuite besoin de l'inverse de 17 modulo 43 (un cas plus simple que la vraie clé, pour les tests). Calcule-le.",
+      "fields": [
+        {
+          "id": "inv",
+          "label": "Inverse de **17 modulo 43**",
+          "answer": 38
+        }
+      ],
+      "solution": "17 × 38 = 646 = 15×43 + 1, donc 17⁻¹ ≡ 38 (mod 43). (Obtenu par Euclide étendu entre 17 et 43.)",
+      "explain": "Un inverse modulaire u de a modulo n vérifie a×u ≡ 1 (mod n). Il n'existe que si pgcd(a,n) = 1. C'est exactement le calcul qui donne l'exposant privé d de RSA à partir de e et φ(n)."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Petit théorème de Fermat",
+      "task": "Le script teste la primalité avec Fermat. Sachant que **13 est premier**, calcule **3¹² mod 13**, puis **3¹³ mod 13**.",
+      "fields": [
+        {
+          "id": "a12",
+          "label": "3¹² mod 13",
+          "answer": 1
+        },
+        {
+          "id": "a13",
+          "label": "3¹³ mod 13",
+          "answer": 3
+        }
+      ],
+      "solution": "Par le petit théorème de Fermat, 3¹² ≡ 1 (mod 13) puisque 13 est premier et 3 n'est pas multiple de 13. Donc 3¹³ = 3¹² × 3 ≡ 1 × 3 = 3 (mod 13).",
+      "explain": "Le petit théorème de Fermat (a^(p-1) ≡ 1 mod p) est la base de tests de primalité probabilistes (Fermat, Miller-Rabin) : si la relation échoue pour un a donné, n n'est certainement pas premier. C'est aussi un cas particulier du théorème d'Euler, utilisé pour justifier pourquoi RSA fonctionne."
+    },
+    {
+      "id": "s5",
+      "kind": "fields",
+      "title": "Indicatrice d'Euler",
+      "task": "Calcule l'indicatrice d'Euler **φ(36)**.",
+      "fields": [
+        {
+          "id": "phi",
+          "label": "φ(36)",
+          "answer": 12
+        }
+      ],
+      "solution": "36 = 2² × 3². φ(36) = 36 × (1 - 1/2) × (1 - 1/3) = 36 × 1/2 × 2/3 = 12.",
+      "explain": "φ(n) compte les entiers de 1 à n premiers avec n. Pour RSA, on ne calcule jamais φ(n) directement (n est trop grand à factoriser) : on le calcule via φ(n) = (p-1)(q-1), connu seulement par celui qui connaît p et q."
+    },
+    {
+      "id": "s6",
+      "kind": "fields",
+      "title": "Restes chinois (CRT)",
+      "task": "Le script vérifie une implémentation du CRT sur un petit exemple : trouve x tel que **x ≡ 2 (mod 3)**, **x ≡ 3 (mod 5)** et **x ≡ 2 (mod 7)**, avec 0 ≤ x < 105.",
+      "fields": [
+        {
+          "id": "x",
+          "label": "Valeur de **x**",
+          "answer": 23
+        }
+      ],
+      "solution": "23 mod 3 = 2 ✔, 23 mod 5 = 3 ✔, 23 mod 7 = 2 ✔. Le théorème des restes chinois garantit une solution unique modulo 3×5×7 = 105 : x = 23.",
+      "explain": "Le CRT garantit qu'un système de congruences à modules premiers entre eux deux à deux a une solution unique modulo le produit des modules. En RSA, il sert à accélérer le déchiffrement (optimisation CRT-RSA) en calculant séparément modulo p et modulo q."
+    },
+    {
+      "id": "s7",
+      "kind": "choice",
+      "title": "Pourquoi tout ceci compte pour RSA",
+      "task": "Dans RSA, pourquoi φ(n) doit-il rester **secret**, alors que n est public ?",
+      "options": [
+        "Parce que connaître φ(n) permet de calculer directement l'exposant privé d à partir de e, et donc de casser la clé",
+        "Parce que φ(n) est toujours un nombre premier",
+        "Parce que φ(n) sert uniquement à vérifier la signature",
+        "Ce n'est pas vraiment nécessaire, c'est une précaution inutile"
+      ],
+      "answer": 0,
+      "explain": "d est l'inverse de e modulo φ(n) : qui connaît φ(n) (et e, qui est public) calcule d en une opération d'Euclide étendu. Or φ(n) = (p-1)(q-1) ne se calcule facilement qu'en connaissant p et q — la factorisation de n, supposée infaisable pour un n assez grand."
+    }
+  ],
+  "debrief": [
+    "L'algorithme d'Euclide calcule un PGCD en quelques divisions, même pour de très grands nombres.",
+    "Euclide étendu donne en plus l'identité de Bézout, qui fournit directement un inverse modulaire quand il existe.",
+    "Le petit théorème de Fermat (a^(p-1) ≡ 1 mod p) sous-tend les tests de primalité et la correction de RSA.",
+    "φ(n) = (p-1)(q-1) est la pièce secrète de RSA : elle ne se calcule facilement qu'en connaissant la factorisation de n.",
+    "Le théorème des restes chinois (CRT) résout des systèmes de congruences, et accélère en pratique le déchiffrement RSA."
+  ]
+}
