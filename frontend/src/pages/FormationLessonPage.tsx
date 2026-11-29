@@ -11,6 +11,7 @@ import { sfxSpeak } from '@/lib/sfx';
 import { AnimatedEmoji, renderWithAnimatedEmojis } from '@/components/AnimatedEmoji';
 import { TerminalMissionView } from '@/components/TerminalMissionView';
 import { getModule, loadFormations } from '@/lib/content';
+import { formationUpdateKey, markUpdateSeen } from '@/lib/novelty';
 import type { Formation, FormationStep, Summary } from '@/lib/types';
 import { useStore } from '@/state/Store';
 
@@ -55,6 +56,11 @@ export default function FormationLessonPage() {
     loadFormations(moduleId).then((x) => alive && setList(x)).catch(() => alive && setList([]));
     return () => { alive = false; };
   }, [moduleId]);
+  useEffect(() => {
+    if (!moduleId || !fid) return;
+    const found = list?.find((x) => x.id === fid);
+    if (found) markUpdateSeen(formationUpdateKey(moduleId, fid), found.updatedAt);
+  }, [moduleId, fid, list]);
   if (!m) return <Navigate to="/modules" replace />;
   if (!list) return <Spinner />;
   const f = list.find((x) => x.id === fid);

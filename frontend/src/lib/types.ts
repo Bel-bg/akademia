@@ -28,6 +28,10 @@ export interface ModuleMeta {
   parts: PartMeta[];
   chapters: ChapterMeta[];
   features: { quiz?: boolean; blitz?: boolean; exams?: boolean; flashcards?: boolean };
+  /** Date de publication (ISO), pour l'étiquette « Nouveau » pendant quelques semaines. */
+  publishedAt?: string;
+  /** Date de dernière mise à jour de contenu (ISO), pour l'étiquette « Mis à jour ». */
+  updatedAt?: string;
 }
 export interface Question {
   id: string;
@@ -141,6 +145,10 @@ export interface Formation {
   /** Formations conseillées avant celle-ci */
   prerequisites?: FormationRef[];
   lessons: FormationLesson[];
+  /** Date de publication (ISO), pour l'étiquette « Nouveau » pendant quelques semaines. */
+  publishedAt?: string;
+  /** Date de dernière mise à jour de contenu (ISO), pour l'étiquette « Mis à jour ». */
+  updatedAt?: string;
 }
 
 // ---------- Quêtes (missions professionnelles, définies dans /content/modules/<id>/quests) ----------

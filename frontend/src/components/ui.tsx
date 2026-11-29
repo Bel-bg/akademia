@@ -5,6 +5,21 @@ import Loader from './Loader';
 import { renderWithAnimatedEmojis } from './AnimatedEmoji';
 export { Loader };
 
+const TAG_STYLES = {
+  new: 'bg-amber-500 text-white',
+  update: 'bg-sky-500 text-white',
+  done: 'bg-emerald-500 text-white',
+} as const;
+
+/** Petite étiquette (« Nouveau », « Mis à jour », « Terminé »…) sur une carte de module/formation. */
+export function Tag({ tone, children }: { tone: keyof typeof TAG_STYLES; children: ReactNode }) {
+  return (
+    <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide', TAG_STYLES[tone])}>
+      {children}
+    </span>
+  );
+}
+
 export function Ring({
   value,
   size = 64,

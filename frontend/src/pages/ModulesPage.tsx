@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, Folder, GraduationHat } from '@getpapillon/papicons';
-import { Bar, PageTitle } from '@/components/ui';
+import { Bar, PageTitle, Tag } from '@/components/ui';
 import { classLabel } from '@/lib/cursus';
 import { useIdentity, useMyModules } from '@/state/useAnnee';
 import { moduleRatio, readCount } from '@/lib/stats';
+import { hasUnseenUpdate, isRecentlyPublished, moduleUpdateKey } from '@/lib/novelty';
 import { useStore } from '@/state/Store';
 import { Mascot } from '@/components/Mascot';
 import { renderWithAnimatedEmojis } from '@/components/AnimatedEmoji';
@@ -23,6 +24,10 @@ export default function ModulesPage() {
       <div className="grid gap-5 sm:grid-cols-2">
         {modules.map((m) => {
           const ratio = moduleRatio(state, m);
+          const started = readCount(state, m) > 0;
+          const isDone = ratio >= 1;
+          const isNew = isRecentlyPublished(m.publishedAt) && !started;
+          const isUpdated = hasUnseenUpdate(moduleUpdateKey(m.id), m.updatedAt);
           return (
             <Link
               key={m.id}
@@ -38,8 +43,13 @@ export default function ModulesPage() {
                     <Mascot mood="happy" size={68} color={m.color} animate={false} />
                   </div>
                   <div>
-                    <div className="inline-flex items-center gap-1 rounded-full bg-soft px-3 py-0.5 text-xs font-extrabold text-brand">
-                      <GraduationHat size={14} /> {m.level}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="inline-flex items-center gap-1 rounded-full bg-soft px-3 py-0.5 text-xs font-extrabold text-brand">
+                        <GraduationHat size={14} /> {m.level}
+                      </div>
+                      {isDone && <Tag tone="done">Terminé</Tag>}
+                      {isUpdated && <Tag tone="update">Mis à jour</Tag>}
+                      {isNew && <Tag tone="new">Nouveau</Tag>}
                     </div>
                     <h2 className="h-display mt-1 text-2xl leading-tight">{renderWithAnimatedEmojis(m.title)}</h2>
                     <p className="mt-0.5 flex items-center gap-1.5 text-xs font-bold text-muted">

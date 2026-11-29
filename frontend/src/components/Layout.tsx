@@ -42,6 +42,8 @@ import { UnreadBadge } from './UnreadBadge';
 import { useUnreadMessages } from '@/state/useUnread';
 import { useNotifications } from '@/state/useNotifications';
 import { fetchBattle, WeeklyBattleInfo } from '@/data/repo';
+import { loadAllFormations } from '@/lib/content';
+import { countUnseenUpdates, formationUpdateKey, moduleUpdateKey } from '@/lib/novelty';
 
 const MOBILE_NAV = [
   { to: '/', label: 'Accueil', icon: Home, end: true },
@@ -261,6 +263,23 @@ export default function Layout() {
   }, [inBattle]);
 
   const modules = useMyModules();
+
+  // Pastille « mise à jour disponible » sur Modules/Formations dans la navigation.
+  const [formationUpdates, setFormationUpdates] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    loadAllFormations()
+      .then((all) => {
+        if (!alive) return;
+        const mine = all.filter((f) => modules.some((m) => m.id === f.moduleId));
+        setFormationUpdates(countUnseenUpdates(mine.map((f) => ({ key: formationUpdateKey(f.moduleId, f.id), updatedAt: f.updatedAt }))));
+      })
+      .catch(() => undefined);
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modules.length, loc.pathname]);
+  const moduleUpdates = countUnseenUpdates(modules.map((m) => ({ key: moduleUpdateKey(m.id), updatedAt: m.updatedAt })));
+
   const totalChapters = modules.reduce((acc, m) => acc + m.chapters.length, 0);
   const readChapters = Object.values(state.chaptersRead ?? {}).reduce(
     (acc, list) => acc + (Array.isArray(list) ? list.length : 0),
@@ -325,6 +344,8 @@ export default function Layout() {
                   <n.icon size={20} />
                   <span>{n.label}</span>
                   {n.to === '/messages' && <UnreadBadge count={unread} className="ml-auto" />}
+                  {n.to === '/modules' && <UnreadBadge count={moduleUpdates} className="ml-auto" />}
+                  {n.to === '/formations' && <UnreadBadge count={formationUpdates} className="ml-auto" />}
                 </NavLink>
               ))}
             </div>
@@ -456,11 +477,13 @@ export default function Layout() {
               <>
                 <span
                   className={cn(
-                    'flex h-8 w-12 items-center justify-center rounded-full transition-all',
+                    'relative flex h-8 w-12 items-center justify-center rounded-full transition-all',
                     isActive && 'bg-soft scale-105',
                   )}
                 >
                   <n.icon size={22} />
+                  {n.to === '/modules' && moduleUpdates > 0 && <UnreadBadge count={moduleUpdates} className="absolute -right-1 -top-1" />}
+                  {n.to === '/formations' && formationUpdates > 0 && <UnreadBadge count={formationUpdates} className="absolute -right-1 -top-1" />}
                 </span>
                 <span>{n.label}</span>
               </>

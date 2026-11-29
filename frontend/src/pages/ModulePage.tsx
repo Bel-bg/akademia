@@ -23,6 +23,7 @@ import { useStore } from '@/state/Store';
 import { Mascot } from '@/components/Mascot';
 import { cn } from '@/lib/utils';
 import { renderWithAnimatedEmojis } from '@/components/AnimatedEmoji';
+import { formationUpdateKey, markUpdateSeen, moduleUpdateKey } from '@/lib/novelty';
 
 export default function ModulePage() {
   const { moduleId } = useParams();
@@ -43,6 +44,11 @@ export default function ModulePage() {
     loadQuests(moduleId).then((x) => alive && setQuests(x)).catch(() => undefined);
     return () => { alive = false; };
   }, [moduleId]);
+  useEffect(() => {
+    if (!m) return;
+    markUpdateSeen(moduleUpdateKey(m.id), m.updatedAt);
+    for (const f of formations) markUpdateSeen(formationUpdateKey(m.id, f.id), f.updatedAt);
+  }, [m, formations]);
   if (!m) return <Navigate to="/modules" replace />;
   const read = new Set(state.chaptersRead[m.id] ?? []);
   const nc = nextChapter(state, m);

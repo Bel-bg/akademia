@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock } from '@getpapillon/papicons';
 import { GraduationHat, Play, Check } from '@getpapillon/papicons';
-import { Bar, PageTitle, Spinner } from '@/components/ui';
+import { Bar, PageTitle, Spinner, Tag } from '@/components/ui';
 import { loadAllFormations, type FormationWithModule } from '@/lib/content';
 import { useMyModules } from '@/state/useAnnee';
 import { useStore } from '@/state/Store';
 import { AnimatedEmoji, renderWithAnimatedEmojis } from '@/components/AnimatedEmoji';
 import { FormationShareAction } from '@/components/FormationShareModal';
+import { formationUpdateKey, hasUnseenUpdate, isRecentlyPublished } from '@/lib/novelty';
 
 export default function FormationsListPage() {
   const { state } = useStore();
@@ -161,6 +162,8 @@ export default function FormationsListPage() {
           const isCompleted = done.length === f.lessons.length && f.lessons.length > 0;
           const hasStarted = done.length > 0;
           const cardAccent = f.color || f.moduleColor;
+          const isNew = isRecentlyPublished(f.publishedAt) && !hasStarted;
+          const isUpdated = hasUnseenUpdate(formationUpdateKey(f.moduleId, f.id), f.updatedAt);
 
           return (
             <div
@@ -168,9 +171,12 @@ export default function FormationsListPage() {
               className="card group flex flex-col justify-between p-5 border border-line/70 transition-all hover:-translate-y-0.5 hover:shadow-card hover:border-brand/40"
             >
               <div>
-                {/* Module discret */}
-                <div className="flex items-center gap-1.5 text-xs font-bold text-muted mb-3">
+                {/* Module discret + étiquettes */}
+                <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-muted mb-3">
                   <span className="truncate">{f.moduleTitle}</span>
+                  {isCompleted && <Tag tone="done">Terminé</Tag>}
+                  {isUpdated && <Tag tone="update">Mis à jour</Tag>}
+                  {isNew && <Tag tone="new">Nouveau</Tag>}
                 </div>
 
                 {/* Titre de la formation */}
