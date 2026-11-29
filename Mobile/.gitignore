@@ -1,0 +1,6 @@
+target/
+.dioxus/
+gen/
+*.keystore
+*.jks
+local.properties
