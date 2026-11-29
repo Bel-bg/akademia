@@ -170,11 +170,15 @@ button.qx-pill { cursor: pointer; }
 .qx-fig.talk .eye { animation: qx-blink 5.5s infinite, qx-talk .5s ease-in-out infinite alternate; }
 .qx-fig .halo { animation: qx-halo 3.4s ease-in-out infinite; }
 .qx-fig .bit { animation: qx-bit 3s linear infinite; }
+.qx-fig .radar { transform-box: fill-box; transform-origin: center; animation: qx-ring-spin 50s linear infinite; }
+.qx-fig .spark { transform-box: fill-box; animation: qx-spark 2.6s ease-in-out infinite; }
 @keyframes qx-float { 50% { translate: 0 -6px; } }
 @keyframes qx-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
 @keyframes qx-talk { to { opacity: .55; } }
 @keyframes qx-halo { 50% { opacity: .55; } }
 @keyframes qx-bit { 0% { transform: translateY(-10px); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(40px); opacity: 0; } }
+@keyframes qx-ring-spin { to { transform: rotate(360deg); } }
+@keyframes qx-spark { 0%, 100% { opacity: .15; transform: scale(.7); } 50% { opacity: .95; transform: scale(1.15); } }
 
 /* Apparition du contact sur la plateforme */
 .qx-enc { position: fixed; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 55; display: flex; align-items: flex-end; gap: 6px; max-width: min(380px, calc(100vw - 24px)); animation: qx-appear .9s cubic-bezier(.2, .9, .3, 1.2) both; }
