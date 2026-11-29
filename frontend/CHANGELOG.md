@@ -5,6 +5,11 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.34.0] — 2026-11-29
+
+### Changé
+- **Le contact mystérieux des quêtes — nouvelle apparence** : silhouette encapuchonnée repensée dans des tons vert-jaune lumineux sur fond sombre, avec une visière unique en forme de chevron qui brille, un anneau radar en pointillés qui tourne lentement en arrière-plan et de petites étincelles qui scintillent. Toujours en relief (CSS 3D) et animé : la figure s'incline en suivant le pointeur, et sa visière pulse légèrement quand il parle.
+
 ## [1.33.0] — 2026-11-28
 
 ### Ajouté
