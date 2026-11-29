@@ -5,6 +5,11 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.35.0] — 2026-11-29
+
+### Ajouté
+- **Module Réseaux avancés — 5 nouveaux chapitres « Services réseau Linux (approfondi) »** (6.1 à 6.5), à partir du support de cours fourni : fondements (pile TCP/IP, sockets, systemd, Netplan/dual stack) ; accès distant et VPN (Telnet vs SSH, OpenVPN, WireGuard, architecture et durcissement d'un bastion SSH) ; DHCP/DHCPv6 et NTP en détail (dhcpd.conf, SLAAC/stateless/stateful, radvd) ; DNS approfondi (histoire, ICANN/TLD/registrars, enregistrements, bind9 maître/esclave, zones inverses IPv4/IPv6, DNSSEC avec ZSK/KSK/DS) ; partage de fichiers et supervision (FTP/NFS/SAMBA en détail, installation complète de Prometheus et Grafana, node_exporter, PromQL, dépannage). Avec 76 nouvelles questions de quiz et 39 nouvelles flashcards.
+
 ## [1.34.0] — 2026-11-29
 
 ### Changé
