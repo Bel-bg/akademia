@@ -5,6 +5,11 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.36.0] — 2026-11-29
+
+### Ajouté
+- **Quêtes Cryptographie et sécurité informatique — 11 nouvelles missions** couvrant l'intégralité du cours : « Cryptanalyse César/Vigenère » (fréquences, affine), « Calculs arithmétiques » (Euclide, Bézout, inverse modulaire, Fermat, Euler, TRC), « Génération de clé RSA » (n, φ(n), chiffrement/déchiffrement/signature), « Échange Diffie-Hellman/ElGamal », « Modes AES et attaques » (détection ECB par blocs répétés, GCM, padding PKCS7), « Hachage, mots de passe et HMAC » (détection de mots de passe dupliqués, effet du sel), « Signature numérique et PKI » (chaîne de confiance, certificat racine vs serveur), « Handshake TLS sécurisé » (ordre des messages, décomposition d'une suite cryptographique), « Réponse à incident réseau » (lecture nmap, injection SQL/XSS, WEP/WPA2/WPA3, IPsec AH/ESP), « Cryptographie quantique, éthique et anonymisation » (Shor, Grover, k-anonymat, cadre APDP/PSSIE) et « TP pratique OpenSSL/GnuPG/nmap » (vraies commandes de génération de clé RSA, signature, chiffrement GnuPG, clé SSH, revues de script). Chaque mission s'appuie sur des chapitres précis du cours et des valeurs entièrement vérifiées par le calcul.
+
 ## [1.35.0] — 2026-11-29
 
 ### Ajouté
