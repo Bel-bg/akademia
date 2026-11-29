@@ -6,6 +6,8 @@ import { HoodedFigure } from '@/components/quest/HoodedFigure';
 import { SqlConsole } from '@/components/quest/SqlConsole';
 import type { LogEntry } from '@/components/quest/SqlConsole';
 import { ShellConsole } from '@/components/quest/ShellConsole';
+import { NetConsole } from '@/components/quest/NetConsole';
+import { FieldsPanel } from '@/components/quest/FieldsPanel';
 import { rich, sub } from '@/components/quest/rich';
 import '@/components/quest/quest.css';
 import { cue, isMuted, setMuted, startAmbience, stopAmbience } from '@/lib/ambience';
@@ -13,7 +15,8 @@ import { sfxMissionComplete, sfxSpeak } from '@/lib/sfx';
 import { getModule, loadQuests } from '@/lib/content';
 import { levelFromXp } from '@/lib/gamification';
 import type { OracleSession, StmtResult } from '@/lib/oracleSession';
-import { checkPlsqlStep, checkShellStep, checkSqlStep } from '@/lib/questChecks';
+import { checkCliStep, checkConfigStep, checkFieldsStep, checkPlsqlStep, checkShellStep, checkSqlStep } from '@/lib/questChecks';
+import { NetSim } from '@/lib/netsim';
 import type { StepVerdict } from '@/lib/questChecks';
 import { newSession } from '@/lib/sqlRuntime';
 import type { Quest, QuestStep, Summary } from '@/lib/types';
@@ -93,6 +96,12 @@ function QuestRunner() {
   const results = useRef<StmtResult[]>([]);
   const shell = useRef<ShellState | null>(null);
   const shellCmds = useRef<{ cmd: string; error: boolean }[]>([]);
+  const net = useRef<NetSim | null>(null);
+  const netCmds = useRef<{ dev: string; cmd: string; error: boolean }[]>([]);
+  const [netDev, setNetDev] = useState('');
+  const [netLogs, setNetLogs] = useState<Record<string, LogEntry[]>>({});
+  const [netHist, setNetHist] = useState<Record<string, string[]>>({});
+  const [fieldVals, setFieldVals] = useState<Record<string, Record<string, string>>>({});
   const nid = useRef(1);
   const audioOn = useRef(false);
   const storeKey = `akademia:quest:${user?.id ?? 'anon'}:${moduleId}:${questId}`;
@@ -135,6 +144,13 @@ function QuestRunner() {
         if (saved?.accepted) for (const h of saved.history) st = runLine(st, h).state;
         shell.current = st;
       }
+      if (quest.net) {
+        const sim = new NetSim(quest.net);
+        if (saved?.accepted) for (const h of saved.history) { const [dv, ...rest] = h.split('\u0001'); if (dv && rest.length) sim.exec(dv, rest.join('\u0001')); }
+        net.current = sim;
+        const first = quest.steps.find((x) => x.kind === 'cli');
+        if (first && first.kind === 'cli') setNetDev(first.devices[0]);
+      }
       if (!alive) return;
       if (saved?.accepted && saved.step < quest.steps.length) {
         setCode(saved.code ?? {});
@@ -168,8 +184,10 @@ function QuestRunner() {
   const beginStep = (i: number, first = false) => {
     results.current = [];
     shellCmds.current = [];
+    netCmds.current = [];
     setStepIdx(i); setStepDone(false); setVerdict(null); setFails(0); setHints(0); setPicked([]); setRefOpen(false); setAlert((a) => (first ? 0 : a));
     const s = quest!.steps[i];
+    if (s.kind === 'cli' && !s.devices.includes(netDev)) setNetDev(s.devices[0]);
     say(`Étape ${i + 1} sur ${quest!.steps.length} : ${s.title}. ${pick(START)}`);
     if (!first) setLog((l) => [...l, { id: nid.current++, kind: 'sys', text: `-- Étape ${i + 1} : ${s.title}` }]);
   };
@@ -222,6 +240,24 @@ function QuestRunner() {
     tick((n) => n + 1);
   };
 
+  const executeNet = (dev: string, line: string) => {
+    const sim = net.current;
+    if (!sim) return;
+    const prompt = `${sim.prompt(dev)} ${line.trim()}`;
+    const { output, error } = sim.exec(dev, line);
+    netCmds.current.push({ dev, cmd: line.trim(), error });
+    const entries: LogEntry[] = [{ id: nid.current++, kind: 'cmd', text: prompt }];
+    if (output) entries.push({ id: nid.current++, kind: error ? 'error' : 'text', text: output });
+    setNetLogs((l) => ({ ...l, [dev]: [...(l[dev] ?? []), ...entries] }));
+    const hist = [...cmds, `${dev}\u0001${line.trim()}`];
+    setCmds(hist);
+    setNetHist((h) => ({ ...h, [dev]: [...(h[dev] ?? []), line.trim()] }));
+    cue(error ? 'ko' : 'type');
+    save({ history: hist });
+    tick((n) => n + 1);
+  };
+  const noteNet = (dev: string, text: string) => setNetLogs((l) => ({ ...l, [dev]: [...(l[dev] ?? []), { id: nid.current++, kind: 'sys', text }] }));
+
   const solved = (v: StepVerdict) => {
     setVerdict(v); setStepDone(true); setAlert((a) => Math.max(0, a - 20)); cue('ok'); say(pick(GOOD));
     save({ step: stepIdx + 1, code, history: session.current ? session.current.history.slice(baseline.current) : cmds });
@@ -240,6 +276,15 @@ function QuestRunner() {
       v.pass ? solved(v) : failed(v);
     } else if (step.kind === 'plsql') {
       const v = checkPlsqlStep(step, code[step.id] ?? step.template ?? '');
+      v.pass ? solved(v) : failed(v);
+    } else if (step.kind === 'config') {
+      const v = checkConfigStep(step, code[step.id] ?? step.template ?? '');
+      v.pass ? solved(v) : failed(v);
+    } else if (step.kind === 'cli' && net.current) {
+      const v = checkCliStep(net.current, step, { cmds: netCmds.current });
+      v.pass ? solved(v) : failed(v);
+    } else if (step.kind === 'fields') {
+      const v = checkFieldsStep(step, fieldVals[step.id] ?? {});
       v.pass ? solved(v) : failed(v);
     } else if (step.kind === 'shell' && shell.current) {
       const v = checkShellStep(shell.current, step, { cmds: shellCmds.current });
@@ -366,7 +411,13 @@ function QuestRunner() {
             {step.kind === 'shell' && shell.current && (
               <ShellConsole state={shell.current} log={log} history={cmds} onExecute={executeShell} disabled={stepDone || traced} />
             )}
-            {step.kind === 'plsql' && (
+            {step.kind === 'cli' && net.current && (
+              <NetConsole sim={net.current} devices={step.devices} active={netDev || step.devices[0]} onSelect={setNetDev} logs={netLogs} history={netHist} onExecute={executeNet} onNote={noteNet} disabled={stepDone || traced} />
+            )}
+            {step.kind === 'fields' && (
+              <FieldsPanel step={step} values={fieldVals[step.id] ?? {}} onChange={(id, v) => setFieldVals((f) => ({ ...f, [step.id]: { ...(f[step.id] ?? {}), [id]: v } }))} disabled={stepDone || traced} verdict={verdict?.items ?? null} user={name} />
+            )}
+            {(step.kind === 'plsql' || step.kind === 'config') && (
               <textarea
                 className="qx-ed"
                 value={code[step.id] ?? step.template ?? ''}
@@ -375,7 +426,7 @@ function QuestRunner() {
                 spellCheck={false}
                 autoCapitalize="off"
                 autoCorrect="off"
-                aria-label="Éditeur PL/SQL"
+                aria-label={step.kind === 'config' ? `Éditeur : ${step.filename}` : 'Éditeur PL/SQL'}
               />
             )}
             {step.kind === 'choice' && step.options.map((o, i) => (
@@ -390,7 +441,7 @@ function QuestRunner() {
 
             {verdict && verdict.items.length > 0 && (
               <div className="qx-card" aria-live="polite">
-                <h3>{step.kind === 'plsql' ? 'Revue de code' : 'Critères de validation'} : {verdict.items.filter((i) => i.ok).length}/{verdict.items.length}</h3>
+                <h3>{step.kind === 'plsql' ? 'Revue de code' : step.kind === 'config' ? 'Revue de configuration' : step.kind === 'fields' ? 'Résultat de tes réponses' : 'Critères de validation'} : {verdict.items.filter((i) => i.ok).length}/{verdict.items.length}</h3>
                 <ul className="qx-crit">
                   {verdict.items.map((it, i) => (
                     <li key={i} className={it.ok ? 'ok' : 'ko'}><span className="ic">{it.ok ? <Check size={13} /> : <X size={13} />}</span><span>{it.label}</span></li>
@@ -400,7 +451,7 @@ function QuestRunner() {
             )}
 
             {fails >= 2 && !stepDone && step.kind !== 'choice' && (
-              <div className="qx-card"><h3>Solution de référence</h3><pre className="qx-pre">{step.solution}</pre></div>
+              <div className="qx-card"><h3>Solution de référence</h3><pre className="qx-pre">{typeof step.solution === 'string' ? step.solution : step.solution.map((b) => `[${b.device}]\n${b.lines.join('\n')}`).join('\n\n')}</pre></div>
             )}
 
             {stepDone && (
@@ -411,7 +462,7 @@ function QuestRunner() {
             )}
 
             <div className="qx-nav">
-              {!stepDone && step.kind !== 'choice' && <button type="button" className="qx-b" onClick={validate} disabled={traced}>{step.kind === 'plsql' ? 'Soumettre à la revue' : 'Valider l’étape'}</button>}
+              {!stepDone && step.kind !== 'choice' && <button type="button" className="qx-b" onClick={validate} disabled={traced}>{step.kind === 'plsql' || step.kind === 'config' ? 'Soumettre à la revue' : step.kind === 'fields' ? 'Vérifier mes réponses' : 'Valider l’étape'}</button>}
               {stepDone && <button type="button" className="qx-b" onClick={next}>{stepIdx + 1 < quest.steps.length ? 'Étape suivante' : 'Terminer la mission'}</button>}
             </div>
           </>

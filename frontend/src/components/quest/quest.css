@@ -197,3 +197,23 @@ button.qx-pill { cursor: pointer; }
   .qx-flash { display: none; }
   .qx-enc { animation: none; }
 }
+
+/* ===== Réseau : onglets d'équipements, ligne de commande, documents à analyser ===== */
+.qx-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px dashed #ffffff25; }
+.qx-tabs button { flex: none; font: 600 13px 'Fira Code Variable', 'Fira Code', monospace; color: var(--mut); background: transparent; border: 1px solid #ffffff2a; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.qx-tabs button.on { color: #07031a; background: var(--a); border-color: var(--a); }
+.qx-line { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.qx-line .pr { color: var(--cy); white-space: nowrap; font-size: 13.5px; }
+.qx-line input { flex: 1; min-width: 0; box-sizing: border-box; background: #0d0630; color: #fff; border: 2px solid #ffffff2a; border-radius: 10px; padding: 8px 10px; font: inherit; caret-color: var(--yel); outline: 0; }
+.qx-line input:focus { border-color: var(--a); }
+.qx-tbl { border-collapse: collapse; font: 13px 'Fira Code Variable', 'Fira Code', monospace; min-width: 100%; }
+.qx-tbl th { text-align: left; color: var(--a); border-bottom: 1px solid #ffffff30; padding: 3px 12px 3px 0; white-space: nowrap; }
+.qx-tbl td { padding: 2px 12px 2px 0; white-space: nowrap; color: #e8fff0; }
+.qx-fields { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.qx-field { display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.qx-field .in { display: flex; align-items: center; gap: 6px; }
+.qx-field input { flex: 1; min-width: 0; box-sizing: border-box; background: #0d0630; color: #fff; border: 2px solid #ffffff2a; border-radius: 10px; padding: 8px 10px; font: 14px 'Fira Code Variable', 'Fira Code', monospace; outline: 0; }
+.qx-field input:focus { border-color: var(--a); }
+.qx-field.ok input { border-color: var(--lime); }
+.qx-field.ko input { border-color: var(--pink); }
+.qx-field em { font-style: normal; color: var(--mut); font-size: 13px; }

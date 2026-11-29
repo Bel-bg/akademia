@@ -1,0 +1,299 @@
+{
+  "id": "liaison-wifi-mairie",
+  "order": 9,
+  "title": "Liaison radio et Wi-Fi pour la mairie de Ouidah",
+  "ticket": "RSX-3109",
+  "priority": "Normale",
+  "client": "Mairie de Ouidah et Radio Communautaire",
+  "minutes": 50,
+  "level": "Avancé",
+  "chapters": [
+    "5-1-radio-categories",
+    "5-3-normes-80211",
+    "5-5-conception-wlan",
+    "5-6-securite-wifi",
+    "5-7-liaisons-longue-distance"
+  ],
+  "teaser": "Douze kilomètres entre deux antennes, une colline au milieu et un Wi-Fi suspect. On y va ?",
+  "dialogue": [
+    "{user}, la mairie de Ouidah veut relier sa radio communautaire, à douze kilomètres, par une liaison Wi-Fi à 5,8 GHz. Personne ne sait si c'est faisable.",
+    "Tu calcules l'affaiblissement, le bilan de liaison, la zone de Fresnel et la hauteur des antennes : un mauvais calcul et la liaison coupe à la première pluie.",
+    "Ensuite, un autre sujet à la mairie : le Wi-Fi des agents. Quelqu'un y a vu deux réseaux portant le même nom.",
+    "Prépare ta calculatrice. Et ton œil critique."
+  ],
+  "outro": "La liaison tient avec de la marge, la hauteur des mâts est connue, et le faux réseau est identifié. Les rapports les plus utiles sont ceux qui se font avec des chiffres.",
+  "context": [
+    "Deux sites doivent être reliés en radio : la mairie (site A, altitude 40 m) et la radio communautaire (site B, altitude 45 m), distants de 12 km. Équipement prévu : 5 800 MHz, émetteur 24 dBm, antennes de 27 dBi aux deux extrémités, câbles et connecteurs de 1 dB de pertes à chaque bout, sensibilité du récepteur -78 dBm.",
+    "Sur le trajet, une colline boisée occupe le milieu (6 km de chaque site) : sol à 58 m, arbres de 10 m. Formules du cours : FSPL (dB) = 20·log₁₀(d en km) + 20·log₁₀(f en MHz) + 32,45 ; rayon de Fresnel (m) = 17,32·√(d en km / (4·f en GHz)) au milieu du trajet ; on dégage au moins 60 % de ce rayon. La courbure de la Terre est négligée dans cet exercice."
+  ],
+  "objectives": [
+    "Calculer l'affaiblissement en espace libre",
+    "Établir un bilan de liaison et la marge",
+    "Calculer la zone de Fresnel et la hauteur minimale des antennes",
+    "Choisir un canal Wi-Fi à partir d'un relevé",
+    "Repérer un faux point d'accès (evil twin) et choisir une sécurité adaptée"
+  ],
+  "reference": [
+    {
+      "title": "Affaiblissement en espace libre",
+      "sql": "FSPL (dB) = 20·log10(d_km) + 20·log10(f_MHz) + 32,45"
+    },
+    {
+      "title": "Bilan de liaison",
+      "sql": "Pr = Pe − Lc_émission + Ge − FSPL + Gr − Lc_réception\nMarge = Pr − sensibilité du récepteur"
+    },
+    {
+      "title": "Zone de Fresnel (milieu du trajet)",
+      "sql": "r (m) = 17,32 · √( d_km / (4 · f_GHz) )\nOn dégage au moins 60 % de r"
+    },
+    {
+      "title": "Canaux 2,4 GHz",
+      "sql": "Sans chevauchement : 1, 6 et 11"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Affaiblissement en espace libre",
+      "task": "Calcule l'**affaiblissement en espace libre** (FSPL) pour une distance de **12 km** à **5 800 MHz**.",
+      "fields": [
+        {
+          "id": "fspl",
+          "label": "**FSPL** à 12 km, 5 800 MHz",
+          "answer": 129.3,
+          "tol": 0.2,
+          "unit": "dB",
+          "placeholder": "ex : 120,5"
+        }
+      ],
+      "solution": "FSPL = 20·log10(12) + 20·log10(5800) + 32,45 = 21.58 + 75.27 + 32,45 = 129.3 dB.",
+      "explain": "L'affaiblissement croît avec la distance et la fréquence : doubler la distance coûte 6 dB. À 5,8 GHz sur 12 km, le signal perd plus de 129 dB avant d'arriver, ce que les antennes à gain devront compenser."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Bilan de liaison et marge",
+      "task": "Avec émetteur 24 dBm, câbles de 1 dB de chaque côté, antennes de 27 dBi aux deux bouts et le FSPL calculé, établis la **puissance reçue** et la **marge** par rapport à la sensibilité de -78 dBm.",
+      "fields": [
+        {
+          "id": "pr",
+          "label": "**Puissance reçue** Pr",
+          "answer": -53.3,
+          "tol": 0.3,
+          "unit": "dBm",
+          "placeholder": "ex : -60,0"
+        },
+        {
+          "id": "m",
+          "label": "**Marge** de liaison",
+          "answer": 24.7,
+          "tol": 0.3,
+          "unit": "dB"
+        }
+      ],
+      "solution": "Pr = 24 − 1 + 27 − 129.3 + 27 − 1 = -53.3 dBm. Marge = -53.3 − (−78) = 24.7 dB.",
+      "explain": "Les gains s'ajoutent, les pertes se soustraient. La marge est ce qui reste avant que le signal tombe sous la sensibilité du récepteur : elle absorbe la pluie, les variations et le vieillissement. Au-delà de 10 dB, une liaison est considérée comme fiable."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "La zone de Fresnel",
+      "task": "Calcule le **rayon de la première zone de Fresnel** au milieu du trajet (12 km, 5,8 GHz), et le rayon à dégager de tout obstacle (**60 %**).",
+      "fields": [
+        {
+          "id": "r",
+          "label": "**Rayon de Fresnel** au milieu",
+          "answer": 12.46,
+          "tol": 0.2,
+          "unit": "m"
+        },
+        {
+          "id": "r60",
+          "label": "**Dégagement** à garantir (60 %)",
+          "answer": 7.47,
+          "tol": 0.15,
+          "unit": "m"
+        }
+      ],
+      "solution": "r = 17,32 × √(12 / (4 × 5,8)) = 17,32 × √0,517 = 12.46 m. 60 % : 7.47 m.",
+      "explain": "La radio ne se propage pas en ligne mince mais dans un ellipsoïde autour de la ligne de visée. Si un obstacle entre dans cette zone, le signal s'affaiblit même sans toucher la ligne droite. On exige au moins 60 % de dégagement."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Hauteur minimale des antennes",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Relevé du terrain",
+          "columns": [
+            "Point",
+            "Distance du site A",
+            "Altitude du sol",
+            "Obstacle"
+          ],
+          "rows": [
+            [
+              "Site A (mairie)",
+              "0 km",
+              "40 m",
+              "-"
+            ],
+            [
+              "Colline boisée",
+              "6 km",
+              "58 m",
+              "arbres de 10 m"
+            ],
+            [
+              "Site B (radio)",
+              "12 km",
+              "45 m",
+              "-"
+            ]
+          ]
+        }
+      ],
+      "task": "Les deux antennes seront montées à la **même hauteur h** au-dessus du sol. Quelle hauteur minimale permet de dégager à 60 % la zone de Fresnel au-dessus de la colline boisée ? (Le sommet de l'obstacle est à 58 + 10 = 68 m.)",
+      "fields": [
+        {
+          "id": "h",
+          "label": "**Hauteur minimale** des antennes",
+          "answer": 33.0,
+          "tol": 0.8,
+          "unit": "m",
+          "placeholder": "arrondi au mètre"
+        }
+      ],
+      "solution": "À mi-parcours, la ligne de visée est à la moyenne des altitudes d'antenne : (40+h + 45+h)/2 = 42,5 + h. Il faut 42,5 + h ≥ 68 + 7.47 = 75.47, donc h ≥ 33.0 m, soit environ 33 m.",
+      "explain": "La hauteur d'antenne se calcule à partir de l'altitude du sol, de la hauteur de l'obstacle ET du dégagement de Fresnel. Ici, ignorer les arbres ou la zone de Fresnel conduirait à un mât trop court : la liaison serait de mauvaise qualité malgré une belle marge théorique."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "Si la marge est trop faible",
+      "task": "Sur un autre tronçon, la marge calculée n'est que de 4 dB, ce qui est insuffisant. Quelle action est **appropriée** (et légale) pour l'améliorer ?",
+      "options": [
+        "Augmenter le gain des antennes ou réduire les pertes de câble, en restant dans la limite de puissance autorisée",
+        "Augmenter la puissance d'émission au-delà de la limite réglementaire",
+        "Utiliser une fréquence plus élevée pour avoir plus d'affaiblissement",
+        "Raccourcir les antennes pour réduire la zone de Fresnel"
+      ],
+      "answer": 0,
+      "explain": "Les leviers sont le gain d'antenne, les pertes de câble, la distance et la fréquence (une fréquence plus basse s'atténue moins). La puissance rayonnée est plafonnée par la réglementation : on ne la dépasse pas."
+    },
+    {
+      "id": "s6",
+      "kind": "fields",
+      "title": "Relever le Wi-Fi de la mairie",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Relevé des réseaux (scan Wi-Fi 2,4 GHz)",
+          "columns": [
+            "BSSID",
+            "SSID",
+            "Canal",
+            "Signal (dBm)",
+            "Sécurité"
+          ],
+          "rows": [
+            [
+              "3c:5a:b4:01:11:01",
+              "MAIRIE-WIFI",
+              "6",
+              "-45",
+              "WPA2-PSK"
+            ],
+            [
+              "e4:8d:8c:22:33:01",
+              "Hotel-Lac",
+              "1",
+              "-78",
+              "WPA2-PSK"
+            ],
+            [
+              "b0:be:76:44:55:02",
+              "Cyber-Ouidah",
+              "6",
+              "-60",
+              "WPA2-PSK"
+            ],
+            [
+              "14:cc:20:66:77:03",
+              "ORANGE_FIBRE",
+              "6",
+              "-66",
+              "WPA2-PSK"
+            ],
+            [
+              "c0:25:e9:88:99:04",
+              "Radio-Locale",
+              "11",
+              "-72",
+              "WPA2-PSK"
+            ],
+            [
+              "00:11:22:de:ad:05",
+              "MAIRIE-WIFI",
+              "11",
+              "-38",
+              "Ouvert (aucun chiffrement)"
+            ]
+          ]
+        }
+      ],
+      "task": "La mairie installe une borne supplémentaire dans la salle du conseil. Le scan ci-dessus a été fait sur place. Une borne légitime MAIRIE-WIFI existe déjà (canal 6).",
+      "fields": [
+        {
+          "id": "ch",
+          "label": "**Canal** à choisir parmi 1, 6 et 11 pour la nouvelle borne (le moins encombré)",
+          "answer": 1
+        },
+        {
+          "id": "rogue",
+          "label": "**BSSID** du faux réseau (même nom, mais suspect)",
+          "answer": "00:11:22:de:ad:05",
+          "accept": [
+            "00-11-22-de-ad-05",
+            "001122dead05"
+          ]
+        },
+        {
+          "id": "sec",
+          "label": "**Sécurité** de ce faux réseau",
+          "answer": "ouvert",
+          "accept": [
+            "open",
+            "aucune",
+            "aucun chiffrement",
+            "sans chiffrement",
+            "ouvert (aucun chiffrement)"
+          ]
+        }
+      ],
+      "solution": "Canal 1 : un seul voisin, faible (-78 dBm). Canal 6 : trois réseaux, dont deux forts. Canal 11 : deux réseaux, dont un très fort (-38 dBm) et suspect. Le faux réseau est 00:11:22:de:ad:05 : même SSID MAIRIE-WIFI que la borne légitime, mais sans chiffrement et avec un signal anormalement fort.",
+      "explain": "Les canaux 1, 6 et 11 sont les seuls qui ne se chevauchent pas en 2,4 GHz : on choisit celui où il y a le moins de voisins forts. Deux BSSID différents pour un même SSID, avec un signal fort et sans chiffrement, caractérisent un « evil twin » : un faux point d'accès qui attire les clients pour intercepter leur trafic."
+    },
+    {
+      "id": "s7",
+      "kind": "choice",
+      "title": "Sécuriser le Wi-Fi des agents",
+      "task": "Quelle configuration de sécurité recommandes-tu pour le Wi-Fi du personnel de la mairie ?",
+      "options": [
+        "WPA3 ou WPA2 en mode entreprise (802.1X/RADIUS) avec protection des trames de gestion (PMF) activée ; pas de WEP, pas de WPS",
+        "WEP avec une clé de 13 caractères changée chaque mois",
+        "Réseau ouvert avec un portail captif, car c'est plus simple",
+        "WPA2-PSK avec le mot de passe écrit sur un tableau dans le couloir"
+      ],
+      "answer": 0,
+      "explain": "WEP est cassé depuis longtemps, un réseau ouvert ne chiffre rien et un mot de passe partagé finit par circuler. WPA3 (ou WPA2-Enterprise avec 802.1X) donne une identité par utilisateur, et les trames de gestion protégées (PMF) bloquent les attaques de désauthentification utilisées pour pousser les clients vers un faux point d'accès."
+    }
+  ],
+  "debrief": [
+    "Bilan de liaison : Pr = Pe − pertes + gains − FSPL ; marge = Pr − sensibilité (viser plus de 10 dB).",
+    "Fresnel : au moins 60 % du rayon doit être dégagé ; la hauteur d'antenne dépend du sol, de l'obstacle et du dégagement.",
+    "En 2,4 GHz, canaux 1, 6 et 11 ; deux BSSID pour un même SSID sans chiffrement signalent un faux point d'accès ; WPA3 ou 802.1X avec PMF."
+  ]
+}

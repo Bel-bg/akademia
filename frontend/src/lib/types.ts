@@ -151,6 +151,8 @@ export interface Formation {
   updatedAt?: string;
 }
 
+import type { NetTopology } from './netsim';
+
 // ---------- Quêtes (missions professionnelles, définies dans /content/modules/<id>/quests) ----------
 export type QuestCell = string | number | null;
 /** Critère d'acceptation évalué sur l'état de la base ou sur ce que l'étudiant a exécuté pendant l'étape. */
@@ -195,7 +197,53 @@ export type QuestShellCheck =
   | { t: 'cronEmpty'; label: string }
   | { t: 'cronContains'; label: string; pattern: string };
 export interface QuestShellStep extends QuestStepBase { kind: 'shell'; checks: QuestShellCheck[]; solution: string }
-export type QuestStep = QuestSqlStep | QuestPlsqlStep | QuestChoiceStep | QuestShellStep;
+/** Critère évalué sur l'état du réseau simulé (voir netsim.ts) ou sur les commandes tapées pendant l'étape. */
+export type QuestNetCheck =
+  | { t: 'ping'; label: string; from: string; to: string; expect?: boolean }
+  | { t: 'tcp'; label: string; from: string; to: string; port: number; expect: 'open' | 'closed' | 'filtered' }
+  | { t: 'iface'; label: string; device: string; name: string; ip?: string; up?: boolean; desc?: string }
+  | { t: 'hostip'; label: string; device: string; in?: string; gw?: string }
+  | { t: 'vlan'; label: string; device: string; id: number; name?: string; ports?: string[]; absent?: boolean }
+  | { t: 'port'; label: string; device: string; name: string; mode?: 'access' | 'trunk'; vlan?: number; allowed?: number[]; native?: number; up?: boolean }
+  | { t: 'route'; label: string; device: string; prefix: string; code?: string; via?: string; absent?: boolean }
+  | { t: 'ospf'; label: string; device: string; neighbors: number }
+  | { t: 'cfg'; label: string; device: string; pattern: string; absent?: boolean }
+  | { t: 'ran'; label: string; device?: string; pattern: string }
+  | { t: 'nat'; label: string; device: string; min: number };
+/** Étape de configuration d'équipements réels : consoles des équipements du réseau de la mission. */
+export interface QuestCliStep extends QuestStepBase {
+  kind: 'cli';
+  /** Équipements dont la console est proposée (le premier est ouvert). */
+  devices: string[];
+  checks: QuestNetCheck[];
+  solution: { device: string; lines: string[] }[];
+}
+/** Réponses à saisir à partir d'un document (trame en hexadécimal, journal, capture, tableau de calculs…). */
+export interface QuestField {
+  id: string;
+  label: string;
+  answer: string | number;
+  /** Écritures équivalentes acceptées. */
+  accept?: (string | number)[];
+  unit?: string;
+  /** Tolérance pour une réponse numérique. */
+  tol?: number;
+  placeholder?: string;
+}
+export type QuestArtifact =
+  | { kind: 'hex'; title: string; hex: string; caption?: string }
+  | { kind: 'text'; title: string; text: string }
+  | { kind: 'table'; title: string; columns: string[]; rows: string[][] };
+export interface QuestFieldsStep extends QuestStepBase { kind: 'fields'; artifact?: QuestArtifact[]; fields: QuestField[]; solution: string }
+/** Fichier de configuration à écrire (Linux, services, conteneurs…), relu par le contrôle de code. */
+export interface QuestConfigStep extends QuestStepBase {
+  kind: 'config';
+  filename: string;
+  template?: string;
+  review: { label: string; pattern: string }[];
+  solution: string;
+}
+export type QuestStep = QuestSqlStep | QuestPlsqlStep | QuestChoiceStep | QuestShellStep | QuestCliStep | QuestFieldsStep | QuestConfigStep;
 export type QuestPriority = 'Normale' | 'Haute' | 'Critique';
 export interface Quest {
   id: string;
@@ -220,6 +268,8 @@ export interface Quest {
   /** Dossier de mission : paragraphes de mise en situation ({user} remplacé par le nom de l'étudiant). */
   context: string[];
   objectives: string[];
+  /** Réseau simulé de la mission (équipements, liens, configurations de départ). */
+  net?: NetTopology;
   /** Ordres SQL exécutés et validés à l'ouverture (environnement de départ). */
   setup?: string[];
   /** Ordres exécutés ensuite, sans COMMIT (transaction laissée ouverte par un collègue). */

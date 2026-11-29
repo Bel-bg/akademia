@@ -1,0 +1,467 @@
+{
+  "id": "routes-statiques-cooperative",
+  "order": 4,
+  "title": "Routage statique pour la coopérative du Zou",
+  "ticket": "RSX-3104",
+  "priority": "Haute",
+  "client": "Coopérative agricole du Zou",
+  "minutes": 40,
+  "level": "Intermédiaire",
+  "chapters": [
+    "3-1-table-routage",
+    "3-2-routage-statique",
+    "1-4-ip-icmp"
+  ],
+  "teaser": "Trois sites, trois routeurs, et un ping qui tourne en rond. Viens voir.",
+  "dialogue": [
+    "{user}, la coopérative agricole du Zou a trois sites reliés en chaîne : le siège à Bohicon, un relais à Abomey et l'entrepôt de Zagnanado.",
+    "Un prestataire a monté le réseau à moitié : il a configuré le routeur du milieu, puis il est parti. Le siège n'atteint pas l'entrepôt.",
+    "Tu allumes les liaisons, tu poses les routes, et tu trouves pourquoi les paquets tournent en rond. C'est un classique.",
+    "Sers-toi de traceroute. Il ne ment jamais. Tu es prêt(e) ?"
+  ],
+  "outro": "Les trois sites se parlent. Et tu as trouvé la boucle en deux minutes, ce que le prestataire n'avait pas fait en deux jours.",
+  "context": [
+    "La coopérative agricole du Zou relie trois sites en chaîne : R1 (siège, LAN 192.168.1.0/24), R2 (relais) et R3 (entrepôt, LAN 192.168.3.0/24). Les liaisons point à point sont 10.0.12.0/30 (R1 .1, R2 .2) et 10.0.23.0/30 (R2 .1, R3 .2). Passerelle de chaque LAN : .254.",
+    "R2 a été configuré par l'ancien prestataire. R1 et R3 sont vierges. Pas de protocole de routage dynamique : tout se fait en routes statiques, et le routeur ne connaît que ses réseaux directement connectés tant qu'on ne lui dit rien d'autre."
+  ],
+  "objectives": [
+    "Activer les interfaces et vérifier la connectivité de proximité",
+    "Écrire des routes statiques avec le bon prochain saut",
+    "Diagnostiquer une boucle de routage avec traceroute",
+    "Simplifier les routeurs d'extrémité avec une route par défaut",
+    "Comprendre les limites des routes statiques flottantes"
+  ],
+  "net": {
+    "devices": [
+      {
+        "id": "R1",
+        "kind": "router",
+        "label": "R1",
+        "config": []
+      },
+      {
+        "id": "R3",
+        "kind": "router",
+        "label": "R3",
+        "config": []
+      },
+      {
+        "id": "R2",
+        "kind": "router",
+        "label": "R2",
+        "config": [
+          "interface g0/0",
+          "ip address 10.0.12.2 255.255.255.252",
+          "no shutdown",
+          "interface g0/1",
+          "ip address 10.0.23.1 255.255.255.252",
+          "no shutdown",
+          "ip route 192.168.1.0 255.255.255.0 10.0.12.1",
+          "ip route 192.168.3.0 255.255.255.0 10.0.12.1"
+        ]
+      },
+      {
+        "id": "PC1",
+        "kind": "pc",
+        "ip": {
+          "addr": "192.168.1.10",
+          "mask": "255.255.255.0",
+          "gw": "192.168.1.254"
+        }
+      },
+      {
+        "id": "PC3",
+        "kind": "pc",
+        "ip": {
+          "addr": "192.168.3.10",
+          "mask": "255.255.255.0",
+          "gw": "192.168.3.254"
+        }
+      }
+    ],
+    "links": [
+      {
+        "a": "R1:g0/0",
+        "b": "PC1:eth0"
+      },
+      {
+        "a": "R1:g0/1",
+        "b": "R2:g0/0"
+      },
+      {
+        "a": "R2:g0/1",
+        "b": "R3:g0/1"
+      },
+      {
+        "a": "R3:g0/0",
+        "b": "PC3:eth0"
+      }
+    ]
+  },
+  "reference": [
+    {
+      "title": "Route statique",
+      "sql": "ip route <réseau> <masque> <prochain saut>\nno ip route <réseau> <masque> <prochain saut>"
+    },
+    {
+      "title": "Route par défaut",
+      "sql": "ip route 0.0.0.0 0.0.0.0 <prochain saut>"
+    },
+    {
+      "title": "Diagnostic",
+      "sql": "show ip route\nping <ip>\ntraceroute <ip>   (PC : tracert <ip>)"
+    },
+    {
+      "title": "Méthode",
+      "sql": "1. les interfaces sont-elles up ?\n2. chaque routeur a-t-il une route ALLER ?\n3. chaque routeur a-t-il une route RETOUR ?"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "cli",
+      "title": "Allumer les liaisons de R1 et R3",
+      "devices": [
+        "R1",
+        "R3"
+      ],
+      "task": "Configure les interfaces de **R1** (LAN `g0/0` = 192.168.1.254/24, lien `g0/1` = 10.0.12.1/30) et de **R3** (LAN `g0/0` = 192.168.3.254/24, lien `g0/1` = 10.0.23.2/30). Puis vérifie la connectivité **de proximité** : R1 doit joindre R2, R3 doit joindre R2.",
+      "hints": [
+        "interface g0/0, ip address ..., no shutdown : à répéter pour chaque interface.",
+        "Teste avec ping 10.0.12.2 depuis R1 et ping 10.0.23.1 depuis R3."
+      ],
+      "checks": [
+        {
+          "t": "iface",
+          "label": "R1 g0/0 : 192.168.1.254/24, active",
+          "device": "R1",
+          "name": "g0/0",
+          "ip": "192.168.1.254/24",
+          "up": true
+        },
+        {
+          "t": "iface",
+          "label": "R1 g0/1 : 10.0.12.1/30, active",
+          "device": "R1",
+          "name": "g0/1",
+          "ip": "10.0.12.1/30",
+          "up": true
+        },
+        {
+          "t": "iface",
+          "label": "R3 g0/0 : 192.168.3.254/24, active",
+          "device": "R3",
+          "name": "g0/0",
+          "ip": "192.168.3.254/24",
+          "up": true
+        },
+        {
+          "t": "iface",
+          "label": "R3 g0/1 : 10.0.23.2/30, active",
+          "device": "R3",
+          "name": "g0/1",
+          "ip": "10.0.23.2/30",
+          "up": true
+        },
+        {
+          "t": "ping",
+          "label": "R1 joint R2",
+          "from": "R1",
+          "to": "10.0.12.2"
+        },
+        {
+          "t": "ping",
+          "label": "R3 joint R2",
+          "from": "R3",
+          "to": "10.0.23.1"
+        }
+      ],
+      "solution": [
+        {
+          "device": "R1",
+          "lines": [
+            "configure terminal",
+            "interface g0/0",
+            "ip address 192.168.1.254 255.255.255.0",
+            "no shutdown",
+            "interface g0/1",
+            "ip address 10.0.12.1 255.255.255.252",
+            "no shutdown",
+            "end",
+            "ping 10.0.12.2"
+          ]
+        },
+        {
+          "device": "R3",
+          "lines": [
+            "configure terminal",
+            "interface g0/0",
+            "ip address 192.168.3.254 255.255.255.0",
+            "no shutdown",
+            "interface g0/1",
+            "ip address 10.0.23.2 255.255.255.252",
+            "no shutdown",
+            "end",
+            "ping 10.0.23.1"
+          ]
+        }
+      ],
+      "explain": "Un routeur ne connaît que ses réseaux directement connectés : c'est la seule chose dont il soit sûr. Avant toute route, on vérifie les liaisons une à une, voisin par voisin."
+    },
+    {
+      "id": "s2",
+      "kind": "cli",
+      "title": "Écrire les routes statiques",
+      "devices": [
+        "R1",
+        "R3",
+        "PC1"
+      ],
+      "task": "R1 ne sait pas atteindre le LAN de l'entrepôt et R3 ne sait pas atteindre le LAN du siège. Ajoute sur **R1** les routes vers `192.168.3.0/24` et vers la liaison `10.0.23.0/30` (via R2), et sur **R3** les routes vers `192.168.1.0/24` et vers la liaison `10.0.12.0/30` (via R2).",
+      "hints": [
+        "Le prochain saut est l'adresse de R2 sur le lien commun : 10.0.12.2 pour R1, 10.0.23.1 pour R3.",
+        "ip route 192.168.3.0 255.255.255.0 10.0.12.2",
+        "Contrôle avec show ip route : les lignes commencent par S."
+      ],
+      "checks": [
+        {
+          "t": "route",
+          "label": "R1 : 192.168.3.0/24 via 10.0.12.2",
+          "device": "R1",
+          "prefix": "192.168.3.0/24",
+          "code": "S",
+          "via": "10.0.12.2"
+        },
+        {
+          "t": "route",
+          "label": "R1 : 10.0.23.0/30 via 10.0.12.2",
+          "device": "R1",
+          "prefix": "10.0.23.0/30",
+          "code": "S",
+          "via": "10.0.12.2"
+        },
+        {
+          "t": "route",
+          "label": "R3 : 192.168.1.0/24 via 10.0.23.1",
+          "device": "R3",
+          "prefix": "192.168.1.0/24",
+          "code": "S",
+          "via": "10.0.23.1"
+        },
+        {
+          "t": "route",
+          "label": "R3 : 10.0.12.0/30 via 10.0.23.1",
+          "device": "R3",
+          "prefix": "10.0.12.0/30",
+          "code": "S",
+          "via": "10.0.23.1"
+        }
+      ],
+      "solution": [
+        {
+          "device": "R1",
+          "lines": [
+            "configure terminal",
+            "ip route 192.168.3.0 255.255.255.0 10.0.12.2",
+            "ip route 10.0.23.0 255.255.255.252 10.0.12.2",
+            "end",
+            "show ip route"
+          ]
+        },
+        {
+          "device": "R3",
+          "lines": [
+            "configure terminal",
+            "ip route 192.168.1.0 255.255.255.0 10.0.23.1",
+            "ip route 10.0.12.0 255.255.255.252 10.0.23.1",
+            "end",
+            "show ip route"
+          ]
+        }
+      ],
+      "explain": "Une route statique dit : « pour atteindre ce réseau, passe par ce voisin ». Le prochain saut doit être une adresse que le routeur atteint déjà directement. Il faut une route à l'aller ET au retour, sinon la réponse ne revient jamais."
+    },
+    {
+      "id": "s3",
+      "kind": "cli",
+      "title": "Le ping tourne en rond",
+      "devices": [
+        "PC1",
+        "PC3",
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "task": "Depuis `PC1`, un ping vers `PC3` (192.168.3.10) échoue. Utilise `tracert 192.168.3.10` pour voir où vont les paquets, lis `show ip route` sur le routeur fautif, puis **corrige**. Au final, PC1 et PC3 doivent se joindre dans les deux sens.",
+      "hints": [
+        "Si le tracert répète les mêmes adresses en alternance, c'est une boucle de routage : deux routeurs se renvoient le paquet.",
+        "Regarde le prochain saut de la route vers 192.168.3.0/24 sur R2 : où pointe-t-il ?",
+        "Supprime la mauvaise route avec no ip route …, puis ajoute la bonne (via R3 : 10.0.23.2)."
+      ],
+      "checks": [
+        {
+          "t": "ran",
+          "label": "Tu as utilisé tracert depuis PC1",
+          "device": "PC1",
+          "pattern": "^tracert"
+        },
+        {
+          "t": "route",
+          "label": "R2 : 192.168.3.0/24 passe par R3 (10.0.23.2)",
+          "device": "R2",
+          "prefix": "192.168.3.0/24",
+          "code": "S",
+          "via": "10.0.23.2"
+        },
+        {
+          "t": "ping",
+          "label": "PC1 joint PC3",
+          "from": "PC1",
+          "to": "192.168.3.10"
+        },
+        {
+          "t": "ping",
+          "label": "PC3 joint PC1",
+          "from": "PC3",
+          "to": "192.168.1.10"
+        }
+      ],
+      "solution": [
+        {
+          "device": "PC1",
+          "lines": [
+            "tracert 192.168.3.10"
+          ]
+        },
+        {
+          "device": "R2",
+          "lines": [
+            "show ip route",
+            "configure terminal",
+            "no ip route 192.168.3.0 255.255.255.0 10.0.12.1",
+            "ip route 192.168.3.0 255.255.255.0 10.0.23.2",
+            "end"
+          ]
+        },
+        {
+          "device": "PC1",
+          "lines": [
+            "ping 192.168.3.10"
+          ]
+        }
+      ],
+      "explain": "Le prestataire avait fait pointer R2 vers R1 pour le LAN de l'entrepôt : R1 renvoie à R2, R2 renvoie à R1, jusqu'à ce que le TTL tombe à 0. traceroute montre exactement ça : les mêmes deux adresses en alternance. Toujours vérifier le prochain saut de CHAQUE routeur sur le chemin."
+    },
+    {
+      "id": "s4",
+      "kind": "cli",
+      "title": "Simplifier avec une route par défaut",
+      "devices": [
+        "R1",
+        "R3",
+        "PC1",
+        "PC3"
+      ],
+      "task": "R1 et R3 sont des routeurs d'**extrémité** : tout ce qui n'est pas local passe par R2. Remplace leurs routes statiques précises (`192.168.3.0/24`, `192.168.1.0/24`, `10.0.23.0/30`, `10.0.12.0/30`) par **une seule route par défaut** vers R2. PC1 et PC3 doivent toujours se joindre.",
+      "hints": [
+        "ip route 0.0.0.0 0.0.0.0 <prochain saut>",
+        "Supprime d'abord les anciennes avec no ip route <réseau> <masque> <saut>.",
+        "Vérifie avec show ip route : « Gateway of last resort » doit pointer vers R2."
+      ],
+      "checks": [
+        {
+          "t": "route",
+          "label": "R1 : route par défaut via 10.0.12.2",
+          "device": "R1",
+          "prefix": "0.0.0.0/0",
+          "code": "S",
+          "via": "10.0.12.2"
+        },
+        {
+          "t": "route",
+          "label": "R3 : route par défaut via 10.0.23.1",
+          "device": "R3",
+          "prefix": "0.0.0.0/0",
+          "code": "S",
+          "via": "10.0.23.1"
+        },
+        {
+          "t": "route",
+          "label": "R1 n'a plus la route précise vers 192.168.3.0/24",
+          "device": "R1",
+          "prefix": "192.168.3.0/24",
+          "absent": true
+        },
+        {
+          "t": "route",
+          "label": "R3 n'a plus la route précise vers 192.168.1.0/24",
+          "device": "R3",
+          "prefix": "192.168.1.0/24",
+          "absent": true
+        },
+        {
+          "t": "ping",
+          "label": "PC1 joint PC3",
+          "from": "PC1",
+          "to": "192.168.3.10"
+        },
+        {
+          "t": "ping",
+          "label": "PC3 joint PC1",
+          "from": "PC3",
+          "to": "192.168.1.10"
+        }
+      ],
+      "solution": [
+        {
+          "device": "R1",
+          "lines": [
+            "configure terminal",
+            "no ip route 192.168.3.0 255.255.255.0 10.0.12.2",
+            "no ip route 10.0.23.0 255.255.255.252 10.0.12.2",
+            "ip route 0.0.0.0 0.0.0.0 10.0.12.2",
+            "end",
+            "show ip route"
+          ]
+        },
+        {
+          "device": "R3",
+          "lines": [
+            "configure terminal",
+            "no ip route 192.168.1.0 255.255.255.0 10.0.23.1",
+            "no ip route 10.0.12.0 255.255.255.252 10.0.23.1",
+            "ip route 0.0.0.0 0.0.0.0 10.0.23.1",
+            "end",
+            "show ip route"
+          ]
+        },
+        {
+          "device": "PC1",
+          "lines": [
+            "ping 192.168.3.10"
+          ]
+        }
+      ],
+      "explain": "Un routeur d'extrémité n'a qu'une seule sortie : une route par défaut (0.0.0.0/0) remplace toutes les routes statiques. La table reste minuscule et il n'y a plus rien à mettre à jour quand un réseau est ajouté de l'autre côté."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "Revue : secours et routes statiques",
+      "task": "La coopérative veut un lien de secours entre R1 et R3 avec des routes statiques « flottantes » (distance administrative 200). Un collègue prévient que le basculement ne sera pas automatique dans les deux sens. Pourquoi ?",
+      "options": [
+        "Un routeur ne retire sa route statique que si son propre prochain saut disparaît : si la panne est plus loin, il continue d'envoyer le trafic dans le vide",
+        "Parce qu'une distance administrative de 200 est refusée par IOS",
+        "Parce que les routes statiques ne fonctionnent qu'avec un seul routeur",
+        "Parce que le TTL est décrémenté deux fois sur un lien de secours"
+      ],
+      "answer": 0,
+      "explain": "Une route statique reste installée tant que le prochain saut est joignable localement. Si un lien tombe entre R2 et R3, R1 continue à envoyer vers R2 sans le savoir. Seul un protocole dynamique (OSPF) ou un suivi actif (IP SLA) détecte les pannes distantes : c'est la raison d'être de la mission suivante."
+    }
+  ],
+  "debrief": [
+    "Un routeur ne connaît que ses réseaux connectés : chaque réseau distant demande une route, à l'aller comme au retour.",
+    "Le prochain saut doit être joignable directement. Une mauvaise route crée une boucle ; traceroute la révèle en montrant deux adresses qui alternent.",
+    "Un routeur d'extrémité se contente d'une route par défaut. Les routes statiques ne détectent pas les pannes distantes : c'est le rôle d'un protocole dynamique."
+  ]
+}

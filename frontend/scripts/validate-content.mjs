@@ -144,6 +144,9 @@ for (const dir of fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.
         if (!st.title || !st.task || !st.explain) err(`${where} : title, task ou explain manquant`);
         if (st.kind === 'sql') { if (!st.checks?.length || !st.solution) err(`${where} : étape SQL sans critères ou sans solution`); }
         else if (st.kind === 'plsql') { if (!st.review?.length || !st.solution) err(`${where} : étape PL/SQL sans revue ou sans solution`); }
+        else if (st.kind === 'cli') { if (!q.net) err(`${where} : étape cli sans réseau (net) dans la quête`); if (!st.devices?.length || !st.checks?.length || !Array.isArray(st.solution)) err(`${where} : étape cli sans devices, critères ou solution`); }
+        else if (st.kind === 'fields') { if (!st.fields?.length || st.solution === undefined) err(`${where} : étape fields sans champs ou sans solution`); const fid = new Set(); for (const f of st.fields ?? []) { if (fid.has(f.id)) err(`${where} : champ dupliqué ${f.id}`); fid.add(f.id); if (f.answer === undefined || !f.label) err(`${where} : champ ${f.id} incomplet`); } }
+        else if (st.kind === 'config') { if (!st.review?.length || !st.solution || !st.filename) err(`${where} : étape config sans revue, solution ou nom de fichier`); }
         else if (st.kind === 'choice') { if (!Array.isArray(st.options) || st.options.length < 2 || !Number.isInteger(st.answer) || st.answer < 0 || st.answer >= st.options.length) err(`${where} : choix invalide`); }
         else if (st.kind === 'shell') { if (!st.checks?.length || !st.solution) err(`${where} : étape shell sans critères ou sans solution`); }
         else err(`${where} : type inconnu "${st.kind}"`);

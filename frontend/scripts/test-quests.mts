@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import initSqlJs from 'sql.js';
 import { OracleSession } from '../src/lib/oracleSession.ts';
 import type { StmtResult } from '../src/lib/oracleSession.ts';
-import { checkPlsqlStep, checkShellStep, checkSqlStep } from '../src/lib/questChecks.ts';
+import { checkCliStep, checkConfigStep, checkFieldsStep, checkPlsqlStep, checkShellStep, checkSqlStep } from '../src/lib/questChecks.ts';
+import { NetSim } from '../src/lib/netsim.ts';
 import type { Quest } from '../src/lib/types.ts';
 import { initialState, runLine } from '../src/lib/vshell.ts';
 import type { ShellState } from '../src/lib/vshell.ts';
@@ -29,6 +30,8 @@ for (const mod of fs.readdirSync(root)) {
     const s = new OracleSession(SQL);
     for (const stmt of q.setup ?? []) for (const r of s.run(stmt)) if (!r.ok) fail(`setup : ${stmt.slice(0, 60)} → ${r.text}`);
     for (const stmt of q.setupPending ?? []) for (const r of s.run(stmt)) if (!r.ok) fail(`setupPending : ${stmt} → ${r.text}`);
+    let sim: NetSim | null = null;
+    try { sim = q.net ? new NetSim(q.net) : null; } catch (e) { fail(`réseau : ${(e as Error).message}`); }
     let shell: ShellState | null = q.steps.some((st) => st.kind === 'shell') ? initialState('agent') : null;
     if (shell) for (const h of q.setupShell ?? []) {
       const r = runLine(shell, h);
@@ -61,6 +64,35 @@ for (const mod of fs.readdirSync(root)) {
         }
         const after = checkShellStep(shell, step, { cmds });
         for (const i of after.items.filter((x) => !x.ok)) fail(`${where} : la solution échoue au critère « ${i.label} »`);
+        continue;
+      }
+      if (step.kind === 'config') {
+        if (checkConfigStep(step, step.template ?? '').pass) fail(`${where} : le gabarit de départ passe déjà la revue`);
+        for (const i of checkConfigStep(step, step.solution).items.filter((x) => !x.ok)) fail(`${where} : la solution échoue au critère « ${i.label} »`);
+        continue;
+      }
+      if (step.kind === 'fields') {
+        if (checkFieldsStep(step, {}).pass) fail(`${where} : des champs vides passent la validation`);
+        const values = Object.fromEntries(step.fields.map((f) => [f.id, String(f.answer)]));
+        for (const i of checkFieldsStep(step, values).items.filter((x) => !x.ok)) fail(`${where} : la réponse attendue est refusée pour « ${i.label} »`);
+        const wrong = Object.fromEntries(step.fields.map((f) => [f.id, 'zzz']));
+        if (checkFieldsStep(step, wrong).items.some((x) => x.ok)) fail(`${where} : une réponse absurde est acceptée`);
+        continue;
+      }
+      if (step.kind === 'cli') {
+        if (!sim) { fail(`${where} : étape cli sans réseau (net) dans la quête`); continue; }
+        const cmds: { dev: string; cmd: string; error: boolean }[] = [];
+        for (const dv of step.devices) if (!sim.devs.has(dv)) fail(`${where} : équipement inconnu ${dv}`);
+        const before = checkCliStep(sim, step, { cmds });
+        if (before.pass) fail(`${where} : les critères sont déjà satisfaits avant d'agir`);
+        for (const blk of step.solution) {
+          for (const line of blk.lines) {
+            const r = sim.exec(blk.device, line);
+            cmds.push({ dev: blk.device, cmd: line, error: r.error });
+            if (r.error) fail(`${where} : « ${line} » sur ${blk.device} → ${r.output}`);
+          }
+        }
+        for (const i of checkCliStep(sim, step, { cmds }).items.filter((x) => !x.ok)) fail(`${where} : la solution échoue au critère « ${i.label} »`);
         continue;
       }
       const before = checkSqlStep(s, step, { results: [] });
