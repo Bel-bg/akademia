@@ -6060,5 +6060,1069 @@
   ],
   "answer": 1,
   "explain": "SAE ne permet plus de vérifier un candidat sans interagir avec l'AP : il n'y a plus rien à calculer hors ligne sur une capture passive."
+ },
+ {
+  "id": "rx-q434",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 1,
+  "q": "Que désigne réellement « TCP/IP » dans le vocabulaire courant ?",
+  "options": [
+   "Seulement les protocoles TCP et IP",
+   "L'ensemble des protocoles de base d'Internet (TCP, UDP, IPv4, IPv6, ICMP, ARP)",
+   "Un synonyme d'Ethernet",
+   "Le nom d'un routeur Cisco"
+  ],
+  "answer": 1,
+  "explain": "TCP/IP est un abus de langage qui désigne toute la pile de protocoles de base, pas seulement TCP et IP."
+ },
+ {
+  "id": "rx-q435",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 1,
+  "q": "Pourquoi le DNS, le DHCP ou la VoIP utilisent-ils UDP plutôt que TCP ?",
+  "options": [
+   "UDP est plus sécurisé",
+   "UDP garantit la livraison",
+   "UDP est rapide, sans l'overhead d'une connexion",
+   "UDP utilise un port fixe"
+  ],
+  "answer": 2,
+  "explain": "UDP évite l'ouverture de connexion et les accusés de réception : plus rapide, au prix de la fiabilité."
+ },
+ {
+  "id": "rx-q436",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 2,
+  "q": "Un socket est entièrement défini par :",
+  "options": [
+   "L'adresse MAC uniquement",
+   "IP source, IP destination, port source, port destination, service",
+   "Le nom de domaine seul",
+   "Le numéro de VLAN"
+  ],
+  "answer": 1,
+  "explain": "C'est ce quintuplet qui identifie une connexion applicative de façon unique."
+ },
+ {
+  "id": "rx-q437",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 1,
+  "q": "Quelle commande recharge la configuration d'un service sans couper les connexions en cours ?",
+  "options": [
+   "systemctl stop",
+   "systemctl restart",
+   "systemctl reload",
+   "systemctl mask"
+  ],
+  "answer": 2,
+  "explain": "`reload` recharge la config à chaud ; `restart` coupe puis relance le service."
+ },
+ {
+  "id": "rx-q438",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 2,
+  "q": "Quelle était la principale limite des anciens systèmes d'initialisation par scripts (init.d) ?",
+  "options": [
+   "Ils ne géraient pas le réseau",
+   "Démarrage séquentiel lent et dépendances complexes à gérer",
+   "Ils ne pouvaient pas arrêter un service",
+   "Ils nécessitaient Windows"
+  ],
+  "answer": 1,
+  "explain": "init.d démarre les services les uns après les autres, sans gestion fine des dépendances ; systemd parallélise."
+ },
+ {
+  "id": "rx-q439",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 1,
+  "q": "Dans un fichier de service systemd, quelle section indique comment le service doit être exécuté ?",
+  "options": [
+   "[Unit]",
+   "[Service]",
+   "[Install]",
+   "[Exec]"
+  ],
+  "answer": 1,
+  "explain": "[Service] contient ExecStart, Type, etc. [Unit] décrit les métadonnées, [Install] l'activation au démarrage."
+ },
+ {
+  "id": "rx-q440",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 2,
+  "q": "Après avoir créé un nouveau fichier de service dans /etc/systemd/system/, quelles commandes exécuter ?",
+  "options": [
+   "systemctl daemon-reload puis systemctl enable service",
+   "Redémarrer la machine uniquement",
+   "apt update puis apt upgrade",
+   "Aucune, le service démarre seul"
+  ],
+  "answer": 0,
+  "explain": "daemon-reload fait relire la liste des unités à systemd ; enable active le service au démarrage."
+ },
+ {
+  "id": "rx-q441",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 1,
+  "q": "Depuis quelle version d'Ubuntu, Netplan est-il devenu l'outil principal de configuration réseau ?",
+  "options": [
+   "16.04",
+   "18.04 (Bionic Beaver)",
+   "20.04 uniquement",
+   "Il n'a jamais été l'outil principal"
+  ],
+  "answer": 1,
+  "explain": "Netplan a été introduit en 17.10 et est devenu l'outil principal à partir de 18.04 LTS."
+ },
+ {
+  "id": "rx-q442",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 1,
+  "q": "Dans quel format est écrite une configuration Netplan ?",
+  "options": [
+   "XML",
+   "INI",
+   "YAML",
+   "JSON"
+  ],
+  "answer": 2,
+  "explain": "Netplan utilise un fichier .yaml, par exemple /etc/netplan/01-netcfg.yaml."
+ },
+ {
+  "id": "rx-q443",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 2,
+  "q": "Sous Ubuntu 22.04 (Jammy), quelle directive remplace l'ancienne option « gateway4 » dépréciée ?",
+  "options": [
+   "Une section routes avec to/via",
+   "Un fichier /etc/gateway",
+   "Rien, gateway4 fonctionne toujours seul",
+   "Le champ nameservers"
+  ],
+  "answer": 0,
+  "explain": "Jammy exige une section routes explicite (to: 0.0.0.0/0, via: IP) à la place de gateway4."
+ },
+ {
+  "id": "rx-q444",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 1,
+  "q": "Sous Debian, où configure-t-on traditionnellement une adresse IP statique ?",
+  "options": [
+   "/etc/netplan/01-netcfg.yaml",
+   "/etc/network/interfaces",
+   "/etc/dhcp/dhcpd.conf",
+   "/etc/resolv.conf"
+  ],
+  "answer": 1,
+  "explain": "Debian conserve la configuration traditionnelle dans /etc/network/interfaces (et le DNS dans /etc/resolv.conf)."
+ },
+ {
+  "id": "rx-q445",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 2,
+  "q": "Quelle commande affiche si le port 22 (SSH) est en écoute sur une machine Linux ?",
+  "options": [
+   "ping 22",
+   "ss -tln 'sport = :22'",
+   "ip route",
+   "mtr 22"
+  ],
+  "answer": 1,
+  "explain": "ss -tln liste les sockets TCP en écoute ; le filtre sport=:22 cible précisément le port 22."
+ },
+ {
+  "id": "rx-q446",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 1,
+  "q": "Quelle commande scanne une machine distante et affiche ses ports ouverts avec leur version ?",
+  "options": [
+   "nmap -sV 192.168.1.15",
+   "ping -sV 192.168.1.15",
+   "dig -sV 192.168.1.15",
+   "traceroute -sV 192.168.1.15"
+  ],
+  "answer": 0,
+  "explain": "nmap -sV scanne les ports et tente d'identifier la version du service qui y écoute."
+ },
+ {
+  "id": "rx-q447",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 2,
+  "q": "Après une modification réseau sous Debian, quelle commande redémarre le service réseau ?",
+  "options": [
+   "netplan apply",
+   "systemctl restart networking",
+   "ip route flush",
+   "reboot obligatoirement"
+  ],
+  "answer": 1,
+  "explain": "netplan apply est la commande équivalente côté Ubuntu/Netplan ; Debian utilise systemctl restart networking."
+ },
+ {
+  "id": "rx-q448",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 1,
+  "q": "Quel est le principal défaut de sécurité de Telnet ?",
+  "options": [
+   "Il est trop lent",
+   "Les données, y compris le mot de passe, circulent en clair",
+   "Il n'existe pas sous Linux",
+   "Il ne fonctionne qu'en IPv6"
+  ],
+  "answer": 1,
+  "explain": "Telnet ne chiffre rien : un mot de passe tapé en Telnet est visible par quiconque capture le trafic."
+ },
+ {
+  "id": "rx-q449",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 1,
+  "q": "Quel port utilise SSH ?",
+  "options": [
+   "21",
+   "22",
+   "23",
+   "443"
+  ],
+  "answer": 1,
+  "explain": "SSH écoute par défaut sur le port 22 (Telnet utilise le port 23)."
+ },
+ {
+  "id": "rx-q450",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 2,
+  "q": "Quel outil d'administration de parc de machines utilise SSH en arrière-plan ?",
+  "options": [
+   "Ansible",
+   "Docker Compose",
+   "Netplan",
+   "DNSSEC"
+  ],
+  "answer": 0,
+  "explain": "Ansible se connecte aux machines cibles via SSH pour exécuter ses playbooks."
+ },
+ {
+  "id": "rx-q451",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 1,
+  "q": "Quelle commande génère une paire de clés SSH publique/privée ?",
+  "options": [
+   "ssh-copy-id",
+   "ssh-keygen",
+   "ssh-agent",
+   "ssh-add"
+  ],
+  "answer": 1,
+  "explain": "ssh-keygen crée la paire de clés ; ssh-copy-id dépose ensuite la clé publique sur le serveur distant."
+ },
+ {
+  "id": "rx-q452",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 1,
+  "q": "Quel port utilise OpenVPN par défaut ?",
+  "options": [
+   "1194",
+   "1723",
+   "51820",
+   "500"
+  ],
+  "answer": 0,
+  "explain": "OpenVPN écoute par défaut sur le port 1194 (modifiable dans server.conf)."
+ },
+ {
+  "id": "rx-q453",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 1,
+  "q": "Quel port utilise WireGuard par défaut ?",
+  "options": [
+   "1194",
+   "22",
+   "51820",
+   "3389"
+  ],
+  "answer": 2,
+  "explain": "WireGuard utilise par défaut le port 51820 (ListenPort dans wg0.conf)."
+ },
+ {
+  "id": "rx-q454",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 2,
+  "q": "Dans /etc/wireguard/wg0.conf, à quoi sert la section [Peer] ?",
+  "options": [
+   "À définir l'adresse du serveur lui-même",
+   "À déclarer un client (sa clé publique, son adresse autorisée)",
+   "À choisir le port d'écoute",
+   "À activer DNSSEC"
+  ],
+  "answer": 1,
+  "explain": "[Interface] décrit le serveur ; une section [Peer] par client indique sa clé publique et ses AllowedIPs."
+ },
+ {
+  "id": "rx-q455",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 2,
+  "q": "Quel outil permet d'importer rapidement une configuration WireGuard sur mobile ?",
+  "options": [
+   "qrencode (QR code)",
+   "ssh-copy-id",
+   "dnssec-signzone",
+   "smbpasswd"
+  ],
+  "answer": 0,
+  "explain": "qrencode génère un QR code à partir du fichier .conf, à scanner avec l'application WireGuard mobile."
+ },
+ {
+  "id": "rx-q456",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 1,
+  "q": "Qu'est-ce qu'un bastion SSH (jump host) ?",
+  "options": [
+   "Un pare-feu matériel",
+   "Une machine ultra-sécurisée servant de point d'entrée unique vers les serveurs internes",
+   "Un serveur DNS secondaire",
+   "Un type de VPN"
+  ],
+  "answer": 1,
+  "explain": "Le bastion centralise, trace et sécurise les accès : les serveurs internes ne sont jamais exposés directement."
+ },
+ {
+  "id": "rx-q457",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 2,
+  "q": "Parmi les bénéfices suivants, lequel N'EST PAS apporté par un bastion SSH ?",
+  "options": [
+   "Réduction de la surface d'attaque",
+   "Traçabilité des connexions et des commandes",
+   "Séparation des flux avant d'aller plus loin",
+   "Augmentation automatique de la bande passante"
+  ],
+  "answer": 3,
+  "explain": "Le bastion sécurise et trace les accès ; il n'a aucun effet sur la bande passante disponible."
+ },
+ {
+  "id": "rx-q458",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 2,
+  "q": "Quelle option de la commande ssh permet de rebondir via un bastion ?",
+  "options": [
+   "-X",
+   "-J",
+   "-T",
+   "-A"
+  ],
+  "answer": 1,
+  "explain": "ssh -J victor@Bastion admin@IP_Interne rebondit via le bastion (jump)."
+ },
+ {
+  "id": "rx-q459",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 2,
+  "q": "Dans sshd_config, quelle directive empêche toute connexion directe avec le compte root ?",
+  "options": [
+   "PermitRootLogin no",
+   "PasswordAuthentication no",
+   "Port 2222",
+   "MaxAuthTries 3"
+  ],
+  "answer": 0,
+  "explain": "PermitRootLogin no oblige à se connecter avec un compte nominal puis à utiliser sudo — ce qui laisse une trace."
+ },
+ {
+  "id": "rx-q460",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 2,
+  "q": "Quelle directive sshd_config désactive l'authentification par mot de passe (clé obligatoire) ?",
+  "options": [
+   "PubkeyAuthentication yes",
+   "PasswordAuthentication no",
+   "AllowUsers victor",
+   "ClientAliveInterval 300"
+  ],
+  "answer": 1,
+  "explain": "PasswordAuthentication no interdit toute connexion par mot de passe : seule une clé privée valide fonctionne."
+ },
+ {
+  "id": "rx-q461",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 1,
+  "q": "Dans ~/.ssh/config, quelle directive automatise le rebond via un bastion pour un hôte donné ?",
+  "options": [
+   "ProxyJump",
+   "HostKeyAlgorithms",
+   "Compression",
+   "ServerAliveInterval"
+  ],
+  "answer": 0,
+  "explain": "ProxyJump bastion dans un bloc Host évite de retaper l'option -J à chaque connexion."
+ },
+ {
+  "id": "rx-q462",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 1,
+  "q": "Entre OpenVPN et WireGuard, lequel est réputé plus récent et plus simple à configurer ?",
+  "options": [
+   "OpenVPN",
+   "WireGuard",
+   "Les deux sont identiques",
+   "Aucun des deux, Telnet reste la référence"
+  ],
+  "answer": 1,
+  "explain": "WireGuard, basé sur une cryptographie moderne fixée (Curve25519, ChaCha20), est plus simple qu'OpenVPN et ses certificats."
+ },
+ {
+  "id": "rx-q463",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 1,
+  "q": "Quels ports utilise le protocole DHCP ?",
+  "options": [
+   "80 et 443",
+   "67 et 68",
+   "53 et 123",
+   "20 et 21"
+  ],
+  "answer": 1,
+  "explain": "Le serveur DHCP écoute sur le port 67, le client sur le port 68."
+ },
+ {
+  "id": "rx-q464",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 1,
+  "q": "Quel paquet Linux installe un serveur DHCP ?",
+  "options": [
+   "bind9",
+   "isc-dhcp-server",
+   "samba",
+   "radvd"
+  ],
+  "answer": 1,
+  "explain": "isc-dhcp-server (ou dhcpcd5) fournit le service DHCP sous Linux."
+ },
+ {
+  "id": "rx-q465",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 2,
+  "q": "Dans dhcpd.conf, comment réserver une adresse fixe à une machine précise ?",
+  "options": [
+   "Avec une section host { hardware ethernet …; fixed-address …; }",
+   "En modifiant /etc/resolv.conf",
+   "Avec l'option default-lease-time",
+   "Ce n'est pas possible en DHCP"
+  ],
+  "answer": 0,
+  "explain": "Une section host, identifiée par l'adresse MAC, attribue une adresse fixe à un équipement précis."
+ },
+ {
+  "id": "rx-q466",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 2,
+  "q": "Quel mode IPv6 ne repose que sur l'annonce de routeur, sans DHCPv6 du tout ?",
+  "options": [
+   "DHCPv6 avec état (stateful)",
+   "DHCPv6 sans état (stateless)",
+   "SLAAC",
+   "NAT64"
+  ],
+  "answer": 2,
+  "explain": "SLAAC (StateLess Address AutoConfiguration) : le routeur annonce le préfixe, la machine construit seule son adresse."
+ },
+ {
+  "id": "rx-q467",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 2,
+  "q": "En DHCPv6 « sans état » (stateless), à quoi sert DHCPv6 si l'adresse vient du routeur ?",
+  "options": [
+   "À attribuer aussi l'adresse IP",
+   "À distribuer des options comme le serveur DNS ou le domaine",
+   "À rien, ce mode n'existe pas",
+   "À remplacer complètement SLAAC"
+  ],
+  "answer": 1,
+  "explain": "Le mode sans état combine annonce de routeur (adresse) et DHCPv6 (options uniquement, pas l'adresse)."
+ },
+ {
+  "id": "rx-q468",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 1,
+  "q": "Quel démon Linux envoie les annonces de routeur (Router Advertisement) pour le SLAAC ?",
+  "options": [
+   "radvd",
+   "named",
+   "isc-dhcp-server",
+   "ntpsec"
+  ],
+  "answer": 0,
+  "explain": "radvd (Router ADVertisement Daemon) envoie les RA et répond aux sollicitations (RS)."
+ },
+ {
+  "id": "rx-q469",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 2,
+  "q": "Selon le cours, de combien de manières un équipement peut-il générer le suffixe de son adresse en SLAAC/stateless ?",
+  "options": [
+   "Une seule (EUI-64 uniquement)",
+   "Deux (EUI-64 et manuelle)",
+   "Trois (EUI-64, cryptographique, manuelle)",
+   "Quatre"
+  ],
+  "answer": 2,
+  "explain": "Le cours cite trois méthodes : EUI-64 (dérivé de la MAC), cryptographique, et manuelle."
+ },
+ {
+  "id": "rx-q470",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 1,
+  "q": "Quel port utilise NTP ?",
+  "options": [
+   "53",
+   "67",
+   "123",
+   "161"
+  ],
+  "answer": 2,
+  "explain": "NTP (Network Time Protocol) utilise le port 123."
+ },
+ {
+  "id": "rx-q471",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 1,
+  "q": "NTP sert avant tout à synchroniser l'horloge de quels équipements ?",
+  "options": [
+   "Ceux qui n'ont pas de pile CMOS pour une horloge interne (routeurs, caméras, imprimantes, bornes Wi-Fi)",
+   "Uniquement les postes de travail Windows",
+   "Uniquement les smartphones",
+   "Les bases de données"
+  ],
+  "answer": 0,
+  "explain": "Ces équipements n'ont pas d'horloge persistante et dépendent de NTP au démarrage et en continu."
+ },
+ {
+  "id": "rx-q472",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 2,
+  "q": "Pourquoi une horloge désynchronisée entre serveurs pose-t-elle problème pour l'administration ?",
+  "options": [
+   "Cela ralentit le CPU",
+   "Les journaux (logs) de plusieurs machines ne sont plus comparables entre eux",
+   "Cela bloque le DHCP",
+   "Cela empêche DNSSEC de fonctionner uniquement"
+  ],
+  "answer": 1,
+  "explain": "Sans horloges synchronisées, il devient impossible de reconstituer l'ordre réel des événements lors d'un incident."
+ },
+ {
+  "id": "rx-q473",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 1,
+  "q": "Citez deux solutions NTP courantes sous Linux.",
+  "options": [
+   "chrony et ntpd",
+   "bind9 et samba",
+   "radvd et dhcpcd5",
+   "openvpn et wireguard"
+  ],
+  "answer": 0,
+  "explain": "chrony et ntpd (via le paquet ntpsec, par exemple) sont les implémentations NTP les plus courantes."
+ },
+ {
+  "id": "rx-q474",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 2,
+  "q": "Dans radvd.conf, que fait la directive AdvAutonomous on ?",
+  "options": [
+   "Elle désactive le service",
+   "Elle autorise les machines à générer leur adresse de façon autonome (SLAAC) à partir du préfixe annoncé",
+   "Elle force le mode DHCPv6 stateful",
+   "Elle change le port d'écoute"
+  ],
+  "answer": 1,
+  "explain": "AdvAutonomous on, combiné à AdvOnLink on, permet l'auto-configuration SLAAC du suffixe d'adresse."
+ },
+ {
+  "id": "rx-q475",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Avant l'existence du DNS, dans quel fichier la résolution de noms était-elle gérée ?",
+  "options": [
+   "/etc/resolv.conf",
+   "/etc/hosts",
+   "/etc/named.conf",
+   "/etc/dhcp/dhcpd.conf"
+  ],
+  "answer": 1,
+  "explain": "/etc/hosts, traditionnel, reste encore utilisé aujourd'hui pour des résolutions locales."
+ },
+ {
+  "id": "rx-q476",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Quel organisme a en charge la création des TLD (domaines de premier niveau) ?",
+  "options": [
+   "L'ICANN",
+   "L'AFNIC",
+   "Bénin Télécoms",
+   "Le W3C"
+  ],
+  "answer": 0,
+  "explain": "L'ICANN (Internet Corporation for Assigned Names and Numbers) crée les TLD, puis en délègue la gestion."
+ },
+ {
+  "id": "rx-q477",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Quelle norme fixe les TLD de pays sur deux lettres ?",
+  "options": [
+   "ISO 3166",
+   "RFC 3490",
+   "RFC 2462",
+   "ISO 8859"
+  ],
+  "answer": 0,
+  "explain": "ISO 3166 attribue un code pays sur deux lettres : .fr, .uk, .de, .bj…"
+ },
+ {
+  "id": "rx-q478",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Qui gère aujourd'hui le TLD .bj (Bénin) ?",
+  "options": [
+   "VeriSign",
+   "L'AFNIC",
+   "Bénin Télécoms SA, aujourd'hui repris par Jeny SAS",
+   "L'ICANN directement"
+  ],
+  "answer": 2,
+  "explain": "L'ICANN a délégué .bj à Bénin Télécoms SA, dont la gestion a ensuite été reprise par Jeny SAS."
+ },
+ {
+  "id": "rx-q479",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Lors du dépôt d'un sous-domaine, quels sont les trois types de contacts à fournir ?",
+  "options": [
+   "Administratif, facturation, technique",
+   "Public, privé, mixte",
+   "Primaire, secondaire, tertiaire",
+   "Root, TLD, registrar"
+  ],
+  "answer": 0,
+  "explain": "Contact administratif (responsable), de facturation (payeur) et technique (responsable technique)."
+ },
+ {
+  "id": "rx-q480",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Combien de caractères maximum un nom de domaine (un label) peut-il compter ?",
+  "options": [
+   "32",
+   "63",
+   "128",
+   "255"
+  ],
+  "answer": 1,
+  "explain": "Un label DNS ne doit pas dépasser 63 caractères."
+ },
+ {
+  "id": "rx-q481",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Le DNS est-il sensible à la casse (majuscules/minuscules) ?",
+  "options": [
+   "Oui, toujours",
+   "Non, il est insensible à la casse",
+   "Seulement pour les TLD",
+   "Seulement en IPv6"
+  ],
+  "answer": 1,
+  "explain": "aix.univ-amu.fr et Aix.Univ-AMU.fr désignent le même domaine."
+ },
+ {
+  "id": "rx-q482",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Qu'est-ce qu'un FQDN ?",
+  "options": [
+   "Un alias CNAME",
+   "Un nom de domaine complètement qualifié, situant sa position absolue dans la hiérarchie (terminé par un point)",
+   "Un type d'enregistrement DNS",
+   "Le nom du serveur DNS primaire"
+  ],
+  "answer": 1,
+  "explain": "Fully Qualified Domain Name : ex. allegro.aix.univ-amu.fr. — le point final marque la racine."
+ },
+ {
+  "id": "rx-q483",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Pourquoi certaines requêtes DNS utilisent-elles TCP plutôt qu'UDP ?",
+  "options": [
+   "Par défaut, toutes les requêtes utilisent TCP",
+   "Quand la réponse dépasse 512 octets, ou pour les transferts de zone",
+   "TCP est obligatoire pour les enregistrements MX",
+   "UDP est désactivé par défaut"
+  ],
+  "answer": 1,
+  "explain": "La quasi-totalité des requêtes utilisent UDP (rapide) ; TCP prend le relais pour les réponses longues et les transferts de zone."
+ },
+ {
+  "id": "rx-q484",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Quel type d'enregistrement DNS contient l'adresse IPv6 d'un ordinateur ?",
+  "options": [
+   "A",
+   "AAAA",
+   "CNAME",
+   "PTR"
+  ],
+  "answer": 1,
+  "explain": "A = IPv4, AAAA = IPv6."
+ },
+ {
+  "id": "rx-q485",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Quel type d'enregistrement indique le serveur de courrier (SMTP) d'un domaine ?",
+  "options": [
+   "NS",
+   "MX",
+   "SOA",
+   "PTR"
+  ],
+  "answer": 1,
+  "explain": "MX (Mail eXchanger), chacun avec une priorité : la plus petite valeur est préférée."
+ },
+ {
+  "id": "rx-q486",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Que contient un enregistrement SOA ?",
+  "options": [
+   "Uniquement l'adresse IP du domaine",
+   "Le serveur primaire, l'email du responsable, le numéro de série et des durées (refresh, retry, expire, TTL négatif)",
+   "La liste des sous-domaines",
+   "La clé publique DNSSEC"
+  ],
+  "answer": 1,
+  "explain": "Le SOA (Start Of Authority) regroupe les paramètres d'autorité de la zone, utiles notamment à la réplication maître/esclave."
+ },
+ {
+  "id": "rx-q487",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Quel paquet Debian fournit un serveur DNS ?",
+  "options": [
+   "bind9",
+   "isc-dhcp-server",
+   "samba",
+   "openvpn"
+  ],
+  "answer": 0,
+  "explain": "bind9 est le serveur DNS de référence sous Debian/Ubuntu."
+ },
+ {
+  "id": "rx-q488",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Dans named.conf.local, quelle directive désigne un serveur comme esclave d'une zone ?",
+  "options": [
+   "type master;",
+   "type slave; avec masters { IP; };",
+   "type cache;",
+   "type forward;"
+  ],
+  "answer": 1,
+  "explain": "Une zone esclave précise type slave; et l'adresse du serveur maître dans masters { … };."
+ },
+ {
+  "id": "rx-q489",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Quel sous-domaine particulier gère la résolution inverse en IPv4 ?",
+  "options": [
+   "in-addr.arpa",
+   "ip6.arpa",
+   "reverse.dns",
+   "ptr.arpa"
+  ],
+  "answer": 0,
+  "explain": "La résolution inverse IPv4 s'appuie sur la hiérarchie in-addr.arpa (ip6.arpa pour IPv6)."
+ },
+ {
+  "id": "rx-q490",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Quel est le problème fondamental auquel répond DNSSEC ?",
+  "options": [
+   "Le DNS est trop lent",
+   "Le DNS, nativement, n'authentifie rien : une réponse peut être falsifiée",
+   "Le DNS ne supporte pas IPv6",
+   "Le DNS ne fonctionne pas avec TCP"
+  ],
+  "answer": 1,
+  "explain": "Sans DNSSEC, un attaquant peut falsifier une réponse DNS ou empoisonner un cache."
+ },
+ {
+  "id": "rx-q491",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Dans la chaîne de confiance DNSSEC, quel enregistrement est publié dans les serveurs du TLD parent ?",
+  "options": [
+   "DNSKEY",
+   "RRSIG",
+   "DS",
+   "SOA"
+  ],
+  "answer": 2,
+  "explain": "Le DS (Delegation Signer) ancre la confiance dans le parent, à partir de la KSK de la zone enfant."
+ },
+ {
+  "id": "rx-q492",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Quelle commande signe une zone DNS avec DNSSEC (ZSK + KSK) ?",
+  "options": [
+   "dnssec-keygen",
+   "dnssec-signzone",
+   "named-checkzone",
+   "dig +dnssec"
+  ],
+  "answer": 1,
+  "explain": "dnssec-signzone produit le fichier de zone signé (db.exemple.signed) et les enregistrements DS."
+ },
+ {
+  "id": "rx-q493",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Quelle alternative sécurisée à FTP permet de transférer des fichiers via SSH ?",
+  "options": [
+   "SFTP",
+   "NFS",
+   "SAMBA",
+   "Telnet"
+  ],
+  "answer": 0,
+  "explain": "SFTP transite par SSH (port 22) : plus besoin d'exposer FTP en clair (port 20/21)."
+ },
+ {
+  "id": "rx-q494",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Quel port utilise NFS ?",
+  "options": [
+   "445",
+   "2049",
+   "139",
+   "3000"
+  ],
+  "answer": 1,
+  "explain": "NFS utilise le port 2049."
+ },
+ {
+  "id": "rx-q495",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Sur un serveur NFS, où déclare-t-on les dossiers partagés et les machines autorisées ?",
+  "options": [
+   "/etc/exports",
+   "/etc/samba/smb.conf",
+   "/etc/fstab uniquement",
+   "/etc/dhcp/dhcpd.conf"
+  ],
+  "answer": 0,
+  "explain": "/etc/exports liste, par ligne, un dossier partagé et les hôtes/réseaux autorisés avec leurs droits (rw, sync…)."
+ },
+ {
+  "id": "rx-q496",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 2,
+  "q": "D'où vient le nom SAMBA ?",
+  "options": [
+   "D'un acronyme technique sans rapport avec Windows",
+   "Du protocole SMB (Server Message Block) utilisé par Windows pour le partage de fichiers",
+   "D'un projet Google",
+   "D'un standard ISO"
+  ],
+  "answer": 1,
+  "explain": "SAMBA est l'implémentation open source Unix du protocole SMB de Windows."
+ },
+ {
+  "id": "rx-q497",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Pourquoi ne faut-il jamais exposer les ports 445 et 137-139 sur Internet ?",
+  "options": [
+   "Ils consomment trop de bande passante",
+   "Ils ont servi de vecteur à plusieurs rançongiciels, dont WannaCry",
+   "Ils sont réservés à Microsoft",
+   "Ce sont des ports IPv6 uniquement"
+  ],
+  "answer": 1,
+  "explain": "Une faille du protocole SMB a été exploitée par WannaCry ; ces ports ne doivent jamais sortir sur Internet."
+ },
+ {
+  "id": "rx-q498",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 2,
+  "q": "Comment définit-on, côté serveur SAMBA, le mot de passe d'un utilisateur pour accéder au partage ?",
+  "options": [
+   "passwd utilisateur",
+   "smbpasswd -a utilisateur",
+   "adduser utilisateur",
+   "ssh-copy-id utilisateur"
+  ],
+  "answer": 1,
+  "explain": "Le mot de passe Samba est distinct du mot de passe Unix ; il se définit avec smbpasswd -a."
+ },
+ {
+  "id": "rx-q499",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Dans le couple Prometheus/Grafana, quel outil collecte et stocke les métriques ?",
+  "options": [
+   "Grafana",
+   "Prometheus",
+   "node_exporter uniquement",
+   "Samba"
+  ],
+  "answer": 1,
+  "explain": "Prometheus collecte (modèle pull) et stocke les métriques dans sa base de séries temporelles ; Grafana les visualise."
+ },
+ {
+  "id": "rx-q500",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Quel port utilise Prometheus par défaut ?",
+  "options": [
+   "3000",
+   "9090",
+   "9100",
+   "8080"
+  ],
+  "answer": 1,
+  "explain": "Prometheus écoute sur le port 9090 (Grafana sur 3000, node_exporter sur 9100)."
+ },
+ {
+  "id": "rx-q501",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Quel composant, installé sur chaque machine surveillée, expose les métriques système sur le port 9100 ?",
+  "options": [
+   "node_exporter",
+   "grafana-server",
+   "bind9",
+   "radvd"
+  ],
+  "answer": 0,
+  "explain": "node_exporter expose les métriques système (CPU, RAM, disque…) via /metrics, interrogées par Prometheus."
+ },
+ {
+  "id": "rx-q502",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 2,
+  "q": "Pourquoi fait-on tourner Prometheus sous un utilisateur système dédié, sans shell de connexion ?",
+  "options": [
+   "Pour gagner en performance",
+   "Pour limiter les dégâts en cas de faille dans le service (pas de droits root)",
+   "C'est une obligation légale",
+   "Pour permettre l'accès SSH direct"
+  ],
+  "answer": 1,
+  "explain": "Un service compromis tournant sous un utilisateur dédié, non-root et sans shell, limite la portée d'une attaque."
+ },
+ {
+  "id": "rx-q503",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 2,
+  "q": "Quelle option du service Prometheus permet de recharger la configuration sans redémarrer le service ?",
+  "options": [
+   "--storage.tsdb.retention.time",
+   "--web.enable-lifecycle",
+   "--log.level",
+   "--config.file"
+  ],
+  "answer": 1,
+  "explain": "--web.enable-lifecycle autorise un rechargement à chaud via une requête HTTP POST sur /-/reload."
+ },
+ {
+  "id": "rx-q504",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Quelle commande valide la syntaxe d'un fichier prometheus.yml avant de l'appliquer ?",
+  "options": [
+   "promtool check config",
+   "systemctl check prometheus",
+   "dig prometheus.yml",
+   "nmap prometheus.yml"
+  ],
+  "answer": 0,
+  "explain": "promtool check config /etc/prometheus/prometheus.yml vérifie la syntaxe du fichier."
+ },
+ {
+  "id": "rx-q505",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 2,
+  "q": "Dans prometheus.yml, qu'est-ce qui doit obligatoirement être unique pour chaque bloc de scrape_configs ?",
+  "options": [
+   "Le nombre de targets",
+   "Le job_name",
+   "La valeur de labels",
+   "L'adresse IP du serveur Prometheus"
+  ],
+  "answer": 1,
+  "explain": "Deux job_name identiques empêchent Prometheus de démarrer."
+ },
+ {
+  "id": "rx-q506",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Quel est l'identifiant du tableau de bord Grafana « Node Exporter Full », prêt à importer ?",
+  "options": [
+   "1860",
+   "9090",
+   "2049",
+   "445"
+  ],
+  "answer": 0,
+  "explain": "Le dashboard 1860 affiche CPU, mémoire, disques et réseau de chaque machine surveillée."
+ },
+ {
+  "id": "rx-q507",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 2,
+  "q": "Dans Grafana, où ajoute-t-on Prometheus comme source de données ?",
+  "options": [
+   "Connections → Data sources → Add new data source",
+   "Dashboards → New → Import",
+   "Alerting → Contact points",
+   "Administration → Users"
+  ],
+  "answer": 0,
+  "explain": "On y sélectionne Prometheus, on renseigne son URL (ex. http://IP:9090), puis Save & test."
+ },
+ {
+  "id": "rx-q508",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 2,
+  "q": "En PromQL, à quoi sert la fonction rate() appliquée à node_cpu_seconds_total ?",
+  "options": [
+   "À afficher la valeur brute du compteur",
+   "À calculer une vitesse par seconde à partir d'un compteur qui ne fait qu'augmenter",
+   "À réinitialiser le compteur",
+   "À convertir des secondes en minutes"
+  ],
+  "answer": 1,
+  "explain": "rate() calcule le taux de variation par seconde d'un compteur monotone, donnant ainsi un pourcentage d'utilisation exploitable."
+ },
+ {
+  "id": "rx-q509",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 2,
+  "q": "Un target reste DOWN dans Prometheus. Que faut-il vérifier en premier ?",
+  "options": [
+   "Le mot de passe admin de Grafana",
+   "Que node_exporter tourne, que le port 9100 est ouvert, et la route réseau",
+   "La version de WireGuard installée",
+   "Le fichier /etc/resolv.conf uniquement"
+  ],
+  "answer": 1,
+  "explain": "Les causes les plus fréquentes d'un target DOWN sont un node_exporter arrêté, un pare-feu qui bloque 9100, ou une route cassée."
  }
 ]

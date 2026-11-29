@@ -808,5 +808,239 @@
   "front": "Pourquoi WPA3/SAE résiste au dictionnaire",
   "back": "Chaque tentative exige une interaction en direct avec l'AP, qui peut la limiter.",
   "tag": "Sécurité Wi-Fi"
+ },
+ {
+  "id": "rx-f136",
+  "front": "TCP/IP (vocabulaire)",
+  "back": "Désigne, par abus de langage, l'ensemble des protocoles de base d'Internet : TCP, UDP, IPv4, IPv6, ICMP, ARP.",
+  "tag": "Sockets/systemd"
+ },
+ {
+  "id": "rx-f137",
+  "front": "Définition d'un socket",
+  "back": "IP source, IP destination, port source, port destination, service : le point de communication d'une application.",
+  "tag": "Sockets/systemd"
+ },
+ {
+  "id": "rx-f138",
+  "front": "systemctl : restart vs reload",
+  "back": "restart arrête puis relance (coupe les connexions) ; reload recharge la config à chaud, sans coupure.",
+  "tag": "Sockets/systemd"
+ },
+ {
+  "id": "rx-f139",
+  "front": "Sections d'un fichier .service",
+  "back": "[Unit] métadonnées/dépendances, [Service] comment l'exécuter, [Install] comment l'activer au démarrage.",
+  "tag": "Sockets/systemd"
+ },
+ {
+  "id": "rx-f140",
+  "front": "Après création d'un service systemd",
+  "back": "systemctl daemon-reload puis systemctl enable service.",
+  "tag": "Sockets/systemd"
+ },
+ {
+  "id": "rx-f141",
+  "front": "Netplan",
+  "back": "Outil de configuration réseau YAML, principal sous Ubuntu depuis 18.04 (/etc/netplan/*.yaml, puis netplan apply).",
+  "tag": "Sockets/systemd"
+ },
+ {
+  "id": "rx-f142",
+  "front": "Debian : configuration réseau traditionnelle",
+  "back": "/etc/network/interfaces (adresses) + /etc/resolv.conf (DNS) ; redémarrage via systemctl restart networking.",
+  "tag": "Sockets/systemd"
+ },
+ {
+  "id": "rx-f143",
+  "front": "Telnet vs SSH (ports et sécurité)",
+  "back": "Telnet : port 23, tout en clair, obsolète. SSH : port 22, tout chiffré, aussi utilisé par Ansible.",
+  "tag": "Bastion SSH"
+ },
+ {
+  "id": "rx-f144",
+  "front": "Authentification par clé SSH",
+  "back": "ssh-keygen (génère la paire), puis ssh-copy-id user@IP (dépose la clé publique dans ~/.ssh/authorized_keys du serveur).",
+  "tag": "Bastion SSH"
+ },
+ {
+  "id": "rx-f145",
+  "front": "Bastion SSH : les 3 bénéfices",
+  "back": "Réduction de la surface d'attaque, contrôle/traçabilité des accès, séparation des flux (double authentification possible).",
+  "tag": "Bastion SSH"
+ },
+ {
+  "id": "rx-f146",
+  "front": "ssh -J",
+  "back": "Rebondit via un bastion : ssh -J victor@Bastion admin@IP_Interne.",
+  "tag": "Bastion SSH"
+ },
+ {
+  "id": "rx-f147",
+  "front": "sshd_config durci (essentiel)",
+  "back": "PermitRootLogin no, PasswordAuthentication no, PubkeyAuthentication yes, MaxAuthTries 3, AllowUsers, port non standard.",
+  "tag": "Bastion SSH"
+ },
+ {
+  "id": "rx-f148",
+  "front": "OpenVPN vs WireGuard",
+  "back": "OpenVPN : port 1194, TLS, script + certificats. WireGuard : port 51820, Curve25519/ChaCha20, fichier .conf + clés, plus simple et performant.",
+  "tag": "VPN"
+ },
+ {
+  "id": "rx-f149",
+  "front": "wg0.conf : sections",
+  "back": "[Interface] = le serveur (adresse, clé privée, port) ; une section [Peer] par client (clé publique, AllowedIPs).",
+  "tag": "VPN"
+ },
+ {
+  "id": "rx-f150",
+  "front": "DHCP : ports et fichier",
+  "back": "Ports 67 (serveur) / 68 (client) ; paquet isc-dhcp-server ; configuration dans /etc/dhcp/dhcpd.conf.",
+  "tag": "DHCPv6/NTP"
+ },
+ {
+  "id": "rx-f151",
+  "front": "Réservation DHCP par MAC",
+  "back": "Section host { hardware ethernet MAC; fixed-address IP; } dans dhcpd.conf.",
+  "tag": "DHCPv6/NTP"
+ },
+ {
+  "id": "rx-f152",
+  "front": "Les 3 modes IPv6",
+  "back": "SLAAC (routeur seul), DHCPv6 sans état/stateless (routeur + options DHCPv6), DHCPv6 avec état/stateful (DHCPv6 attribue aussi l'adresse).",
+  "tag": "DHCPv6/NTP"
+ },
+ {
+  "id": "rx-f153",
+  "front": "radvd",
+  "back": "Router ADVertisement Daemon : envoie les annonces de routeur (RA) nécessaires au SLAAC, configuré dans /etc/radvd.conf.",
+  "tag": "DHCPv6/NTP"
+ },
+ {
+  "id": "rx-f154",
+  "front": "NTP : à quoi ça sert",
+  "back": "Port 123 ; synchronise l'horloge des équipements sans pile CMOS (routeurs, caméras, imprimantes, bornes Wi-Fi) ; chrony/ntpd sous Linux.",
+  "tag": "DHCPv6/NTP"
+ },
+ {
+  "id": "rx-f155",
+  "front": "Hiérarchie du DNS",
+  "back": "Racine → TLD (génériques : com/edu/org/net/gov/mil ; pays ISO 3166 : fr/uk/bj) → domaines → sous-domaines.",
+  "tag": "DNS avancé"
+ },
+ {
+  "id": "rx-f156",
+  "front": "ICANN et registres",
+  "back": "L'ICANN crée les TLD et délègue leur gestion : VeriSign (.com/.net), AFNIC (.fr), Bénin Télécoms/Jeny SAS (.bj).",
+  "tag": "DNS avancé"
+ },
+ {
+  "id": "rx-f157",
+  "front": "Les 3 contacts d'un dépôt de domaine",
+  "back": "Administratif (responsable), facturation (payeur), technique — consultables via whois.",
+  "tag": "DNS avancé"
+ },
+ {
+  "id": "rx-f158",
+  "front": "FQDN",
+  "back": "Fully Qualified Domain Name : nom de domaine complet, position absolue dans la hiérarchie, terminé par un point (ex. allegro.aix.univ-amu.fr.).",
+  "tag": "DNS avancé"
+ },
+ {
+  "id": "rx-f159",
+  "front": "DNS : UDP ou TCP ?",
+  "back": "UDP pour la quasi-totalité des requêtes (rapide) ; TCP si la réponse dépasse 512 octets ou pour les transferts de zone. Port 53 dans les deux cas.",
+  "tag": "DNS avancé"
+ },
+ {
+  "id": "rx-f160",
+  "front": "Types d'enregistrements DNS",
+  "back": "A (IPv4), AAAA (IPv6), MX (mail, priorité), CNAME (alias), NS (délégation), PTR (inverse), SOA (autorité de zone).",
+  "tag": "DNS avancé"
+ },
+ {
+  "id": "rx-f161",
+  "front": "Résolution inverse",
+  "back": "Obtenir le FQDN à partir d'une IP, via un enregistrement PTR dans la zone in-addr.arpa (IPv4) ou ip6.arpa (IPv6).",
+  "tag": "DNS avancé"
+ },
+ {
+  "id": "rx-f162",
+  "front": "bind9 : maître vs esclave",
+  "back": "type master; (zone de référence) ou type slave; masters { IP_du_maître; }; (copie redondante, récupérée automatiquement).",
+  "tag": "DNS avancé"
+ },
+ {
+  "id": "rx-f163",
+  "front": "DNSSEC : le problème résolu",
+  "back": "Le DNS n'authentifie nativement rien (réponse falsifiable, empoisonnement de cache) ; DNSSEC signe chaque enregistrement via une PKI.",
+  "tag": "DNSSEC"
+ },
+ {
+  "id": "rx-f164",
+  "front": "ZSK, KSK, DS",
+  "back": "ZSK signe les enregistrements de la zone ; KSK signe la ZSK ; DS (publié chez le parent) ancre la confiance sur la KSK.",
+  "tag": "DNSSEC"
+ },
+ {
+  "id": "rx-f165",
+  "front": "Signer une zone DNSSEC",
+  "back": "dnssec-signzone produit db.exemple.signed (à utiliser à la place de db.exemple) et le fichier dsset-exemple.com (DS à transmettre au registrar).",
+  "tag": "DNSSEC"
+ },
+ {
+  "id": "rx-f166",
+  "front": "FTP vs SFTP",
+  "back": "FTP (20/21) transfère en clair ; SFTP (par SSH, port 22) est l'alternative sécurisée, sans service supplémentaire à exposer.",
+  "tag": "NFS/SAMBA"
+ },
+ {
+  "id": "rx-f167",
+  "front": "NFS : port et configuration",
+  "back": "Port 2049 ; nfs-kernel-server (serveur) + nfs-common (client) ; partages déclarés dans /etc/exports ; montage avec mount ou /etc/fstab.",
+  "tag": "NFS/SAMBA"
+ },
+ {
+  "id": "rx-f168",
+  "front": "SAMBA : ports et danger",
+  "back": "445/TCP (SMB) + 137-139 (NetBIOS) ; jamais exposés sur Internet (vecteur de rançongiciels comme WannaCry).",
+  "tag": "NFS/SAMBA"
+ },
+ {
+  "id": "rx-f169",
+  "front": "Mot de passe Samba",
+  "back": "Distinct du mot de passe Unix ; se définit avec smbpasswd -a utilisateur ; accès client Windows via \\\\IP\\PARTAGE.",
+  "tag": "NFS/SAMBA"
+ },
+ {
+  "id": "rx-f170",
+  "front": "Prometheus vs Grafana",
+  "back": "Prometheus (port 9090) collecte/stocke les métriques en mode pull ; Grafana (port 3000) les visualise, connecté à Prometheus comme source de données.",
+  "tag": "Prometheus/Grafana"
+ },
+ {
+  "id": "rx-f171",
+  "front": "node_exporter",
+  "back": "Installé sur chaque machine surveillée, expose ses métriques système sur le port 9100 (/metrics), interrogé par Prometheus toutes les 15 s.",
+  "tag": "Prometheus/Grafana"
+ },
+ {
+  "id": "rx-f172",
+  "front": "Pourquoi un utilisateur système dédié pour Prometheus",
+  "back": "Le service ne tourne jamais en root : en cas de faille, l'attaquant n'obtient que les droits limités de l'utilisateur prometheus (sans shell).",
+  "tag": "Prometheus/Grafana"
+ },
+ {
+  "id": "rx-f173",
+  "front": "Dashboard Grafana 1860",
+  "back": "« Node Exporter Full » : tableau de bord prêt à importer (Dashboards → New → Import → 1860) pour voir CPU/mémoire/disque/réseau de chaque machine.",
+  "tag": "Prometheus/Grafana"
+ },
+ {
+  "id": "rx-f174",
+  "front": "Sécuriser Prometheus/Grafana",
+  "back": "Ne jamais exposer 9090/9100 sur Internet (aucune authentification par défaut) ; changer le mot de passe admin Grafana ; publier Grafana en HTTPS derrière un proxy.",
+  "tag": "Prometheus/Grafana"
  }
 ]

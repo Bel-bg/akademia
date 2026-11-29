@@ -6,7 +6,8 @@
   "emoji": "🌐",
   "color": "#1C7ED6",
   "level": "Licence 3",
-  "estimatedHours": 13,
+  "estimatedHours": 14,
+  "updatedAt": "2026-11-29",
   "cursus": [
     "IG3"
   ],
@@ -63,6 +64,17 @@
         "5-5-conception-wlan",
         "5-6-securite-wifi",
         "5-7-liaisons-longue-distance"
+      ]
+    },
+    {
+      "id": "ch6",
+      "title": "Partie 6 · Services réseau Linux (approfondi)",
+      "chapters": [
+        "6-1-fondements-services-linux",
+        "6-2-acces-distant-vpn",
+        "6-3-dhcp-dhcpv6-ntp",
+        "6-4-dns-approfondi",
+        "6-5-partage-fichiers-supervision"
       ]
     },
     {
@@ -266,6 +278,46 @@
       "summary": "FSPL, bilan de liaison, Fresnel, pointage, Radio Mobile.",
       "minutes": 9,
       "file": "5-7-liaisons-longue-distance.md"
+    },
+    {
+      "id": "6-1-fondements-services-linux",
+      "number": "6.1",
+      "title": "Fondements des services réseau sous Linux",
+      "summary": "Pile TCP/IP et sockets, systemd, Netplan et dual stack.",
+      "minutes": 9,
+      "file": "6-1-fondements-services-linux.md"
+    },
+    {
+      "id": "6-2-acces-distant-vpn",
+      "number": "6.2",
+      "title": "Accès distant et VPN : SSH, OpenVPN, WireGuard, bastion",
+      "summary": "Telnet vs SSH, OpenVPN et WireGuard, architecture et durcissement d'un bastion SSH.",
+      "minutes": 10,
+      "file": "6-2-acces-distant-vpn.md"
+    },
+    {
+      "id": "6-3-dhcp-dhcpv6-ntp",
+      "number": "6.3",
+      "title": "DHCP, DHCPv6 et NTP en détail",
+      "summary": "dhcpd.conf, réservations MAC, SLAAC/stateless/stateful, radvd, NTP.",
+      "minutes": 8,
+      "file": "6-3-dhcp-dhcpv6-ntp.md"
+    },
+    {
+      "id": "6-4-dns-approfondi",
+      "number": "6.4",
+      "title": "DNS approfondi : histoire, zones, DNSSEC",
+      "summary": "ICANN/TLD/registrars, enregistrements, bind9 maître/esclave, zones inverses, DNSSEC.",
+      "minutes": 12,
+      "file": "6-4-dns-approfondi.md"
+    },
+    {
+      "id": "6-5-partage-fichiers-supervision",
+      "number": "6.5",
+      "title": "Partage de fichiers et supervision Prometheus/Grafana",
+      "summary": "FTP/NFS/SAMBA en détail, installation complète de Prometheus, node_exporter et Grafana.",
+      "minutes": 12,
+      "file": "6-5-partage-fichiers-supervision.md"
     },
     {
       "id": "a-etude-de-cas",
