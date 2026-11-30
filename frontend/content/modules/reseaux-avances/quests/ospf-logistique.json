@@ -1,0 +1,603 @@
+{
+  "id": "ospf-logistique",
+  "order": 5,
+  "title": "OSPF pour le Groupe Logistique Atlantique",
+  "ticket": "RSX-3105",
+  "priority": "Critique",
+  "client": "Groupe Logistique Atlantique",
+  "minutes": 55,
+  "level": "Avancé",
+  "chapters": [
+    "3-1-table-routage",
+    "3-3-routage-dynamique-ospf",
+    "4-2-dhcp-dns-nat",
+    "a-etude-de-cas"
+  ],
+  "teaser": "Cinq routeurs, deux sites, une sortie Internet. Un incident, et personne ne comprend le routage.",
+  "dialogue": [
+    "{user}, le Groupe Logistique Atlantique m'a appelé en urgence. Ses deux sites ne communiquent plus de façon fiable et le moindre incident sur un lien coupe tout.",
+    "Cinq routeurs, quatre réseaux locaux, une sortie Internet par NAT. Des routes statiques partout, impossibles à maintenir.",
+    "Tu remplaces tout cela par OSPF, tu fais descendre la route par défaut depuis R0 et tu prouves que le réseau survit à la panne d'un lien.",
+    "C'est la mission la plus longue pour l'instant. Respire et avance routeur par routeur."
+  ],
+  "outro": "OSPF converge, la route par défaut descend toute seule, et le réseau survit à une coupure. C'est exactement ce que le client demandait.",
+  "context": [
+    "Le Groupe Logistique Atlantique exploite deux sites : A (RA1, RA2) et B (RB1, RB2). R0 est le routeur de bordure : il porte la sortie Internet (NAT et route par défaut vers l'ISP, déjà en place). Les liaisons sont en 1.1.1.x/30 et les LAN en 10.0.x.0/23 avec la passerelle en .254.",
+    "Les adresses des interfaces sont déjà posées. La liaison L5 (RA2 – RB2) est câblée mais **éteinte**. Mission : tout faire parler en OSPF (processus 10, aire 0), propager la route par défaut, puis vérifier la résilience en ajoutant L5 et en coupant L1."
+  ],
+  "objectives": [
+    "Configurer OSPF mono-aire sur plusieurs routeurs (network, wildcard, area)",
+    "Désactiver OSPF sur les LAN avec passive-interface",
+    "Propager une route par défaut avec default-information originate",
+    "Lire une table de routage OSPF (code, distance, métrique)",
+    "Valider la tolérance de panne avec une liaison redondante"
+  ],
+  "net": {
+    "devices": [
+      {
+        "id": "R0",
+        "kind": "router",
+        "label": "R0",
+        "config": [
+          "interface g0/0",
+          "ip address 203.0.113.1 255.255.255.252",
+          "ip nat outside",
+          "no shutdown",
+          "interface g1/0",
+          "ip address 1.1.1.6 255.255.255.252",
+          "ip nat inside",
+          "no shutdown",
+          "interface g2/0",
+          "ip address 1.1.1.2 255.255.255.252",
+          "ip nat inside",
+          "no shutdown",
+          "exit",
+          "access-list 1 permit 10.0.0.0 0.255.255.255",
+          "ip nat inside source list 1 interface g0/0 overload",
+          "ip route 0.0.0.0 0.0.0.0 203.0.113.2"
+        ]
+      },
+      {
+        "id": "RA1",
+        "kind": "router",
+        "label": "RA1",
+        "config": [
+          "interface g0/0",
+          "ip address 10.0.1.254 255.255.254.0",
+          "no shutdown",
+          "interface g1/0",
+          "ip address 1.1.1.1 255.255.255.252",
+          "no shutdown",
+          "interface g2/0",
+          "ip address 1.1.1.14 255.255.255.252",
+          "no shutdown"
+        ]
+      },
+      {
+        "id": "RA2",
+        "kind": "router",
+        "label": "RA2",
+        "config": [
+          "interface g0/0",
+          "ip address 10.0.3.254 255.255.254.0",
+          "no shutdown",
+          "interface g1/0",
+          "ip address 1.1.1.13 255.255.255.252",
+          "no shutdown",
+          "interface g2/0",
+          "ip address 1.1.1.18 255.255.255.252",
+          "shutdown"
+        ]
+      },
+      {
+        "id": "RB1",
+        "kind": "router",
+        "label": "RB1",
+        "config": [
+          "interface g0/0",
+          "ip address 10.0.5.254 255.255.254.0",
+          "no shutdown",
+          "interface g1/0",
+          "ip address 1.1.1.5 255.255.255.252",
+          "no shutdown",
+          "interface g2/0",
+          "ip address 1.1.1.10 255.255.255.252",
+          "no shutdown"
+        ]
+      },
+      {
+        "id": "RB2",
+        "kind": "router",
+        "label": "RB2",
+        "config": [
+          "interface g0/0",
+          "ip address 10.0.7.254 255.255.254.0",
+          "no shutdown",
+          "interface g1/0",
+          "ip address 1.1.1.9 255.255.255.252",
+          "no shutdown",
+          "interface g2/0",
+          "ip address 1.1.1.17 255.255.255.252",
+          "shutdown"
+        ]
+      },
+      {
+        "id": "ISP",
+        "kind": "internet",
+        "ip": {
+          "addr": "203.0.113.2",
+          "mask": "255.255.255.252"
+        },
+        "answers": [
+          "8.8.8.8"
+        ]
+      },
+      {
+        "id": "PC-A1",
+        "kind": "pc",
+        "ip": {
+          "addr": "10.0.0.10",
+          "mask": "255.255.254.0",
+          "gw": "10.0.1.254"
+        }
+      },
+      {
+        "id": "PC-A2",
+        "kind": "pc",
+        "ip": {
+          "addr": "10.0.2.10",
+          "mask": "255.255.254.0",
+          "gw": "10.0.3.254"
+        }
+      },
+      {
+        "id": "PC-B1",
+        "kind": "pc",
+        "ip": {
+          "addr": "10.0.4.10",
+          "mask": "255.255.254.0",
+          "gw": "10.0.5.254"
+        }
+      },
+      {
+        "id": "PC-B2",
+        "kind": "pc",
+        "ip": {
+          "addr": "10.0.6.10",
+          "mask": "255.255.254.0",
+          "gw": "10.0.7.254"
+        }
+      }
+    ],
+    "links": [
+      {
+        "a": "R0:g0/0",
+        "b": "ISP:eth0"
+      },
+      {
+        "a": "R0:g2/0",
+        "b": "RA1:g1/0"
+      },
+      {
+        "a": "R0:g1/0",
+        "b": "RB1:g1/0"
+      },
+      {
+        "a": "RB1:g2/0",
+        "b": "RB2:g1/0"
+      },
+      {
+        "a": "RA1:g2/0",
+        "b": "RA2:g1/0"
+      },
+      {
+        "a": "RA2:g2/0",
+        "b": "RB2:g2/0"
+      },
+      {
+        "a": "RA1:g0/0",
+        "b": "PC-A1:eth0"
+      },
+      {
+        "a": "RA2:g0/0",
+        "b": "PC-A2:eth0"
+      },
+      {
+        "a": "RB1:g0/0",
+        "b": "PC-B1:eth0"
+      },
+      {
+        "a": "RB2:g0/0",
+        "b": "PC-B2:eth0"
+      }
+    ]
+  },
+  "reference": [
+    {
+      "title": "OSPF de base",
+      "sql": "router ospf 10\n network 10.0.0.0 0.0.1.255 area 0\n network 1.1.1.0 0.0.0.3 area 0\n passive-interface g0/0"
+    },
+    {
+      "title": "Wildcard",
+      "sql": "wildcard = 255.255.255.255 − masque\n/23 → 0.0.1.255    /30 → 0.0.0.3    /29 → 0.0.0.7"
+    },
+    {
+      "title": "Route par défaut",
+      "sql": "ip route 0.0.0.0 0.0.0.0 <ISP>\nrouter ospf 10\n default-information originate"
+    },
+    {
+      "title": "Vérifier",
+      "sql": "show ip ospf neighbor\nshow ip route\nshow ip protocols"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "cli",
+      "title": "Le routeur de bordure R0",
+      "devices": [
+        "R0"
+      ],
+      "task": "Sur **R0**, active OSPF (processus `10`, aire `0`) sur ses deux liaisons vers RA1 (1.1.1.0/30) et RB1 (1.1.1.4/30) avec **une seule commande `network`**, et fais-lui **annoncer sa route par défaut** aux autres routeurs. Ne publie pas la liaison vers l'ISP.",
+      "hints": [
+        "Les deux liaisons tiennent dans 1.1.1.0 0.0.0.7 (deux /30 consécutifs).",
+        "default-information originate se tape dans router ospf 10.",
+        "R0 possède déjà une route par défaut statique vers l'ISP : c'est elle qu'il va annoncer."
+      ],
+      "checks": [
+        {
+          "t": "cfg",
+          "label": "OSPF 10 actif sur R0",
+          "device": "R0",
+          "pattern": "^router ospf 10"
+        },
+        {
+          "t": "cfg",
+          "label": "network 1.1.1.0 0.0.0.7 area 0",
+          "device": "R0",
+          "pattern": "network 1\\.1\\.1\\.0 0\\.0\\.0\\.7 area 0"
+        },
+        {
+          "t": "cfg",
+          "label": "R0 annonce la route par défaut",
+          "device": "R0",
+          "pattern": "default-information originate"
+        },
+        {
+          "t": "cfg",
+          "label": "La liaison ISP n'est pas publiée dans OSPF",
+          "device": "R0",
+          "pattern": "network 203\\.0\\.113",
+          "absent": true
+        }
+      ],
+      "solution": [
+        {
+          "device": "R0",
+          "lines": [
+            "configure terminal",
+            "router ospf 10",
+            "network 1.1.1.0 0.0.0.7 area 0",
+            "default-information originate",
+            "end",
+            "show ip protocols"
+          ]
+        }
+      ],
+      "explain": "Le wildcard 0.0.0.7 couvre 8 adresses : 1.1.1.0 à 1.1.1.7, c'est-à-dire les deux liaisons /30. R0 n'a pas besoin d'OSPF vers l'ISP : on ne parle pas OSPF avec Internet. default-information originate injecte la route 0.0.0.0/0 dans OSPF pour que tout le monde sache où envoyer le trafic Internet."
+    },
+    {
+      "id": "s2",
+      "kind": "cli",
+      "title": "Le site A : RA1 et RA2",
+      "devices": [
+        "RA1",
+        "RA2",
+        "PC-A2"
+      ],
+      "task": "Configure OSPF sur **RA1** et **RA2** (processus 10, aire 0). RA1 publie son LAN `10.0.0.0/23` et ses deux liaisons (1.1.1.0/30 et 1.1.1.12/30) ; RA2 publie son LAN `10.0.2.0/23` et sa liaison avec RA1. Mets **passive** l'interface LAN de chacun : aucun voisin OSPF n'y existe.",
+      "hints": [
+        "Wildcard d'un /23 : 0.0.1.255 ; d'un /30 : 0.0.0.3.",
+        "passive-interface g0/0 se tape dans router ospf 10.",
+        "Vérifie avec show ip ospf neighbor : RA1 doit voir R0 et RA2."
+      ],
+      "checks": [
+        {
+          "t": "ospf",
+          "label": "RA1 a au moins 2 voisins OSPF (R0 et RA2)",
+          "device": "RA1",
+          "neighbors": 2
+        },
+        {
+          "t": "ospf",
+          "label": "RA2 a au moins 1 voisin OSPF (RA1)",
+          "device": "RA2",
+          "neighbors": 1
+        },
+        {
+          "t": "cfg",
+          "label": "RA1 : LAN en passive-interface",
+          "device": "RA1",
+          "pattern": "passive-interface GigabitEthernet0/0"
+        },
+        {
+          "t": "cfg",
+          "label": "RA2 : LAN en passive-interface",
+          "device": "RA2",
+          "pattern": "passive-interface GigabitEthernet0/0"
+        },
+        {
+          "t": "route",
+          "label": "RA2 reçoit la route par défaut d'OSPF",
+          "device": "RA2",
+          "prefix": "0.0.0.0/0",
+          "code": "O"
+        },
+        {
+          "t": "ping",
+          "label": "PC-A2 joint PC-A1 (site A)",
+          "from": "PC-A2",
+          "to": "10.0.0.10"
+        }
+      ],
+      "solution": [
+        {
+          "device": "RA1",
+          "lines": [
+            "configure terminal",
+            "router ospf 10",
+            "network 10.0.0.0 0.0.1.255 area 0",
+            "network 1.1.1.0 0.0.0.3 area 0",
+            "network 1.1.1.12 0.0.0.3 area 0",
+            "passive-interface g0/0",
+            "end",
+            "show ip ospf neighbor"
+          ]
+        },
+        {
+          "device": "RA2",
+          "lines": [
+            "configure terminal",
+            "router ospf 10",
+            "network 10.0.2.0 0.0.1.255 area 0",
+            "network 1.1.1.12 0.0.0.3 area 0",
+            "passive-interface g0/0",
+            "end",
+            "show ip route"
+          ]
+        }
+      ],
+      "explain": "OSPF fait deux choses : former des voisinages sur les interfaces couvertes par une commande network, et annoncer ces réseaux. Sur un LAN, il n'y a pas d'autre routeur : on met l'interface en passive pour annoncer le réseau sans envoyer de messages OSPF inutiles (et sans qu'un poste malveillant puisse s'y brancher)."
+    },
+    {
+      "id": "s3",
+      "kind": "cli",
+      "title": "Le site B : RB1 et RB2",
+      "devices": [
+        "RB1",
+        "RB2",
+        "PC-B2",
+        "PC-A2"
+      ],
+      "task": "Même travail sur **RB1** (LAN 10.0.4.0/23, liaisons 1.1.1.4/30 et 1.1.1.8/30) et **RB2** (LAN 10.0.6.0/23, liaison 1.1.1.8/30), en **passive** sur les LAN. Vérifie enfin que le site A atteint le site B **et Internet**.",
+      "hints": [
+        "Pour RB2 : network 10.0.6.0 0.0.1.255 area 0 et network 1.1.1.8 0.0.0.3 area 0.",
+        "Pour joindre Internet, le trafic doit passer par R0 qui fait le NAT : PC-A2 → 8.8.8.8."
+      ],
+      "checks": [
+        {
+          "t": "ospf",
+          "label": "RB1 a au moins 2 voisins OSPF (R0 et RB2)",
+          "device": "RB1",
+          "neighbors": 2
+        },
+        {
+          "t": "route",
+          "label": "RB2 reçoit la route par défaut d'OSPF",
+          "device": "RB2",
+          "prefix": "0.0.0.0/0",
+          "code": "O"
+        },
+        {
+          "t": "ping",
+          "label": "PC-A2 joint PC-B2 (site A vers site B)",
+          "from": "PC-A2",
+          "to": "10.0.6.10"
+        },
+        {
+          "t": "ping",
+          "label": "PC-B2 joint Internet (8.8.8.8)",
+          "from": "PC-B2",
+          "to": "8.8.8.8"
+        },
+        {
+          "t": "ping",
+          "label": "PC-A2 joint Internet (8.8.8.8)",
+          "from": "PC-A2",
+          "to": "8.8.8.8"
+        }
+      ],
+      "solution": [
+        {
+          "device": "RB1",
+          "lines": [
+            "configure terminal",
+            "router ospf 10",
+            "network 10.0.4.0 0.0.1.255 area 0",
+            "network 1.1.1.4 0.0.0.3 area 0",
+            "network 1.1.1.8 0.0.0.3 area 0",
+            "passive-interface g0/0",
+            "end"
+          ]
+        },
+        {
+          "device": "RB2",
+          "lines": [
+            "configure terminal",
+            "router ospf 10",
+            "network 10.0.6.0 0.0.1.255 area 0",
+            "network 1.1.1.8 0.0.0.3 area 0",
+            "passive-interface g0/0",
+            "end",
+            "show ip route"
+          ]
+        },
+        {
+          "device": "PC-A2",
+          "lines": [
+            "ping 10.0.6.10",
+            "ping 8.8.8.8"
+          ]
+        }
+      ],
+      "explain": "Chaque routeur ne configure que ses propres réseaux : OSPF les diffuse et chacun calcule le meilleur chemin. Pour Internet, le trafic remonte jusqu'à R0, qui traduit les adresses privées en son adresse publique (NAT) : sans cela, les réponses ne reviendraient jamais."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Lire la table de routage de RA2",
+      "artifact": [
+        {
+          "kind": "text",
+          "title": "show ip route sur RA2",
+          "text": "Codes: C - connected, S - static, O - OSPF, E2 - OSPF external type 2, * - candidate default\n\nGateway of last resort is 1.1.1.14 to network 0.0.0.0\n\nO*E2 0.0.0.0/0 [110/1] via 1.1.1.14, 00:00:11, GigabitEthernet1/0\nO    1.1.1.0/30 [110/2] via 1.1.1.14, 00:00:12, GigabitEthernet1/0\nO    1.1.1.4/30 [110/3] via 1.1.1.14, 00:00:13, GigabitEthernet1/0\nO    1.1.1.8/30 [110/4] via 1.1.1.14, 00:00:14, GigabitEthernet1/0\nC    1.1.1.12/30 is directly connected, GigabitEthernet1/0\nO    10.0.0.0/23 [110/2] via 1.1.1.14, 00:00:12, GigabitEthernet1/0\nC    10.0.2.0/23 is directly connected, GigabitEthernet0/0\nO    10.0.4.0/23 [110/4] via 1.1.1.14, 00:00:14, GigabitEthernet1/0\nO    10.0.6.0/23 [110/5] via 1.1.1.14, 00:00:15, GigabitEthernet1/0"
+        }
+      ],
+      "task": "Voici la table de routage de **RA2**, relevée une fois OSPF en place. Lis-la comme le ferait un administrateur de garde.",
+      "fields": [
+        {
+          "id": "nh",
+          "label": "**Prochain saut** utilisé par RA2 pour atteindre `10.0.6.0/23` (NetB2)",
+          "answer": "1.1.1.14"
+        },
+        {
+          "id": "metric",
+          "label": "**Métrique** OSPF de la route vers `10.0.6.0/23`",
+          "answer": 5
+        },
+        {
+          "id": "ad",
+          "label": "**Distance administrative** d'OSPF",
+          "answer": 110
+        },
+        {
+          "id": "def",
+          "label": "**Code** de la route par défaut dans la table",
+          "answer": "O*E2",
+          "accept": [
+            "O*E2",
+            "o*e2"
+          ]
+        }
+      ],
+      "solution": "10.0.6.0/23 : O [110/5] via 1.1.1.14 (RA1). La métrique cumule le coût des 4 liaisons traversées (RA2→RA1, RA1→R0, R0→RB1, RB1→RB2) plus celui du LAN : 4 + 1 = 5. La route par défaut est « O*E2 » : apprise par OSPF, externe de type 2, candidate par défaut.",
+      "explain": "Le coût d'OSPF est la somme des coûts des interfaces de sortie (1 par défaut ici). La distance administrative 110 permet de départager des routes de sources différentes. « E2 » signifie route externe de type 2 : venue d'en dehors d'OSPF (la route statique de R0), avec une métrique qui ne change pas en traversant le réseau."
+    },
+    {
+      "id": "s5",
+      "kind": "cli",
+      "title": "Redondance : ajouter L5 et couper L1",
+      "devices": [
+        "RA2",
+        "RB2",
+        "RA1",
+        "PC-A1"
+      ],
+      "task": "Active la liaison **L5** (RA2 `g2/0` et RB2 `g2/0`, déjà adressées mais éteintes) et publie-la dans OSPF (`1.1.1.16/30`). Puis simule une panne : **coupe L1** en éteignant `g1/0` sur RA1. Le site A doit **toujours** atteindre Internet, et RA1 doit avoir appris sa route par défaut par RA2.",
+      "hints": [
+        "no shutdown sur g2/0 de RA2 et de RB2, puis network 1.1.1.16 0.0.0.3 area 0 dans OSPF des deux.",
+        "La panne : interface g1/0 de RA1 puis shutdown.",
+        "Contrôle avec show ip route sur RA1 : la route par défaut doit venir de 1.1.1.13."
+      ],
+      "checks": [
+        {
+          "t": "ospf",
+          "label": "RA2 a au moins 2 voisins OSPF (RA1 et RB2)",
+          "device": "RA2",
+          "neighbors": 2
+        },
+        {
+          "t": "iface",
+          "label": "RA1 g1/0 (L1) est coupée",
+          "device": "RA1",
+          "name": "g1/0",
+          "up": false
+        },
+        {
+          "t": "route",
+          "label": "RA1 : route par défaut apprise via RA2 (1.1.1.13)",
+          "device": "RA1",
+          "prefix": "0.0.0.0/0",
+          "code": "O",
+          "via": "1.1.1.13"
+        },
+        {
+          "t": "ping",
+          "label": "PC-A1 joint toujours Internet malgré la panne",
+          "from": "PC-A1",
+          "to": "8.8.8.8"
+        }
+      ],
+      "solution": [
+        {
+          "device": "RA2",
+          "lines": [
+            "configure terminal",
+            "interface g2/0",
+            "no shutdown",
+            "router ospf 10",
+            "network 1.1.1.16 0.0.0.3 area 0",
+            "end"
+          ]
+        },
+        {
+          "device": "RB2",
+          "lines": [
+            "configure terminal",
+            "interface g2/0",
+            "no shutdown",
+            "router ospf 10",
+            "network 1.1.1.16 0.0.0.3 area 0",
+            "end"
+          ]
+        },
+        {
+          "device": "RA1",
+          "lines": [
+            "configure terminal",
+            "interface g1/0",
+            "shutdown",
+            "end",
+            "show ip route"
+          ]
+        },
+        {
+          "device": "PC-A1",
+          "lines": [
+            "ping 8.8.8.8"
+          ]
+        }
+      ],
+      "explain": "Avec L5, le réseau forme une boucle : quand L1 tombe, OSPF recalcule en quelques secondes et le site A passe par RA2, RB2, RB1 puis R0. Sans protocole dynamique, il aurait fallu intervenir à la main sur chaque routeur : c'est la valeur ajoutée d'OSPF en production."
+    },
+    {
+      "id": "s6",
+      "kind": "choice",
+      "title": "Revue de configuration",
+      "task": "Un collègue propose de retirer `passive-interface` sur les LAN « pour que ce soit plus simple ». Pourquoi est-ce une mauvaise idée ?",
+      "options": [
+        "OSPF enverrait des messages Hello sur des réseaux d'utilisateurs : bruit inutile et possibilité pour un poste malveillant de se faire passer pour un voisin OSPF",
+        "Parce que le LAN ne serait plus annoncé dans OSPF",
+        "Parce que les postes ne pourraient plus avoir d'adresse IP",
+        "Parce que la route par défaut disparaîtrait"
+      ],
+      "answer": 0,
+      "explain": "passive-interface continue d'annoncer le réseau du LAN mais n'émet ni n'accepte de messages OSPF sur cette interface. Sur un LAN d'utilisateurs, c'est à la fois une économie et une mesure de sécurité."
+    }
+  ],
+  "debrief": [
+    "OSPF : processus, network <adresse> <wildcard> area <n> pour chaque réseau couvert, passive-interface sur les LAN, default-information originate sur le routeur de bordure.",
+    "La métrique d'OSPF est la somme des coûts ; la distance administrative est 110 ; « O*E2 » est une route par défaut externe apprise par OSPF.",
+    "Une topologie en boucle plus un protocole dynamique donne la tolérance de panne que les routes statiques ne savent pas offrir."
+  ]
+}

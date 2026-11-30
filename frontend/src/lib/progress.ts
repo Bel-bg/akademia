@@ -3,8 +3,11 @@
  * Facile à tester et indépendante du stockage (local ou Supabase).
  */
 import { BADGES, Ctx, XP, evaluateBadges, levelFromXp } from './gamification';
-import type { Attempt, AttemptKind, BackendThemeId, FiliereId, Formation, Summary, UserState, XpLine } from './types';
+import type { AnneeId, Attempt, AttemptKind, BackendThemeId, FiliereId, Formation, ReviewItem, Summary, UserState, XpLine, Quest } from './types';
 import { addDays, diffDays, todayKey, uid } from './utils';
+
+/** 1, 2 ou 3 ; toute autre valeur (ou absence) = 3ᵉ année, pour les comptes existants. */
+export { normalizeAnneeValue as normalizeAnnee } from './cursus';
 
 export function normalizeFiliere(value: unknown): FiliereId | null {
   if (typeof value !== 'string') return null;
@@ -20,8 +23,8 @@ export function defaultState(): UserState {
   return {
     v: 1, filiere: null, theme: 'ciel', xp: 0, streak: 0, bestStreak: 0, lastActive: null,
     daily: { date: todayKey(), xp: 0 }, dailyGoal: XP.dailyGoal,
-    chaptersRead: {}, formations: {}, attempts: [], badges: {}, review: {}, chapterStats: {}, examBest: {},
-    counters: { quizzes: 0, perfectQuizzes: 0, blitzBest: 0, maxCombo: 0, cardsKnown: 0, exams: 0, formations: 0 },
+    chaptersRead: {}, formations: {}, quests: {}, attempts: [], badges: {}, review: {}, chapterStats: {}, examBest: {},
+    counters: { quizzes: 0, perfectQuizzes: 0, blitzBest: 0, maxCombo: 0, cardsKnown: 0, exams: 0, formations: 0, quests: 0 },
   };
 }
 
@@ -36,7 +39,7 @@ export function normalizeState(raw: unknown): UserState {
     theme: themeForFiliere(filiere),
     daily: { ...d.daily, ...(r.daily ?? {}) },
     counters: { ...d.counters, ...(r.counters ?? {}) },
-    chaptersRead: r.chaptersRead ?? {}, formations: r.formations ?? {}, attempts: r.attempts ?? [], badges: r.badges ?? {},
+    chaptersRead: r.chaptersRead ?? {}, formations: r.formations ?? {}, quests: r.quests ?? {}, attempts: r.attempts ?? [], badges: r.badges ?? {},
     review: r.review ?? {}, chapterStats: r.chapterStats ?? {}, examBest: r.examBest ?? {},
   };
 }
@@ -111,13 +114,24 @@ function finish(s0: UserState, ctx: Ctx, base: Omit<Summary, 'xp' | 'lines' | 'l
   return { state: b.state, summary };
 }
 
-// ---------- Répétition espacée (Leitner) ----------
+// ---------- Répétition espacée adaptative (type SM-2) ----------
+// Chaque élément garde un intervalle (ivl, en jours) et une « facilité » (ease) qui lui est propre :
+// une question que tu rates souvent revient plus vite, une question facile s'espace plus vite.
+// `box` (1..5) reste renseigné pour les anciens écrans et les statistiques admin.
 export const BOX_DAYS: Record<number, number> = { 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
-function promote(it: { box: number; seen: number }, today: string) {
-  const box = Math.min(it.box + 1, 6);
-  return box > 5 ? null : { box, due: addDays(today, BOX_DAYS[box]), seen: it.seen + 1 };
+const GRADUATE_DAYS = 60;
+const boxOf = (ivl: number) => (ivl <= 1 ? 1 : ivl <= 3 ? 2 : ivl <= 7 ? 3 : ivl <= 14 ? 4 : 5);
+function promote(it: ReviewItem, today: string): ReviewItem | null {
+  const prev = it.ivl ?? BOX_DAYS[it.box] ?? 1;
+  const ease = Math.min(3, (it.ease ?? 2.5) + 0.05);
+  const ivl = prev <= 1 ? 3 : prev <= 3 ? 7 : Math.round(prev * ease);
+  if (ivl >= GRADUATE_DAYS) return null; // maîtrisé : sort de la file
+  return { box: boxOf(ivl), due: addDays(today, ivl), seen: it.seen + 1, ivl, ease, lapses: it.lapses ?? 0 };
 }
-const demote = (it: { seen: number } | undefined, today: string) => ({ box: 1, due: addDays(today, 1), seen: (it?.seen ?? 0) + 1 });
+const demote = (it: ReviewItem | undefined, today: string): ReviewItem => ({
+  box: 1, due: addDays(today, 1), seen: (it?.seen ?? 0) + 1, ivl: 1,
+  ease: Math.max(1.3, (it?.ease ?? 2.5) - 0.2), lapses: (it?.lapses ?? 0) + 1,
+});
 
 export const reviewKey = (moduleId: string, id: string) => `${moduleId}:${id}`;
 
@@ -162,6 +176,21 @@ export function applyFormationLesson(s: UserState, ctx: Ctx, f: Formation, lesso
     counters: { ...s.counters, formations: (s.counters.formations ?? 0) + (finished ? 1 : 0) },
   };
   const r = finish(next, ctx, { score: nextDone.length, max: f.lessons.length }, lines, gain);
+  return { state: r.state, summary: r.summary };
+}
+
+/** Mission (quête) terminée : récompense unique par mission. */
+export function applyQuest(s: UserState, ctx: Ctx, q: Quest, total: number) {
+  const done = s.quests?.[q.moduleId] ?? [];
+  if (done.includes(q.id)) return { state: s, summary: null as Summary | null };
+  const nextDone = [...done, q.id];
+  const next: UserState = {
+    ...s,
+    quests: { ...(s.quests ?? {}), [q.moduleId]: nextDone },
+    counters: { ...s.counters, quests: (s.counters.quests ?? 0) + 1 },
+  };
+  const lines: XpLine[] = [{ label: `Mission « ${q.title} » accomplie`, xp: XP.questDone }];
+  const r = finish(next, ctx, { score: nextDone.length, max: total }, lines, XP.questDone);
   return { state: r.state, summary: r.summary };
 }
 
@@ -257,7 +286,7 @@ export function applyCards(s: UserState, ctx: Ctx, inp: CardsInput) {
     const k = `${inp.moduleId}:fc:${id}`;
     const cur = review[k];
     if (cur) { const nx = promote(cur, today); if (nx) review[k] = nx; else delete review[k]; }
-    else review[k] = { box: 2, due: addDays(today, BOX_DAYS[2]), seen: 1 };
+    else review[k] = { box: 2, due: addDays(today, 3), seen: 1, ivl: 3, ease: 2.5, lapses: 0 };
   }
   for (const id of inp.unknown) review[`${inp.moduleId}:fc:${id}`] = demote(review[`${inp.moduleId}:fc:${id}`], today);
   const gain = Math.min(XP.cardCap, inp.known.length * XP.cardKnown);

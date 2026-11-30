@@ -1,20 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronDown, Filter, Sparkles } from '@getpapillon/papicons';
 import { fetchLeaderboard, LeaderRow } from '@/data/repo';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/state/AuthContext';
 import { useStore } from '@/state/Store';
+import { useIdentity } from '@/state/useAnnee';
+import ClassPicker from '@/components/ClassPicker';
+import { classCode, classLabel, parseClassCode, programmeMeta } from '@/lib/cursus';
 import { FiliereId, useTheme } from '@/state/Theme';
 import { Mascot } from '@/components/Mascot';
 import { CustomAvatar } from '@/components/CustomAvatar';
 import { TrophyBadgeIcon } from '@/components/Decor';
 import { Spinner } from '@/components/ui';
+import { renderWithAnimatedEmojis } from '@/components/AnimatedEmoji';
 
 interface CampusEntry {
   id: string;
   username: string;
-  filiere: FiliereId;
+  /** Spécialité ARI/AIP (IG3 uniquement) ; sinon on affiche la classe. */
+  filiere: FiliereId | null;
   xp: number;
   level: number;
   streak: number;
@@ -32,23 +37,35 @@ function fmtK(xp: number): string {
 export default function LeaderboardPage() {
   const { user } = useAuth();
   const { state } = useStore();
-  const { theme, filiere } = useTheme();
+  const { theme } = useTheme();
+  const mine = useIdentity();
+  // Classement d'une classe (filière + année) : la sienne par défaut ; les autres en consultation seule.
+  const [params, setParams] = useSearchParams();
+  const view = parseClassCode(params.get('classe')) ?? { programme: mine.programme, annee: mine.annee };
+  const viewAnnee = view.annee;
+  const viewProgramme = view.programme;
+  const viewingMine = viewProgramme === mine.programme && viewAnnee === mine.annee;
+  const viewLabel = classLabel(viewProgramme, viewAnnee);
   const [period, setPeriod] = useState<'week' | 'month' | 'all'>('week');
   const [remoteRows, setRemoteRows] = useState<LeaderRow[] | null>(null);
+  const [switching, setSwitching] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    fetchLeaderboard(50)
+    fetchLeaderboard(50, viewProgramme, viewAnnee)
       .then((rows) => {
         if (alive) setRemoteRows(rows);
       })
       .catch(() => {
         if (alive) setRemoteRows([]);
+      })
+      .finally(() => {
+        if (alive) setSwitching(false);
       });
     return () => {
       alive = false;
     };
-  }, [state.xp, filiere]);
+  }, [state.xp, mine.filiere, viewProgramme, viewAnnee]);
 
   const entries = useMemo<CampusEntry[]>(() => {
     if (!remoteRows) return [];
@@ -57,7 +74,7 @@ export default function LeaderboardPage() {
       .map((r) => ({
         id: r.id,
         username: r.username,
-        filiere: r.filiere === 'AIP' ? ('AIP' as const) : ('ARI' as const),
+        filiere: r.filiere === 'AIP' ? ('AIP' as const) : r.filiere === 'ARI' ? ('ARI' as const) : null,
         xp: Math.round(r.xp * (period === 'week' ? 1 : mult)),
         level: r.level,
         streak: r.streak,
@@ -79,11 +96,11 @@ export default function LeaderboardPage() {
     theme === 'ciel'
       ? {
           c1Mascot: '#1D6FFF',
-          c1Bar: 'bg-[#FDE047] text-ink border-[#FACC15]',
+          c1Bar: 'bg-[#FDE047] text-slate-900 border-[#FACC15]',
           c2Mascot: '#8B5CF6',
-          c2Bar: 'bg-[#DDD6FE] text-ink border-[#C4B5FD]',
+          c2Bar: 'bg-[#DDD6FE] text-slate-900 border-[#C4B5FD]',
           c3Mascot: '#22C55E',
-          c3Bar: 'bg-[#FEF08A]/70 text-ink border-[#FDE047]',
+          c3Bar: 'bg-[#FEF08A]/70 text-slate-900 border-[#FDE047]',
         }
       : {
           c1Mascot: '#7C3AED',
@@ -122,6 +139,29 @@ export default function LeaderboardPage() {
         </button>
       </div>
 
+      {/* Choix de la classe : on peut consulter les autres filières et années, sans accéder à leurs modules */}
+      <ClassPicker
+        programme={viewProgramme}
+        annee={viewAnnee}
+        mine={{ programme: mine.programme, annee: mine.annee }}
+        onChange={(n) => {
+          setSwitching(true);
+          const next = classCode(n.programme, n.annee);
+          setParams(next === classCode(mine.programme, mine.annee) ? {} : { classe: next }, { replace: true });
+        }}
+      />
+      {switching && <p className="text-[11px] font-bold text-muted">Chargement…</p>}
+      {!viewingMine && (
+        <p className="rounded-2xl bg-soft px-4 py-2 text-xs font-bold text-muted">
+          Tu consultes le classement de {viewLabel} ({programmeMeta(viewProgramme).name}). Tu n’y apparais pas : tu es en {classLabel(mine.programme, mine.annee, mine.filiere)}.
+        </p>
+      )}
+      {remoteRows.length === 0 && (
+        <p className="card p-5 text-center text-sm font-semibold text-muted">
+          Personne n’est encore inscrit en {viewLabel}. Invite tes camarades : le classement se remplit avec eux.
+        </p>
+      )}
+
       {/* ==================== PODIUM TOP 3 AVEC MASCOTTES ==================== */}
       {hasPodium && (
         <section className="relative pt-6">
@@ -141,8 +181,8 @@ export default function LeaderboardPage() {
                 )}
               >
                 <span className="h-display text-3xl font-extrabold text-brand">2</span>
-                <span className="mt-1 font-display text-base font-extrabold">{top2.filiere}</span>
-                <span className="truncate max-w-[85px] text-[10px] font-bold opacity-75">{top2.username}</span>
+                <span className="mt-1 font-display text-base font-extrabold">{top2.filiere ?? viewProgramme}</span>
+                <span className="truncate max-w-[85px] text-[10px] font-bold opacity-75">{renderWithAnimatedEmojis(top2.username, true)}</span>
                 <span className="text-[11px] font-bold opacity-90">{fmtK(top2.xp)}</span>
               </div>
             </Link>
@@ -174,8 +214,8 @@ export default function LeaderboardPage() {
                 >
                   1
                 </span>
-                <span className="mt-1 font-display text-lg font-extrabold">{top1.filiere}</span>
-                <span className="truncate max-w-[100px] text-xs font-bold opacity-80">{top1.username}</span>
+                <span className="mt-1 font-display text-lg font-extrabold">{top1.filiere ?? viewProgramme}</span>
+                <span className="truncate max-w-[100px] text-xs font-bold opacity-80">{renderWithAnimatedEmojis(top1.username, true)}</span>
                 <span className="text-xs font-extrabold opacity-95">{fmtK(top1.xp)}</span>
               </div>
             </Link>
@@ -195,8 +235,8 @@ export default function LeaderboardPage() {
                 )}
               >
                 <span className="h-display text-3xl font-extrabold text-brand">3</span>
-                <span className="mt-1 font-display text-base font-extrabold">{top3.filiere}</span>
-                <span className="truncate max-w-[85px] text-[10px] font-bold opacity-75">{top3.username}</span>
+                <span className="mt-1 font-display text-base font-extrabold">{top3.filiere ?? viewProgramme}</span>
+                <span className="truncate max-w-[85px] text-[10px] font-bold opacity-75">{renderWithAnimatedEmojis(top3.username, true)}</span>
                 <span className="text-[11px] font-bold opacity-90">{fmtK(top3.xp)}</span>
               </div>
             </Link>
@@ -249,14 +289,14 @@ export default function LeaderboardPage() {
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-display text-base font-extrabold">{row.filiere}</span>
+                    <span className="font-display text-base font-extrabold">{row.filiere ?? viewProgramme}</span>
                     <span
                       className={cn(
                         'truncate text-xs font-bold',
                         highlighted && theme === 'violet' ? 'text-white/85' : 'text-muted',
                       )}
                     >
-                      · {row.username}
+                      · {renderWithAnimatedEmojis(row.username, true)}
                       {row.isMe ? ' (Toi)' : ''}
                     </span>
                   </div>

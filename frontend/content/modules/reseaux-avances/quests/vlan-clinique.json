@@ -1,0 +1,546 @@
+{
+  "id": "vlan-clinique",
+  "order": 3,
+  "title": "VLAN et inter-VLAN pour la clinique Les Palmiers",
+  "ticket": "RSX-3103",
+  "priority": "Haute",
+  "client": "Clinique Les Palmiers",
+  "minutes": 45,
+  "level": "Intermédiaire",
+  "chapters": [
+    "1-2-liaison-ethernet-arp",
+    "4-1-vlan-commutation",
+    "4-3-acl-securite"
+  ],
+  "teaser": "Dossiers médicaux et Wi-Fi invités sur le même switch. Ça ne peut pas rester comme ça.",
+  "dialogue": [
+    "{user}, la clinique Les Palmiers a un problème que personne n'ose regarder en face.",
+    "Le personnel administratif, les infirmières et le Wi-Fi des visiteurs sont branchés sur le même commutateur, dans le même réseau. N'importe quel visiteur peut atteindre les postes des soins.",
+    "Tu crées les VLAN, tu configures le trunk vers le routeur, tu règles les pannes laissées par l'ancien prestataire et tu isoles les invités.",
+    "Des données de patients sont en jeu. Prêt(e) ?"
+  ],
+  "outro": "Réseaux cloisonnés, invités isolés. La clinique dormira mieux cette nuit, sans savoir pourquoi.",
+  "context": [
+    "La clinique Les Palmiers, à Cotonou, a trois populations de postes : administration (VLAN 10, 192.168.10.0/24), soins (VLAN 20, 192.168.20.0/24) et invités (VLAN 30, 192.168.30.0/24). Un seul commutateur SW1 (Fa0/1 à Fa0/5) et un routeur R1 relié par un câble sur Gi0/1 de SW1.",
+    "L'ancien prestataire est parti en laissant deux problèmes : le poste des archives (Fa0/4, VLAN soins) n'a plus de réseau, et la borne Wi-Fi invités (Fa0/5) ne distribue rien. Un vrai administrateur construit d'abord, dépanne ensuite, puis sécurise."
+  ],
+  "objectives": [
+    "Créer et nommer des VLAN, affecter des ports en accès",
+    "Configurer un trunk 802.1Q restreint",
+    "Mettre en place le routage inter-VLAN (router-on-a-stick)",
+    "Dépanner à partir de show vlan brief et show ip interface brief",
+    "Isoler un VLAN avec une ACL"
+  ],
+  "net": {
+    "devices": [
+      {
+        "id": "SW1",
+        "kind": "switch",
+        "label": "SW1",
+        "ports": [
+          "f0/1",
+          "f0/2",
+          "f0/3",
+          "f0/4",
+          "f0/5",
+          "g0/1"
+        ],
+        "config": [
+          "interface f0/4",
+          "switchport access vlan 20",
+          "shutdown"
+        ]
+      },
+      {
+        "id": "R1",
+        "kind": "router",
+        "label": "R1",
+        "config": []
+      },
+      {
+        "id": "PC-ADM",
+        "kind": "pc",
+        "ip": {
+          "addr": "192.168.10.10",
+          "mask": "255.255.255.0",
+          "gw": "192.168.10.254"
+        }
+      },
+      {
+        "id": "PC-SOINS",
+        "kind": "pc",
+        "ip": {
+          "addr": "192.168.20.10",
+          "mask": "255.255.255.0",
+          "gw": "192.168.20.254"
+        }
+      },
+      {
+        "id": "PC-INV",
+        "kind": "pc",
+        "ip": {
+          "addr": "192.168.30.10",
+          "mask": "255.255.255.0",
+          "gw": "192.168.30.254"
+        }
+      },
+      {
+        "id": "PC-ARCH",
+        "kind": "pc",
+        "ip": {
+          "addr": "192.168.20.20",
+          "mask": "255.255.255.0",
+          "gw": "192.168.20.254"
+        }
+      },
+      {
+        "id": "AP-INV",
+        "kind": "pc",
+        "ip": {
+          "addr": "192.168.30.20",
+          "mask": "255.255.255.0",
+          "gw": "192.168.30.254"
+        }
+      }
+    ],
+    "links": [
+      {
+        "a": "SW1:f0/1",
+        "b": "PC-ADM:eth0"
+      },
+      {
+        "a": "SW1:f0/2",
+        "b": "PC-SOINS:eth0"
+      },
+      {
+        "a": "SW1:f0/3",
+        "b": "PC-INV:eth0"
+      },
+      {
+        "a": "SW1:f0/4",
+        "b": "PC-ARCH:eth0"
+      },
+      {
+        "a": "SW1:f0/5",
+        "b": "AP-INV:eth0"
+      },
+      {
+        "a": "SW1:g0/1",
+        "b": "R1:g0/0"
+      }
+    ]
+  },
+  "reference": [
+    {
+      "title": "VLAN et ports d'accès",
+      "sql": "vlan 10\n name ADMIN\ninterface f0/1\n switchport mode access\n switchport access vlan 10"
+    },
+    {
+      "title": "Trunk",
+      "sql": "interface g0/1\n switchport mode trunk\n switchport trunk allowed vlan 10,20,30"
+    },
+    {
+      "title": "Router-on-a-stick",
+      "sql": "interface g0/0\n no shutdown\ninterface g0/0.10\n encapsulation dot1Q 10\n ip address 192.168.10.254 255.255.255.0"
+    },
+    {
+      "title": "Vérifier",
+      "sql": "show vlan brief\nshow interfaces trunk\nshow ip interface brief"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "cli",
+      "title": "Créer les VLAN",
+      "devices": [
+        "SW1"
+      ],
+      "task": "Sur **SW1**, crée les trois VLAN avec leur nom : `10` **ADMIN**, `20` **SOINS**, `30` **INVITES**.",
+      "hints": [
+        "configure terminal, puis vlan 10, puis name ADMIN.",
+        "Un VLAN doit exister avant qu'on y affecte des ports."
+      ],
+      "checks": [
+        {
+          "t": "vlan",
+          "label": "VLAN 10 nommé ADMIN",
+          "device": "SW1",
+          "id": 10,
+          "name": "ADMIN"
+        },
+        {
+          "t": "vlan",
+          "label": "VLAN 20 nommé SOINS",
+          "device": "SW1",
+          "id": 20,
+          "name": "SOINS"
+        },
+        {
+          "t": "vlan",
+          "label": "VLAN 30 nommé INVITES",
+          "device": "SW1",
+          "id": 30,
+          "name": "INVITES"
+        }
+      ],
+      "solution": [
+        {
+          "device": "SW1",
+          "lines": [
+            "configure terminal",
+            "vlan 10",
+            "name ADMIN",
+            "vlan 20",
+            "name SOINS",
+            "vlan 30",
+            "name INVITES",
+            "end",
+            "show vlan brief"
+          ]
+        }
+      ],
+      "explain": "Un VLAN est un domaine de diffusion logique. Chaque VLAN doit exister dans la base du commutateur ; un port affecté à un VLAN inexistant ne transmet rien."
+    },
+    {
+      "id": "s2",
+      "kind": "cli",
+      "title": "Affecter les ports",
+      "devices": [
+        "SW1",
+        "PC-ADM"
+      ],
+      "task": "Affecte les ports en **mode accès** : `Fa0/1` (administration) au VLAN 10, `Fa0/2` (soins) au VLAN 20, `Fa0/3` (invités) au VLAN 30. Contrôle avec `show vlan brief`.",
+      "hints": [
+        "interface f0/1, switchport mode access, switchport access vlan 10",
+        "Pour traiter plusieurs ports d'un coup : interface range f0/1 - 3, mais ici chaque port a son VLAN."
+      ],
+      "checks": [
+        {
+          "t": "port",
+          "label": "Fa0/1 : accès, VLAN 10",
+          "device": "SW1",
+          "name": "f0/1",
+          "mode": "access",
+          "vlan": 10
+        },
+        {
+          "t": "port",
+          "label": "Fa0/2 : accès, VLAN 20",
+          "device": "SW1",
+          "name": "f0/2",
+          "mode": "access",
+          "vlan": 20
+        },
+        {
+          "t": "port",
+          "label": "Fa0/3 : accès, VLAN 30",
+          "device": "SW1",
+          "name": "f0/3",
+          "mode": "access",
+          "vlan": 30
+        },
+        {
+          "t": "ran",
+          "label": "Tu as contrôlé avec show vlan brief",
+          "device": "SW1",
+          "pattern": "^sh(ow)? vlan"
+        }
+      ],
+      "solution": [
+        {
+          "device": "SW1",
+          "lines": [
+            "configure terminal",
+            "interface f0/1",
+            "switchport mode access",
+            "switchport access vlan 10",
+            "interface f0/2",
+            "switchport mode access",
+            "switchport access vlan 20",
+            "interface f0/3",
+            "switchport mode access",
+            "switchport access vlan 30",
+            "end",
+            "show vlan brief"
+          ]
+        }
+      ],
+      "explain": "Un port d'accès appartient à un seul VLAN et envoie les trames sans étiquette. show vlan brief est le premier réflexe de dépannage : il montre quel port est dans quel VLAN."
+    },
+    {
+      "id": "s3",
+      "kind": "cli",
+      "title": "Le trunk vers le routeur",
+      "devices": [
+        "SW1"
+      ],
+      "task": "Le lien `Gi0/1` vers R1 doit transporter les trois VLAN. Configure-le en **trunk** et **restreins** les VLAN autorisés à `10, 20, 30`.",
+      "hints": [
+        "switchport mode trunk",
+        "switchport trunk allowed vlan 10,20,30",
+        "Ne laisse pas « tous les VLAN » : moins on transporte, moins on expose."
+      ],
+      "checks": [
+        {
+          "t": "port",
+          "label": "Gi0/1 : trunk, VLAN autorisés 10, 20, 30",
+          "device": "SW1",
+          "name": "g0/1",
+          "mode": "trunk",
+          "allowed": [
+            10,
+            20,
+            30
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "device": "SW1",
+          "lines": [
+            "configure terminal",
+            "interface g0/1",
+            "switchport mode trunk",
+            "switchport trunk allowed vlan 10,20,30",
+            "end",
+            "show interfaces trunk"
+          ]
+        }
+      ],
+      "explain": "Un trunk transporte plusieurs VLAN sur un seul câble en ajoutant l'étiquette 802.1Q. Limiter la liste autorisée est une bonne pratique : un VLAN oublié dans cette liste est un classique des pannes (le VLAN existe mais ne passe pas le trunk)."
+    },
+    {
+      "id": "s4",
+      "kind": "cli",
+      "title": "Le routage inter-VLAN",
+      "devices": [
+        "R1",
+        "PC-ADM"
+      ],
+      "task": "Sur **R1**, active `Gi0/0` et crée **une sous-interface par VLAN** avec l'encapsulation 802.1Q correspondante et l'adresse `.254` du réseau. Vérifie ensuite depuis `PC-ADM` : passerelle, puis un poste du VLAN soins.",
+      "hints": [
+        "interface g0/0 puis no shutdown (l'interface physique n'a pas d'adresse).",
+        "interface g0/0.10, encapsulation dot1Q 10, ip address 192.168.10.254 255.255.255.0",
+        "Teste depuis PC-ADM : ping 192.168.20.10"
+      ],
+      "checks": [
+        {
+          "t": "iface",
+          "label": "g0/0.10 : 192.168.10.254/24, active",
+          "device": "R1",
+          "name": "g0/0.10",
+          "ip": "192.168.10.254/24",
+          "up": true
+        },
+        {
+          "t": "iface",
+          "label": "g0/0.20 : 192.168.20.254/24, active",
+          "device": "R1",
+          "name": "g0/0.20",
+          "ip": "192.168.20.254/24",
+          "up": true
+        },
+        {
+          "t": "iface",
+          "label": "g0/0.30 : 192.168.30.254/24, active",
+          "device": "R1",
+          "name": "g0/0.30",
+          "ip": "192.168.30.254/24",
+          "up": true
+        },
+        {
+          "t": "ping",
+          "label": "PC-ADM joint le poste du VLAN soins (inter-VLAN)",
+          "from": "PC-ADM",
+          "to": "192.168.20.10"
+        },
+        {
+          "t": "ping",
+          "label": "PC-INV joint sa passerelle",
+          "from": "PC-INV",
+          "to": "192.168.30.254"
+        }
+      ],
+      "solution": [
+        {
+          "device": "R1",
+          "lines": [
+            "configure terminal",
+            "interface g0/0",
+            "no shutdown",
+            "interface g0/0.10",
+            "encapsulation dot1Q 10",
+            "ip address 192.168.10.254 255.255.255.0",
+            "interface g0/0.20",
+            "encapsulation dot1Q 20",
+            "ip address 192.168.20.254 255.255.255.0",
+            "interface g0/0.30",
+            "encapsulation dot1Q 30",
+            "ip address 192.168.30.254 255.255.255.0",
+            "end",
+            "show ip interface brief"
+          ]
+        },
+        {
+          "device": "PC-ADM",
+          "lines": [
+            "ping 192.168.20.10"
+          ]
+        }
+      ],
+      "explain": "Des VLAN différents sont des réseaux différents : seul un routeur peut les relier. Avec un seul câble, on utilise des sous-interfaces : chacune parle à un VLAN via l'étiquette 802.1Q et sert de passerelle à ce réseau (router-on-a-stick)."
+    },
+    {
+      "id": "s5",
+      "kind": "cli",
+      "title": "Dépannage : archives et Wi-Fi invités",
+      "devices": [
+        "SW1",
+        "PC-ARCH",
+        "AP-INV"
+      ],
+      "task": "Deux plaintes : le poste des **archives** (`Fa0/4`, VLAN soins) n'a aucun réseau, et la **borne Wi-Fi des invités** (`Fa0/5`) ne distribue rien. Diagnostique avec `show vlan brief` et `show ip interface brief`, puis corrige.",
+      "hints": [
+        "Regarde l'état de Fa0/4 : « administratively down » veut dire qu'un shutdown a été laissé.",
+        "Dans show vlan brief, dans quel VLAN se trouve Fa0/5 ? Un port non configuré reste dans le VLAN 1.",
+        "La borne invités appartient au VLAN 30."
+      ],
+      "checks": [
+        {
+          "t": "port",
+          "label": "Fa0/4 est active et dans le VLAN 20",
+          "device": "SW1",
+          "name": "f0/4",
+          "vlan": 20,
+          "up": true
+        },
+        {
+          "t": "port",
+          "label": "Fa0/5 est en accès dans le VLAN 30",
+          "device": "SW1",
+          "name": "f0/5",
+          "mode": "access",
+          "vlan": 30
+        },
+        {
+          "t": "ping",
+          "label": "PC-ARCH joint sa passerelle",
+          "from": "PC-ARCH",
+          "to": "192.168.20.254"
+        },
+        {
+          "t": "ping",
+          "label": "La borne invités joint sa passerelle",
+          "from": "AP-INV",
+          "to": "192.168.30.254"
+        }
+      ],
+      "solution": [
+        {
+          "device": "SW1",
+          "lines": [
+            "show vlan brief",
+            "show ip interface brief",
+            "configure terminal",
+            "interface f0/4",
+            "no shutdown",
+            "interface f0/5",
+            "switchport mode access",
+            "switchport access vlan 30",
+            "end"
+          ]
+        }
+      ],
+      "explain": "Méthode : couche 1 (le port est-il actif ?), couche 2 (dans le bon VLAN ?), couche 3 (passerelle et adresse). Ici, un shutdown oublié et un port laissé dans le VLAN par défaut : deux pannes très fréquentes sur le terrain."
+    },
+    {
+      "id": "s6",
+      "kind": "cli",
+      "title": "Isoler les invités",
+      "devices": [
+        "R1",
+        "PC-INV",
+        "PC-ADM"
+      ],
+      "task": "Les invités ne doivent **atteindre ni l'administration ni les soins**, mais garder leur passerelle. Sur **R1**, crée l'ACL étendue nommée `INVITES-IN` et applique-la en **entrée** sur `g0/0.30`. N'oublie pas d'autoriser le reste du trafic à la fin.",
+      "hints": [
+        "ip access-list extended INVITES-IN",
+        "deny ip 192.168.30.0 0.0.0.255 192.168.10.0 0.0.0.255, puis la même pour 192.168.20.0",
+        "permit ip any any à la fin, sinon tout est bloqué (refus implicite).",
+        "interface g0/0.30 puis ip access-group INVITES-IN in"
+      ],
+      "checks": [
+        {
+          "t": "ping",
+          "label": "PC-INV ne joint plus l'administration",
+          "from": "PC-INV",
+          "to": "192.168.10.10",
+          "expect": false
+        },
+        {
+          "t": "ping",
+          "label": "PC-INV ne joint plus les soins",
+          "from": "PC-INV",
+          "to": "192.168.20.10",
+          "expect": false
+        },
+        {
+          "t": "ping",
+          "label": "PC-INV joint toujours sa passerelle",
+          "from": "PC-INV",
+          "to": "192.168.30.254"
+        },
+        {
+          "t": "ping",
+          "label": "L'administration joint toujours les soins",
+          "from": "PC-ADM",
+          "to": "192.168.20.10"
+        },
+        {
+          "t": "cfg",
+          "label": "L'ACL est appliquée en entrée sur la sous-interface des invités",
+          "device": "R1",
+          "pattern": "interface GigabitEthernet0/0\\.30[\\s\\S]*?ip access-group INVITES-IN in"
+        }
+      ],
+      "solution": [
+        {
+          "device": "R1",
+          "lines": [
+            "configure terminal",
+            "ip access-list extended INVITES-IN",
+            "deny ip 192.168.30.0 0.0.0.255 192.168.10.0 0.0.0.255",
+            "deny ip 192.168.30.0 0.0.0.255 192.168.20.0 0.0.0.255",
+            "permit ip any any",
+            "exit",
+            "interface g0/0.30",
+            "ip access-group INVITES-IN in",
+            "end",
+            "show access-lists"
+          ]
+        }
+      ],
+      "explain": "L'ACL est placée au plus près de la source (le VLAN invités), en entrée : le paquet est jeté avant d'être routé. Les règles sont lues dans l'ordre ; la première qui correspond s'applique, et une ACL se termine par un refus implicite : sans « permit ip any any », même la passerelle serait injoignable."
+    },
+    {
+      "id": "s7",
+      "kind": "choice",
+      "title": "Revue d'architecture",
+      "task": "Le directeur demande pourquoi il faut un routeur alors que « le commutateur sait déjà séparer les VLAN ». Que réponds-tu ?",
+      "options": [
+        "Séparer, oui, mais relier non : un commutateur de niveau 2 ne route pas, il faut un équipement de niveau 3 pour passer d'un VLAN à un autre",
+        "Parce que le routeur chiffre le trafic entre VLAN",
+        "Parce qu'un VLAN ne peut pas contenir plus de 24 postes",
+        "Parce que le commutateur ne comprend pas 802.1Q"
+      ],
+      "answer": 0,
+      "explain": "Un VLAN est un domaine de diffusion isolé : deux VLAN sont deux réseaux IP distincts. Le trafic de l'un à l'autre doit passer par un routeur (ou un commutateur de niveau 3) : c'est aussi l'endroit où l'on applique les règles de filtrage."
+    }
+  ],
+  "debrief": [
+    "VLAN : créer, nommer, affecter des ports d'accès ; trunk 802.1Q avec la liste des VLAN autorisés ; sous-interfaces et encapsulation dot1Q sur le routeur.",
+    "Dépannage couche par couche : port actif (shutdown ?), bon VLAN (show vlan brief), adresse et passerelle, puis filtrage.",
+    "Une ACL se lit de haut en bas, s'applique au plus près de la source et se termine par un refus implicite."
+  ]
+}

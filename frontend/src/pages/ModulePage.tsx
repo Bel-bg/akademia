@@ -1,4 +1,4 @@
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   Card,
@@ -11,27 +11,44 @@ import {
   Tasks,
 } from '@getpapillon/papicons';
 import { Bar } from '@/components/ui';
-import { getModule, localFormations, loadFormations } from '@/lib/content';
+import { getModule, loadFormations, loadQuests } from '@/lib/content';
+import { HoodedFigure } from '@/components/quest/HoodedFigure';
+import { QuestEncounter } from '@/components/quest/QuestEncounter';
 import FormationShowcase from '@/components/FormationShowcase';
 import { useEffect, useState } from 'react';
-import type { Formation } from '@/lib/types';
+import type { Formation, Quest } from '@/lib/types';
 import { dueCardIds, dueQuestionIds } from '@/lib/progress';
 import { chapterAccuracy, moduleRatio, nextChapter } from '@/lib/stats';
 import { useStore } from '@/state/Store';
 import { Mascot } from '@/components/Mascot';
 import { cn } from '@/lib/utils';
+import { renderWithAnimatedEmojis } from '@/components/AnimatedEmoji';
+import { formationUpdateKey, markUpdateSeen, moduleUpdateKey } from '@/lib/novelty';
 
 export default function ModulePage() {
   const { moduleId } = useParams();
   const m = getModule(moduleId);
   const { state } = useStore();
-  const [formations, setFormations] = useState<Formation[]>(() => (moduleId ? localFormations(moduleId) : []));
+  const [params, setParams] = useSearchParams();
+  const [formations, setFormations] = useState<Formation[]>([]);
+  const [quests, setQuests] = useState<Quest[]>([]);
   useEffect(() => {
     if (!moduleId) return;
     let alive = true;
     loadFormations(moduleId).then((x) => alive && x.length && setFormations(x)).catch(() => undefined);
     return () => { alive = false; };
   }, [moduleId]);
+  useEffect(() => {
+    if (!moduleId) return;
+    let alive = true;
+    loadQuests(moduleId).then((x) => alive && setQuests(x)).catch(() => undefined);
+    return () => { alive = false; };
+  }, [moduleId]);
+  useEffect(() => {
+    if (!m) return;
+    markUpdateSeen(moduleUpdateKey(m.id), m.updatedAt);
+    for (const f of formations) markUpdateSeen(formationUpdateKey(m.id, f.id), f.updatedAt);
+  }, [m, formations]);
   if (!m) return <Navigate to="/modules" replace />;
   const read = new Set(state.chaptersRead[m.id] ?? []);
   const nc = nextChapter(state, m);
@@ -73,8 +90,17 @@ export default function ModulePage() {
     badge?: string;
   }[];
 
+  const tabs = [
+    { id: 'cours', label: 'Cours', count: m.chapters.length },
+    { id: 'entrainement', label: "S'entraîner", count: dueQ + dueC || undefined },
+    ...(formations.length > 0 ? [{ id: 'formations', label: 'Formations', count: formations.length }] : []),
+    ...(quests.length > 0 ? [{ id: 'quetes', label: 'Quêtes', count: quests.length }] : []),
+  ];
+  const wanted = params.get('tab') ?? 'cours';
+  const tab = tabs.some((t) => t.id === wanted) ? wanted : 'cours';
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Bannière Hero du Module */}
       <section className="card relative overflow-hidden p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-5">
@@ -89,8 +115,8 @@ export default function ModulePage() {
             <span className="rounded-full bg-soft px-3 py-0.5 text-xs font-extrabold text-brand">
               {m.level} · ~{m.estimatedHours} h
             </span>
-            <h1 className="h-display mt-1.5 text-3xl sm:text-4xl">{m.title}</h1>
-            <p className="font-semibold text-muted">{m.subtitle}</p>
+            <h1 className="h-display mt-1.5 text-3xl sm:text-4xl">{renderWithAnimatedEmojis(m.title)}</h1>
+            <p className="font-semibold text-muted">{renderWithAnimatedEmojis(m.subtitle)}</p>
             <div className="mt-3 flex items-center gap-3">
               <Bar value={moduleRatio(state, m)} color={m.color} h={10} className="max-w-xs" />
               <span className="font-display text-sm font-extrabold text-ink">
@@ -106,12 +132,52 @@ export default function ModulePage() {
             </Link>
           )}
         </div>
-        <p className="mt-4 max-w-3xl text-sm font-semibold text-muted">{m.description}</p>
+        <p className="mt-4 max-w-3xl text-sm font-semibold text-muted">{renderWithAnimatedEmojis(m.description)}</p>
       </section>
 
-      {formations.length > 0 && <FormationShowcase module={m} formations={formations} />}
+      <div role="tablist" aria-label="Sections du module" className="sticky top-[3.75rem] z-20 -mx-1 flex gap-1.5 overflow-x-auto rounded-2xl border border-line/70 bg-card/95 p-1.5 shadow-card backdrop-blur-md">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={() => setParams(t.id === 'cours' ? {} : { tab: t.id }, { replace: true })}
+            className={cn(
+              'flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 font-display text-sm font-extrabold transition',
+              tab === t.id ? 'bg-brand text-white shadow-btn-brand' : 'text-muted hover:bg-soft hover:text-ink',
+            )}
+          >
+            {t.label}
+            {t.count ? (
+              <span className={cn('rounded-full px-1.5 text-[11px]', tab === t.id ? 'bg-white/25' : 'bg-soft text-brand')}>
+                {t.count}
+              </span>
+            ) : null}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'formations' && formations.length > 0 && <FormationShowcase module={m} formations={formations} />}
+
+      {tab === 'quetes' && quests.length > 0 && (
+        <section className="card flex flex-wrap items-center gap-5 overflow-hidden p-6 sm:p-8" style={{ background: 'linear-gradient(160deg,#0a0620,#1b0942)' }}>
+          <HoodedFigure size={110} />
+          <div className="min-w-0 flex-1 text-white">
+            <h2 className="h-display text-2xl">Missions secrètes</h2>
+            <p className="mt-1 max-w-xl text-sm font-semibold text-white/80">
+              Un contact anonyme te confie des situations réelles d’administrateur de bases de données : incidents, corrections en production, objets stockés. Tu travailles dans une vraie console SQL.
+            </p>
+            <p className="mt-2 text-sm font-extrabold text-white/90">
+              {(state.quests?.[m.id] ?? []).length}/{quests.length} missions accomplies
+            </p>
+            <Link to={`/m/${m.id}/quetes`} className="btn btn-primary mt-3 inline-flex">Voir les missions</Link>
+          </div>
+        </section>
+      )}
 
       {/* Modes d'entraînement gamifiés */}
+      {tab === 'entrainement' && (
       <section className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         {modes.map((x) => (
           <Link
@@ -135,8 +201,10 @@ export default function ModulePage() {
           </Link>
         ))}
       </section>
+      )}
 
       {/* Parcours de chapitres */}
+      {tab === 'cours' && (
       <section>
         <h2 className="h-display mb-4 flex items-center gap-2 text-2xl">
           <Folder size={24} className="text-brand" />
@@ -147,7 +215,7 @@ export default function ModulePage() {
           {m.parts.map((p) => (
             <div key={p.id}>
               <h3 className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-brand">
-                {p.title}
+                {renderWithAnimatedEmojis(p.title)}
               </h3>
               <div className="grid gap-2.5">
                 {p.chapters.map((cid) => {
@@ -172,7 +240,7 @@ export default function ModulePage() {
 
                       <div className="min-w-0 flex-1">
                         <div className="font-display text-base font-extrabold text-ink">
-                          {c.title}
+                          {renderWithAnimatedEmojis(c.title)}
                         </div>
                         <div className="line-clamp-1 text-xs font-semibold text-muted">
                           {c.summary}
@@ -198,6 +266,8 @@ export default function ModulePage() {
           ))}
         </div>
       </section>
+      )}
+      {quests.length > 0 && <QuestEncounter moduleId={m.id} />}
     </div>
   );
 }

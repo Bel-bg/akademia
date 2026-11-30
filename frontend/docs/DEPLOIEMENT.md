@@ -32,6 +32,18 @@ Les comptes, la progression, le classement et les notifications passent par Expr
 4. Déploie le frontend sur Vercel ou Netlify avec la commande racine `npm run build` et le dossier de sortie `frontend/dist`.
 5. Configure `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` et `VITE_API_BASE_URL=https://adresse-de-ton-api/api` pour le frontend.
 6. Autorise le domaine frontend dans les URL de redirection Supabase. L’API accepte les appels CORS; ses routes de progression exigent toujours un jeton utilisateur valide.
+7. **Sécurité du backend (Render)** :
+   - `ADMIN_PASSWORD` : mot de passe de la page `/admin` et de `/api/admin/stats` (navigateur : identifiant quelconque + ce mot de passe ; API : `Authorization: Bearer <mot de passe>`). **Sans cette variable, l’administration est désactivée (503).** Choisis un mot de passe long et aléatoire.
+   - `CORS_ORIGINS` : domaines du frontend autorisés, séparés par des virgules (ex. `https://akademia.vercel.app,http://localhost:5173`). Sans cette variable, toutes les origines sont acceptées.
+   - Limites de débit par IP : 300 requêtes/min sur l’API, 20 tentatives/15 min sur connexion, inscription et réinitialisation, 60 écritures/min (messages, likes, commentaires), 30 tentatives/15 min sur l’administration.
+
+### Rappels d’inactivité et nouveautés
+0. Exécute `frontend/supabase/migration-cursus.sql` (filières, années 1 à 3, spécialité IG3 uniquement). À faire avant de déployer cette version.
+1. Exécute `frontend/supabase/migration-notifications.sql` dans le SQL Editor de Supabase (crée la boîte de notifications, l’état des rappels et la mémoire des nouveautés).
+2. Sur Render, ajoute `CRON_SECRET` (chaîne longue et aléatoire).
+3. Dans GitHub → Settings → Secrets and variables → Actions, crée `API_URL` (adresse de l’API, sans `/api`) et `CRON_SECRET` (même valeur). Le workflow `.github/workflows/rappels.yml` appelle l’API chaque heure ; il peut aussi être lancé à la main (onglet Actions).
+4. Règles : premier rappel après 24 h sans activité, puis à 3, 7 et 14 jours, puis silence jusqu’au retour de l’étudiant ; jamais entre 21 h et 7 h (heure du Bénin) ; seuls les appareils ayant activé les notifications reçoivent un push.
+5. Les nouveaux modules et formations sont annoncés à chaque démarrage de l’API et à chaque passage horaire, aux étudiants de l’année concernée. La toute première exécution mémorise le contenu existant sans rien envoyer.
 
 ### Notifications Web Push
 1. Génère une paire VAPID depuis la racine avec `npm --prefix backend exec -- web-push generate-vapid-keys`.
@@ -43,7 +55,7 @@ La clé `service_role` contourne RLS : elle doit rester uniquement dans les vari
 
 Le service worker conserve le shell de l’application, les cours et les banques de QCM déjà préchargés; les actions de progression hors ligne sont gardées dans le stockage local du navigateur jusqu’au rejeu authentifié.
 
-### Option B — Netlify
+### Option B - Netlify
 Même principe : **Add new site → Import from Git**, build `npm run build`, dossier `frontend/dist`, mêmes variables. `frontend/public/_redirects` gère les routes.
 
 ## 4. Autoriser ton site dans Supabase (indispensable pour les comptes)

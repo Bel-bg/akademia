@@ -1,0 +1,13 @@
+[application]
+name = "akademia-mobile"
+
+[web.app]
+title = "Akademia"
+
+[web.watcher]
+reload_html = true
+watch_path = ["src", "assets"]
+
+[bundle]
+identifier = "app.akademia.mobile"
+name = "Akademia"

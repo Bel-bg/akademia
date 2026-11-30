@@ -281,6 +281,11 @@
      "text": "C'est LA question d'examen : « le routeur reçoit un paquet pour telle adresse, **par où le renvoie-t-il** ? ». Une seule règle gouverne tout : le **plus long préfixe** (*longest prefix match*)."
     },
     {
+     "type": "prereq",
+     "formation": "subnetting",
+     "why": "Le plus long préfixe repose sur les masques et la notation CIDR : si c'est fragile, révise le subnetting."
+    },
+    {
      "type": "say",
      "text": "Méthode en deux temps : **1)** garde **toutes les routes qui contiennent** l'adresse de destination ; **2)** parmi elles, prends celle dont le **masque est le plus long** (/25 bat /24 qui bat /16 qui bat /0)."
     },
@@ -809,7 +814,7 @@
     },
     {
      "type": "exercise",
-     "q": "**Défi 1/6** — Quelle est la **distance administrative** de la route vers 172.16.0.0/16 ?",
+     "q": "**Défi 1/6** - Quelle est la **distance administrative** de la route vers 172.16.0.0/16 ?",
      "hints": [
       "Premier nombre entre crochets.",
       "[110/65]"
@@ -821,7 +826,7 @@
     },
     {
      "type": "exercise",
-     "q": "**Défi 2/6** — Par quel **next-hop** part un paquet destiné à **192.168.20.200** ?",
+     "q": "**Défi 2/6** - Par quel **next-hop** part un paquet destiné à **192.168.20.200** ?",
      "hints": [
       "Plusieurs routes contiennent .200 : /24, /25, /0.",
       "Le /25 est le plus précis."
@@ -833,9 +838,9 @@
     },
     {
      "type": "exercise",
-     "q": "**Défi 3/6** — Par quel **next-hop** part un paquet destiné à **192.168.20.50** ?",
+     "q": "**Défi 3/6** - Par quel **next-hop** part un paquet destiné à **192.168.20.50** ?",
      "hints": [
-      ".50 n'est pas dans la plage .128 – .255.",
+      ".50 n'est pas dans la plage .128 - .255.",
       "Reste le /24."
      ],
      "accept": [],
@@ -845,7 +850,7 @@
     },
     {
      "type": "exercise",
-     "q": "**Défi 4/6** — Quelle est l'**adresse IP de l'interface Gi0/0** de R1 ? (cherche la ligne L)",
+     "q": "**Défi 4/6** - Quelle est l'**adresse IP de l'interface Gi0/0** de R1 ? (cherche la ligne L)",
      "hints": [
       "Cherche la route /32 locale.",
       "Ligne L ..."
@@ -857,7 +862,7 @@
     },
     {
      "type": "exercise",
-     "q": "**Défi 5/6** — Quel next-hop est utilisé pour joindre **1.1.1.1** (une adresse sur Internet) ?",
+     "q": "**Défi 5/6** - Quel next-hop est utilisé pour joindre **1.1.1.1** (une adresse sur Internet) ?",
      "hints": [
       "Aucune route précise ne couvre 1.1.1.1.",
       "Regarde « Gateway of last resort »."
@@ -869,7 +874,7 @@
     },
     {
      "type": "exercise",
-     "q": "**Défi 6/6 (boss)** — Quelle **seule** ligne faut-il ajouter pour que R1 joigne 10.9.0.0/24 via 10.0.0.2 ? (commande Cisco complète)",
+     "q": "**Défi 6/6 (boss)** - Quelle **seule** ligne faut-il ajouter pour que R1 joigne 10.9.0.0/24 via 10.0.0.2 ? (commande Cisco complète)",
      "hints": [
       "ip route <réseau> <masque> <next-hop>",
       "Masque d'un /24 : 255.255.255.0."
@@ -884,6 +889,12 @@
      "text": "🎓 **Bravo !** Tu sais lire une table de routage : origine, AD, métrique, next-hop, plus long préfixe, route par défaut. C'est exactement ce qu'on te demande en examen et en dépannage."
     }
    ]
+  }
+ ],
+ "prerequisites": [
+  {
+   "formation": "routage-statique",
+   "why": "Tu y verras comment les routes statiques et la route par défaut arrivent dans la table."
   }
  ]
 }

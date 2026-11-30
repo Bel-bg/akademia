@@ -1,0 +1,328 @@
+{
+  "id": "passerelle-linux-agrotech",
+  "order": 10,
+  "title": "Passerelle Linux et services pour la startup AgroTech",
+  "ticket": "RSX-3110",
+  "priority": "Normale",
+  "client": "Startup AgroTech",
+  "minutes": 60,
+  "level": "Avancé",
+  "chapters": [
+    "4-4-linux-docker-outils",
+    "4-5-services-reseau-linux",
+    "3-1-table-routage"
+  ],
+  "teaser": "Une startup, un seul serveur Linux, et tout à y faire tenir. Je te le décris.",
+  "dialogue": [
+    "{user}, AgroTech est une jeune startup agricole. Pas de budget pour du matériel réseau : un serveur Linux fera tout, passerelle, DHCP, DNS et applications.",
+    "Il y a quatre fichiers à écrire correctement, et un faux pas dans l'un d'eux met toute l'équipe hors ligne.",
+    "Adressage réseau, routage, distribution d'adresses, zone DNS, conteneurs, accès distant sécurisé. Tout est du texte : à toi de l'écrire sans te tromper.",
+    "Ici il n'y a pas d'interface. Que du texte, et de la rigueur."
+  ],
+  "outro": "Tous les services sont en place, propres et sécurisés. Les startups comme celle-ci grandissent vite quand l'infrastructure ne leur pose pas de questions.",
+  "context": [
+    "AgroTech fait tourner son réseau sur un serveur Debian. Son interface réseau `eth0` est sur le LAN 192.168.32.0/24 (passerelle du LAN : 192.168.32.1). Le serveur relie aussi un réseau distant par 1.1.1.4/30 (voisin 1.1.1.5) qui dessert 10.0.4.0/23.",
+    "Tu écris les fichiers de configuration (netplan, sysctl, dhcpd, zone DNS, Docker, SSH) : le contrôle de code relit chaque fichier et vérifie qu'il contient bien ce qu'il faut. Les fichiers n'ont pas besoin de commentaires : va à l'essentiel et écris juste."
+  ],
+  "objectives": [
+    "Configurer une interface avec netplan (adresse, route, DNS)",
+    "Activer le routage IPv4 de façon permanente et ajouter une route",
+    "Écrire un fichier dhcpd.conf correct",
+    "Écrire une zone DNS BIND (SOA, NS, A, MX)",
+    "Lancer des conteneurs sur un réseau dédié en limitant leur exposition",
+    "Durcir un serveur SSH"
+  ],
+  "reference": [
+    {
+      "title": "Netplan (YAML : l'indentation compte)",
+      "sql": "network:\n  version: 2\n  ethernets:\n    eth0:\n      addresses: [10.0.0.5/24]\n      routes:\n        - to: default\n          via: 10.0.0.1\n      nameservers:\n        addresses: [8.8.8.8]"
+    },
+    {
+      "title": "Routage Linux",
+      "sql": "sudo sysctl -w net.ipv4.ip_forward=1\nsudo ip route add <réseau/préfixe> via <passerelle>"
+    },
+    {
+      "title": "isc-dhcp-server",
+      "sql": "subnet <réseau> netmask <masque> {\n  range <début> <fin>;\n  option routers <passerelle>;\n  option domain-name-servers <dns>;\n}"
+    },
+    {
+      "title": "Zone DNS BIND",
+      "sql": "$TTL 604800\n@  IN SOA ns1.exemple.bj. admin.exemple.bj. ( serial refresh retry expire neg )\n@  IN NS  ns1.exemple.bj.\nwww IN A  1.2.3.4"
+    },
+    {
+      "title": "Docker",
+      "sql": "docker network create --subnet <réseau> <nom>\ndocker run -d --name <n> --network <nom> -p <hôte>:<conteneur> <image>"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "config",
+      "title": "Adressage avec netplan",
+      "filename": "/etc/netplan/01-agrotech.yaml",
+      "task": "Écris la configuration **netplan** de `eth0` : adresse statique `192.168.32.10/24`, route par défaut via `192.168.32.1`, serveurs DNS `8.8.8.8` et `1.1.1.1`.",
+      "hints": [
+        "Le fichier commence par network: puis version: 2 puis ethernets:.",
+        "Chaque niveau d'indentation compte : deux espaces par niveau, jamais de tabulations.",
+        "La route par défaut : - to: default avec via: 192.168.32.1."
+      ],
+      "template": "# /etc/netplan/01-agrotech.yaml\n",
+      "review": [
+        {
+          "label": "Version 2 de netplan sous network:",
+          "pattern": "network: version: 2"
+        },
+        {
+          "label": "Interface eth0 déclarée sous ethernets",
+          "pattern": "ethernets: eth0:"
+        },
+        {
+          "label": "Adresse 192.168.32.10/24",
+          "pattern": "192\\.168\\.32\\.10/24"
+        },
+        {
+          "label": "Route par défaut via 192.168.32.1",
+          "pattern": "to: (default|0\\.0\\.0\\.0/0) via: 192\\.168\\.32\\.1"
+        },
+        {
+          "label": "Serveur DNS 8.8.8.8",
+          "pattern": "nameservers: addresses: .*8\\.8\\.8\\.8"
+        },
+        {
+          "label": "Serveur DNS 1.1.1.1",
+          "pattern": "nameservers: addresses: .*1\\.1\\.1\\.1"
+        }
+      ],
+      "solution": "network:\n  version: 2\n  ethernets:\n    eth0:\n      addresses: [192.168.32.10/24]\n      routes:\n        - to: default\n          via: 192.168.32.1\n      nameservers:\n        addresses: [8.8.8.8, 1.1.1.1]",
+      "explain": "Netplan décrit l'état voulu de l'interface en YAML ; sudo netplan apply l'applique. YAML est sensible à l'indentation : une erreur d'espaces suffit à rendre le fichier invalide, et une adresse mal saisie peut couper l'accès distant au serveur."
+    },
+    {
+      "id": "s2",
+      "kind": "config",
+      "title": "Routage permanent et route statique",
+      "filename": "routage.sh",
+      "task": "Le serveur doit **router** entre ses réseaux. Écris le script qui : active le routage IPv4 **immédiatement** et de façon **permanente** (fichier dans `/etc/sysctl.d/`), puis ajoute la route vers `10.0.4.0/23` via `1.1.1.5`.",
+      "hints": [
+        "Le paramètre est net.ipv4.ip_forward=1.",
+        "Pour le rendre permanent : l'écrire dans un fichier de /etc/sysctl.d/ avec tee.",
+        "La route : sudo ip route add 10.0.4.0/23 via 1.1.1.5"
+      ],
+      "template": "#!/bin/bash\n# routage.sh\n",
+      "review": [
+        {
+          "label": "Le routage IPv4 est activé (net.ipv4.ip_forward=1)",
+          "pattern": "net\\.ipv4\\.ip_forward ?= ?1"
+        },
+        {
+          "label": "Le réglage est écrit dans un fichier sysctl (permanent)",
+          "pattern": "/etc/sysctl(\\.d/[\\w.-]+|\\.conf)"
+        },
+        {
+          "label": "Le réglage est appliqué tout de suite (sysctl)",
+          "pattern": "sysctl (-w|-p|--system)"
+        },
+        {
+          "label": "Route vers 10.0.4.0/23 via 1.1.1.5",
+          "pattern": "ip route add 10\\.0\\.4\\.0/23 via 1\\.1\\.1\\.5"
+        }
+      ],
+      "solution": "#!/bin/bash\necho 'net.ipv4.ip_forward=1' | sudo tee /etc/sysctl.d/99-routage.conf\nsudo sysctl -p /etc/sysctl.d/99-routage.conf\nsudo ip route add 10.0.4.0/23 via 1.1.1.5",
+      "explain": "Par défaut, Linux ne transmet pas les paquets d'une interface à l'autre : il faut activer ip_forward. Un sysctl -w seul est perdu au redémarrage, d'où le fichier dans /etc/sysctl.d/. La route ip route add est aussi volatile : à rendre persistante via netplan (routes:)."
+    },
+    {
+      "id": "s3",
+      "kind": "config",
+      "title": "Distribuer les adresses : dhcpd.conf",
+      "filename": "/etc/dhcp/dhcpd.conf",
+      "task": "Écris le bloc `subnet` du serveur DHCP : réseau `192.168.32.0/24`, plage `192.168.32.50` à `192.168.32.150`, passerelle `192.168.32.1`, DNS `8.8.8.8` et `1.1.1.1`, bail par défaut de 600 s, maximum 7200 s.",
+      "hints": [
+        "subnet 192.168.32.0 netmask 255.255.255.0 { ... }",
+        "Chaque instruction se termine par un point-virgule.",
+        "option routers et option domain-name-servers."
+      ],
+      "template": "# /etc/dhcp/dhcpd.conf\n",
+      "review": [
+        {
+          "label": "Bloc subnet 192.168.32.0 / 255.255.255.0",
+          "pattern": "subnet 192\\.168\\.32\\.0 netmask 255\\.255\\.255\\.0 \\{"
+        },
+        {
+          "label": "Plage 192.168.32.50 à 192.168.32.150",
+          "pattern": "range 192\\.168\\.32\\.50 192\\.168\\.32\\.150;"
+        },
+        {
+          "label": "Passerelle distribuée (option routers)",
+          "pattern": "option routers 192\\.168\\.32\\.1;"
+        },
+        {
+          "label": "DNS distribués (8.8.8.8 et 1.1.1.1)",
+          "pattern": "option domain-name-servers 8\\.8\\.8\\.8, ?1\\.1\\.1\\.1;"
+        },
+        {
+          "label": "Durées de bail définies",
+          "pattern": "default-lease-time 600; max-lease-time 7200;|max-lease-time 7200; default-lease-time 600;"
+        },
+        {
+          "label": "Bloc fermé par }",
+          "pattern": "\\}"
+        }
+      ],
+      "solution": "subnet 192.168.32.0 netmask 255.255.255.0 {\n  range 192.168.32.50 192.168.32.150;\n  option routers 192.168.32.1;\n  option domain-name-servers 8.8.8.8, 1.1.1.1;\n  default-lease-time 600;\n  max-lease-time 7200;\n}",
+      "explain": "La plage (range) ne doit contenir que des adresses libres : le serveur lui-même (.10) et la passerelle (.1) sont en dehors. Un point-virgule oublié fait refuser tout le fichier par le démon, et plus personne n'obtient d'adresse."
+    },
+    {
+      "id": "s4",
+      "kind": "config",
+      "title": "La zone DNS d'AgroTech",
+      "filename": "/etc/bind/db.agrotech.bj",
+      "task": "Écris le fichier de zone du domaine `agrotech.bj` : `$TTL 604800`, enregistrement **SOA** (serveur `ns1.agrotech.bj.`, contact `admin.agrotech.bj.`), serveur de noms `ns1` en `196.192.16.2`, `www` en `196.192.16.5`, `mail` en `196.192.16.3` et un **MX** de priorité 10 vers `mail.agrotech.bj.`.",
+      "hints": [
+        "Les noms complets se terminent par un point : ns1.agrotech.bj.",
+        "@ désigne le domaine lui-même : @ IN NS ns1.agrotech.bj.",
+        "Le SOA contient un numéro de série, puis refresh, retry, expire et durée négative."
+      ],
+      "template": "; /etc/bind/db.agrotech.bj\n",
+      "review": [
+        {
+          "label": "Durée de vie par défaut ($TTL)",
+          "pattern": "\\$ttl \\d+"
+        },
+        {
+          "label": "Enregistrement SOA avec ns1.agrotech.bj. et un contact",
+          "pattern": "@ in soa ns1\\.agrotech\\.bj\\. [\\w.-]+\\.agrotech\\.bj\\."
+        },
+        {
+          "label": "Serveur de noms (NS) ns1.agrotech.bj.",
+          "pattern": "@ in ns ns1\\.agrotech\\.bj\\."
+        },
+        {
+          "label": "ns1 → 196.192.16.2",
+          "pattern": "ns1 in a 196\\.192\\.16\\.2"
+        },
+        {
+          "label": "www → 196.192.16.5",
+          "pattern": "www in a 196\\.192\\.16\\.5"
+        },
+        {
+          "label": "mail → 196.192.16.3",
+          "pattern": "mail in a 196\\.192\\.16\\.3"
+        },
+        {
+          "label": "MX priorité 10 vers mail.agrotech.bj.",
+          "pattern": "@ in mx 10 mail\\.agrotech\\.bj\\."
+        }
+      ],
+      "solution": "$TTL 604800\n@   IN SOA ns1.agrotech.bj. admin.agrotech.bj. (\n        2026112801 ; série\n        604800 ; refresh\n        86400 ; retry\n        2419200 ; expire\n        604800 ) ; durée négative\n@   IN NS  ns1.agrotech.bj.\nns1 IN A   196.192.16.2\nwww IN A   196.192.16.5\nmail IN A  196.192.16.3\n@   IN MX 10 mail.agrotech.bj.",
+      "explain": "Un nom complet (FQDN) se termine par un point : sans lui, BIND ajoute le nom de la zone et obtient « ns1.agrotech.bj.agrotech.bj. ». Il faut aussi incrémenter le numéro de série à chaque modification, sinon les serveurs secondaires ne se mettent pas à jour."
+    },
+    {
+      "id": "s5",
+      "kind": "config",
+      "title": "Conteneurs : réseau dédié et exposition limitée",
+      "filename": "deploy.sh",
+      "task": "Écris le script de déploiement : crée le réseau Docker `agronet` en `10.10.0.0/24`, lance `web` (image `nginx:latest`) sur ce réseau, port **8080 de l'hôte → 80 du conteneur**, et `db` (image `mysql:8`) sur ce réseau, avec le port 3306 **publié uniquement sur 127.0.0.1** (port hôte 3307) et un mot de passe root passé en variable d'environnement.",
+      "hints": [
+        "docker network create --subnet 10.10.0.0/24 agronet",
+        "-p 8080:80 expose sur toutes les interfaces ; -p 127.0.0.1:3307:3306 limite à la machine locale.",
+        "MYSQL_ROOT_PASSWORD se passe avec -e."
+      ],
+      "template": "#!/bin/bash\n# deploy.sh\n",
+      "review": [
+        {
+          "label": "Réseau agronet en 10.10.0.0/24",
+          "pattern": "docker network create --subnet 10\\.10\\.0\\.0/24 agronet"
+        },
+        {
+          "label": "Conteneur web sur agronet",
+          "pattern": "docker run [^\\n]*--name web"
+        },
+        {
+          "label": "web publié sur 8080:80",
+          "pattern": "-p 8080:80"
+        },
+        {
+          "label": "Image nginx",
+          "pattern": "nginx"
+        },
+        {
+          "label": "Conteneur db sur agronet",
+          "pattern": "--name db"
+        },
+        {
+          "label": "Les deux conteneurs utilisent --network agronet",
+          "pattern": "--network agronet[\\s\\S]*--network agronet"
+        },
+        {
+          "label": "Base de données publiée seulement sur 127.0.0.1",
+          "pattern": "-p 127\\.0\\.0\\.1:3307:3306"
+        },
+        {
+          "label": "Mot de passe root par variable d'environnement",
+          "pattern": "-e mysql_root_password="
+        },
+        {
+          "label": "Image mysql:8",
+          "pattern": "mysql:8"
+        }
+      ],
+      "solution": "#!/bin/bash\ndocker network create --subnet 10.10.0.0/24 agronet\ndocker run -d --name web --network agronet -p 8080:80 nginx:latest\ndocker run -d --name db --network agronet -p 127.0.0.1:3307:3306 -e MYSQL_ROOT_PASSWORD=changeme mysql:8",
+      "explain": "Docker publie par défaut un port sur toutes les interfaces : une base de données ouverte au monde est un grand classique d'incident. Préfixer le port par 127.0.0.1 la limite à la machine ; sur un réseau dédié, web et db se joignent par leurs noms sans exposer db."
+    },
+    {
+      "id": "s6",
+      "kind": "config",
+      "title": "Durcir l'accès SSH",
+      "filename": "/etc/ssh/sshd_config",
+      "task": "Écris les directives `sshd_config` qui : changent le port en `2222`, **interdisent la connexion de root**, **désactivent les mots de passe** (clés uniquement), **activent l'authentification par clé** et n'autorisent que l'utilisateur `admin`.",
+      "hints": [
+        "Port 2222",
+        "PermitRootLogin no, PasswordAuthentication no, PubkeyAuthentication yes",
+        "AllowUsers admin"
+      ],
+      "template": "# /etc/ssh/sshd_config\n",
+      "review": [
+        {
+          "label": "Port 2222",
+          "pattern": "port 2222"
+        },
+        {
+          "label": "Connexion de root interdite",
+          "pattern": "permitrootlogin no"
+        },
+        {
+          "label": "Mots de passe désactivés",
+          "pattern": "passwordauthentication no"
+        },
+        {
+          "label": "Authentification par clé activée",
+          "pattern": "pubkeyauthentication yes"
+        },
+        {
+          "label": "Utilisateur admin seul autorisé",
+          "pattern": "allowusers admin"
+        }
+      ],
+      "solution": "Port 2222\nPermitRootLogin no\nPasswordAuthentication no\nPubkeyAuthentication yes\nAllowUsers admin",
+      "explain": "Un serveur SSH exposé est attaqué en permanence par des essais de mots de passe : supprimer les mots de passe et le compte root ferme l'essentiel de la surface. Attention : ne coupe la session en cours qu'après avoir testé une seconde connexion, sinon tu t'enfermes dehors."
+    },
+    {
+      "id": "s7",
+      "kind": "choice",
+      "title": "Vérifier de l'extérieur",
+      "task": "Tu as déployé le serveur web. Depuis un autre poste Linux, quelle commande permet de **vérifier qu'un port TCP est joignable**, sans envoyer de données ?",
+      "options": [
+        "nc -zv 192.168.32.10 8080",
+        "ip route add 192.168.32.10",
+        "sysctl -w net.ipv4.ip_forward=1",
+        "netplan apply"
+      ],
+      "answer": 0,
+      "explain": "nc -zv (netcat en mode « scan » et verbeux) tente une connexion TCP et rapporte simplement si elle réussit. C'est le test de joignabilité le plus simple : « succeeded » ou « refused » (port fermé) ou une attente (filtré). Côté serveur, ss -tlnp liste les ports en écoute."
+    }
+  ],
+  "debrief": [
+    "Netplan est du YAML sensible à l'indentation ; ip_forward + un fichier sysctl.d donnent un routage permanent ; ip route add seul est volatile.",
+    "dhcpd.conf : subnet/range/options, chaque ligne finit par un point-virgule ; zone BIND : FQDN avec point final, SOA avec numéro de série, NS, A, MX.",
+    "Conteneurs : réseau dédié, ports publiés au minimum nécessaire (127.0.0.1 pour une base), secrets en variables d'environnement. SSH : clés seules, pas de root, utilisateurs autorisés."
+  ]
+}

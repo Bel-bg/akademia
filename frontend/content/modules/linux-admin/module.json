@@ -7,6 +7,7 @@
  "color": "#0B7285",
  "level": "Licence 3",
  "estimatedHours": 8,
+  "cursus": ["IG3"],
  "parts": [
   {
    "id": "ch1",

@@ -11,7 +11,10 @@ const warn = (m) => { warns++; console.log('  ! ' + m); };
 const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { err(`${f} : JSON invalide (${e.message})`); return null; } };
 
 if (!fs.existsSync(root)) { console.log('Aucun dossier content/modules'); process.exit(1); }
+const cursusData = JSON.parse(fs.readFileSync(path.join(root, '..', 'cursus.json'), 'utf8'));
 const ids = new Set();
+const allFormations = new Map();
+const allFormationRefs = [];
 
 for (const dir of fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory())) {
   const base = path.join(root, dir.name);
@@ -19,6 +22,20 @@ for (const dir of fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.
   const mf = path.join(base, 'module.json');
   if (!fs.existsSync(mf)) { err('module.json manquant'); continue; }
   const m = readJson(mf); if (!m) continue;
+  // Classes destinataires : `cursus: ["IG3"]`, `["GRH1","GRH2"]`, `["IG3-ARI"]`… (voir content/cursus.json)
+  if (m.cursus === undefined) {
+    if (m.annee !== undefined && ![1, 2, 3].includes(m.annee)) err(`module ${m.id} : annee doit valoir 1, 2 ou 3 (reçu ${JSON.stringify(m.annee)})`);
+    console.log(`  ⚠ module ${m.id} : pas de "cursus" (ancien champ annee utilisé), considéré comme IG${m.annee ?? 3}`);
+  } else if (!Array.isArray(m.cursus) || m.cursus.length === 0) {
+    err(`module ${m.id} : "cursus" doit être une liste non vide, ex. ["IG3"]`);
+  } else {
+    for (const code of m.cursus) {
+      const mm = /^([A-Z]+)([123])(?:-([A-Z]+))?$/.exec(String(code));
+      const prog = mm && cursusData.programmes.find((p) => p.id === mm[1]);
+      if (!prog) { err(`module ${m.id} : classe inconnue « ${code} » (attendu ex. IG3, GRH2, IG3-ARI)`); continue; }
+      if (mm[3] && !(prog.specialites?.[mm[2]] ?? []).includes(mm[3])) err(`module ${m.id} : « ${code} » : la spécialité ${mm[3]} n'existe pas pour ${mm[1]}${mm[2]}`);
+    }
+  }
   if (m.id !== dir.name) err(`id "${m.id}" ≠ nom du dossier "${dir.name}"`);
   if (ids.has(m.id)) err(`id dupliqué : ${m.id}`); ids.add(m.id);
   for (const k of ['title', 'subtitle', 'description', 'emoji', 'color', 'chapters', 'parts', 'features']) if (m[k] === undefined) err(`module.json : champ "${k}" manquant`);
@@ -81,6 +98,8 @@ for (const dir of fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.
       if (f.id !== file.replace(/\.json$/, '')) err(`formation ${file} : id "${f.id}" ≠ nom du fichier`);
       if (fids.has(f.id)) err(`formation dupliquée : ${f.id}`); fids.add(f.id);
       for (const k of ['title', 'tagline', 'emoji', 'color', 'level', 'minutes', 'pitch', 'benefits', 'lessons']) if (f[k] === undefined) err(`formation ${f.id} : champ "${k}" manquant`);
+      allFormations.set(`${dir.name}:${f.id}`, f);
+      for (const r of f.prerequisites ?? []) allFormationRefs.push({ where: `formation ${f.id} (prérequis)`, mod: r.moduleId ?? dir.name, id: r.formation, from: `${dir.name}:${f.id}` });
       const lids = new Set(); let exos = 0;
       for (const l of f.lessons ?? []) {
         if (lids.has(l.id)) err(`formation ${f.id} : leçon dupliquée ${l.id}`); lids.add(l.id);
@@ -91,12 +110,60 @@ for (const dir of fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.
           else if (st.type === 'code' && !st.sql) err(`${where} : code vide`);
           else if (st.type === 'choice') { if (!Array.isArray(st.options) || st.options.length < 2 || !Number.isInteger(st.answer) || st.answer < 0 || st.answer >= st.options.length) err(`${where} : choix invalide`); if (!st.explain) err(`${where} : explication manquante`); }
           else if (st.type === 'exercise') { exos++; if (!st.solution || !st.hints?.length || !st.explain) err(`${where} : exercice incomplet (solution, hints, explain)`); }
+          else if (st.type === 'prereq') { if (!st.formation) err(`${where} : prereq sans "formation"`); else allFormationRefs.push({ where, mod: st.moduleId ?? dir.name, id: st.formation }); }
+          else if (st.type === 'terminal') {
+            if (!Array.isArray(st.missions) || !st.missions.length) err(`${where} : atelier terminal sans mission`);
+            else {
+              exos++;
+              st.missions.forEach((ms, mi) => {
+                if (!ms.prompt || !ms.explain) err(`${where} mission ${mi + 1} : énoncé ou explication manquant`);
+                if (!ms.check || typeof ms.check !== 'object' || !Object.keys(ms.check).length) err(`${where} mission ${mi + 1} : condition de vérification manquante`);
+              });
+            }
+          }
           else if (!['say', 'code'].includes(st.type)) err(`${where} : type inconnu "${st.type}"`);
         });
       }
       console.log(`  formation « ${f.id} » : ${(f.lessons ?? []).length} leçons, ${exos} exercices`);
     }
   }
+  const qdir = path.join(base, 'quests');
+  if (fs.existsSync(qdir)) {
+    const qids = new Set();
+    for (const file of fs.readdirSync(qdir).filter((x) => x.endsWith('.json'))) {
+      const q = readJson(path.join(qdir, file)); if (!q) continue;
+      if (q.id !== file.replace(/\.json$/, '')) err(`quête ${file} : id "${q.id}" ≠ nom du fichier`);
+      if (qids.has(q.id)) err(`quête dupliquée : ${q.id}`); qids.add(q.id);
+      for (const k of ['title', 'priority', 'client', 'minutes', 'level', 'teaser', 'dialogue', 'outro', 'context', 'objectives', 'steps', 'debrief']) if (q[k] === undefined) err(`quête ${q.id} : champ "${k}" manquant`);
+      if (!['Normale', 'Haute', 'Critique'].includes(q.priority)) err(`quête ${q.id} : priorité invalide "${q.priority}"`);
+      for (const c of q.chapters ?? []) if (!fs.existsSync(path.join(base, 'chapters', `${c}.md`))) err(`quête ${q.id} : chapitre "${c}" introuvable`);
+      const sids = new Set();
+      (q.steps ?? []).forEach((st, i) => {
+        const where = `quête ${q.id} étape ${i + 1}`;
+        if (sids.has(st.id)) err(`${where} : id dupliqué ${st.id}`); sids.add(st.id);
+        if (!st.title || !st.task || !st.explain) err(`${where} : title, task ou explain manquant`);
+        if (st.kind === 'sql') { if (!st.checks?.length || !st.solution) err(`${where} : étape SQL sans critères ou sans solution`); }
+        else if (st.kind === 'plsql') { if (!st.review?.length || !st.solution) err(`${where} : étape PL/SQL sans revue ou sans solution`); }
+        else if (st.kind === 'cli') { if (!q.net) err(`${where} : étape cli sans réseau (net) dans la quête`); if (!st.devices?.length || !st.checks?.length || !Array.isArray(st.solution)) err(`${where} : étape cli sans devices, critères ou solution`); }
+        else if (st.kind === 'fields') { if (!st.fields?.length || st.solution === undefined) err(`${where} : étape fields sans champs ou sans solution`); const fid = new Set(); for (const f of st.fields ?? []) { if (fid.has(f.id)) err(`${where} : champ dupliqué ${f.id}`); fid.add(f.id); if (f.answer === undefined || !f.label) err(`${where} : champ ${f.id} incomplet`); } }
+        else if (st.kind === 'config') { if (!st.review?.length || !st.solution || !st.filename) err(`${where} : étape config sans revue, solution ou nom de fichier`); }
+        else if (st.kind === 'choice') { if (!Array.isArray(st.options) || st.options.length < 2 || !Number.isInteger(st.answer) || st.answer < 0 || st.answer >= st.options.length) err(`${where} : choix invalide`); }
+        else if (st.kind === 'shell') { if (!st.checks?.length || !st.solution) err(`${where} : étape shell sans critères ou sans solution`); }
+        else err(`${where} : type inconnu "${st.kind}"`);
+      });
+      console.log(`  quête « ${q.id} » : ${(q.steps ?? []).length} étapes`);
+    }
+  }
 }
+// Prérequis : les formations citées existent, pas de boucle
+for (const r of allFormationRefs) {
+  if (!allFormations.has(`${r.mod}:${r.id}`)) err(`${r.where} : formation « ${r.mod}:${r.id} » introuvable`);
+  else if (r.from === `${r.mod}:${r.id}`) err(`${r.where} : une formation ne peut pas être son propre prérequis`);
+}
+const visit = (k, stack) => {
+  if (stack.includes(k)) { err(`prérequis circulaires : ${[...stack, k].join(' → ')}`); return; }
+  for (const r of allFormations.get(k)?.prerequisites ?? []) { const n = `${r.moduleId ?? k.split(':')[0]}:${r.formation}`; if (allFormations.has(n)) visit(n, [...stack, k]); }
+};
+for (const k of allFormations.keys()) visit(k, []);
 console.log(`\n${errors ? '✗' : '✓'} ${errors} erreur(s), ${warns} avertissement(s)`);
 process.exit(errors ? 1 : 0);

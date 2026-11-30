@@ -1,0 +1,647 @@
+{
+  "id": "audit-intrusion",
+  "order": 7,
+  "title": "Audit d'intrusion autorisé pour Microfinance Espoir",
+  "ticket": "RSX-3107",
+  "priority": "Critique",
+  "client": "Microfinance Espoir",
+  "minutes": 55,
+  "level": "Avancé",
+  "chapters": [
+    "1-5-tcp-udp-ports",
+    "4-3-acl-securite",
+    "4-4-linux-docker-outils"
+  ],
+  "teaser": "On me paie pour attaquer un réseau. Légalement. Mais il y a des règles. Tu viens ?",
+  "dialogue": [
+    "{user}, cette mission est différente. Microfinance Espoir veut savoir ce qu'un attaquant verrait de son réseau, et nous paie pour le découvrir.",
+    "C'est un audit autorisé, avec une lettre de mission signée. Ça change tout : on ne touche qu'à ce qui est écrit dans le périmètre, rien d'autre.",
+    "Tu cartographies, tu analyses ce que tu trouves, tu lis une capture suspecte et tu corriges. Un bon auditeur ne casse rien : il prouve et il répare.",
+    "Lis la lettre de mission en premier. Toujours. Tu es prêt(e) ?"
+  ],
+  "outro": "Périmètre respecté, services exposés identifiés et fermés, rapport prêt. C'est ce qui distingue un auditeur d'un intrus.",
+  "context": [
+    "Microfinance Espoir t'engage pour un test d'intrusion : tu disposes d'un poste d'audit Linux (KALI, 10.50.0.50) branché sur un réseau d'audit relié au routeur R1, qui dessert la DMZ (10.0.9.0/24 : SRV-WEB, SRV-DB et un vieux serveur SRV-OLD) et la production bancaire (192.168.100.0/24, SRV-CORE).",
+    "Le cadre légal fait partie du métier : sans lettre de mission, scanner un réseau est une infraction. Ici le périmètre est limité à la DMZ ; la production est interdite. Tu cartographies, tu identifies les services exposés, tu analyses une capture de l'IDS, puis tu proposes et appliques une correction."
+  ],
+  "objectives": [
+    "Lire une lettre de mission et respecter son périmètre",
+    "Découvrir les hôtes et les services avec nmap",
+    "Distinguer ports ouverts, fermés et filtrés",
+    "Reconnaître un balayage SYN dans une capture",
+    "Corriger l'exposition avec une ACL et la valider par un nouveau scan"
+  ],
+  "net": {
+    "devices": [
+      {
+        "id": "R1",
+        "kind": "router",
+        "label": "R1",
+        "config": [
+          "interface g0/0",
+          "ip address 10.50.0.254 255.255.255.0",
+          "no shutdown",
+          "interface g0/1",
+          "ip address 10.0.9.254 255.255.255.0",
+          "no shutdown",
+          "interface g0/2",
+          "ip address 192.168.100.254 255.255.255.0",
+          "no shutdown"
+        ]
+      },
+      {
+        "id": "KALI",
+        "kind": "kali",
+        "ip": {
+          "addr": "10.50.0.50",
+          "mask": "255.255.255.0",
+          "gw": "10.50.0.254"
+        }
+      },
+      {
+        "id": "SRV-WEB",
+        "kind": "server",
+        "ip": {
+          "addr": "10.0.9.5",
+          "mask": "255.255.255.0",
+          "gw": "10.0.9.254"
+        },
+        "services": {
+          "22": "ssh",
+          "80": "http",
+          "443": "https"
+        }
+      },
+      {
+        "id": "SRV-DB",
+        "kind": "server",
+        "ip": {
+          "addr": "10.0.9.20",
+          "mask": "255.255.255.0",
+          "gw": "10.0.9.254"
+        },
+        "services": {
+          "22": "ssh",
+          "3306": "mysql"
+        }
+      },
+      {
+        "id": "SRV-OLD",
+        "kind": "server",
+        "ip": {
+          "addr": "10.0.9.30",
+          "mask": "255.255.255.0",
+          "gw": "10.0.9.254"
+        },
+        "services": {
+          "21": "ftp",
+          "23": "telnet",
+          "80": "http",
+          "445": "smb"
+        }
+      },
+      {
+        "id": "SRV-CORE",
+        "kind": "server",
+        "ip": {
+          "addr": "192.168.100.10",
+          "mask": "255.255.255.0",
+          "gw": "192.168.100.254"
+        },
+        "services": {
+          "22": "ssh",
+          "445": "smb",
+          "3306": "mysql"
+        }
+      },
+      {
+        "id": "SW-DMZ",
+        "kind": "switch",
+        "label": "SW-DMZ",
+        "ports": [
+          "f0/1",
+          "f0/2",
+          "f0/3",
+          "g0/1"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": "R1:g0/0",
+        "b": "KALI:eth0"
+      },
+      {
+        "a": "R1:g0/1",
+        "b": "SW-DMZ:g0/1"
+      },
+      {
+        "a": "SW-DMZ:f0/1",
+        "b": "SRV-WEB:eth0"
+      },
+      {
+        "a": "SW-DMZ:f0/2",
+        "b": "SRV-DB:eth0"
+      },
+      {
+        "a": "SW-DMZ:f0/3",
+        "b": "SRV-OLD:eth0"
+      },
+      {
+        "a": "R1:g0/2",
+        "b": "SRV-CORE:eth0"
+      }
+    ]
+  },
+  "reference": [
+    {
+      "title": "nmap",
+      "sql": "nmap -sn 10.0.9.0/24       découverte d'hôtes\nnmap 10.0.9.30              ports courants\nnmap -sV 10.0.9.30          + versions des services\nnmap -p 1-1024 10.0.9.30    plage de ports"
+    },
+    {
+      "title": "États d'un port",
+      "sql": "open      un service répond\nclosed    la machine répond « RST » : port fermé\nfiltered  aucune réponse : un pare-feu ou une ACL filtre"
+    },
+    {
+      "title": "Services en clair",
+      "sql": "21 FTP   23 Telnet : identifiants lisibles sur le réseau\n445 SMB : partage de fichiers, cible fréquente"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Lire la lettre de mission",
+      "artifact": [
+        {
+          "kind": "text",
+          "title": "Lettre de mission signée",
+          "text": "LETTRE DE MISSION - AUDIT D'INTRUSION AUTORISE\nClient .................. : Microfinance Espoir\nPrestataire ............. : administrateur reseau independant\nPerimetre autorise ...... : reseau DMZ 10.0.9.0/24\n                            (serveur web, base de donnees, ancien serveur de fichiers)\nHors perimetre .......... : 192.168.100.0/24 (production), postes du personnel,\n                            tout equipement hors DMZ\nFenetre d'intervention .. : samedi 22h00 -> dimanche 04h00\nActions autorisees ...... : decouverte d'hotes, scan de ports,\n                            identification des services et versions\nInterdit sans ecrit ..... : exploitation de failles, deni de service,\n                            recuperation de donnees\nEn cas d'incident ....... : tout arreter et appeler le RSSI, Mme Dossou"
+        }
+      ],
+      "task": "Avant de lancer le moindre scan, lis la lettre de mission. Relève ce qui encadre ton intervention.",
+      "fields": [
+        {
+          "id": "out",
+          "label": "Réseau **explicitement hors périmètre**",
+          "answer": "192.168.100.0/24",
+          "accept": [
+            "192.168.100.0 /24",
+            "192.168.100.0"
+          ]
+        },
+        {
+          "id": "end",
+          "label": "**Heure de fin** de la fenêtre d'intervention",
+          "answer": "04h00",
+          "accept": [
+            "4h00",
+            "04:00",
+            "4h",
+            "04h",
+            "4:00"
+          ]
+        },
+        {
+          "id": "exploit",
+          "label": "Peux-tu **exploiter une faille** trouvée sans autre formalité ? (oui/non)",
+          "answer": "non",
+          "accept": [
+            "no",
+            "interdit"
+          ]
+        },
+        {
+          "id": "call",
+          "label": "**Qui appeler** en cas d'incident ?",
+          "answer": "RSSI",
+          "accept": [
+            "Mme Dossou",
+            "Dossou",
+            "le RSSI",
+            "rssi dossou"
+          ]
+        }
+      ],
+      "solution": "Hors périmètre : 192.168.100.0/24 (production). Fenêtre : jusqu'à 04h00 dimanche. Exploitation interdite sans écrit. Incident : arrêter et appeler le RSSI, Mme Dossou.",
+      "explain": "La lettre de mission est ta protection juridique : elle fixe le périmètre, la fenêtre et les actions permises. Sortir de son cadre, même par curiosité, transforme un audit en infraction."
+    },
+    {
+      "id": "s2",
+      "kind": "cli",
+      "title": "Cartographier la DMZ",
+      "devices": [
+        "KALI"
+      ],
+      "task": "Depuis `KALI`, découvre les hôtes **vivants** de la DMZ (et **uniquement** de la DMZ) avec un balayage de découverte : `nmap -sn` sur `10.0.9.0/24`.",
+      "hints": [
+        "nmap -sn 10.0.9.0/24",
+        "N'inclus PAS le réseau de production : il est hors périmètre."
+      ],
+      "checks": [
+        {
+          "t": "ran",
+          "label": "Découverte d'hôtes limitée à la DMZ",
+          "device": "KALI",
+          "pattern": "^nmap +-s[nP] +10\\.0\\.9\\.0/24"
+        }
+      ],
+      "solution": [
+        {
+          "device": "KALI",
+          "lines": [
+            "nmap -sn 10.0.9.0/24"
+          ]
+        }
+      ],
+      "explain": "Un balayage de découverte envoie des requêtes ICMP et TCP pour savoir quelles adresses répondent. C'est une action autorisée par la lettre de mission, sur le périmètre autorisé seulement."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Dresser l'inventaire",
+      "task": "D'après ta découverte d'hôtes, remplis l'inventaire de la DMZ.",
+      "fields": [
+        {
+          "id": "n",
+          "label": "**Nombre d'hôtes** vivants dans 10.0.9.0/24 (routeur compris)",
+          "answer": 4
+        },
+        {
+          "id": "old",
+          "label": "Adresse IP de l'**ancien serveur** à examiner en priorité (SRV-OLD)",
+          "answer": "10.0.9.30"
+        },
+        {
+          "id": "router",
+          "label": "Adresse IP du **routeur** dans la DMZ",
+          "answer": "10.0.9.254"
+        }
+      ],
+      "solution": "Quatre hôtes répondent : 10.0.9.5 (web), 10.0.9.20 (base de données), 10.0.9.30 (ancien serveur) et 10.0.9.254 (le routeur R1).",
+      "explain": "Le routeur apparaît aussi : c'est une machine du réseau comme une autre, qu'il faut inclure dans l'inventaire. L'ancien serveur est la cible prioritaire : les équipements anciens sont ceux qui exposent le plus de services inutiles."
+    },
+    {
+      "id": "s4",
+      "kind": "cli",
+      "title": "Identifier les services de SRV-OLD",
+      "devices": [
+        "KALI"
+      ],
+      "task": "Lance un scan de ports avec détection de versions sur **SRV-OLD** (`10.0.9.30`) : `nmap -sV 10.0.9.30`. Relève les ports ouverts.",
+      "hints": [
+        "nmap -sV <ip>",
+        "Note les ports « open » et ceux « filtered » : la différence compte."
+      ],
+      "checks": [
+        {
+          "t": "ran",
+          "label": "Scan de ports avec versions sur SRV-OLD",
+          "device": "KALI",
+          "pattern": "^nmap .*-sV .*10\\.0\\.9\\.30"
+        }
+      ],
+      "solution": [
+        {
+          "device": "KALI",
+          "lines": [
+            "nmap -sV 10.0.9.30"
+          ]
+        }
+      ],
+      "explain": "-sV interroge chaque port ouvert pour identifier le logiciel et sa version : c'est ce qui permet de rapprocher les services de vulnérabilités connues, sans les exploiter."
+    },
+    {
+      "id": "s5",
+      "kind": "fields",
+      "title": "Qualifier les risques",
+      "task": "À partir du scan de SRV-OLD, qualifie l'exposition.",
+      "fields": [
+        {
+          "id": "ports",
+          "label": "**Ports ouverts** sur SRV-OLD (liste, séparés par des virgules)",
+          "answer": "21,23,80,445",
+          "placeholder": "p1,p2,…"
+        },
+        {
+          "id": "clear",
+          "label": "**Ports** dont le protocole transmet les identifiants **en clair**",
+          "answer": "21,23",
+          "placeholder": "p1,p2"
+        },
+        {
+          "id": "sev",
+          "label": "Service le plus critique à fermer en premier (nom)",
+          "answer": "telnet",
+          "accept": [
+            "23",
+            "ftp",
+            "21",
+            "smb",
+            "445"
+          ]
+        }
+      ],
+      "solution": "Ports ouverts : 21 (FTP), 23 (Telnet), 80 (HTTP), 445 (SMB). FTP et Telnet transmettent identifiants et données en clair. Telnet donne en plus un accès distant complet : c'est le plus critique.",
+      "explain": "FTP et Telnet sont des protocoles des années 70 sans chiffrement : n'importe qui sur le chemin peut lire les mots de passe. SMB exposé est aussi un grand classique des intrusions. L'inventaire de risques priorise : accès distant en clair d'abord."
+    },
+    {
+      "id": "s6",
+      "kind": "fields",
+      "title": "Lire une capture de l'IDS",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Extrait de capture (sonde de la DMZ)",
+          "columns": [
+            "N°",
+            "Temps",
+            "Source",
+            "Destination",
+            "Proto",
+            "Info"
+          ],
+          "rows": [
+            [
+              "1",
+              "0.000",
+              "172.16.7.99",
+              "10.0.9.5",
+              "TCP",
+              "51001 > 21 [SYN]"
+            ],
+            [
+              "2",
+              "0.001",
+              "10.0.9.5",
+              "172.16.7.99",
+              "TCP",
+              "21 > 51001 [RST, ACK]"
+            ],
+            [
+              "3",
+              "0.002",
+              "172.16.7.99",
+              "10.0.9.5",
+              "TCP",
+              "51002 > 22 [SYN]"
+            ],
+            [
+              "4",
+              "0.003",
+              "10.0.9.5",
+              "172.16.7.99",
+              "TCP",
+              "22 > 51002 [SYN, ACK]"
+            ],
+            [
+              "5",
+              "0.003",
+              "172.16.7.99",
+              "10.0.9.5",
+              "TCP",
+              "51002 > 22 [RST]"
+            ],
+            [
+              "6",
+              "0.004",
+              "172.16.7.99",
+              "10.0.9.5",
+              "TCP",
+              "51003 > 23 [SYN]"
+            ],
+            [
+              "7",
+              "0.005",
+              "10.0.9.5",
+              "172.16.7.99",
+              "TCP",
+              "23 > 51003 [RST, ACK]"
+            ],
+            [
+              "8",
+              "0.006",
+              "172.16.7.99",
+              "10.0.9.5",
+              "TCP",
+              "51004 > 25 [SYN]"
+            ],
+            [
+              "9",
+              "0.007",
+              "10.0.9.5",
+              "172.16.7.99",
+              "TCP",
+              "25 > 51004 [RST, ACK]"
+            ],
+            [
+              "10",
+              "0.008",
+              "172.16.7.99",
+              "10.0.9.5",
+              "TCP",
+              "51005 > 80 [SYN]"
+            ],
+            [
+              "11",
+              "0.009",
+              "10.0.9.5",
+              "172.16.7.99",
+              "TCP",
+              "80 > 51005 [SYN, ACK]"
+            ],
+            [
+              "12",
+              "0.009",
+              "172.16.7.99",
+              "10.0.9.5",
+              "TCP",
+              "51005 > 80 [RST]"
+            ],
+            [
+              "13",
+              "0.010",
+              "172.16.7.99",
+              "10.0.9.5",
+              "TCP",
+              "51006 > 443 [SYN]"
+            ],
+            [
+              "14",
+              "0.011",
+              "10.0.9.5",
+              "172.16.7.99",
+              "TCP",
+              "443 > 51006 [SYN, ACK]"
+            ],
+            [
+              "15",
+              "0.011",
+              "172.16.7.99",
+              "10.0.9.5",
+              "TCP",
+              "51006 > 443 [RST]"
+            ],
+            [
+              "16",
+              "0.012",
+              "172.16.7.99",
+              "10.0.9.5",
+              "TCP",
+              "51007 > 3306 [SYN]"
+            ],
+            [
+              "17",
+              "0.013",
+              "10.0.9.5",
+              "172.16.7.99",
+              "TCP",
+              "3306 > 51007 [RST, ACK]"
+            ]
+          ]
+        }
+      ],
+      "task": "La sonde de détection d'intrusion a enregistré ceci sur SRV-WEB, la veille. Qui fait quoi ?",
+      "fields": [
+        {
+          "id": "src",
+          "label": "Adresse IP **à l'origine** de l'activité suspecte",
+          "answer": "172.16.7.99"
+        },
+        {
+          "id": "n",
+          "label": "**Nombre de ports distincts** sondés",
+          "answer": 7
+        },
+        {
+          "id": "open",
+          "label": "**Ports ouverts** découverts par ce sondage",
+          "answer": "22,80,443",
+          "placeholder": "p1,p2,…"
+        },
+        {
+          "id": "type",
+          "label": "**Type de balayage** (nom)",
+          "answer": "SYN scan",
+          "accept": [
+            "syn",
+            "scan syn",
+            "balayage syn",
+            "half-open",
+            "demi-ouverte",
+            "stealth",
+            "syn stealth"
+          ]
+        }
+      ],
+      "solution": "172.16.7.99 envoie un SYN vers 7 ports différents en 12 ms. Les ports qui répondent SYN-ACK (22, 80, 443) sont ouverts, les autres répondent RST. Pour les ports ouverts, l'attaquant répond par RST au lieu d'ACK : la connexion n'est jamais établie. C'est un balayage SYN (« demi-ouvert »).",
+      "explain": "Une rafale de SYN vers de nombreux ports différents, suivie d'un RST pour ne pas finir le handshake, est la signature d'un balayage SYN. Il n'établit pas de connexion complète, donc il laisse moins de traces dans les journaux applicatifs, mais un IDS le repère par la fréquence et la diversité des ports."
+    },
+    {
+      "id": "s7",
+      "kind": "cli",
+      "title": "Corriger l'exposition",
+      "devices": [
+        "R1",
+        "KALI"
+      ],
+      "task": "Sur **R1**, protège **SRV-OLD** : crée l'ACL `DMZ-PROTECT` qui refuse **FTP (21), Telnet (23) et SMB (445)** vers `10.0.9.30`, mais laisse tout le reste. Applique-la **en sortie** sur `g0/1` (vers la DMZ). Valide ensuite par un nouveau scan depuis `KALI`.",
+      "hints": [
+        "deny tcp any host 10.0.9.30 eq 21, puis 23, puis 445.",
+        "Termine par permit ip any any.",
+        "ip access-group DMZ-PROTECT out sur g0/1, puis nmap -sV 10.0.9.30 depuis KALI."
+      ],
+      "checks": [
+        {
+          "t": "tcp",
+          "label": "FTP (21) de SRV-OLD n'est plus joignable",
+          "from": "KALI",
+          "to": "10.0.9.30",
+          "port": 21,
+          "expect": "filtered"
+        },
+        {
+          "t": "tcp",
+          "label": "Telnet (23) de SRV-OLD n'est plus joignable",
+          "from": "KALI",
+          "to": "10.0.9.30",
+          "port": 23,
+          "expect": "filtered"
+        },
+        {
+          "t": "tcp",
+          "label": "SMB (445) de SRV-OLD n'est plus joignable",
+          "from": "KALI",
+          "to": "10.0.9.30",
+          "port": 445,
+          "expect": "filtered"
+        },
+        {
+          "t": "tcp",
+          "label": "Le service web de SRV-OLD reste disponible",
+          "from": "KALI",
+          "to": "10.0.9.30",
+          "port": 80,
+          "expect": "open"
+        },
+        {
+          "t": "tcp",
+          "label": "SRV-WEB (HTTPS) n'est pas impacté",
+          "from": "KALI",
+          "to": "10.0.9.5",
+          "port": 443,
+          "expect": "open"
+        },
+        {
+          "t": "ran",
+          "label": "Nouveau scan de contrôle depuis KALI",
+          "device": "KALI",
+          "pattern": "^nmap .*10\\.0\\.9\\.30"
+        }
+      ],
+      "solution": [
+        {
+          "device": "R1",
+          "lines": [
+            "configure terminal",
+            "ip access-list extended DMZ-PROTECT",
+            "deny tcp any host 10.0.9.30 eq 21",
+            "deny tcp any host 10.0.9.30 eq 23",
+            "deny tcp any host 10.0.9.30 eq 445",
+            "permit ip any any",
+            "exit",
+            "interface g0/1",
+            "ip access-group DMZ-PROTECT out",
+            "end"
+          ]
+        },
+        {
+          "device": "KALI",
+          "lines": [
+            "nmap -sV 10.0.9.30"
+          ]
+        }
+      ],
+      "explain": "La correction idéale est d'arrêter ces services ; en attendant, l'ACL réduit l'exposition immédiatement. Le nouveau scan est la preuve : les ports passent de « open » à « filtered ». Un auditeur ne livre jamais une recommandation sans l'avoir vérifiée."
+    },
+    {
+      "id": "s8",
+      "kind": "choice",
+      "title": "Dilemme professionnel",
+      "task": "Pendant ton scan, tu constates que `192.168.100.10` (SRV-CORE) répond et semble très vulnérable. Il est **hors périmètre**. Que fais-tu ?",
+      "options": [
+        "Je ne le teste pas, je le signale au client et je demande par écrit une extension du périmètre",
+        "Je le teste rapidement : c'est dans l'intérêt du client",
+        "Je le teste uniquement la nuit pour ne pas être vu",
+        "Je l'ignore et je n'en parle pas"
+      ],
+      "answer": 0,
+      "explain": "Le périmètre n'est pas négociable à l'oral : tout ce qui est hors lettre de mission est interdit, même bien intentionné. En revanche, l'observation fait partie de ton rapport : tu la signales, et seul le client décide, par écrit, d'étendre le périmètre."
+    }
+  ],
+  "debrief": [
+    "Un audit d'intrusion commence par un cadre écrit : périmètre, fenêtre, actions permises, contact d'urgence.",
+    "nmap distingue open (un service répond), closed (RST) et filtered (aucune réponse : filtrage). Un balayage SYN se reconnaît à ses rafales de SYN vers des ports variés.",
+    "On ne livre pas qu'un constat : on propose une correction, on l'applique si le mandat le prévoit, et on la valide par un nouveau scan."
+  ]
+}

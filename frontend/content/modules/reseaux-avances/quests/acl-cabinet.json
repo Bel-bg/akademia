@@ -1,0 +1,497 @@
+{
+  "id": "acl-cabinet",
+  "order": 6,
+  "title": "Filtrage et durcissement pour le cabinet Houngbo & Associés",
+  "ticket": "RSX-3106",
+  "priority": "Haute",
+  "client": "Cabinet Houngbo & Associés",
+  "minutes": 50,
+  "level": "Avancé",
+  "chapters": [
+    "4-3-acl-securite",
+    "1-5-tcp-udp-ports",
+    "3-1-table-routage"
+  ],
+  "teaser": "Un cabinet d'avocats où n'importe quel visiteur peut ouvrir un dossier. Il faut filtrer, vite.",
+  "dialogue": [
+    "{user}, le cabinet d'avocats Houngbo & Associés vient de comprendre qu'il a un problème : le Wi-Fi des clients voit tout le réseau interne.",
+    "Dossiers confidentiels, un serveur de fichiers, un site web. Et un routeur dont l'administration se fait en Telnet, donc en clair.",
+    "Tu poses des listes de contrôle d'accès au bon endroit, tu ouvres seulement ce qui est nécessaire, et tu verrouilles l'accès au routeur.",
+    "Une ACL mal placée coupe tout le monde. Une ACL mal ordonnée ne sert à rien. Fais attention."
+  ],
+  "outro": "Les invités ne voient plus que le site web, le personnel garde ses outils, et le routeur ne parle plus qu'en SSH. Du bon travail.",
+  "context": [
+    "Le cabinet Houngbo & Associés a trois zones derrière un routeur R1 : le personnel (192.168.10.0/24 sur g0/0), le Wi-Fi invités (192.168.50.0/24 sur g0/1) et une DMZ (10.0.9.0/24 sur g0/2) avec le serveur web SRV-WEB (10.0.9.5 : web, SSH, Telnet) et le serveur de fichiers SRV-FILES (10.0.9.6 : partage de fichiers et SSH).",
+    "Aujourd'hui rien n'est filtré. Exigences : les invités n'accèdent qu'au site web (80 et 443) ; personne n'utilise Telnet ; seul le personnel administre R1, et uniquement en SSH."
+  ],
+  "objectives": [
+    "Documenter l'existant avant de filtrer",
+    "Écrire une ACL étendue nommée et l'appliquer au bon endroit et dans le bon sens",
+    "Tester un filtrage par service (TCP 80, 443, 23, 445)",
+    "Sécuriser l'administration (SSH, access-class sur les lignes vty)",
+    "Lire une ACL et repérer une erreur d'ordre"
+  ],
+  "net": {
+    "devices": [
+      {
+        "id": "R1",
+        "kind": "router",
+        "label": "R1",
+        "config": [
+          "interface g0/0",
+          "ip address 192.168.10.254 255.255.255.0",
+          "no shutdown",
+          "interface g0/1",
+          "ip address 192.168.50.254 255.255.255.0",
+          "no shutdown",
+          "interface g0/2",
+          "ip address 10.0.9.254 255.255.255.0",
+          "no shutdown"
+        ]
+      },
+      {
+        "id": "PC-STAFF",
+        "kind": "pc",
+        "ip": {
+          "addr": "192.168.10.10",
+          "mask": "255.255.255.0",
+          "gw": "192.168.10.254"
+        }
+      },
+      {
+        "id": "PC-GUEST",
+        "kind": "pc",
+        "ip": {
+          "addr": "192.168.50.10",
+          "mask": "255.255.255.0",
+          "gw": "192.168.50.254"
+        }
+      },
+      {
+        "id": "SRV-WEB",
+        "kind": "server",
+        "ip": {
+          "addr": "10.0.9.5",
+          "mask": "255.255.255.0",
+          "gw": "10.0.9.254"
+        },
+        "services": {
+          "80": "http",
+          "443": "https",
+          "22": "ssh",
+          "23": "telnet"
+        }
+      },
+      {
+        "id": "SRV-FILES",
+        "kind": "server",
+        "ip": {
+          "addr": "10.0.9.6",
+          "mask": "255.255.255.0",
+          "gw": "10.0.9.254"
+        },
+        "services": {
+          "445": "smb",
+          "22": "ssh"
+        }
+      },
+      {
+        "id": "SW-DMZ",
+        "kind": "switch",
+        "label": "SW-DMZ",
+        "ports": [
+          "f0/1",
+          "f0/2",
+          "g0/1"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": "R1:g0/0",
+        "b": "PC-STAFF:eth0"
+      },
+      {
+        "a": "R1:g0/1",
+        "b": "PC-GUEST:eth0"
+      },
+      {
+        "a": "R1:g0/2",
+        "b": "SW-DMZ:g0/1"
+      },
+      {
+        "a": "SW-DMZ:f0/1",
+        "b": "SRV-WEB:eth0"
+      },
+      {
+        "a": "SW-DMZ:f0/2",
+        "b": "SRV-FILES:eth0"
+      }
+    ]
+  },
+  "reference": [
+    {
+      "title": "ACL étendue nommée",
+      "sql": "ip access-list extended NOM\n permit tcp <source> <wildcard> host <ip> eq 80\n deny ip any any\ninterface g0/1\n ip access-group NOM in"
+    },
+    {
+      "title": "Wildcard",
+      "sql": "192.168.50.0 0.0.0.255 = tout le /24\nhost 10.0.9.5 = cette seule adresse\nany = n'importe laquelle"
+    },
+    {
+      "title": "Sécuriser l'administration",
+      "sql": "ip domain-name cabinet.bj\nusername admin secret <mot de passe>\ncrypto key generate rsa modulus 2048\naccess-list 10 permit 192.168.10.0 0.0.0.255\nline vty 0 4\n access-class 10 in\n transport input ssh\n login local"
+    },
+    {
+      "title": "Vérifier",
+      "sql": "show access-lists\nshow ip interface g0/1"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "cli",
+      "title": "Documenter l'existant",
+      "devices": [
+        "PC-GUEST",
+        "R1"
+      ],
+      "task": "Avant de filtrer, **constate** ce qu'un invité peut faire aujourd'hui. Depuis `PC-GUEST` : `ping 192.168.10.10` (poste du personnel), puis `curl http://10.0.9.5` (site web) et `telnet 10.0.9.5 23`. Sur `R1`, vérifie qu'aucune ACL n'existe avec `show access-lists`.",
+      "hints": [
+        "Un audit commence toujours par un constat chiffré : « avant / après ».",
+        "telnet 10.0.9.5 23 : si la connexion s'ouvre, le service est exposé."
+      ],
+      "checks": [
+        {
+          "t": "ran",
+          "label": "Ping de l'invité vers un poste du personnel",
+          "device": "PC-GUEST",
+          "pattern": "^ping 192\\.168\\.10\\.10"
+        },
+        {
+          "t": "ran",
+          "label": "Test du site web depuis l'invité",
+          "device": "PC-GUEST",
+          "pattern": "^curl .*10\\.0\\.9\\.5"
+        },
+        {
+          "t": "ran",
+          "label": "Test de Telnet depuis l'invité",
+          "device": "PC-GUEST",
+          "pattern": "^telnet 10\\.0\\.9\\.5"
+        },
+        {
+          "t": "ran",
+          "label": "Constat de l'état des ACL sur R1",
+          "device": "R1",
+          "pattern": "^sh(ow)? (ip )?access-lists"
+        }
+      ],
+      "solution": [
+        {
+          "device": "PC-GUEST",
+          "lines": [
+            "ping 192.168.10.10",
+            "curl http://10.0.9.5",
+            "telnet 10.0.9.5 23"
+          ]
+        },
+        {
+          "device": "R1",
+          "lines": [
+            "show access-lists"
+          ]
+        }
+      ],
+      "explain": "Tout passe : un invité peut joindre le poste du personnel et ouvrir une session Telnet sur le serveur. Ce constat sert de référence : à la fin de la mission, chaque test doit donner le résultat voulu."
+    },
+    {
+      "id": "s2",
+      "kind": "cli",
+      "title": "Filtrer le Wi-Fi invités",
+      "devices": [
+        "R1",
+        "PC-GUEST"
+      ],
+      "task": "Sur **R1**, crée l'ACL étendue `GUEST-IN` : les invités (`192.168.50.0/24`) n'ont droit **qu'au site web** `10.0.9.5` en TCP **80** et **443**. Tout le reste est refusé. Applique-la sur `g0/1`, **en entrée**.",
+      "hints": [
+        "permit tcp 192.168.50.0 0.0.0.255 host 10.0.9.5 eq 80",
+        "Pas besoin d'écrire le refus final : une ACL se termine toujours par un deny implicite.",
+        "ip access-group GUEST-IN in, sur l'interface où arrive le trafic des invités."
+      ],
+      "checks": [
+        {
+          "t": "tcp",
+          "label": "Invité → site web, port 80 : ouvert",
+          "from": "PC-GUEST",
+          "to": "10.0.9.5",
+          "port": 80,
+          "expect": "open"
+        },
+        {
+          "t": "tcp",
+          "label": "Invité → site web, port 443 : ouvert",
+          "from": "PC-GUEST",
+          "to": "10.0.9.5",
+          "port": 443,
+          "expect": "open"
+        },
+        {
+          "t": "tcp",
+          "label": "Invité → Telnet du serveur web : bloqué",
+          "from": "PC-GUEST",
+          "to": "10.0.9.5",
+          "port": 23,
+          "expect": "filtered"
+        },
+        {
+          "t": "tcp",
+          "label": "Invité → serveur de fichiers : bloqué",
+          "from": "PC-GUEST",
+          "to": "10.0.9.6",
+          "port": 445,
+          "expect": "filtered"
+        },
+        {
+          "t": "ping",
+          "label": "Invité → poste du personnel : bloqué",
+          "from": "PC-GUEST",
+          "to": "192.168.10.10",
+          "expect": false
+        },
+        {
+          "t": "cfg",
+          "label": "ACL appliquée en entrée sur g0/1",
+          "device": "R1",
+          "pattern": "interface GigabitEthernet0/1[\\s\\S]*?ip access-group GUEST-IN in"
+        }
+      ],
+      "solution": [
+        {
+          "device": "R1",
+          "lines": [
+            "configure terminal",
+            "ip access-list extended GUEST-IN",
+            "permit tcp 192.168.50.0 0.0.0.255 host 10.0.9.5 eq 80",
+            "permit tcp 192.168.50.0 0.0.0.255 host 10.0.9.5 eq 443",
+            "exit",
+            "interface g0/1",
+            "ip access-group GUEST-IN in",
+            "end",
+            "show access-lists"
+          ]
+        }
+      ],
+      "explain": "Une ACL étendue se place au plus près de la source du trafic à filtrer : ici à l'entrée de g0/1, avant tout routage. Les règles sont lues de haut en bas, la première qui correspond gagne. Sans aucun permit correspondant, le refus implicite jette le paquet : on liste donc ce qui est autorisé, pas ce qui est interdit."
+    },
+    {
+      "id": "s3",
+      "kind": "cli",
+      "title": "Interdire Telnet partout",
+      "devices": [
+        "R1",
+        "PC-STAFF"
+      ],
+      "task": "Telnet envoie les mots de passe en clair : il est **interdit pour le personnel aussi**. Crée l'ACL `STAFF-IN` appliquée en entrée sur `g0/0` : refus de TCP 23 vers n'importe où, puis autorisation du reste. Le web, SSH et le partage de fichiers doivent continuer à fonctionner pour le personnel.",
+      "hints": [
+        "deny tcp any any eq 23 en premier.",
+        "permit ip any any à la fin : sinon le refus implicite couperait tout le reste.",
+        "L'ordre compte : la première règle qui correspond s'applique."
+      ],
+      "checks": [
+        {
+          "t": "tcp",
+          "label": "Personnel → Telnet du serveur web : bloqué",
+          "from": "PC-STAFF",
+          "to": "10.0.9.5",
+          "port": 23,
+          "expect": "filtered"
+        },
+        {
+          "t": "tcp",
+          "label": "Personnel → site web : ouvert",
+          "from": "PC-STAFF",
+          "to": "10.0.9.5",
+          "port": 80,
+          "expect": "open"
+        },
+        {
+          "t": "tcp",
+          "label": "Personnel → partage de fichiers : ouvert",
+          "from": "PC-STAFF",
+          "to": "10.0.9.6",
+          "port": 445,
+          "expect": "open"
+        },
+        {
+          "t": "cfg",
+          "label": "ACL appliquée en entrée sur g0/0",
+          "device": "R1",
+          "pattern": "interface GigabitEthernet0/0[\\s\\S]*?ip access-group STAFF-IN in"
+        }
+      ],
+      "solution": [
+        {
+          "device": "R1",
+          "lines": [
+            "configure terminal",
+            "ip access-list extended STAFF-IN",
+            "deny tcp any any eq 23",
+            "permit ip any any",
+            "exit",
+            "interface g0/0",
+            "ip access-group STAFF-IN in",
+            "end",
+            "show access-lists"
+          ]
+        }
+      ],
+      "explain": "Ici on liste d'abord l'interdit, puis on autorise le reste : l'ordre est essentiel. Le permit ip any any doit venir en dernier ; placé en premier, il rendrait toutes les règles suivantes inutiles (c'est l'objet de l'étape suivante)."
+    },
+    {
+      "id": "s4",
+      "kind": "cli",
+      "title": "Verrouiller l'administration de R1",
+      "devices": [
+        "R1",
+        "PC-STAFF",
+        "PC-GUEST"
+      ],
+      "task": "Le routeur est administrable en Telnet depuis n'importe où. Configure : un nom de domaine, un compte `admin` avec un mot de passe chiffré, une **clé RSA 2048**, puis sur `line vty 0 4` : **SSH uniquement**, authentification locale et un **access-class** limitant l'accès au personnel (ACL standard `10`).",
+      "hints": [
+        "ip domain-name cabinet.bj, puis username admin secret ..., puis crypto key generate rsa modulus 2048.",
+        "access-list 10 permit 192.168.10.0 0.0.0.255",
+        "line vty 0 4 : access-class 10 in, transport input ssh, login local."
+      ],
+      "checks": [
+        {
+          "t": "cfg",
+          "label": "Compte admin avec mot de passe chiffré (secret)",
+          "device": "R1",
+          "pattern": "^username admin .*secret"
+        },
+        {
+          "t": "cfg",
+          "label": "Clé RSA générée",
+          "device": "R1",
+          "pattern": "^crypto key generate rsa"
+        },
+        {
+          "t": "cfg",
+          "label": "Lignes vty : SSH uniquement",
+          "device": "R1",
+          "pattern": "line vty 0 4[\\s\\S]*?transport input ssh$"
+        },
+        {
+          "t": "cfg",
+          "label": "Lignes vty : accès limité par access-class 10",
+          "device": "R1",
+          "pattern": "line vty 0 4[\\s\\S]*?access-class 10 in"
+        },
+        {
+          "t": "tcp",
+          "label": "Personnel → SSH de R1 : ouvert",
+          "from": "PC-STAFF",
+          "to": "192.168.10.254",
+          "port": 22,
+          "expect": "open"
+        },
+        {
+          "t": "tcp",
+          "label": "Personnel → Telnet de R1 : inaccessible",
+          "from": "PC-STAFF",
+          "to": "192.168.10.254",
+          "port": 23,
+          "expect": "filtered"
+        },
+        {
+          "t": "tcp",
+          "label": "Invité → SSH de R1 : bloqué",
+          "from": "PC-GUEST",
+          "to": "192.168.50.254",
+          "port": 22,
+          "expect": "filtered"
+        }
+      ],
+      "solution": [
+        {
+          "device": "R1",
+          "lines": [
+            "configure terminal",
+            "ip domain-name cabinet.bj",
+            "username admin secret Houngbo2026",
+            "crypto key generate rsa modulus 2048",
+            "access-list 10 permit 192.168.10.0 0.0.0.255",
+            "line vty 0 4",
+            "access-class 10 in",
+            "transport input ssh",
+            "login local",
+            "end",
+            "show running-config"
+          ]
+        }
+      ],
+      "explain": "Trois verrous : chiffrement (SSH remplace Telnet), identité (compte local avec mot de passe chiffré) et origine (access-class limite les adresses autorisées). Ici, Telnet est déjà bloqué par STAFF-IN (une ACL d'interface filtre aussi le trafic destiné au routeur lui-même) ; la ligne vty en SSH seul est une seconde barrière : c'est la défense en profondeur. Sans aucune ACL, un Telnet refusé par la ligne vty répondrait « connexion refusée » (port fermé), alors qu'un paquet jeté par une ACL ne reçoit aucune réponse (filtré) : la différence se voit dans un scan."
+    },
+    {
+      "id": "s5",
+      "kind": "fields",
+      "title": "Lire une ACL fautive",
+      "artifact": [
+        {
+          "kind": "text",
+          "title": "show access-lists (autre routeur du client)",
+          "text": "Extended IP access list WEB-ONLY\n    10 permit ip any any (140 matches)\n    20 deny tcp any any eq telnet\n    30 deny tcp any host 10.0.9.6 eq 445"
+        }
+      ],
+      "task": "Sur un autre routeur du cabinet, l'administrateur précédent a écrit cette ACL. Il se plaint que le blocage de Telnet « ne fonctionne pas ». Analyse-la.",
+      "fields": [
+        {
+          "id": "line",
+          "label": "**Numéro de la ligne** qui rend les suivantes inutiles",
+          "answer": 10
+        },
+        {
+          "id": "hits",
+          "label": "**Combien de paquets** la ligne 20 (deny telnet) a-t-elle déjà refusés ?",
+          "answer": 0
+        },
+        {
+          "id": "fix",
+          "label": "Où doit se trouver le `permit ip any any` ? (début / fin)",
+          "answer": "fin",
+          "accept": [
+            "la fin",
+            "en fin",
+            "dernier",
+            "dernière",
+            "en dernier",
+            "end",
+            "last"
+          ]
+        }
+      ],
+      "solution": "La ligne 10 (permit ip any any, 140 correspondances) autorise tout avant d'arriver aux refus : les lignes 20 et 30 ne sont jamais atteintes (aucune correspondance). Il faut placer les deny d'abord et mettre le permit ip any any en dernier.",
+      "explain": "Les compteurs « matches » de show access-lists sont l'outil de diagnostic n°1 : une règle de refus à 0 correspondance alors que le trafic existe est une règle masquée par une ligne placée plus haut."
+    },
+    {
+      "id": "s6",
+      "kind": "choice",
+      "title": "Où placer l'ACL ?",
+      "task": "Règle de bon sens enseignée en cours : où place-t-on **une ACL étendue**, et où **une ACL standard** (qui ne filtre que sur l'adresse source) ?",
+      "options": [
+        "L'étendue près de la source du trafic ; la standard près de la destination",
+        "Toujours près de la destination, quel que soit le type",
+        "La standard près de la source ; l'étendue près de la destination",
+        "Peu importe, le résultat est le même"
+      ],
+      "answer": 0,
+      "explain": "Une ACL étendue (protocole, ports, destination) peut être précise : on la place au plus près de la source pour jeter le trafic le plus tôt possible. Une ACL standard ne regarde que la source : placée près de la source, elle bloquerait cette source vers toutes les destinations. On la place donc près de la destination."
+    }
+  ],
+  "debrief": [
+    "Une ACL se lit de haut en bas, la première règle qui correspond s'applique, et un deny implicite termine la liste.",
+    "Étendue près de la source (en entrée), standard près de la destination ; en cas de doute, show access-lists et ses compteurs.",
+    "Administration sécurisée : SSH uniquement, compte local avec mot de passe chiffré, access-class sur les lignes vty."
+  ]
+}

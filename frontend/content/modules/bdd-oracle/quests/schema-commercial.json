@@ -1,0 +1,299 @@
+{
+  "id": "schema-commercial",
+  "order": 1,
+  "title": "Mise en service du schéma commercial",
+  "ticket": "DBA-2101",
+  "priority": "Normale",
+  "client": "Sahel Distribution",
+  "minutes": 35,
+  "level": "Fondamental",
+  "chapters": [
+    "1-1-ddl-dml"
+  ],
+  "context": [
+    "Sahel Distribution, grossiste basé à Cotonou, lance sa plateforme de vente en ligne. {user}, tu rejoins l'équipe base de données comme DBA junior. Le responsable technique te confie la création du schéma Oracle de pré-production.",
+    "Tu travailles dans une session SQL*Plus connectée à la base. Règles de l'équipe : toute table a une clé primaire, les colonnes obligatoires sont déclarées NOT NULL, les règles métier simples sont portées par des contraintes CHECK et les relations par des clés étrangères. Et sous Oracle, la clé primaire ne se numérote pas toute seule : l'auto-incrément se construit avec une séquence et un trigger."
+  ],
+  "objectives": [
+    "Créer les tables categories et produits avec leurs contraintes",
+    "Construire l'auto-incrément Oracle : séquence + trigger BEFORE INSERT",
+    "Faire évoluer le schéma sans perdre les données existantes",
+    "Valider un jeu de données initial avec COMMIT"
+  ],
+  "reference": [
+    {
+      "title": "Créer une table",
+      "sql": "CREATE TABLE t (\n  id  NUMBER(4) PRIMARY KEY,\n  nom VARCHAR2(40) NOT NULL UNIQUE\n);"
+    },
+    {
+      "title": "Contraintes de table",
+      "sql": "prix NUMBER(10,2) CHECK (prix > 0),\nc_id NUMBER(4) REFERENCES parent(id)"
+    },
+    {
+      "title": "Auto-incrément : la séquence",
+      "sql": "CREATE SEQUENCE seq START WITH 1000 INCREMENT BY 1;"
+    },
+    {
+      "title": "Auto-incrément : le trigger",
+      "sql": "CREATE OR REPLACE TRIGGER trg_t_id\nBEFORE INSERT ON t\nFOR EACH ROW\nBEGIN\n  :NEW.id := seq.NEXTVAL;\nEND;\n/"
+    },
+    {
+      "title": "Modifier une table",
+      "sql": "ALTER TABLE t ADD (colonne NUMBER(6) DEFAULT 0 NOT NULL);"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "sql",
+      "title": "Table des catégories",
+      "task": "Crée la table **categories** : `id` (NUMBER(4), clé primaire) et `nom` (VARCHAR2(40), obligatoire et unique).",
+      "hints": [
+        "Une colonne se déclare ainsi : nom puis type, puis ses contraintes.",
+        "L'unicité se déclare avec UNIQUE, le caractère obligatoire avec NOT NULL.",
+        "CREATE TABLE categories (id NUMBER(4) ..., nom VARCHAR2(40) ...);"
+      ],
+      "checks": [
+        {
+          "t": "table",
+          "label": "La table CATEGORIES existe avec ID (NUMBER) et NOM (VARCHAR2, obligatoire)",
+          "name": "categories",
+          "columns": [
+            {
+              "name": "id",
+              "type": "number"
+            },
+            {
+              "name": "nom",
+              "type": "varchar2",
+              "notNull": true
+            }
+          ]
+        },
+        {
+          "t": "table",
+          "label": "ID est la clé primaire",
+          "name": "categories",
+          "pk": [
+            "id"
+          ]
+        },
+        {
+          "t": "table",
+          "label": "NOM est unique",
+          "name": "categories",
+          "unique": [
+            [
+              "nom"
+            ]
+          ]
+        }
+      ],
+      "solution": "CREATE TABLE categories (\n  id  NUMBER(4) PRIMARY KEY,\n  nom VARCHAR2(40) NOT NULL UNIQUE\n);",
+      "explain": "PRIMARY KEY impose l'unicité et NOT NULL, mais ne fournit aucune valeur : sous Oracle, rien ne s'incrémente tout seul. La numérotation automatique se construit à part, tu le fais aux étapes 3 et 4."
+    },
+    {
+      "id": "s2",
+      "kind": "sql",
+      "title": "Table des produits",
+      "task": "Crée la table **produits** : `id` (NUMBER(6), clé primaire), `nom` (VARCHAR2(60), obligatoire), `prix` (NUMBER(10,2), strictement positif) et `categorie_id` (NUMBER(4)) qui référence **categories**.",
+      "hints": [
+        "La catégorie doit exister avant de pouvoir être référencée : c'est pourquoi tu as créé categories en premier.",
+        "Règle métier sur le prix : CHECK (prix > 0).",
+        "Clé étrangère : categorie_id NUMBER(4) REFERENCES categories(id)."
+      ],
+      "checks": [
+        {
+          "t": "table",
+          "label": "La table PRODUITS existe avec ID, NOM (obligatoire), PRIX et CATEGORIE_ID",
+          "name": "produits",
+          "columns": [
+            {
+              "name": "id",
+              "type": "number"
+            },
+            {
+              "name": "nom",
+              "type": "varchar2",
+              "notNull": true
+            },
+            {
+              "name": "prix",
+              "type": "number"
+            },
+            {
+              "name": "categorie_id",
+              "type": "number"
+            }
+          ]
+        },
+        {
+          "t": "table",
+          "label": "ID est la clé primaire",
+          "name": "produits",
+          "pk": [
+            "id"
+          ]
+        },
+        {
+          "t": "table",
+          "label": "CATEGORIE_ID référence CATEGORIES",
+          "name": "produits",
+          "fks": [
+            {
+              "cols": [
+                "categorie_id"
+              ],
+              "ref": "categories"
+            }
+          ]
+        },
+        {
+          "t": "table",
+          "label": "Le prix est protégé par une contrainte CHECK",
+          "name": "produits",
+          "checks": 1
+        }
+      ],
+      "solution": "CREATE TABLE produits (\n  id           NUMBER(6) PRIMARY KEY,\n  nom          VARCHAR2(60) NOT NULL,\n  prix         NUMBER(10,2) CHECK (prix > 0),\n  categorie_id NUMBER(4) REFERENCES categories(id)\n);",
+      "explain": "Les contraintes déplacent les règles métier dans la base : aucune application, script ou saisie manuelle ne pourra y déroger. Dans Oracle, créer une table qui référence une table absente échoue avec ORA-00942."
+    },
+    {
+      "id": "s3",
+      "kind": "sql",
+      "title": "Auto-incrément, première partie : la séquence",
+      "task": "Les identifiants de produits doivent se numéroter seuls, à partir de **1000**. Oracle n'a pas d'auto-incrément : il faut une **séquence**. Crée **seq_produit** (départ 1000, pas 1).",
+      "hints": [
+        "CREATE SEQUENCE seq_produit START WITH ... INCREMENT BY ...;",
+        "Ne l'utilise pas encore : la première valeur (1000) doit revenir au premier produit."
+      ],
+      "checks": [
+        {
+          "t": "ran",
+          "label": "La séquence SEQ_PRODUIT est créée avec START WITH 1000",
+          "pattern": "^create sequence seq_produit .*start with 1000"
+        }
+      ],
+      "solution": "CREATE SEQUENCE seq_produit START WITH 1000 INCREMENT BY 1;",
+      "explain": "Une séquence est un objet autonome qui fournit des nombres uniques, sans verrouiller la table. Elle ne fait rien toute seule : il faut encore la brancher sur la colonne, ce que fait un trigger."
+    },
+    {
+      "id": "s4",
+      "kind": "sql",
+      "title": "Auto-incrément, seconde partie : le trigger",
+      "task": "Branche la séquence sur la clé : crée le trigger **trg_produits_id**, de type **BEFORE INSERT** sur `produits`, **FOR EACH ROW**, qui affecte `:NEW.id` avec la valeur suivante de `seq_produit`. Dans la console, termine le bloc par une ligne contenant seulement `/`.",
+      "hints": [
+        "CREATE OR REPLACE TRIGGER trg_produits_id BEFORE INSERT ON produits FOR EACH ROW",
+        "Dans le corps : :NEW.id := seq_produit.NEXTVAL;",
+        "Un bloc se termine par END; puis, sur une nouvelle ligne, un /."
+      ],
+      "checks": [
+        {
+          "t": "ran",
+          "label": "Un trigger a été créé",
+          "pattern": "^create (or replace )?trigger trg_produits_id"
+        },
+        {
+          "t": "autoid",
+          "label": "Il numérote produits.id avec seq_produit",
+          "table": "produits",
+          "column": "id",
+          "sequence": "seq_produit"
+        }
+      ],
+      "solution": "CREATE OR REPLACE TRIGGER trg_produits_id\nBEFORE INSERT ON produits\nFOR EACH ROW\nBEGIN\n  :NEW.id := seq_produit.NEXTVAL;\nEND;\n/",
+      "explain": "Le trigger se déclenche avant chaque INSERT et remplit :NEW.id : l'application n'a plus à fournir l'identifiant. C'est le schéma classique d'auto-incrément sous Oracle (depuis la 12c, une colonne IDENTITY fait la même chose en interne)."
+    },
+    {
+      "id": "s5",
+      "kind": "sql",
+      "title": "Premier jeu de données",
+      "task": "Insère la catégorie `1` « Alimentaire », puis le produit « Riz parfumé 25 kg » à 18500 dans cette catégorie, **sans fournir d'identifiant** : c'est le trigger qui le donne. Valide le tout.",
+      "hints": [
+        "INSERT INTO produits (nom, prix, categorie_id) VALUES (...);",
+        "N'écris pas la colonne id dans l'INSERT.",
+        "Sans COMMIT, les autres sessions ne voient pas tes données."
+      ],
+      "checks": [
+        {
+          "t": "ran",
+          "label": "Le produit est inséré sans identifiant fourni",
+          "pattern": "^insert into produits \\((?!.*\\bid\\b)"
+        },
+        {
+          "t": "query",
+          "label": "Le produit a reçu l'identifiant 1000, premier numéro de la séquence",
+          "sql": "SELECT COUNT(*) FROM produits WHERE id = 1000 AND prix = 18500 AND categorie_id = 1",
+          "scalar": 1
+        },
+        {
+          "t": "committed",
+          "label": "Les données sont validées (COMMIT)"
+        }
+      ],
+      "solution": "INSERT INTO categories (id, nom) VALUES (1, 'Alimentaire');\nINSERT INTO produits (nom, prix, categorie_id) VALUES ('Riz parfumé 25 kg', 18500, 1);\nCOMMIT;",
+      "explain": "L'identifiant 1000 vient de la séquence via le trigger. La séquence n'est jamais annulée par un ROLLBACK : des trous dans la numérotation sont normaux et sans danger."
+    },
+    {
+      "id": "s6",
+      "kind": "sql",
+      "title": "Faire évoluer la table en production",
+      "task": "Le service logistique veut suivre le stock. Ajoute à **produits** la colonne `stock` (NUMBER(6)), obligatoire, valant **0** par défaut. Le produit déjà présent doit avoir un stock de 0.",
+      "hints": [
+        "ALTER TABLE produits ADD (...);",
+        "DEFAULT 0 s'écrit avant NOT NULL.",
+        "Un ajout de colonne obligatoire sur une table non vide exige une valeur par défaut."
+      ],
+      "checks": [
+        {
+          "t": "table",
+          "label": "La colonne STOCK (NUMBER, obligatoire) existe dans PRODUITS",
+          "name": "produits",
+          "columns": [
+            {
+              "name": "stock",
+              "type": "number",
+              "notNull": true
+            }
+          ]
+        },
+        {
+          "t": "query",
+          "label": "Les lignes existantes ont reçu la valeur par défaut 0",
+          "sql": "SELECT stock FROM produits WHERE id = 1000",
+          "scalar": 0
+        }
+      ],
+      "solution": "ALTER TABLE produits ADD (stock NUMBER(6) DEFAULT 0 NOT NULL);",
+      "explain": "Sans DEFAULT, Oracle refuserait NOT NULL (ORA-01758) car la ligne existante n'aurait aucune valeur. L'ALTER TABLE est un ordre DDL : il valide implicitement la transaction en cours."
+    },
+    {
+      "id": "s7",
+      "kind": "choice",
+      "title": "Revue de conception",
+      "task": "Un collègue venu de MySQL te demande pourquoi `id NUMBER PRIMARY KEY` ne suffit pas à numéroter les produits. Quelle réponse est exacte ?",
+      "options": [
+        "PRIMARY KEY garantit l'unicité et le NOT NULL, mais ne génère aucune valeur : il faut une séquence, et un trigger BEFORE INSERT pour l'appliquer automatiquement",
+        "PRIMARY KEY n'existe pas sous Oracle",
+        "Oracle numérote automatiquement toute colonne NUMBER qui est clé primaire",
+        "Il suffit d'ajouter AUTO_INCREMENT après le type de la colonne"
+      ],
+      "answer": 0,
+      "explain": "AUTO_INCREMENT est une particularité de MySQL. Sous Oracle, on associe une séquence et un trigger (ou une colonne IDENTITY à partir de la 12c). La clé primaire, elle, ne fait que garantir l'unicité et l'absence de NULL."
+    }
+  ],
+  "debrief": [
+    "Sous Oracle, PRIMARY KEY garantit l'unicité mais ne numérote pas : l'auto-incrément se construit avec une séquence et un trigger BEFORE INSERT.",
+    "Créer les tables parents avant les tables enfants, avec clés primaires, NOT NULL, CHECK et clés étrangères.",
+    "Les valeurs d'une séquence ne sont jamais rendues par un ROLLBACK ; un ordre DDL (CREATE, ALTER, DROP, TRUNCATE) valide implicitement la transaction."
+  ],
+  "teaser": "Chut. J'ai besoin de toi pour une mission secrète.",
+  "dialogue": [
+    "Chut. Ne dis rien à voix haute, {user}.",
+    "Je suis un contact interne chez Sahel Distribution. Je ne peux pas te donner mon vrai nom.",
+    "Leur plateforme ouvre demain et la base de données n'existe pas encore. Personne d'autre ne doit la construire : trop de gens regardent.",
+    "J'ai besoin que tu montes le schéma proprement : tables, clés, contraintes, et la numérotation automatique des identifiants. S'il est bâclé, tout ce qui sera stocké sera corrompu.",
+    "Une session est ouverte sur la pré-production. Tu es prêt(e) ?"
+  ],
+  "outro": "Schéma en place, données validées. Personne n'a rien vu. Je te recontacte bientôt."
+}

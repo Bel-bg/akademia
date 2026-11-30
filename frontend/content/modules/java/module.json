@@ -7,6 +7,7 @@
   "color": "#E76F51",
   "level": "Licence 3 / Master 1",
   "estimatedHours": 16,
+  "cursus": ["IG3"],
   "parts": [
     {
       "id": "p1",

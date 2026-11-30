@@ -2,20 +2,18 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  Check,
   ChevronRight,
   Clock,
   Gears,
   Grades,
   GraduationHat,
-  Info,
-  Lock,
-  Logout,
   Sparkles,
   Star,
   TextBubble,
 } from '@getpapillon/papicons';
 import { fetchLeaderboard } from '@/data/repo';
+import { useIdentity } from '@/state/useAnnee';
+import { classLabel } from '@/lib/cursus';
 import { getPublicProfile, PublicProfile } from '@/data/social';
 import { levelProgress } from '@/lib/gamification';
 import { cn, fmtNum } from '@/lib/utils';
@@ -23,16 +21,18 @@ import { useAuth } from '@/state/AuthContext';
 import { useStore } from '@/state/Store';
 import { FILIERES, useTheme } from '@/state/Theme';
 import { Mascot } from '@/components/Mascot';
+import { renderWithAnimatedEmojis } from '@/components/AnimatedEmoji';
 import { FlameBadgeIcon, TrophyBadgeIcon } from '@/components/Decor';
 import { CustomAvatar } from '@/components/CustomAvatar';
-import { isStandalone, triggerInstallPrompt } from '@/components/InstallPwaModal';
+import VersionBadge from '@/components/VersionBadge';
 import { Empty, PageTitle, Spinner, Stat } from '@/components/ui';
 
 export default function ProfilePage() {
   const { userId } = useParams();
-  const { user, signOut, updateProfile, cloud } = useAuth();
+  const { user } = useAuth();
+  const mine = useIdentity();
   const { state } = useStore();
-  const { theme, filiere, hasFiliere, setFiliere, customPseudo, setCustomPseudo } = useTheme();
+  const { theme, filiere, customPseudo } = useTheme();
 
   // Public Profile State (if viewing someone else)
   const isPublicView = Boolean(userId && userId !== user?.id);
@@ -41,14 +41,7 @@ export default function ProfilePage() {
   const [publicError, setPublicError] = useState('');
 
   // Self Profile State
-  const [openSection, setOpenSection] = useState<'settings' | 'help' | null>(null);
-  const [pseudoInput, setPseudoInput] = useState(user?.username || customPseudo);
-  const [saveMsg, setSaveMsg] = useState<string | null>(null);
   const [myRank, setMyRank] = useState<number>(1);
-
-  useEffect(() => {
-    if (user?.username) setPseudoInput(user.username);
-  }, [user?.username]);
 
   // Load public profile if in public view mode
   useEffect(() => {
@@ -75,7 +68,7 @@ export default function ProfilePage() {
   useEffect(() => {
     if (isPublicView) return;
     let alive = true;
-    fetchLeaderboard(50)
+    fetchLeaderboard(50, mine.programme, mine.annee)
       .then((rows) => {
         if (!alive || !user) return;
         const idx = rows.findIndex((r) => r.id === user.id);
@@ -87,7 +80,7 @@ export default function ProfilePage() {
     return () => {
       alive = false;
     };
-  }, [isPublicView, user, state.xp]);
+  }, [isPublicView, user, state.xp, mine.programme, mine.annee]);
 
   // ==================== RENDU PROFIL PUBLIC JOUEUR ====================
   if (isPublicView) {
@@ -119,7 +112,7 @@ export default function ProfilePage() {
             <CustomAvatar name={publicProfile.username} size={88} showBadge />
           </div>
 
-          <h2 className="h-display mt-3 text-2xl text-ink">{publicProfile.username}</h2>
+          <h2 className="h-display mt-3 text-2xl text-ink">{renderWithAnimatedEmojis(publicProfile.username, true)}</h2>
           <div className="mt-1 flex items-center gap-2">
             <span className="rounded-full bg-brand px-3 py-1 text-xs font-extrabold text-white">
               Niveau {publicLp.level}
@@ -181,33 +174,18 @@ export default function ProfilePage() {
   const displayName = user?.username || customPseudo;
   const displayXp = state.xp >= 1000 ? `${(state.xp / 1000).toFixed(1)}k` : fmtNum(state.xp);
 
-  const handleSavePseudo = async () => {
-    const clean = pseudoInput.trim();
-    if (!clean) return;
-    setCustomPseudo(clean);
-    const err = await updateProfile({ username: clean });
-    setSaveMsg(err || 'Profil mis à jour sur le serveur !');
-    setTimeout(() => setSaveMsg(null), 2500);
-  };
-
-  const handleSelectFiliere = async (f: 'ARI' | 'AIP') => {
-    await setFiliere(f);
-    await updateProfile({ filiere: f });
-  };
-
   return (
     <div className="mx-auto max-w-md space-y-6">
       {/* En-tête Mon Profil + Roue crantée Paramètres */}
       <div className="relative flex items-center justify-center pt-1">
         <h1 className="h-display text-2xl sm:text-3xl">Mon Profil</h1>
-        <button
-          type="button"
-          onClick={() => setOpenSection(openSection === 'settings' ? null : 'settings')}
+        <Link
+          to="/parametres"
           className="absolute right-0 flex h-10 w-10 items-center justify-center rounded-full bg-card text-ink shadow-card transition hover:scale-105"
           aria-label="Paramètres"
         >
           <Gears size={22} />
-        </button>
+        </Link>
       </div>
 
       {/* Avatar Personnalisé avec Initiales et Couleur Filière + Nom + Pilule Niveau */}
@@ -221,7 +199,7 @@ export default function ProfilePage() {
           <CustomAvatar name={displayName} filiere={filiere} size={96} showBadge />
         </div>
 
-        <h2 className="h-display mt-3 text-3xl text-ink">{displayName}</h2>
+        <h2 className="h-display mt-3 text-3xl text-ink">{renderWithAnimatedEmojis(displayName, true)}</h2>
 
         <div className="mt-1.5 flex items-center gap-2">
           <span
@@ -234,7 +212,7 @@ export default function ProfilePage() {
             <span>Niveau {lp.level}</span>
           </span>
           <span className="rounded-full bg-soft px-3 py-1 text-xs font-extrabold text-brand">
-            Filière {filiere}
+            {classLabel(mine.programme, mine.annee, mine.filiere)}
           </span>
         </div>
       </section>
@@ -309,10 +287,9 @@ export default function ProfilePage() {
           <ChevronRight size={18} className="text-muted" />
         </Link>
 
-        <button
-          type="button"
-          onClick={() => setOpenSection(openSection === 'settings' ? null : 'settings')}
-          className="flex w-full items-center justify-between p-4 transition hover:bg-soft/50 text-left"
+        <Link
+          to="/parametres"
+          className="flex items-center justify-between p-4 transition hover:bg-soft/50"
         >
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-soft text-brand">
@@ -320,134 +297,13 @@ export default function ProfilePage() {
             </span>
             <span className="font-display text-sm font-extrabold text-ink">Paramètres</span>
           </div>
-          <ChevronRight
-            size={18}
-            className={cn('text-muted transition-transform', openSection === 'settings' && 'rotate-90')}
-          />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setOpenSection(openSection === 'help' ? null : 'help')}
-          className="flex w-full items-center justify-between p-4 transition hover:bg-soft/50 text-left"
-        >
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-soft text-brand">
-              <Info size={18} />
-            </span>
-            <span className="font-display text-sm font-extrabold text-ink">Aide & Support</span>
-          </div>
-          <ChevronRight
-            size={18}
-            className={cn('text-muted transition-transform', openSection === 'help' && 'rotate-90')}
-          />
-        </button>
+          <ChevronRight size={18} className="text-muted" />
+        </Link>
       </section>
 
-      {/* ==================== TIROIR PARAMÈTRES ==================== */}
-      {openSection === 'settings' && (
-        <section className="card space-y-4 p-5 animate-fadeIn">
-          <h3 className="font-display text-lg font-extrabold">Paramètres du compte</h3>
-
-          <div>
-            <label className="block text-xs font-extrabold uppercase text-muted mb-1.5">
-              Modifier mon pseudo
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={pseudoInput}
-                onChange={(e) => setPseudoInput(e.target.value)}
-                maxLength={30}
-                className="input flex-1"
-                placeholder="Ton pseudo..."
-              />
-              <button
-                type="button"
-                onClick={handleSavePseudo}
-                className="btn btn-primary whitespace-nowrap"
-              >
-                Enregistrer
-              </button>
-            </div>
-            {saveMsg && <p className="mt-1.5 text-xs font-bold text-good">{saveMsg}</p>}
-          </div>
-
-          <div className="pt-2">
-            <label className="block text-xs font-extrabold uppercase text-muted mb-1.5">
-              Filière universitaire
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              {FILIERES.map((f) => {
-                const active = filiere === f.id;
-                return (
-                  <button
-                    key={f.id}
-                    type="button"
-                    disabled={hasFiliere}
-                    onClick={() => void handleSelectFiliere(f.id)}
-                    className={cn(
-                      'flex items-center justify-between rounded-2xl border-2 p-3 text-left transition',
-                      active
-                        ? 'border-brand bg-soft shadow-sm'
-                        : 'border-line/70 bg-card hover:border-brand/40',
-                      hasFiliere && 'cursor-not-allowed opacity-90',
-                    )}
-                  >
-                    <div>
-                      <div className="font-display text-base font-extrabold">{f.id}</div>
-                      <div className="text-[10px] font-bold text-muted">{f.name}</div>
-                    </div>
-                    {active && <Check size={18} className="text-brand" />}
-                    {hasFiliere && !active && <Lock size={14} className="text-muted" />}
-                  </button>
-                );
-              })}
-            </div>
-            <p className="mt-1.5 text-[11px] font-bold text-muted flex items-center gap-1">
-              <Lock size={12} /> La filière ne peut plus être modifiée une fois définie.
-            </p>
-          </div>
-
-          <div className="pt-3 border-t border-line/60 space-y-2">
-            {!isStandalone() && (
-              <button
-                type="button"
-                onClick={triggerInstallPrompt}
-                className="btn btn-primary w-full"
-              >
-                <Sparkles size={16} /> Installer l'application sur mon téléphone
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => void signOut()}
-              className="btn btn-soft w-full text-bad"
-            >
-              <Logout size={18} /> Se déconnecter
-            </button>
-          </div>
-        </section>
-      )}
-
-      {/* ==================== TIROIR AIDE & SUPPORT ==================== */}
-      {openSection === 'help' && (
-        <section className="card space-y-3 p-5 text-sm animate-fadeIn">
-          <h3 className="font-display text-lg font-extrabold">Comment fonctionne Akademia ?</h3>
-          <p className="font-semibold text-muted">
-            Chaque chapitre lu (+25 XP), QCM réussi, Défi Éclair ou Épreuve te fait monter de niveau et
-            rapporte des points à ta filière (<b>{filiere}</b>) lors de la Battle hebdomadaire !
-          </p>
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Link to="/modules" className="btn btn-primary !py-2 text-xs">
-              Explorer les modules
-            </Link>
-            <Link to="/actu" className="btn btn-soft !py-2 text-xs">
-              Voir la Battle AIP vs ARI
-            </Link>
-          </div>
-        </section>
-      )}
+      <div className="pt-2 text-center">
+        <VersionBadge />
+      </div>
     </div>
   );
 }

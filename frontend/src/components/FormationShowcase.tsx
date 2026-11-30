@@ -6,6 +6,9 @@ import { useStore } from '@/state/Store';
 import { GlassesCloud } from './GlassesCloud';
 import { CoachBubble, UserBubble } from './CoachBubble';
 import { FourPointStar } from './Decor';
+import { AnimatedEmoji } from './AnimatedEmoji';
+import { FormationShareAction } from './FormationShareModal';
+import { sfxSpeak } from '@/lib/sfx';
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const typingTime = (t: string) => Math.min(1700, 650 + t.length * 13);
@@ -71,7 +74,7 @@ export default function FormationShowcase({ module: m, formations }: { module: M
             </p>
             <div key={f.id} className="title-swap">
               <h3 className="h-display mt-1 text-2xl leading-tight sm:text-3xl">
-                <span className="mr-1.5">{f.emoji}</span>« {f.title} »
+                « {f.title} »
               </h3>
               <p className="mt-1 text-sm font-semibold text-muted">{f.tagline}</p>
             </div>
@@ -87,6 +90,12 @@ export default function FormationShowcase({ module: m, formations }: { module: M
               <span>{prog.n > 0 ? 'Reprendre la discussion' : 'Discuter avec Nimbo'}</span>
               <ArrowRight size={16} />
             </span>
+            <FormationShareAction
+              formation={f}
+              moduleTitle={m.title}
+              moduleEmoji={m.emoji}
+              moduleColor={f.color}
+            />
             {formations.length > 1 && (
               <span className="flex items-center gap-1.5" aria-hidden>
                 {formations.map((x, k) => (
@@ -122,6 +131,7 @@ function FormationChat({ module: m, formations, startAt, onClose, onPick }: {
     setTyping(true); await wait(typingTime(text));
     if (token !== run.current) return false;
     setTyping(false);
+    sfxSpeak();
     setMsgs((x) => [...x, { id: x.length + Math.random(), who: 'coach', text }]);
     await wait(260);
     return token === run.current;
@@ -137,7 +147,8 @@ function FormationChat({ module: m, formations, startAt, onClose, onPick }: {
       if (token !== run.current) return;
       setTyping(true); await wait(700); setTyping(false);
       if (token !== run.current) return;
-      setMsgs((x) => [...x, { id: Math.random(), who: 'coach', text: 'Alors, on se lance ensemble ? 😊' }]);
+      sfxSpeak();
+      setMsgs((x) => [...x, { id: Math.random(), who: 'coach', text: 'Alors, on se lance ensemble ?' }]);
       setReady(true);
     })();
     return () => { run.current++; };
@@ -152,7 +163,7 @@ function FormationChat({ module: m, formations, startAt, onClose, onPick }: {
   const start = async () => {
     const token = ++run.current;
     setReady(false);
-    setMsgs((x) => [...x, { id: Math.random(), who: 'me', text: 'Oui, on commence ! 🚀' }]);
+    setMsgs((x) => [...x, { id: Math.random(), who: 'me', text: 'Oui, on commence !' }]);
     await wait(500);
     if (token !== run.current) return;
     await say(token, 'Excellent choix ! Installe-toi, c’est parti…');
@@ -162,7 +173,7 @@ function FormationChat({ module: m, formations, startAt, onClose, onPick }: {
   const other = async () => {
     const token = ++run.current;
     setReady(false);
-    setMsgs((x) => [...x, { id: Math.random(), who: 'me', text: 'Tu as une autre formation ? 👀' }]);
+    setMsgs((x) => [...x, { id: Math.random(), who: 'me', text: 'Tu as une autre formation ?' }]);
     await wait(450);
     if (token !== run.current) return;
     if (!(await say(token, 'Bien sûr, regarde celle-ci !'))) return;
@@ -185,7 +196,6 @@ function FormationChat({ module: m, formations, startAt, onClose, onPick }: {
 
         <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto px-4 py-5">
           <div className="rise-in rounded-3xl p-4 text-center" style={{ background: `${f.color}1f` }}>
-            <div className="text-4xl">{f.emoji}</div>
             <h3 className="h-display text-xl">{f.title}</h3>
             <p className="text-xs font-bold text-muted">{f.lessons.length} leçons · ~{f.minutes} min · {f.level}</p>
           </div>
@@ -209,15 +219,19 @@ function FormationChat({ module: m, formations, startAt, onClose, onPick }: {
           {typing && <CoachBubble typing avatar={!coachSeen} color={f.color} />}
         </div>
 
-        <footer className="flex flex-wrap gap-2 border-t border-line/70 bg-card/70 p-3">
+        <footer className="flex flex-wrap items-center gap-2 border-t border-line/70 bg-card/70 p-3">
           {ready ? (
             <>
-              <button type="button" onClick={start} className="btn btn-primary btn-lg flex-1 shine-sweep rise-in">🚀 On commence !</button>
-              {formations.length > 1 && <button type="button" onClick={other} className="btn btn-soft rise-in">👀 Une autre formation</button>}
+              <button type="button" onClick={start} className="btn btn-primary btn-lg flex-1 shine-sweep rise-in"><AnimatedEmoji emoji="" /> On commence !</button>
+              {formations.length > 1 && <button type="button" onClick={other} className="btn btn-soft rise-in"><AnimatedEmoji emoji="" /> Une autre formation</button>}
+              <FormationShareAction formation={f} moduleTitle={m.title} moduleEmoji={m.emoji} moduleColor={f.color} />
               <button type="button" onClick={onClose} className="btn btn-ghost rise-in">Plus tard</button>
             </>
           ) : (
-            <p className="w-full py-2 text-center text-xs font-bold text-muted">Nimbo te présente la formation…</p>
+            <div className="flex w-full items-center justify-between">
+              <p className="py-2 text-xs font-bold text-muted">Nimbo te présente la formation…</p>
+              <FormationShareAction formation={f} moduleTitle={m.title} moduleEmoji={m.emoji} moduleColor={f.color} />
+            </div>
           )}
         </footer>
       </div>

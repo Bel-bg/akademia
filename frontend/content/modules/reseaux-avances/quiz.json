@@ -3414,5 +3414,3715 @@
   ],
   "answer": 1,
   "explain": "Sinon le résumé couvre des adresses étrangères."
+ },
+ {
+  "id": "rx-q245",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 1,
+  "q": "Quelle est la différence entre Wi-Fi et IEEE 802.11 ?",
+  "options": [
+   "Wi-Fi est une marque de la Wi-Fi Alliance ; 802.11 est la norme technique de l'IEEE",
+   "Wi-Fi est la norme, 802.11 est la marque",
+   "Ce sont deux normes concurrentes",
+   "802.11 ne concerne que le filaire"
+  ],
+  "answer": 0,
+  "explain": "Wi-Fi est une marque commerciale ; IEEE 802.11 est la norme sous-jacente."
+ },
+ {
+  "id": "rx-q246",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 1,
+  "q": "Quel organisme certifie l'interopérabilité des équipements Wi-Fi ?",
+  "options": [
+   "L'UIT-R",
+   "Le 3GPP",
+   "L'ETSI",
+   "La Wi-Fi Alliance"
+  ],
+  "answer": 3,
+  "explain": "Elle délivre le logo Wi-Fi CERTIFIED."
+ },
+ {
+  "id": "rx-q247",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 1,
+  "q": "Quel organisme normalise les réseaux cellulaires (4G, 5G) ?",
+  "options": [
+   "L'IEEE 802.11",
+   "La Wi-Fi Alliance",
+   "Le 3GPP",
+   "L'ARCEP"
+  ],
+  "answer": 2,
+  "explain": "Le 3GPP écrit GSM, UMTS, LTE et 5G NR."
+ },
+ {
+  "id": "rx-q248",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 1,
+  "q": "Quel est le régulateur national qui fixe les puissances et les licences au Bénin ?",
+  "options": [
+   "La FCC",
+   "L'ARCEP Bénin",
+   "L'ETSI",
+   "L'UIT-R"
+  ],
+  "answer": 1,
+  "explain": "La FCC est américaine, l'ETSI européen."
+ },
+ {
+  "id": "rx-q249",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 1,
+  "q": "Quel réseau est considéré comme le premier réseau de données par radio (1971) ?",
+  "options": [
+   "Ethernet",
+   "ALOHAnet",
+   "ARPANET",
+   "Bluetooth"
+  ],
+  "answer": 1,
+  "explain": "ALOHAnet, Université d'Hawaï."
+ },
+ {
+  "id": "rx-q250",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 1,
+  "q": "Quelle est la longueur d'onde approximative à 2,4 GHz ?",
+  "options": [
+   "12,5 cm",
+   "5 cm",
+   "1,25 m",
+   "5 mm"
+  ],
+  "answer": 0,
+  "explain": "λ = c/f = 3×10⁸ / 2,4×10⁹ = 0,125 m."
+ },
+ {
+  "id": "rx-q251",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 2,
+  "q": "Quelle est la longueur d'onde à 60 GHz ?",
+  "options": [
+   "5 cm",
+   "12,5 cm",
+   "0,5 mm",
+   "5 mm"
+  ],
+  "answer": 3,
+  "explain": "λ = 3×10⁸ / 6×10¹⁰ = 5 mm."
+ },
+ {
+  "id": "rx-q252",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 1,
+  "q": "Que devient la longueur d'onde quand la fréquence augmente ?",
+  "options": [
+   "Elle augmente",
+   "Elle ne change pas",
+   "Elle diminue",
+   "Elle double"
+  ],
+  "answer": 2,
+  "explain": "λ = c/f : inversement proportionnelle."
+ },
+ {
+  "id": "rx-q253",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 1,
+  "q": "Quelle bande traverse le mieux les murs ?",
+  "options": [
+   "5 GHz",
+   "6 GHz",
+   "2,4 GHz",
+   "60 GHz"
+  ],
+  "answer": 2,
+  "explain": "Plus la fréquence est basse, moins l'atténuation est forte."
+ },
+ {
+  "id": "rx-q254",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 1,
+  "q": "Combien vaut 1 mW en dBm ?",
+  "options": [
+   "1 dBm",
+   "0 dBm",
+   "10 dBm",
+   "−1 dBm"
+  ],
+  "answer": 1,
+  "explain": "dBm = 10 log10(P/1 mW) ; log10(1) = 0."
+ },
+ {
+  "id": "rx-q255",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 1,
+  "q": "Combien vaut 1 W en dBm ?",
+  "options": [
+   "30 dBm",
+   "10 dBm",
+   "100 dBm",
+   "3 dBm"
+  ],
+  "answer": 0,
+  "explain": "1 W = 1000 mW → 10 log10(1000) = 30."
+ },
+ {
+  "id": "rx-q256",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 2,
+  "q": "Combien vaut 100 mW en dBm ?",
+  "options": [
+   "10 dBm",
+   "23 dBm",
+   "100 dBm",
+   "20 dBm"
+  ],
+  "answer": 3,
+  "explain": "10 log10(100) = 20."
+ },
+ {
+  "id": "rx-q257",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 2,
+  "q": "Quelle puissance en mW correspond à 23 dBm ?",
+  "options": [
+   "23 mW",
+   "100 mW",
+   "500 mW",
+   "200 mW"
+  ],
+  "answer": 3,
+  "explain": "20 dBm = 100 mW, +3 dB = ×2 → 200 mW."
+ },
+ {
+  "id": "rx-q258",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 1,
+  "q": "Que représente +3 dB en puissance ?",
+  "options": [
+   "Une multiplication par 3",
+   "Une addition de 3 mW",
+   "Une multiplication par 2",
+   "Une multiplication par 10"
+  ],
+  "answer": 2,
+  "explain": "+3 dB ≈ ×2 ; +10 dB = ×10."
+ },
+ {
+  "id": "rx-q259",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 2,
+  "q": "Quelle puissance en dBm correspond à 0,001 mW ?",
+  "options": [
+   "−3 dBm",
+   "−30 dBm",
+   "−10 dBm",
+   "30 dBm"
+  ],
+  "answer": 1,
+  "explain": "10 log10(0,001) = −30."
+ },
+ {
+  "id": "rx-q260",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 2,
+  "q": "Un émetteur 20 dBm, câble de 2 dB, antenne de 6 dBi : quelle PIRE ?",
+  "options": [
+   "24 dBm",
+   "28 dBm",
+   "26 dBm",
+   "20 dBm"
+  ],
+  "answer": 0,
+  "explain": "20 − 2 + 6 = 24 dBm (≈ 250 mW)."
+ },
+ {
+  "id": "rx-q261",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 1,
+  "q": "Que mesure le dBi ?",
+  "options": [
+   "Le gain d'une antenne par rapport à l'antenne isotrope",
+   "Une puissance absolue",
+   "Un débit",
+   "Une perte de câble"
+  ],
+  "answer": 0,
+  "explain": "dBi est un gain relatif à l'isotrope."
+ },
+ {
+  "id": "rx-q262",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 2,
+  "q": "RSSI = −67 dBm et bruit = −92 dBm : quel SNR ?",
+  "options": [
+   "159 dB",
+   "−25 dB",
+   "92 dB",
+   "25 dB"
+  ],
+  "answer": 3,
+  "explain": "SNR = RSSI − bruit = −67 − (−92) = 25 dB."
+ },
+ {
+  "id": "rx-q263",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 2,
+  "q": "Quel est le plancher de bruit typique d'un récepteur Wi-Fi ?",
+  "options": [
+   "0 dBm",
+   "−30 dBm",
+   "−90 à −95 dBm",
+   "−50 dBm"
+  ],
+  "answer": 2,
+  "explain": "Le signal doit dépasser ce plancher."
+ },
+ {
+  "id": "rx-q264",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 1,
+  "q": "Quelle cible de RSSI retient-on pour la voix/vidéo ?",
+  "options": [
+   "−90 dBm",
+   "Au moins −67 dBm",
+   "−50 dBm maximum",
+   "0 dBm"
+  ],
+  "answer": 1,
+  "explain": "Zone « bonne » : −55 à −67 dBm."
+ },
+ {
+  "id": "rx-q265",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 1,
+  "q": "Quelle catégorie désigne les réseaux personnels (Bluetooth, Zigbee) ?",
+  "options": [
+   "WLAN",
+   "WPAN",
+   "WMAN",
+   "WWAN"
+  ],
+  "answer": 1,
+  "explain": "Personal Area Network."
+ },
+ {
+  "id": "rx-q266",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 1,
+  "q": "À quelle catégorie appartient le Wi-Fi ?",
+  "options": [
+   "WLAN",
+   "WPAN",
+   "WWAN",
+   "LPWAN"
+  ],
+  "answer": 0,
+  "explain": "Wireless Local Area Network."
+ },
+ {
+  "id": "rx-q267",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 2,
+  "q": "Quelle technologie est un LPWAN ?",
+  "options": [
+   "Bluetooth Classic",
+   "802.11ac",
+   "NFC",
+   "LoRaWAN"
+  ],
+  "answer": 3,
+  "explain": "LoRaWAN, Sigfox, NB-IoT, LTE-M, HaLow."
+ },
+ {
+  "id": "rx-q268",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 2,
+  "q": "Quel débit maximal pour Zigbee/Thread (802.15.4) ?",
+  "options": [
+   "25 Mbit/s",
+   "2 Mbit/s",
+   "250 kbit/s",
+   "1 Gbit/s"
+  ],
+  "answer": 2,
+  "explain": "Faible débit, faible consommation."
+ },
+ {
+  "id": "rx-q269",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 1,
+  "q": "Quelle fréquence utilise le NFC ?",
+  "options": [
+   "2,4 GHz",
+   "868 MHz",
+   "13,56 MHz",
+   "5 GHz"
+  ],
+  "answer": 2,
+  "explain": "Portée de quelques centimètres."
+ },
+ {
+  "id": "rx-q270",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 2,
+  "q": "Quelle génération cellulaire propose eMBB, URLLC et mMTC ?",
+  "options": [
+   "3G",
+   "5G",
+   "4G",
+   "2G"
+  ],
+  "answer": 1,
+  "explain": "Les trois usages de la 5G NR."
+ },
+ {
+  "id": "rx-q271",
+  "chapter": "5-1-radio-categories",
+  "difficulty": 2,
+  "q": "Citez un inconvénient majeur de la radio par rapport au câble.",
+  "options": [
+   "Support partagé exposé aux interférences et à l'écoute",
+   "Aucune mobilité",
+   "Débit toujours supérieur",
+   "Coût de câblage élevé"
+  ],
+  "answer": 0,
+  "explain": "Partage, interférences, sécurité."
+ },
+ {
+  "id": "rx-q272",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 1,
+  "q": "Qu'est-ce qu'un BSS ?",
+  "options": [
+   "Plusieurs AP avec le même SSID",
+   "Un réseau sans AP",
+   "Un type de câble",
+   "Un AP et les stations qui lui sont associées"
+  ],
+  "answer": 3,
+  "explain": "Basic Service Set."
+ },
+ {
+  "id": "rx-q273",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 1,
+  "q": "Qu'est-ce qu'un ESS ?",
+  "options": [
+   "Un seul AP",
+   "Un réseau ad hoc",
+   "Une antenne",
+   "Plusieurs BSS partageant le même SSID et reliés par un DS"
+  ],
+  "answer": 3,
+  "explain": "Extended Service Set, base de l'itinérance."
+ },
+ {
+  "id": "rx-q274",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 1,
+  "q": "Que représente le BSSID ?",
+  "options": [
+   "Le nom du réseau",
+   "Le mot de passe",
+   "L'adresse MAC de la radio de l'AP",
+   "L'adresse IP de l'AP"
+  ],
+  "answer": 2,
+  "explain": "Le SSID est le nom ; le BSSID est une MAC."
+ },
+ {
+  "id": "rx-q275",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 1,
+  "q": "Quelle est la taille maximale d'un SSID ?",
+  "options": [
+   "8 octets",
+   "32 octets",
+   "16 octets",
+   "64 octets"
+  ],
+  "answer": 1,
+  "explain": "Limite définie par 802.11."
+ },
+ {
+  "id": "rx-q276",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 1,
+  "q": "Comment s'appelle un réseau Wi-Fi sans point d'accès ?",
+  "options": [
+   "IBSS (ad hoc)",
+   "ESS",
+   "MBSS",
+   "BSS"
+  ],
+  "answer": 0,
+  "explain": "Independent BSS."
+ },
+ {
+  "id": "rx-q277",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Quel amendement normalise le maillage (mesh) ?",
+  "options": [
+   "802.11s",
+   "802.11e",
+   "802.11w",
+   "802.11i"
+  ],
+  "answer": 0,
+  "explain": "MBSS."
+ },
+ {
+  "id": "rx-q278",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 1,
+  "q": "Que fait un AP ?",
+  "options": [
+   "Il attribue des clés WPA",
+   "Il génère les canaux",
+   "Il remplace le DNS",
+   "Il relie le réseau sans fil au réseau filaire"
+  ],
+  "answer": 3,
+  "explain": "Il est un pont entre les deux mondes."
+ },
+ {
+  "id": "rx-q279",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Quel mode de la carte capture toutes les trames ?",
+  "options": [
+   "Le mode infrastructure",
+   "Le mode ad hoc",
+   "Le mode moniteur",
+   "Le mode WDS"
+  ],
+  "answer": 2,
+  "explain": "Utile avec Wireshark."
+ },
+ {
+  "id": "rx-q280",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Que signifie PLCP ?",
+  "options": [
+   "Un protocole de routage",
+   "La couche qui ajoute préambule et en-tête physique",
+   "Un type de chiffrement",
+   "Un contrôleur d'accès"
+  ],
+  "answer": 1,
+  "explain": "Physical Layer Convergence Procedure."
+ },
+ {
+  "id": "rx-q281",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 1,
+  "q": "Combien de canaux du 2,4 GHz sont non chevauchants ?",
+  "options": [
+   "13",
+   "3 (1, 6 et 11)",
+   "5",
+   "1"
+  ],
+  "answer": 1,
+  "explain": "Espacement de 5 MHz pour 20 MHz de large."
+ },
+ {
+  "id": "rx-q282",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Quelle est la fréquence du canal 6 en 2,4 GHz ?",
+  "options": [
+   "2437 MHz",
+   "2412 MHz",
+   "2462 MHz",
+   "2432 MHz"
+  ],
+  "answer": 0,
+  "explain": "f = 2407 + 5×6 = 2437."
+ },
+ {
+  "id": "rx-q283",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Quelle est la fréquence centrale du canal 36 en 5 GHz ?",
+  "options": [
+   "5036 MHz",
+   "5360 MHz",
+   "5036 GHz",
+   "5180 MHz"
+  ],
+  "answer": 3,
+  "explain": "f = 5000 + 5×36 = 5180."
+ },
+ {
+  "id": "rx-q284",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Que fait le DFS ?",
+  "options": [
+   "Il chiffre les trames",
+   "Il augmente la puissance",
+   "Il quitte le canal si un radar est détecté",
+   "Il attribue les adresses IP"
+  ],
+  "answer": 2,
+  "explain": "Dynamic Frequency Selection."
+ },
+ {
+  "id": "rx-q285",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Quel est le temps d'écoute d'un AP avant d'utiliser un canal DFS ?",
+  "options": [
+   "1 seconde",
+   "10 minutes",
+   "60 secondes",
+   "0 seconde"
+  ],
+  "answer": 2,
+  "explain": "CAC : Channel Availability Check."
+ },
+ {
+  "id": "rx-q286",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Quel est le rôle du TPC ?",
+  "options": [
+   "Choisir le canal",
+   "Réduire automatiquement la puissance d'émission",
+   "Chiffrer les données",
+   "Partager la bande passante"
+  ],
+  "answer": 1,
+  "explain": "Transmit Power Control."
+ },
+ {
+  "id": "rx-q287",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Doubler la largeur de canal fait quoi au SNR ?",
+  "options": [
+   "Le réduit d'environ 3 dB",
+   "Le double",
+   "Ne le change pas",
+   "L'améliore de 3 dB"
+  ],
+  "answer": 0,
+  "explain": "On capte deux fois plus de bruit."
+ },
+ {
+  "id": "rx-q288",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Quelle largeur de spectre offre la bande 6 GHz ?",
+  "options": [
+   "80 MHz",
+   "350 MHz",
+   "20 MHz",
+   "Jusqu'à 1200 MHz (5925–7125 MHz)"
+  ],
+  "answer": 3,
+  "explain": "59 canaux de 20 MHz."
+ },
+ {
+  "id": "rx-q289",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Combien de canaux de 320 MHz offre la bande 6 GHz ?",
+  "options": [
+   "14",
+   "7",
+   "29",
+   "3"
+  ],
+  "answer": 3,
+  "explain": "59/29/14/7/3 pour 20/40/80/160/320 MHz."
+ },
+ {
+  "id": "rx-q290",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Que permet seulement OWE dans la bande 6 GHz ?",
+  "options": [
+   "Utiliser WEP",
+   "Désactiver PMF",
+   "Chiffrer un réseau ouvert",
+   "Émettre sans chiffrement"
+  ],
+  "answer": 2,
+  "explain": "En 6 GHz : WPA3 et PMF obligatoires, OWE pour l'ouvert."
+ },
+ {
+  "id": "rx-q291",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 3,
+  "q": "Quelle classe de puissance 6 GHz exige une base de données AFC ?",
+  "options": [
+   "LPI",
+   "SP (Standard Power)",
+   "VLP",
+   "Aucune"
+  ],
+  "answer": 1,
+  "explain": "Automated Frequency Coordination."
+ },
+ {
+  "id": "rx-q292",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Que signifie OFDM ?",
+  "options": [
+   "Multiplexage par répartition en fréquences orthogonales",
+   "Multiplexage temporel",
+   "Étalement par saut",
+   "Accès aléatoire"
+  ],
+  "answer": 0,
+  "explain": "Sous-porteuses orthogonales en parallèle."
+ },
+ {
+  "id": "rx-q293",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Quelle différence entre OFDM et OFDMA ?",
+  "options": [
+   "OFDMA partage les sous-porteuses (RU) entre plusieurs utilisateurs",
+   "OFDMA est plus ancien",
+   "Aucune",
+   "OFDMA utilise un seul utilisateur"
+  ],
+  "answer": 0,
+  "explain": "OFDMA : Wi-Fi 6/7."
+ },
+ {
+  "id": "rx-q294",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 1,
+  "q": "Que désigne un MCS ?",
+  "options": [
+   "Un type de câble",
+   "Un canal",
+   "Un chiffrement",
+   "Le couple modulation + taux de codage"
+  ],
+  "answer": 3,
+  "explain": "Modulation and Coding Scheme."
+ },
+ {
+  "id": "rx-q295",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Combien de bits par symbole porte la 256-QAM ?",
+  "options": [
+   "6",
+   "10",
+   "8",
+   "12"
+  ],
+  "answer": 2,
+  "explain": "2⁸ = 256 états."
+ },
+ {
+  "id": "rx-q296",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Combien de bits par symbole porte la 4096-QAM ?",
+  "options": [
+   "8",
+   "12",
+   "10",
+   "16"
+  ],
+  "answer": 1,
+  "explain": "2¹² = 4096."
+ },
+ {
+  "id": "rx-q297",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 3,
+  "q": "Quel gain de débit apporte 256-QAM → 1024-QAM ?",
+  "options": [
+   "+10 %",
+   "+25 %",
+   "+50 %",
+   "+100 %"
+  ],
+  "answer": 1,
+  "explain": "10/8 = 1,25."
+ },
+ {
+  "id": "rx-q298",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 3,
+  "q": "Quel gain de débit apporte 1024-QAM → 4096-QAM ?",
+  "options": [
+   "+20 %",
+   "+25 %",
+   "+10 %",
+   "+50 %"
+  ],
+  "answer": 0,
+  "explain": "12/10 = 1,2."
+ },
+ {
+  "id": "rx-q299",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Que signifie 4×4:4 ?",
+  "options": [
+   "4 AP et 4 clients",
+   "4 canaux",
+   "4 bandes",
+   "4 antennes d'émission, 4 de réception, 4 flux"
+  ],
+  "answer": 3,
+  "explain": "Notation T×R:S."
+ },
+ {
+  "id": "rx-q300",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Quel est le rôle du beamforming ?",
+  "options": [
+   "Chiffrer les trames",
+   "Changer de canal",
+   "Concentrer l'énergie vers le client",
+   "Augmenter la largeur"
+  ],
+  "answer": 2,
+  "explain": "Ajuste la phase de chaque antenne."
+ },
+ {
+  "id": "rx-q301",
+  "chapter": "5-2-architecture-couche-physique",
+  "difficulty": 2,
+  "q": "Quelle norme introduit le MU-MIMO descendant ?",
+  "options": [
+   "802.11n",
+   "802.11g",
+   "802.11ac Wave 2",
+   "802.11b"
+  ],
+  "answer": 2,
+  "explain": "Jusqu'à 4 clients simultanés."
+ },
+ {
+  "id": "rx-q302",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "Quel est le débit PHY d'un flux 802.11ac 80 MHz 256-QAM 5/6, GI 0,4 µs ?",
+  "options": [
+   "600 Mbit/s",
+   "433 Mbit/s",
+   "867 Mbit/s",
+   "150 Mbit/s"
+  ],
+  "answer": 1,
+  "explain": "234×8×5/6/3,6 µs = 433 Mbit/s."
+ },
+ {
+  "id": "rx-q303",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "Quel est le débit PHY d'un flux 802.11n 40 MHz 64-QAM 5/6 GI court ?",
+  "options": [
+   "150 Mbit/s",
+   "54 Mbit/s",
+   "300 Mbit/s",
+   "600 Mbit/s"
+  ],
+  "answer": 0,
+  "explain": "108×6×5/6/3,6 µs = 150."
+ },
+ {
+  "id": "rx-q304",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "Comment obtient-on 54 Mbit/s en 802.11a ?",
+  "options": [
+   "52 × 8 / 4 µs",
+   "48 × 2 / 4 µs",
+   "64 × 6 / 3,6 µs",
+   "48 × 6 × 3/4 / 4 µs"
+  ],
+  "answer": 3,
+  "explain": "48 sous-porteuses, 64-QAM, taux 3/4, symbole 4 µs."
+ },
+ {
+  "id": "rx-q305",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 1,
+  "q": "Quel pourcentage du débit PHY obtient-on souvent en TCP ?",
+  "options": [
+   "100 %",
+   "10 %",
+   "95 %",
+   "50 à 70 %"
+  ],
+  "answer": 3,
+  "explain": "En-têtes, ACK, backoff, partage."
+ },
+ {
+  "id": "rx-q306",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 1,
+  "q": "Quel nom commercial correspond à 802.11n ?",
+  "options": [
+   "Wi-Fi 5",
+   "Wi-Fi 6",
+   "Wi-Fi 4",
+   "Wi-Fi 7"
+  ],
+  "answer": 2,
+  "explain": "Wi-Fi 4 = n, 5 = ac, 6 = ax, 7 = be."
+ },
+ {
+  "id": "rx-q307",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 1,
+  "q": "Quelle norme est le Wi-Fi 6 ?",
+  "options": [
+   "802.11ac",
+   "802.11ax",
+   "802.11be",
+   "802.11n"
+  ],
+  "answer": 1,
+  "explain": "Sorti en 2019."
+ },
+ {
+  "id": "rx-q308",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 1,
+  "q": "Quelle norme est le Wi-Fi 7 ?",
+  "options": [
+   "802.11be",
+   "802.11ax",
+   "802.11ac",
+   "802.11bn"
+  ],
+  "answer": 0,
+  "explain": "802.11bn viendra ensuite."
+ },
+ {
+  "id": "rx-q309",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "Quels noms Wi-Fi sont officiels ?",
+  "options": [
+   "Wi-Fi 4 et suivants",
+   "Wi-Fi 1, 2, 3 uniquement",
+   "Tous",
+   "Aucun"
+  ],
+  "answer": 0,
+  "explain": "Wi-Fi 1/2/3 sont rétroactifs."
+ },
+ {
+  "id": "rx-q310",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 1,
+  "q": "Sur quelle bande fonctionne uniquement 802.11ac ?",
+  "options": [
+   "2,4 GHz",
+   "6 GHz",
+   "60 GHz",
+   "5 GHz"
+  ],
+  "answer": 3,
+  "explain": "Les canaux 80/160 MHz sont en 5 GHz."
+ },
+ {
+  "id": "rx-q311",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "Quel est le débit maximal théorique du 802.11n ?",
+  "options": [
+   "54 Mbit/s",
+   "6,9 Gbit/s",
+   "600 Mbit/s",
+   "11 Mbit/s"
+  ],
+  "answer": 2,
+  "explain": "4 flux × 150 Mbit/s."
+ },
+ {
+  "id": "rx-q312",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "Quelle fonction est introduite par 802.11n ?",
+  "options": [
+   "L'OFDMA",
+   "Le MIMO",
+   "Le MLO",
+   "Le WPA3"
+  ],
+  "answer": 1,
+  "explain": "Jusqu'à 4×4."
+ },
+ {
+  "id": "rx-q313",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "Qu'est-ce que le BSS Coloring ?",
+  "options": [
+   "Un type de chiffrement",
+   "Un marquage de chaque BSS pour réduire les interférences co-canal",
+   "Un code couleur des câbles",
+   "Un protocole de routage"
+  ],
+  "answer": 1,
+  "explain": "Wi-Fi 6."
+ },
+ {
+  "id": "rx-q314",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "À quoi sert TWT en Wi-Fi 6 ?",
+  "options": [
+   "Planifier les réveils des clients pour économiser la batterie",
+   "Chiffrer les trames",
+   "Augmenter la portée",
+   "Attribuer des IP"
+  ],
+  "answer": 0,
+  "explain": "Target Wake Time."
+ },
+ {
+  "id": "rx-q315",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "Combien d'utilisateurs l'OFDMA peut-il servir sur 20 MHz ?",
+  "options": [
+   "2",
+   "1",
+   "64",
+   "Jusqu'à 9"
+  ],
+  "answer": 3,
+  "explain": "9 RU de 26 sous-porteuses."
+ },
+ {
+  "id": "rx-q316",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "Qu'est-ce que le Wi-Fi 6E ?",
+  "options": [
+   "Une norme sans OFDMA",
+   "Un Wi-Fi 6 à 60 GHz",
+   "Le Wi-Fi 6 étendu à la bande 6 GHz",
+   "Le Wi-Fi 7"
+  ],
+  "answer": 2,
+  "explain": "Même norme 802.11ax."
+ },
+ {
+  "id": "rx-q317",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 3,
+  "q": "Quel est l'apport principal du MLO du Wi-Fi 7 ?",
+  "options": [
+   "Chiffrer à 192 bits",
+   "Réduire la puissance",
+   "Utiliser plusieurs bandes simultanément",
+   "Supprimer le CSMA"
+  ],
+  "answer": 2,
+  "explain": "Débit agrégé et latence réduite."
+ },
+ {
+  "id": "rx-q318",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 3,
+  "q": "Que fait le preamble puncturing ?",
+  "options": [
+   "Chiffre le préambule",
+   "Évite une portion occupée d'un canal large",
+   "Supprime le préambule",
+   "Augmente la puissance"
+  ],
+  "answer": 1,
+  "explain": "Wi-Fi 7."
+ },
+ {
+  "id": "rx-q319",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "Quelle largeur maximale offre le Wi-Fi 7 ?",
+  "options": [
+   "320 MHz",
+   "160 MHz",
+   "80 MHz",
+   "640 MHz"
+  ],
+  "answer": 0,
+  "explain": "En 6 GHz."
+ },
+ {
+  "id": "rx-q320",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "Quel amendement apporte la QoS (WMM/EDCA) ?",
+  "options": [
+   "802.11i",
+   "802.11w",
+   "802.11s",
+   "802.11e"
+  ],
+  "answer": 3,
+  "explain": "Quality of Service."
+ },
+ {
+  "id": "rx-q321",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "Quel amendement apporte le WPA2 ?",
+  "options": [
+   "802.11e",
+   "802.11k",
+   "802.11h",
+   "802.11i"
+  ],
+  "answer": 3,
+  "explain": "Sécurité AES-CCMP."
+ },
+ {
+  "id": "rx-q322",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "Quel amendement protège les trames de gestion (PMF) ?",
+  "options": [
+   "802.11s",
+   "802.11r",
+   "802.11w",
+   "802.11u"
+  ],
+  "answer": 2,
+  "explain": "Protected Management Frames."
+ },
+ {
+  "id": "rx-q323",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "Quel amendement correspond au HaLow sub-1 GHz ?",
+  "options": [
+   "802.11ad",
+   "802.11ah",
+   "802.11ay",
+   "802.11bb"
+  ],
+  "answer": 1,
+  "explain": "IoT longue portée."
+ },
+ {
+  "id": "rx-q324",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "Quel amendement définit le Li-Fi ?",
+  "options": [
+   "802.11bb",
+   "802.11ad",
+   "802.11p",
+   "802.11az"
+  ],
+  "answer": 0,
+  "explain": "Transmission par la lumière."
+ },
+ {
+  "id": "rx-q325",
+  "chapter": "5-3-normes-80211",
+  "difficulty": 2,
+  "q": "Quel amendement correspond au WiGig 60 GHz ?",
+  "options": [
+   "802.11ad (puis ay)",
+   "802.11ah",
+   "802.11ac",
+   "802.11s"
+  ],
+  "answer": 0,
+  "explain": "Multi-Gbit/s, courte portée."
+ },
+ {
+  "id": "rx-q326",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 1,
+  "q": "Pourquoi le Wi-Fi n'utilise-t-il pas la détection de collision ?",
+  "options": [
+   "Les collisions n'existent pas",
+   "C'est trop lent",
+   "Par économie",
+   "Une radio ne peut pas émettre et écouter en même temps"
+  ],
+  "answer": 3,
+  "explain": "D'où CSMA/CA et les ACK."
+ },
+ {
+  "id": "rx-q327",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 1,
+  "q": "Que signifie CSMA/CA ?",
+  "options": [
+   "Détection de collision",
+   "Accès par jeton",
+   "Accès multiple avec écoute de porteuse et évitement de collision",
+   "Accès par code"
+  ],
+  "answer": 2,
+  "explain": "Collision Avoidance."
+ },
+ {
+  "id": "rx-q328",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Qu'est-ce que le problème du nœud caché ?",
+  "options": [
+   "Un AP sans SSID",
+   "Deux stations voient l'AP mais pas l'une l'autre et émettent en même temps",
+   "Un SSID masqué",
+   "Un câble coupé"
+  ],
+  "answer": 1,
+  "explain": "Remède : RTS/CTS."
+ },
+ {
+  "id": "rx-q329",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Que résout RTS/CTS ?",
+  "options": [
+   "Le chiffrement",
+   "Le problème du nœud caché",
+   "L'attribution d'IP",
+   "Le roaming"
+  ],
+  "answer": 1,
+  "explain": "Le CTS est entendu par tous."
+ },
+ {
+  "id": "rx-q330",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 1,
+  "q": "Combien vaut le SIFS en OFDM ?",
+  "options": [
+   "16 µs",
+   "9 µs",
+   "34 µs",
+   "50 µs"
+  ],
+  "answer": 0,
+  "explain": "Court espace inter-trame avant l'ACK."
+ },
+ {
+  "id": "rx-q331",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Combien vaut le DIFS (SIFS 16 µs, slot 9 µs) ?",
+  "options": [
+   "25 µs",
+   "43 µs",
+   "16 µs",
+   "34 µs"
+  ],
+  "answer": 3,
+  "explain": "DIFS = SIFS + 2×slot."
+ },
+ {
+  "id": "rx-q332",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Quelle est la valeur de CWmax ?",
+  "options": [
+   "15",
+   "255",
+   "1023",
+   "65535"
+  ],
+  "answer": 2,
+  "explain": "CWmin = 15."
+ },
+ {
+  "id": "rx-q333",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Quelle suite suit la fenêtre de contention ?",
+  "options": [
+   "15, 30, 45, 60",
+   "1, 2, 4, 8",
+   "15, 31, 63, 127, 255, 511, 1023",
+   "16, 32, 64"
+  ],
+  "answer": 2,
+  "explain": "Backoff exponentiel binaire."
+ },
+ {
+  "id": "rx-q334",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Que représente le NAV ?",
+  "options": [
+   "Un type de câble",
+   "Une réservation virtuelle du canal",
+   "Un mot de passe",
+   "Une adresse MAC"
+  ],
+  "answer": 1,
+  "explain": "Network Allocation Vector."
+ },
+ {
+  "id": "rx-q335",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 1,
+  "q": "Pourquoi le récepteur envoie-t-il un ACK ?",
+  "options": [
+   "Parce que l'émetteur ne peut pas détecter une collision",
+   "Pour chiffrer",
+   "Pour attribuer une IP",
+   "Pour changer de canal"
+  ],
+  "answer": 0,
+  "explain": "Sans ACK, la trame est renvoyée."
+ },
+ {
+  "id": "rx-q336",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Quel mode de coordination est le mode de base du Wi-Fi ?",
+  "options": [
+   "PCF",
+   "HCCA",
+   "DFS",
+   "DCF"
+  ],
+  "answer": 3,
+  "explain": "Distributed Coordination Function."
+ },
+ {
+  "id": "rx-q337",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Quelle catégorie EDCA est la plus prioritaire ?",
+  "options": [
+   "AC_BK",
+   "AC_BE",
+   "AC_VI",
+   "AC_VO (voix)"
+  ],
+  "answer": 3,
+  "explain": "AIFSN 2, CWmin 3."
+ },
+ {
+  "id": "rx-q338",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Quelle catégorie EDCA est la moins prioritaire ?",
+  "options": [
+   "AC_VO",
+   "AC_VI",
+   "AC_BK (arrière-plan)",
+   "AC_BE"
+  ],
+  "answer": 2,
+  "explain": "AIFSN 7."
+ },
+ {
+  "id": "rx-q339",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 1,
+  "q": "Quel est le nom de la certification de la Wi-Fi Alliance pour la QoS ?",
+  "options": [
+   "WPA",
+   "WMM",
+   "WPS",
+   "WEP"
+  ],
+  "answer": 1,
+  "explain": "Wi-Fi Multimedia."
+ },
+ {
+  "id": "rx-q340",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 1,
+  "q": "Quelles sont les trois familles de trames 802.11 ?",
+  "options": [
+   "Gestion, contrôle, données",
+   "Voix, vidéo, données",
+   "Unicast, multicast, broadcast",
+   "Début, milieu, fin"
+  ],
+  "answer": 0,
+  "explain": "Beacon : gestion ; ACK : contrôle."
+ },
+ {
+  "id": "rx-q341",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 1,
+  "q": "Quelle trame annonce périodiquement le SSID ?",
+  "options": [
+   "Le Beacon",
+   "Le CTS",
+   "L'ACK",
+   "Le NAV"
+  ],
+  "answer": 0,
+  "explain": "Environ toutes les 102,4 ms."
+ },
+ {
+  "id": "rx-q342",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Combien d'adresses l'en-tête MAC 802.11 peut-il contenir ?",
+  "options": [
+   "1",
+   "2",
+   "6",
+   "Jusqu'à 4"
+  ],
+  "answer": 3,
+  "explain": "Selon les bits To DS / From DS."
+ },
+ {
+  "id": "rx-q343",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Quel est l'ordre des étapes de connexion ?",
+  "options": [
+   "DHCP, scan, association",
+   "Association, DHCP, scan",
+   "Scan, authentification, association, 4-way handshake, DHCP",
+   "Scan, DHCP, authentification"
+  ],
+  "answer": 2,
+  "explain": "Le DHCP vient après les clés."
+ },
+ {
+  "id": "rx-q344",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Que délivre l'AP lors de l'association ?",
+  "options": [
+   "Une adresse IP",
+   "Un AID",
+   "Une clé WPA",
+   "Un certificat"
+  ],
+  "answer": 1,
+  "explain": "Association ID."
+ },
+ {
+  "id": "rx-q345",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Quelles clés dérive le 4-way handshake ?",
+  "options": [
+   "Uniquement la PMK",
+   "PTK et GTK, à partir de la PMK",
+   "RSA et AES",
+   "SSID et BSSID"
+  ],
+  "answer": 1,
+  "explain": "PTK : unicast ; GTK : diffusion."
+ },
+ {
+  "id": "rx-q346",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Qui décide du changement d'AP en itinérance ?",
+  "options": [
+   "Le client",
+   "L'AP",
+   "Le serveur DHCP",
+   "Le routeur"
+  ],
+  "answer": 0,
+  "explain": "Les AP peuvent seulement aider (k/v/r)."
+ },
+ {
+  "id": "rx-q347",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Quel amendement permet la réauthentification rapide en roaming ?",
+  "options": [
+   "802.11k",
+   "802.11v",
+   "802.11w",
+   "802.11r"
+  ],
+  "answer": 3,
+  "explain": "Fast BSS Transition."
+ },
+ {
+  "id": "rx-q348",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Que fournit 802.11k ?",
+  "options": [
+   "Le chiffrement",
+   "La QoS",
+   "Une liste de voisins",
+   "Le maillage"
+  ],
+  "answer": 2,
+  "explain": "Accélère le scan du client."
+ },
+ {
+  "id": "rx-q349",
+  "chapter": "5-4-sous-couche-mac",
+  "difficulty": 2,
+  "q": "Que permet 802.11v ?",
+  "options": [
+   "Chiffrer le Beacon",
+   "Créer un VLAN",
+   "Suggérer à un client un autre AP",
+   "Calculer le NAV"
+  ],
+  "answer": 2,
+  "explain": "BSS Transition Management."
+ },
+ {
+  "id": "rx-q350",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 1,
+  "q": "Quel protocole relie un AP léger à son contrôleur ?",
+  "options": [
+   "OSPF",
+   "CAPWAP",
+   "SNMP",
+   "SAE"
+  ],
+  "answer": 1,
+  "explain": "Control And Provisioning of Wireless Access Points."
+ },
+ {
+  "id": "rx-q351",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 2,
+  "q": "Que fait le RRM d'un contrôleur ?",
+  "options": [
+   "Ajuste automatiquement canaux et puissances",
+   "Chiffre le trafic",
+   "Attribue les IP",
+   "Mesure la longueur des câbles"
+  ],
+  "answer": 0,
+  "explain": "Radio Resource Management."
+ },
+ {
+  "id": "rx-q352",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 1,
+  "q": "Quelle puissance fournit 802.3at (PoE+) ?",
+  "options": [
+   "15,4 W",
+   "60 W",
+   "90 W",
+   "30 W"
+  ],
+  "answer": 3,
+  "explain": "802.3af : 15,4 W ; bt : 60/90 W."
+ },
+ {
+  "id": "rx-q353",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 2,
+  "q": "Quelle norme PoE convient aux AP Wi-Fi 6E/7 gourmands ?",
+  "options": [
+   "802.3af",
+   "802.3u",
+   "802.3z",
+   "802.3bt"
+  ],
+  "answer": 3,
+  "explain": "60 ou 90 W."
+ },
+ {
+  "id": "rx-q354",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 2,
+  "q": "Quelle est la première étape de planification d'un WLAN ?",
+  "options": [
+   "Installer les AP",
+   "Choisir les canaux",
+   "Recueillir les besoins",
+   "Acheter le matériel"
+  ],
+  "answer": 2,
+  "explain": "Utilisateurs, applications, zones, densité."
+ },
+ {
+  "id": "rx-q355",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 2,
+  "q": "Qu'est-ce qu'un site survey ?",
+  "options": [
+   "Un plan sur papier",
+   "Une mesure sur le terrain de la couverture et des interférences",
+   "Un type d'antenne",
+   "Un chiffrement"
+  ],
+  "answer": 1,
+  "explain": "Il valide l'étude prédictive."
+ },
+ {
+  "id": "rx-q356",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 2,
+  "q": "Quelle atténuation approximative pour un mur de béton ?",
+  "options": [
+   "12 à 20 dB",
+   "0 à 1 dB",
+   "3 dB",
+   "60 dB"
+  ],
+  "answer": 0,
+  "explain": "Plâtre ~3 dB ; brique 6 à 10 dB."
+ },
+ {
+  "id": "rx-q357",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 2,
+  "q": "Quel recouvrement recommander entre deux cellules ?",
+  "options": [
+   "15 à 20 %",
+   "0 %",
+   "50 %",
+   "80 %"
+  ],
+  "answer": 0,
+  "explain": "Au niveau −67 dBm, pour le roaming."
+ },
+ {
+  "id": "rx-q358",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 2,
+  "q": "Combien de clients actifs au maximum par radio ?",
+  "options": [
+   "5",
+   "500",
+   "1000",
+   "25 à 50"
+  ],
+  "answer": 3,
+  "explain": "Au-delà, le temps d'antenne est saturé."
+ },
+ {
+  "id": "rx-q359",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 2,
+  "q": "Pourquoi désactiver les débits 1, 2 et 5,5 Mbit/s ?",
+  "options": [
+   "Ils sont chiffrés",
+   "Ils ne marchent pas",
+   "Ils consomment trop de temps d'antenne et agrandissent trop les cellules",
+   "Ils coûtent plus"
+  ],
+  "answer": 2,
+  "explain": "Les trames lentes occupent le canal longtemps."
+ },
+ {
+  "id": "rx-q360",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 3,
+  "q": "Pourquoi ne pas mettre un AP à pleine puissance ?",
+  "options": [
+   "Cela consomme du PoE",
+   "Le client entend l'AP mais l'AP n'entend pas le client",
+   "Cela interdit le WPA3",
+   "Cela désactive le DFS"
+  ],
+  "answer": 1,
+  "explain": "Lien déséquilibré : mieux vaut plus d'AP moins puissants."
+ },
+ {
+  "id": "rx-q361",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 2,
+  "q": "Quelle commande règle le domaine réglementaire du Bénin ?",
+  "options": [
+   "iw dev BJ",
+   "sudo iw reg set BJ",
+   "nmcli wifi BJ",
+   "ip reg BJ"
+  ],
+  "answer": 1,
+  "explain": "`iw reg get` l'affiche."
+ },
+ {
+  "id": "rx-q362",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 1,
+  "q": "Quelle commande liste les réseaux Wi-Fi visibles via NetworkManager ?",
+  "options": [
+   "nmcli device wifi list",
+   "iw list",
+   "ip addr",
+   "ping wifi"
+  ],
+  "answer": 0,
+  "explain": "`sudo iw dev wlan0 scan` donne plus de détails."
+ },
+ {
+  "id": "rx-q363",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 2,
+  "q": "Quelle commande affiche l'état de la connexion (SSID, RSSI, débit) ?",
+  "options": [
+   "iw reg get",
+   "iw list",
+   "nmcli general",
+   "iw dev wlan0 link"
+  ],
+  "answer": 3,
+  "explain": "Pour les statistiques : `station dump`."
+ },
+ {
+  "id": "rx-q364",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 2,
+  "q": "Quel outil mesure le débit réel d'un lien ?",
+  "options": [
+   "ping",
+   "traceroute",
+   "iperf3",
+   "nmap"
+  ],
+  "answer": 2,
+  "explain": "`iperf3 -s` puis `iperf3 -c IP`."
+ },
+ {
+  "id": "rx-q365",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 2,
+  "q": "Quelle est la cause probable de coupures périodiques sur un canal DFS ?",
+  "options": [
+   "Un câble coupé",
+   "Un mot de passe erroné",
+   "La détection d'un radar",
+   "Le DHCP"
+  ],
+  "answer": 2,
+  "explain": "Utiliser des canaux non-DFS pour les services critiques."
+ },
+ {
+  "id": "rx-q366",
+  "chapter": "5-5-conception-wlan",
+  "difficulty": 2,
+  "q": "Quel outil permet d'étudier les trames de gestion en mode moniteur ?",
+  "options": [
+   "iperf3",
+   "Wireshark",
+   "nmcli",
+   "traceroute"
+  ],
+  "answer": 1,
+  "explain": "Avec une carte compatible."
+ },
+ {
+  "id": "rx-q367",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 1,
+  "q": "Quelle attaque consiste à créer un faux AP avec le même SSID ?",
+  "options": [
+   "Evil twin",
+   "Jamming",
+   "Rogue DHCP",
+   "Smurf"
+  ],
+  "answer": 0,
+  "explain": "Vol d'identifiants possible."
+ },
+ {
+  "id": "rx-q368",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Quelle protection contre la désauthentification forgée ?",
+  "options": [
+   "WPS",
+   "SSID masqué",
+   "TKIP",
+   "PMF (802.11w)"
+  ],
+  "answer": 3,
+  "explain": "Protected Management Frames."
+ },
+ {
+  "id": "rx-q369",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 1,
+  "q": "Pourquoi faut-il désactiver le WPS ?",
+  "options": [
+   "Il bloque le DHCP",
+   "Il est trop lent",
+   "Il coûte cher",
+   "Son PIN à 8 chiffres est vulnérable"
+  ],
+  "answer": 3,
+  "explain": "Force brute rapide."
+ },
+ {
+  "id": "rx-q370",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Qu'est-ce que KRACK (2017) ?",
+  "options": [
+   "Une attaque sur WEP",
+   "Un virus sur routeur",
+   "Une attaque par rejeu sur le 4-way handshake WPA2",
+   "Une faille de DHCP"
+  ],
+  "answer": 2,
+  "explain": "Patchée par les mises à jour."
+ },
+ {
+  "id": "rx-q371",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Qu'est-ce que Dragonblood (2019) ?",
+  "options": [
+   "Une attaque sur WPA2",
+   "Des failles des premières implémentations WPA3",
+   "Un malware",
+   "Un outil de test"
+  ],
+  "answer": 1,
+  "explain": "Corrigées ensuite."
+ },
+ {
+  "id": "rx-q372",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 1,
+  "q": "Quel chiffrement utilise WEP ?",
+  "options": [
+   "RC4",
+   "AES",
+   "3DES",
+   "ChaCha20"
+  ],
+  "answer": 0,
+  "explain": "Avec IV de 24 bits."
+ },
+ {
+  "id": "rx-q373",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Quelle est la taille de l'IV du WEP ?",
+  "options": [
+   "24 bits",
+   "48 bits",
+   "128 bits",
+   "8 bits"
+  ],
+  "answer": 0,
+  "explain": "Trop court : réutilisation rapide."
+ },
+ {
+  "id": "rx-q374",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Quel mécanisme d'intégrité utilise WEP ?",
+  "options": [
+   "HMAC-SHA256",
+   "Michael",
+   "CBC-MAC",
+   "CRC-32"
+  ],
+  "answer": 3,
+  "explain": "Pas cryptographique."
+ },
+ {
+  "id": "rx-q375",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Quel est l'apport de TKIP ?",
+  "options": [
+   "AES",
+   "Une clé de 256 bits",
+   "Un IV de 48 bits et une clé par paquet",
+   "SAE"
+  ],
+  "answer": 2,
+  "explain": "WPA, transitoire, rétrocompatible WEP."
+ },
+ {
+  "id": "rx-q376",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 1,
+  "q": "Quel chiffrement utilise WPA2 ?",
+  "options": [
+   "RC4",
+   "AES-CCMP",
+   "TKIP",
+   "DES"
+  ],
+  "answer": 1,
+  "explain": "802.11i."
+ },
+ {
+  "id": "rx-q377",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Quelle longueur pour un mot de passe WPA2-PSK ?",
+  "options": [
+   "1 à 8",
+   "8 à 63 caractères",
+   "64 à 128",
+   "Illimité"
+  ],
+  "answer": 1,
+  "explain": "PMK dérivée par PBKDF2."
+ },
+ {
+  "id": "rx-q378",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 3,
+  "q": "Combien d'itérations PBKDF2 pour dériver la PMK ?",
+  "options": [
+   "4096",
+   "1",
+   "256",
+   "1 million"
+  ],
+  "answer": 0,
+  "explain": "Avec le SSID comme sel."
+ },
+ {
+  "id": "rx-q379",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Quelle limite principale du WPA2-PSK ?",
+  "options": [
+   "Pas de chiffrement",
+   "Réservé aux entreprises",
+   "Seulement en 2,4 GHz",
+   "Pas de confidentialité persistante, dictionnaire hors ligne possible"
+  ],
+  "answer": 3,
+  "explain": "Utiliser un PSK d'au moins 16 caractères."
+ },
+ {
+  "id": "rx-q380",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Quel mécanisme remplace le PSK en WPA3 ?",
+  "options": [
+   "WEP",
+   "TKIP",
+   "SAE (Dragonfly)",
+   "WPS"
+  ],
+  "answer": 2,
+  "explain": "Résistant au dictionnaire hors ligne."
+ },
+ {
+  "id": "rx-q381",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "À quoi sert OWE ?",
+  "options": [
+   "Authentifier par certificat",
+   "Créer un VLAN",
+   "Chiffrer les réseaux ouverts sans mot de passe",
+   "Gérer le roaming"
+  ],
+  "answer": 2,
+  "explain": "Enhanced Open."
+ },
+ {
+  "id": "rx-q382",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "À quoi sert DPP (Easy Connect) ?",
+  "options": [
+   "Chiffrer en 192 bits",
+   "Provisionner un appareil par QR code",
+   "Détecter les radars",
+   "Calculer le NAV"
+  ],
+  "answer": 1,
+  "explain": "Utile pour l'IoT sans écran."
+ },
+ {
+  "id": "rx-q383",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Quel risque présente le mode transition WPA2/WPA3 ?",
+  "options": [
+   "Un attaquant peut forcer le repli vers WPA2",
+   "Aucun",
+   "Il désactive le 5 GHz",
+   "Il bloque le roaming"
+  ],
+  "answer": 0,
+  "explain": "À éviter si tous les clients sont compatibles."
+ },
+ {
+  "id": "rx-q384",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Quelle sécurité est obligatoire en 6 GHz ?",
+  "options": [
+   "WEP",
+   "WPA2-TKIP",
+   "Réseau ouvert",
+   "WPA3 avec PMF"
+  ],
+  "answer": 3,
+  "explain": "Seul OWE est permis pour l'ouvert."
+ },
+ {
+  "id": "rx-q385",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Quels sont les trois acteurs de 802.1X ?",
+  "options": [
+   "Client, DNS, DHCP",
+   "AP, switch, routeur",
+   "Maître, esclave, relais",
+   "Supplicant, authenticator, serveur d'authentification"
+  ],
+  "answer": 3,
+  "explain": "Le serveur est typiquement RADIUS."
+ },
+ {
+  "id": "rx-q386",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Sur quel port UDP écoute RADIUS pour l'authentification ?",
+  "options": [
+   "53",
+   "443",
+   "1812",
+   "1645 uniquement"
+  ],
+  "answer": 2,
+  "explain": "Accounting : 1813."
+ },
+ {
+  "id": "rx-q387",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Quelle méthode EAP utilise des certificats client et serveur ?",
+  "options": [
+   "PEAP",
+   "EAP-TLS",
+   "EAP-TTLS/PAP",
+   "EAP-MD5"
+  ],
+  "answer": 1,
+  "explain": "La plus sûre."
+ },
+ {
+  "id": "rx-q388",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Qu'est-ce que eduroam ?",
+  "options": [
+   "Une fédération mondiale d'universités basée sur 802.1X",
+   "Un protocole de routage",
+   "Un WPA propriétaire",
+   "Un outil de scan"
+  ],
+  "answer": 0,
+  "explain": "Même identifiant partout."
+ },
+ {
+  "id": "rx-q389",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 3,
+  "q": "Quel risque si le client ne valide pas le certificat du serveur RADIUS ?",
+  "options": [
+   "Un evil twin peut capter les identifiants",
+   "Aucun",
+   "Le débit chute",
+   "L'AP redémarre"
+  ],
+  "answer": 0,
+  "explain": "Toujours imposer la validation."
+ },
+ {
+  "id": "rx-q390",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 1,
+  "q": "Masquer le SSID est-il une mesure de sécurité efficace ?",
+  "options": [
+   "Oui, totalement",
+   "Oui, en WPA3 seulement",
+   "Seulement en 5 GHz",
+   "Non, le SSID reste visible dans les trames"
+  ],
+  "answer": 3,
+  "explain": "Ce n'est pas une sécurité."
+ },
+ {
+  "id": "rx-q391",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 1,
+  "q": "Que signifie PtP ?",
+  "options": [
+   "Point à pool",
+   "Pair à pair",
+   "Point à point",
+   "Port à port"
+  ],
+  "answer": 2,
+  "explain": "Deux antennes directives face à face."
+ },
+ {
+  "id": "rx-q392",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 1,
+  "q": "Quelle topologie dessert plusieurs clients depuis une station de base ?",
+  "options": [
+   "PtP",
+   "PtMP",
+   "IBSS",
+   "MBSS"
+  ],
+  "answer": 1,
+  "explain": "Antenne sectorielle."
+ },
+ {
+  "id": "rx-q393",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 2,
+  "q": "Quel gain typique pour une antenne directive ?",
+  "options": [
+   "2 à 5 dBi",
+   "15 à 30 dBi",
+   "0 dBi",
+   "40 à 60 dBi"
+  ],
+  "answer": 1,
+  "explain": "Omnidirectionnelle : 2 à 12 dBi."
+ },
+ {
+  "id": "rx-q394",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 2,
+  "q": "Quelle doit être la polarisation aux deux extrémités ?",
+  "options": [
+   "La même",
+   "Opposée",
+   "Peu importe",
+   "Circulaire seulement"
+  ],
+  "answer": 0,
+  "explain": "Sinon, perte importante."
+ },
+ {
+  "id": "rx-q395",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 2,
+  "q": "Pourquoi garder le câble court en 5 GHz ?",
+  "options": [
+   "Il coûte cher",
+   "Il est interdit",
+   "Il chauffe",
+   "L'atténuation augmente avec la fréquence"
+  ],
+  "answer": 3,
+  "explain": "LMR-400 ≈ 0,22 dB/m à 5 GHz."
+ },
+ {
+  "id": "rx-q396",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 1,
+  "q": "À quoi sert un parafoudre ?",
+  "options": [
+   "Augmenter le gain",
+   "Changer de canal",
+   "Protéger la radio contre la foudre",
+   "Chiffrer le lien"
+  ],
+  "answer": 2,
+  "explain": "Avec une bonne mise à la terre."
+ },
+ {
+  "id": "rx-q397",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 2,
+  "q": "Quelle formule donne la perte en espace libre ?",
+  "options": [
+   "10 log d + 10 log f",
+   "d × f",
+   "20 log d(km) + 20 log f(MHz) + 32,45",
+   "20 log d − 20 log f"
+  ],
+  "answer": 2,
+  "explain": "Résultat en dB."
+ },
+ {
+  "id": "rx-q398",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 2,
+  "q": "Quelle FSPL à 5 GHz sur 10 km ?",
+  "options": [
+   "86,4 dB",
+   "126,4 dB",
+   "100 dB",
+   "150 dB"
+  ],
+  "answer": 1,
+  "explain": "20 log 10 + 20 log 5000 + 32,45 = 126,43."
+ },
+ {
+  "id": "rx-q399",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 2,
+  "q": "Quelle FSPL à 2,4 GHz sur 1 km ?",
+  "options": [
+   "100 dB",
+   "60 dB",
+   "80 dB",
+   "120 dB"
+  ],
+  "answer": 0,
+  "explain": "100,05 dB."
+ },
+ {
+  "id": "rx-q400",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 2,
+  "q": "Que se passe-t-il pour la FSPL si on double la distance ?",
+  "options": [
+   "+3 dB",
+   "+10 dB",
+   "×2 en dB",
+   "+6 dB"
+  ],
+  "answer": 3,
+  "explain": "20 log 2 = 6,02 dB."
+ },
+ {
+  "id": "rx-q401",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 2,
+  "q": "Que se passe-t-il si on double la fréquence ?",
+  "options": [
+   "+3 dB",
+   "−6 dB",
+   "Rien",
+   "+6 dB"
+  ],
+  "answer": 3,
+  "explain": "Même règle que pour la distance."
+ },
+ {
+  "id": "rx-q402",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 2,
+  "q": "Quelle marge de liaison minimale recommander ?",
+  "options": [
+   "0 dB",
+   "1 dB",
+   "10 à 15 dB",
+   "40 dB"
+  ],
+  "answer": 2,
+  "explain": "Pluie, désalignement, vieillissement."
+ },
+ {
+  "id": "rx-q403",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 3,
+  "q": "Tx 24 dBm, câbles 1+1 dB, antennes 27+27 dBi, FSPL 131,24 dB : Pr = ?",
+  "options": [
+   "−80 dBm",
+   "−55,24 dBm",
+   "−131 dBm",
+   "−30 dBm"
+  ],
+  "answer": 1,
+  "explain": "24 − 1 + 27 − 131,24 + 27 − 1."
+ },
+ {
+  "id": "rx-q404",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 3,
+  "q": "Même liaison, sensibilité −78 dBm : quelle marge ?",
+  "options": [
+   "22,76 dB",
+   "−22,76 dB",
+   "78 dB",
+   "10 dB"
+  ],
+  "answer": 0,
+  "explain": "−55,24 − (−78)."
+ },
+ {
+  "id": "rx-q405",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 2,
+  "q": "Pr = −57,4 dBm et sensibilité −75 dBm : quelle marge ?",
+  "options": [
+   "17,6 dB",
+   "−17,6 dB",
+   "132 dB",
+   "5 dB"
+  ],
+  "answer": 0,
+  "explain": "−57,4 + 75 = 17,6 dB."
+ },
+ {
+  "id": "rx-q406",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 2,
+  "q": "Quelle proportion minimale de la 1re zone de Fresnel doit être dégagée ?",
+  "options": [
+   "10 %",
+   "20 %",
+   "100 % obligatoire",
+   "60 %"
+  ],
+  "answer": 3,
+  "explain": "On vise ≥ 60 %."
+ },
+ {
+  "id": "rx-q407",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 3,
+  "q": "Quel est le rayon de Fresnel à 5 GHz sur 10 km ?",
+  "options": [
+   "1,2 m",
+   "122 m",
+   "Environ 12,2 m",
+   "0,12 m"
+  ],
+  "answer": 2,
+  "explain": "17,32 √(10/(4×5)) = 12,2 m."
+ },
+ {
+  "id": "rx-q408",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 2,
+  "q": "Que faut-il corriger lors du calcul de l'azimut ?",
+  "options": [
+   "La puissance",
+   "La déclinaison magnétique",
+   "Le SSID",
+   "Le canal"
+  ],
+  "answer": 1,
+  "explain": "Boussole ≠ nord géographique."
+ },
+ {
+  "id": "rx-q409",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 2,
+  "q": "Pourquoi se méfier des lobes secondaires au pointage ?",
+  "options": [
+   "Ils chiffrent le lien",
+   "On peut maximiser le signal sur un lobe plus faible que le principal",
+   "Ils augmentent le gain",
+   "Ils sont inoffensifs"
+  ],
+  "answer": 1,
+  "explain": "Balayer au-delà pour vérifier."
+ },
+ {
+  "id": "rx-q410",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 2,
+  "q": "Quelle méthode fait le pointage fin ?",
+  "options": [
+   "Ajuster lentement en observant le RSSI/SNR",
+   "Pointer à l'œil seulement",
+   "Augmenter la puissance",
+   "Changer de canal"
+  ],
+  "answer": 0,
+  "explain": "Un opérateur à chaque bout."
+ },
+ {
+  "id": "rx-q411",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 2,
+  "q": "Quel modèle utilise Radio Mobile ?",
+  "options": [
+   "OSPF",
+   "Shannon uniquement",
+   "Dijkstra",
+   "Longley-Rice (ITM) avec cartes SRTM"
+  ],
+  "answer": 3,
+  "explain": "Profil de terrain et dégagement de Fresnel."
+ },
+ {
+  "id": "rx-q412",
+  "chapter": "5-7-liaisons-longue-distance",
+  "difficulty": 2,
+  "q": "Un résultat de simulation OK suffit-il ?",
+  "options": [
+   "Oui",
+   "Seulement en 5 GHz",
+   "Non, il faut une visite de site",
+   "Seulement en ville"
+  ],
+  "answer": 2,
+  "explain": "La végétation et les obstacles réels comptent."
+ },
+ {
+  "id": "rx-q413",
+  "chapter": "4-5-services-reseau-linux",
+  "difficulty": 1,
+  "q": "Quel protocole de connexion à distance transmet les données en clair, y compris le mot de passe ?",
+  "options": [
+   "SSH",
+   "Telnet",
+   "OpenVPN",
+   "SFTP"
+  ],
+  "answer": 1,
+  "explain": "Telnet (port 23) ne chiffre rien ; on lui préfère SSH."
+ },
+ {
+  "id": "rx-q414",
+  "chapter": "4-5-services-reseau-linux",
+  "difficulty": 1,
+  "q": "Sur quel port SSH écoute-t-il par défaut ?",
+  "options": [
+   "21",
+   "22",
+   "23",
+   "443"
+  ],
+  "answer": 1,
+  "explain": "Port 22, avec chiffrement de bout en bout."
+ },
+ {
+  "id": "rx-q415",
+  "chapter": "4-5-services-reseau-linux",
+  "difficulty": 2,
+  "q": "Un bastion SSH (jump host) sert surtout à :",
+  "options": [
+   "Accélérer le réseau",
+   "Remplacer le DNS",
+   "Centraliser et tracer les accès aux serveurs internes",
+   "Chiffrer le Wi-Fi"
+  ],
+  "answer": 2,
+  "explain": "Il réduit la surface d'attaque et journalise qui se connecte où."
+ },
+ {
+  "id": "rx-q416",
+  "chapter": "4-5-services-reseau-linux",
+  "difficulty": 2,
+  "q": "Quelle commande SSH permet de rebondir via un bastion pour atteindre un serveur interne ?",
+  "options": [
+   "ssh -J victor@Bastion admin@IpInterne",
+   "ssh --bastion IpInterne",
+   "ssh -B victor@Bastion",
+   "telnet -J Bastion"
+  ],
+  "answer": 0,
+  "explain": "L'option -J (jump) fait transiter la connexion par le bastion indiqué."
+ },
+ {
+  "id": "rx-q417",
+  "chapter": "4-5-services-reseau-linux",
+  "difficulty": 1,
+  "q": "WireGuard écoute sur quel port par défaut ?",
+  "options": [
+   "1194",
+   "51820",
+   "3000",
+   "9090"
+  ],
+  "answer": 1,
+  "explain": "1194 est le port historique d'OpenVPN ; WireGuard utilise 51820."
+ },
+ {
+  "id": "rx-q418",
+  "chapter": "4-5-services-reseau-linux",
+  "difficulty": 2,
+  "q": "Dans un fichier /etc/wireguard/wg0.conf, la section [Peer] définit :",
+  "options": [
+   "Les options du pare-feu",
+   "Un client distant : sa clé publique et l'adresse qui lui est allouée",
+   "Le serveur DNS",
+   "Le port d'écoute du serveur"
+  ],
+  "answer": 1,
+  "explain": "Chaque pair (client) a sa propre section [Peer]."
+ },
+ {
+  "id": "rx-q419",
+  "chapter": "4-5-services-reseau-linux",
+  "difficulty": 1,
+  "q": "Sous Linux, quel paquet installe un serveur DNS (BIND) ?",
+  "options": [
+   "bind9",
+   "named-server",
+   "dns-linux",
+   "isc-dhcp-server"
+  ],
+  "answer": 0,
+  "explain": "bind9 est le serveur DNS le plus répandu sous Debian/Ubuntu."
+ },
+ {
+  "id": "rx-q420",
+  "chapter": "4-5-services-reseau-linux",
+  "difficulty": 2,
+  "q": "Pourquoi DNSSEC a-t-il été créé ?",
+  "options": [
+   "Pour accélérer les résolutions DNS",
+   "Parce que le DNS, nativement, n'authentifie pas ses réponses",
+   "Pour remplacer IPv6",
+   "Pour chiffrer le trafic web"
+  ],
+  "answer": 1,
+  "explain": "Sans DNSSEC, une réponse DNS peut être falsifiée (empoisonnement de cache) ; DNSSEC la signe cryptographiquement."
+ },
+ {
+  "id": "rx-q421",
+  "chapter": "4-5-services-reseau-linux",
+  "difficulty": 1,
+  "q": "Quel service synchronise l'horloge des équipements réseau (routeurs, caméras, bornes Wi-Fi) ?",
+  "options": [
+   "NTP",
+   "DHCP",
+   "ARP",
+   "SNMP"
+  ],
+  "answer": 0,
+  "explain": "NTP (port 123) est indispensable, entre autres pour que les journaux restent comparables entre machines."
+ },
+ {
+  "id": "rx-q422",
+  "chapter": "4-5-services-reseau-linux",
+  "difficulty": 1,
+  "q": "FTP non chiffré transite par quels ports ?",
+  "options": [
+   "20 et 21",
+   "22 et 23",
+   "80 et 443",
+   "445 et 139"
+  ],
+  "answer": 0,
+  "explain": "20/21 ; on préfère SFTP (par-dessus SSH) pour un transfert sécurisé."
+ },
+ {
+  "id": "rx-q423",
+  "chapter": "4-5-services-reseau-linux",
+  "difficulty": 2,
+  "q": "Sur un serveur NFS, où déclare-t-on les dossiers partagés et les machines autorisées ?",
+  "options": [
+   "/etc/fstab",
+   "/etc/exports",
+   "/etc/samba/smb.conf",
+   "/etc/nfs.conf"
+  ],
+  "answer": 1,
+  "explain": "Chaque ligne associe un dossier à une plage de machines et des droits (rw, sync…)."
+ },
+ {
+  "id": "rx-q424",
+  "chapter": "4-5-services-reseau-linux",
+  "difficulty": 2,
+  "q": "Pourquoi ne faut-il jamais exposer les ports 445 et 137-139 (SAMBA) vers Internet ?",
+  "options": [
+   "Ils consomment trop de bande passante",
+   "Ils ont servi de vecteur à des rançongiciels comme WannaCry",
+   "Ils ralentissent le DNS",
+   "Ils ne fonctionnent qu'en local de toute façon"
+  ],
+  "answer": 1,
+  "explain": "Le protocole SMB exposé publiquement a été exploité par plusieurs rançongiciels majeurs."
+ },
+ {
+  "id": "rx-q425",
+  "chapter": "4-5-services-reseau-linux",
+  "difficulty": 2,
+  "q": "Dans l'architecture Prometheus/Grafana, qui interroge activement les machines surveillées ?",
+  "options": [
+   "Grafana",
+   "node_exporter",
+   "Prometheus (modèle pull)",
+   "Le pare-feu"
+  ],
+  "answer": 2,
+  "explain": "Prometheus va chercher les métriques périodiquement (scrape) ; node_exporter se contente de les exposer."
+ },
+ {
+  "id": "rx-q426",
+  "chapter": "4-5-services-reseau-linux",
+  "difficulty": 1,
+  "q": "Sur quel port node_exporter expose-t-il les métriques d'une machine ?",
+  "options": [
+   "9090",
+   "9100",
+   "3000",
+   "2049"
+  ],
+  "answer": 1,
+  "explain": "9100 pour node_exporter ; 9090 est le port web de Prometheus lui-même."
+ },
+ {
+  "id": "rx-q427",
+  "chapter": "4-5-services-reseau-linux",
+  "difficulty": 2,
+  "q": "Pourquoi ne jamais exposer les ports 9090 et 9100 sur Internet ?",
+  "options": [
+   "Ils sont réservés à usage interne par convention seulement",
+   "Ils exposent des métriques détaillées sans aucune authentification",
+   "Ils sont toujours bloqués par les FAI",
+   "Ils ne supportent pas IPv6"
+  ],
+  "answer": 1,
+  "explain": "Sans authentification native, n'importe qui pourrait lire l'état détaillé des machines surveillées."
+ },
+ {
+  "id": "rx-q428",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Pourquoi le 4-way handshake WPA2 peut-il être capturé par un attaquant qui n'est pas authentifié ?",
+  "options": [
+   "Il n'existe pas en WPA2",
+   "Il s'échange en clair sur les ondes, seul son contenu est protégé",
+   "Il n'est émis qu'une fois par jour",
+   "Il nécessite un accès physique à l'AP"
+  ],
+  "answer": 1,
+  "explain": "N'importe qui à portée radio peut capturer les quatre trames ; c'est le calcul derrière qui protège le mot de passe, pas l'échange lui-même."
+ },
+ {
+  "id": "rx-q429",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Après avoir capturé un handshake WPA2, que fait concrètement un dictionnaire hors ligne ?",
+  "options": [
+   "Il déchiffre directement le mot de passe stocké sur l'AP",
+   "Il recalcule PBKDF2 pour chaque mot candidat et compare au résultat capturé",
+   "Il envoie le mot de passe à l'AP un par un",
+   "Il modifie le firmware de l'AP"
+  ],
+  "answer": 1,
+  "explain": "C'est une attaque par comparaison de calculs, pas une lecture directe du mot de passe."
+ },
+ {
+  "id": "rx-q430",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Pourquoi PBKDF2 impose-t-il 4096 itérations de hachage pour dériver la PMK ?",
+  "options": [
+   "Par erreur de conception",
+   "Pour ralentir volontairement chaque tentative d'un dictionnaire hors ligne",
+   "Pour économiser la batterie des appareils",
+   "Ce n'est pas le cas en WPA2"
+  ],
+  "answer": 1,
+  "explain": "Chaque candidat testé coûte 4096 hachages : un mot de passe aléatoire long devient alors hors de portée en temps raisonnable."
+ },
+ {
+  "id": "rx-q431",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Pourquoi une trame de désauthentification forgée permet-elle d'accélérer la capture d'un handshake ?",
+  "options": [
+   "Elle révèle directement le mot de passe",
+   "Elle force un client déjà connecté à se reconnecter, donc à rejouer le handshake sous écoute",
+   "Elle redémarre l'AP",
+   "Elle désactive le chiffrement AES"
+  ],
+  "answer": 1,
+  "explain": "Les trames de gestion non protégées peuvent être forgées ; PMF (802.11w) les signe et empêche cette attaque."
+ },
+ {
+  "id": "rx-q432",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "La faille historique du PIN WPS vient du fait qu'il est vérifié :",
+  "options": [
+   "En une seule fois sur 8 chiffres",
+   "En deux moitiés indépendantes de 4 chiffres, réduisant l'espace de recherche",
+   "Par un serveur RADIUS externe",
+   "Uniquement via Bluetooth"
+  ],
+  "answer": 1,
+  "explain": "Vérifier séparément deux groupes de 4 chiffres ramène la recherche à environ 10⁴+10⁴ essais au lieu de 10⁸."
+ },
+ {
+  "id": "rx-q433",
+  "chapter": "5-6-securite-wifi",
+  "difficulty": 2,
+  "q": "Pourquoi WPA3/SAE rend-il un dictionnaire hors ligne inopérant ?",
+  "options": [
+   "Parce qu'il interdit tout mot de passe",
+   "Parce que chaque tentative exige une interaction en direct avec l'AP, qui peut la limiter",
+   "Parce qu'il désactive le Wi-Fi la nuit",
+   "Parce qu'il remplace le Wi-Fi par de l'Ethernet"
+  ],
+  "answer": 1,
+  "explain": "SAE ne permet plus de vérifier un candidat sans interagir avec l'AP : il n'y a plus rien à calculer hors ligne sur une capture passive."
+ },
+ {
+  "id": "rx-q434",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 1,
+  "q": "Que désigne réellement « TCP/IP » dans le vocabulaire courant ?",
+  "options": [
+   "Seulement les protocoles TCP et IP",
+   "L'ensemble des protocoles de base d'Internet (TCP, UDP, IPv4, IPv6, ICMP, ARP)",
+   "Un synonyme d'Ethernet",
+   "Le nom d'un routeur Cisco"
+  ],
+  "answer": 1,
+  "explain": "TCP/IP est un abus de langage qui désigne toute la pile de protocoles de base, pas seulement TCP et IP."
+ },
+ {
+  "id": "rx-q435",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 1,
+  "q": "Pourquoi le DNS, le DHCP ou la VoIP utilisent-ils UDP plutôt que TCP ?",
+  "options": [
+   "UDP est plus sécurisé",
+   "UDP garantit la livraison",
+   "UDP est rapide, sans l'overhead d'une connexion",
+   "UDP utilise un port fixe"
+  ],
+  "answer": 2,
+  "explain": "UDP évite l'ouverture de connexion et les accusés de réception : plus rapide, au prix de la fiabilité."
+ },
+ {
+  "id": "rx-q436",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 2,
+  "q": "Un socket est entièrement défini par :",
+  "options": [
+   "L'adresse MAC uniquement",
+   "IP source, IP destination, port source, port destination, service",
+   "Le nom de domaine seul",
+   "Le numéro de VLAN"
+  ],
+  "answer": 1,
+  "explain": "C'est ce quintuplet qui identifie une connexion applicative de façon unique."
+ },
+ {
+  "id": "rx-q437",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 1,
+  "q": "Quelle commande recharge la configuration d'un service sans couper les connexions en cours ?",
+  "options": [
+   "systemctl stop",
+   "systemctl restart",
+   "systemctl reload",
+   "systemctl mask"
+  ],
+  "answer": 2,
+  "explain": "`reload` recharge la config à chaud ; `restart` coupe puis relance le service."
+ },
+ {
+  "id": "rx-q438",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 2,
+  "q": "Quelle était la principale limite des anciens systèmes d'initialisation par scripts (init.d) ?",
+  "options": [
+   "Ils ne géraient pas le réseau",
+   "Démarrage séquentiel lent et dépendances complexes à gérer",
+   "Ils ne pouvaient pas arrêter un service",
+   "Ils nécessitaient Windows"
+  ],
+  "answer": 1,
+  "explain": "init.d démarre les services les uns après les autres, sans gestion fine des dépendances ; systemd parallélise."
+ },
+ {
+  "id": "rx-q439",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 1,
+  "q": "Dans un fichier de service systemd, quelle section indique comment le service doit être exécuté ?",
+  "options": [
+   "[Unit]",
+   "[Service]",
+   "[Install]",
+   "[Exec]"
+  ],
+  "answer": 1,
+  "explain": "[Service] contient ExecStart, Type, etc. [Unit] décrit les métadonnées, [Install] l'activation au démarrage."
+ },
+ {
+  "id": "rx-q440",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 2,
+  "q": "Après avoir créé un nouveau fichier de service dans /etc/systemd/system/, quelles commandes exécuter ?",
+  "options": [
+   "systemctl daemon-reload puis systemctl enable service",
+   "Redémarrer la machine uniquement",
+   "apt update puis apt upgrade",
+   "Aucune, le service démarre seul"
+  ],
+  "answer": 0,
+  "explain": "daemon-reload fait relire la liste des unités à systemd ; enable active le service au démarrage."
+ },
+ {
+  "id": "rx-q441",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 1,
+  "q": "Depuis quelle version d'Ubuntu, Netplan est-il devenu l'outil principal de configuration réseau ?",
+  "options": [
+   "16.04",
+   "18.04 (Bionic Beaver)",
+   "20.04 uniquement",
+   "Il n'a jamais été l'outil principal"
+  ],
+  "answer": 1,
+  "explain": "Netplan a été introduit en 17.10 et est devenu l'outil principal à partir de 18.04 LTS."
+ },
+ {
+  "id": "rx-q442",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 1,
+  "q": "Dans quel format est écrite une configuration Netplan ?",
+  "options": [
+   "XML",
+   "INI",
+   "YAML",
+   "JSON"
+  ],
+  "answer": 2,
+  "explain": "Netplan utilise un fichier .yaml, par exemple /etc/netplan/01-netcfg.yaml."
+ },
+ {
+  "id": "rx-q443",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 2,
+  "q": "Sous Ubuntu 22.04 (Jammy), quelle directive remplace l'ancienne option « gateway4 » dépréciée ?",
+  "options": [
+   "Une section routes avec to/via",
+   "Un fichier /etc/gateway",
+   "Rien, gateway4 fonctionne toujours seul",
+   "Le champ nameservers"
+  ],
+  "answer": 0,
+  "explain": "Jammy exige une section routes explicite (to: 0.0.0.0/0, via: IP) à la place de gateway4."
+ },
+ {
+  "id": "rx-q444",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 1,
+  "q": "Sous Debian, où configure-t-on traditionnellement une adresse IP statique ?",
+  "options": [
+   "/etc/netplan/01-netcfg.yaml",
+   "/etc/network/interfaces",
+   "/etc/dhcp/dhcpd.conf",
+   "/etc/resolv.conf"
+  ],
+  "answer": 1,
+  "explain": "Debian conserve la configuration traditionnelle dans /etc/network/interfaces (et le DNS dans /etc/resolv.conf)."
+ },
+ {
+  "id": "rx-q445",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 2,
+  "q": "Quelle commande affiche si le port 22 (SSH) est en écoute sur une machine Linux ?",
+  "options": [
+   "ping 22",
+   "ss -tln 'sport = :22'",
+   "ip route",
+   "mtr 22"
+  ],
+  "answer": 1,
+  "explain": "ss -tln liste les sockets TCP en écoute ; le filtre sport=:22 cible précisément le port 22."
+ },
+ {
+  "id": "rx-q446",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 1,
+  "q": "Quelle commande scanne une machine distante et affiche ses ports ouverts avec leur version ?",
+  "options": [
+   "nmap -sV 192.168.1.15",
+   "ping -sV 192.168.1.15",
+   "dig -sV 192.168.1.15",
+   "traceroute -sV 192.168.1.15"
+  ],
+  "answer": 0,
+  "explain": "nmap -sV scanne les ports et tente d'identifier la version du service qui y écoute."
+ },
+ {
+  "id": "rx-q447",
+  "chapter": "6-1-fondements-services-linux",
+  "difficulty": 2,
+  "q": "Après une modification réseau sous Debian, quelle commande redémarre le service réseau ?",
+  "options": [
+   "netplan apply",
+   "systemctl restart networking",
+   "ip route flush",
+   "reboot obligatoirement"
+  ],
+  "answer": 1,
+  "explain": "netplan apply est la commande équivalente côté Ubuntu/Netplan ; Debian utilise systemctl restart networking."
+ },
+ {
+  "id": "rx-q448",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 1,
+  "q": "Quel est le principal défaut de sécurité de Telnet ?",
+  "options": [
+   "Il est trop lent",
+   "Les données, y compris le mot de passe, circulent en clair",
+   "Il n'existe pas sous Linux",
+   "Il ne fonctionne qu'en IPv6"
+  ],
+  "answer": 1,
+  "explain": "Telnet ne chiffre rien : un mot de passe tapé en Telnet est visible par quiconque capture le trafic."
+ },
+ {
+  "id": "rx-q449",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 1,
+  "q": "Quel port utilise SSH ?",
+  "options": [
+   "21",
+   "22",
+   "23",
+   "443"
+  ],
+  "answer": 1,
+  "explain": "SSH écoute par défaut sur le port 22 (Telnet utilise le port 23)."
+ },
+ {
+  "id": "rx-q450",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 2,
+  "q": "Quel outil d'administration de parc de machines utilise SSH en arrière-plan ?",
+  "options": [
+   "Ansible",
+   "Docker Compose",
+   "Netplan",
+   "DNSSEC"
+  ],
+  "answer": 0,
+  "explain": "Ansible se connecte aux machines cibles via SSH pour exécuter ses playbooks."
+ },
+ {
+  "id": "rx-q451",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 1,
+  "q": "Quelle commande génère une paire de clés SSH publique/privée ?",
+  "options": [
+   "ssh-copy-id",
+   "ssh-keygen",
+   "ssh-agent",
+   "ssh-add"
+  ],
+  "answer": 1,
+  "explain": "ssh-keygen crée la paire de clés ; ssh-copy-id dépose ensuite la clé publique sur le serveur distant."
+ },
+ {
+  "id": "rx-q452",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 1,
+  "q": "Quel port utilise OpenVPN par défaut ?",
+  "options": [
+   "1194",
+   "1723",
+   "51820",
+   "500"
+  ],
+  "answer": 0,
+  "explain": "OpenVPN écoute par défaut sur le port 1194 (modifiable dans server.conf)."
+ },
+ {
+  "id": "rx-q453",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 1,
+  "q": "Quel port utilise WireGuard par défaut ?",
+  "options": [
+   "1194",
+   "22",
+   "51820",
+   "3389"
+  ],
+  "answer": 2,
+  "explain": "WireGuard utilise par défaut le port 51820 (ListenPort dans wg0.conf)."
+ },
+ {
+  "id": "rx-q454",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 2,
+  "q": "Dans /etc/wireguard/wg0.conf, à quoi sert la section [Peer] ?",
+  "options": [
+   "À définir l'adresse du serveur lui-même",
+   "À déclarer un client (sa clé publique, son adresse autorisée)",
+   "À choisir le port d'écoute",
+   "À activer DNSSEC"
+  ],
+  "answer": 1,
+  "explain": "[Interface] décrit le serveur ; une section [Peer] par client indique sa clé publique et ses AllowedIPs."
+ },
+ {
+  "id": "rx-q455",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 2,
+  "q": "Quel outil permet d'importer rapidement une configuration WireGuard sur mobile ?",
+  "options": [
+   "qrencode (QR code)",
+   "ssh-copy-id",
+   "dnssec-signzone",
+   "smbpasswd"
+  ],
+  "answer": 0,
+  "explain": "qrencode génère un QR code à partir du fichier .conf, à scanner avec l'application WireGuard mobile."
+ },
+ {
+  "id": "rx-q456",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 1,
+  "q": "Qu'est-ce qu'un bastion SSH (jump host) ?",
+  "options": [
+   "Un pare-feu matériel",
+   "Une machine ultra-sécurisée servant de point d'entrée unique vers les serveurs internes",
+   "Un serveur DNS secondaire",
+   "Un type de VPN"
+  ],
+  "answer": 1,
+  "explain": "Le bastion centralise, trace et sécurise les accès : les serveurs internes ne sont jamais exposés directement."
+ },
+ {
+  "id": "rx-q457",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 2,
+  "q": "Parmi les bénéfices suivants, lequel N'EST PAS apporté par un bastion SSH ?",
+  "options": [
+   "Réduction de la surface d'attaque",
+   "Traçabilité des connexions et des commandes",
+   "Séparation des flux avant d'aller plus loin",
+   "Augmentation automatique de la bande passante"
+  ],
+  "answer": 3,
+  "explain": "Le bastion sécurise et trace les accès ; il n'a aucun effet sur la bande passante disponible."
+ },
+ {
+  "id": "rx-q458",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 2,
+  "q": "Quelle option de la commande ssh permet de rebondir via un bastion ?",
+  "options": [
+   "-X",
+   "-J",
+   "-T",
+   "-A"
+  ],
+  "answer": 1,
+  "explain": "ssh -J victor@Bastion admin@IP_Interne rebondit via le bastion (jump)."
+ },
+ {
+  "id": "rx-q459",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 2,
+  "q": "Dans sshd_config, quelle directive empêche toute connexion directe avec le compte root ?",
+  "options": [
+   "PermitRootLogin no",
+   "PasswordAuthentication no",
+   "Port 2222",
+   "MaxAuthTries 3"
+  ],
+  "answer": 0,
+  "explain": "PermitRootLogin no oblige à se connecter avec un compte nominal puis à utiliser sudo — ce qui laisse une trace."
+ },
+ {
+  "id": "rx-q460",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 2,
+  "q": "Quelle directive sshd_config désactive l'authentification par mot de passe (clé obligatoire) ?",
+  "options": [
+   "PubkeyAuthentication yes",
+   "PasswordAuthentication no",
+   "AllowUsers victor",
+   "ClientAliveInterval 300"
+  ],
+  "answer": 1,
+  "explain": "PasswordAuthentication no interdit toute connexion par mot de passe : seule une clé privée valide fonctionne."
+ },
+ {
+  "id": "rx-q461",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 1,
+  "q": "Dans ~/.ssh/config, quelle directive automatise le rebond via un bastion pour un hôte donné ?",
+  "options": [
+   "ProxyJump",
+   "HostKeyAlgorithms",
+   "Compression",
+   "ServerAliveInterval"
+  ],
+  "answer": 0,
+  "explain": "ProxyJump bastion dans un bloc Host évite de retaper l'option -J à chaque connexion."
+ },
+ {
+  "id": "rx-q462",
+  "chapter": "6-2-acces-distant-vpn",
+  "difficulty": 1,
+  "q": "Entre OpenVPN et WireGuard, lequel est réputé plus récent et plus simple à configurer ?",
+  "options": [
+   "OpenVPN",
+   "WireGuard",
+   "Les deux sont identiques",
+   "Aucun des deux, Telnet reste la référence"
+  ],
+  "answer": 1,
+  "explain": "WireGuard, basé sur une cryptographie moderne fixée (Curve25519, ChaCha20), est plus simple qu'OpenVPN et ses certificats."
+ },
+ {
+  "id": "rx-q463",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 1,
+  "q": "Quels ports utilise le protocole DHCP ?",
+  "options": [
+   "80 et 443",
+   "67 et 68",
+   "53 et 123",
+   "20 et 21"
+  ],
+  "answer": 1,
+  "explain": "Le serveur DHCP écoute sur le port 67, le client sur le port 68."
+ },
+ {
+  "id": "rx-q464",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 1,
+  "q": "Quel paquet Linux installe un serveur DHCP ?",
+  "options": [
+   "bind9",
+   "isc-dhcp-server",
+   "samba",
+   "radvd"
+  ],
+  "answer": 1,
+  "explain": "isc-dhcp-server (ou dhcpcd5) fournit le service DHCP sous Linux."
+ },
+ {
+  "id": "rx-q465",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 2,
+  "q": "Dans dhcpd.conf, comment réserver une adresse fixe à une machine précise ?",
+  "options": [
+   "Avec une section host { hardware ethernet …; fixed-address …; }",
+   "En modifiant /etc/resolv.conf",
+   "Avec l'option default-lease-time",
+   "Ce n'est pas possible en DHCP"
+  ],
+  "answer": 0,
+  "explain": "Une section host, identifiée par l'adresse MAC, attribue une adresse fixe à un équipement précis."
+ },
+ {
+  "id": "rx-q466",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 2,
+  "q": "Quel mode IPv6 ne repose que sur l'annonce de routeur, sans DHCPv6 du tout ?",
+  "options": [
+   "DHCPv6 avec état (stateful)",
+   "DHCPv6 sans état (stateless)",
+   "SLAAC",
+   "NAT64"
+  ],
+  "answer": 2,
+  "explain": "SLAAC (StateLess Address AutoConfiguration) : le routeur annonce le préfixe, la machine construit seule son adresse."
+ },
+ {
+  "id": "rx-q467",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 2,
+  "q": "En DHCPv6 « sans état » (stateless), à quoi sert DHCPv6 si l'adresse vient du routeur ?",
+  "options": [
+   "À attribuer aussi l'adresse IP",
+   "À distribuer des options comme le serveur DNS ou le domaine",
+   "À rien, ce mode n'existe pas",
+   "À remplacer complètement SLAAC"
+  ],
+  "answer": 1,
+  "explain": "Le mode sans état combine annonce de routeur (adresse) et DHCPv6 (options uniquement, pas l'adresse)."
+ },
+ {
+  "id": "rx-q468",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 1,
+  "q": "Quel démon Linux envoie les annonces de routeur (Router Advertisement) pour le SLAAC ?",
+  "options": [
+   "radvd",
+   "named",
+   "isc-dhcp-server",
+   "ntpsec"
+  ],
+  "answer": 0,
+  "explain": "radvd (Router ADVertisement Daemon) envoie les RA et répond aux sollicitations (RS)."
+ },
+ {
+  "id": "rx-q469",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 2,
+  "q": "Selon le cours, de combien de manières un équipement peut-il générer le suffixe de son adresse en SLAAC/stateless ?",
+  "options": [
+   "Une seule (EUI-64 uniquement)",
+   "Deux (EUI-64 et manuelle)",
+   "Trois (EUI-64, cryptographique, manuelle)",
+   "Quatre"
+  ],
+  "answer": 2,
+  "explain": "Le cours cite trois méthodes : EUI-64 (dérivé de la MAC), cryptographique, et manuelle."
+ },
+ {
+  "id": "rx-q470",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 1,
+  "q": "Quel port utilise NTP ?",
+  "options": [
+   "53",
+   "67",
+   "123",
+   "161"
+  ],
+  "answer": 2,
+  "explain": "NTP (Network Time Protocol) utilise le port 123."
+ },
+ {
+  "id": "rx-q471",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 1,
+  "q": "NTP sert avant tout à synchroniser l'horloge de quels équipements ?",
+  "options": [
+   "Ceux qui n'ont pas de pile CMOS pour une horloge interne (routeurs, caméras, imprimantes, bornes Wi-Fi)",
+   "Uniquement les postes de travail Windows",
+   "Uniquement les smartphones",
+   "Les bases de données"
+  ],
+  "answer": 0,
+  "explain": "Ces équipements n'ont pas d'horloge persistante et dépendent de NTP au démarrage et en continu."
+ },
+ {
+  "id": "rx-q472",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 2,
+  "q": "Pourquoi une horloge désynchronisée entre serveurs pose-t-elle problème pour l'administration ?",
+  "options": [
+   "Cela ralentit le CPU",
+   "Les journaux (logs) de plusieurs machines ne sont plus comparables entre eux",
+   "Cela bloque le DHCP",
+   "Cela empêche DNSSEC de fonctionner uniquement"
+  ],
+  "answer": 1,
+  "explain": "Sans horloges synchronisées, il devient impossible de reconstituer l'ordre réel des événements lors d'un incident."
+ },
+ {
+  "id": "rx-q473",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 1,
+  "q": "Citez deux solutions NTP courantes sous Linux.",
+  "options": [
+   "chrony et ntpd",
+   "bind9 et samba",
+   "radvd et dhcpcd5",
+   "openvpn et wireguard"
+  ],
+  "answer": 0,
+  "explain": "chrony et ntpd (via le paquet ntpsec, par exemple) sont les implémentations NTP les plus courantes."
+ },
+ {
+  "id": "rx-q474",
+  "chapter": "6-3-dhcp-dhcpv6-ntp",
+  "difficulty": 2,
+  "q": "Dans radvd.conf, que fait la directive AdvAutonomous on ?",
+  "options": [
+   "Elle désactive le service",
+   "Elle autorise les machines à générer leur adresse de façon autonome (SLAAC) à partir du préfixe annoncé",
+   "Elle force le mode DHCPv6 stateful",
+   "Elle change le port d'écoute"
+  ],
+  "answer": 1,
+  "explain": "AdvAutonomous on, combiné à AdvOnLink on, permet l'auto-configuration SLAAC du suffixe d'adresse."
+ },
+ {
+  "id": "rx-q475",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Avant l'existence du DNS, dans quel fichier la résolution de noms était-elle gérée ?",
+  "options": [
+   "/etc/resolv.conf",
+   "/etc/hosts",
+   "/etc/named.conf",
+   "/etc/dhcp/dhcpd.conf"
+  ],
+  "answer": 1,
+  "explain": "/etc/hosts, traditionnel, reste encore utilisé aujourd'hui pour des résolutions locales."
+ },
+ {
+  "id": "rx-q476",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Quel organisme a en charge la création des TLD (domaines de premier niveau) ?",
+  "options": [
+   "L'ICANN",
+   "L'AFNIC",
+   "Bénin Télécoms",
+   "Le W3C"
+  ],
+  "answer": 0,
+  "explain": "L'ICANN (Internet Corporation for Assigned Names and Numbers) crée les TLD, puis en délègue la gestion."
+ },
+ {
+  "id": "rx-q477",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Quelle norme fixe les TLD de pays sur deux lettres ?",
+  "options": [
+   "ISO 3166",
+   "RFC 3490",
+   "RFC 2462",
+   "ISO 8859"
+  ],
+  "answer": 0,
+  "explain": "ISO 3166 attribue un code pays sur deux lettres : .fr, .uk, .de, .bj…"
+ },
+ {
+  "id": "rx-q478",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Qui gère aujourd'hui le TLD .bj (Bénin) ?",
+  "options": [
+   "VeriSign",
+   "L'AFNIC",
+   "Bénin Télécoms SA, aujourd'hui repris par Jeny SAS",
+   "L'ICANN directement"
+  ],
+  "answer": 2,
+  "explain": "L'ICANN a délégué .bj à Bénin Télécoms SA, dont la gestion a ensuite été reprise par Jeny SAS."
+ },
+ {
+  "id": "rx-q479",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Lors du dépôt d'un sous-domaine, quels sont les trois types de contacts à fournir ?",
+  "options": [
+   "Administratif, facturation, technique",
+   "Public, privé, mixte",
+   "Primaire, secondaire, tertiaire",
+   "Root, TLD, registrar"
+  ],
+  "answer": 0,
+  "explain": "Contact administratif (responsable), de facturation (payeur) et technique (responsable technique)."
+ },
+ {
+  "id": "rx-q480",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Combien de caractères maximum un nom de domaine (un label) peut-il compter ?",
+  "options": [
+   "32",
+   "63",
+   "128",
+   "255"
+  ],
+  "answer": 1,
+  "explain": "Un label DNS ne doit pas dépasser 63 caractères."
+ },
+ {
+  "id": "rx-q481",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Le DNS est-il sensible à la casse (majuscules/minuscules) ?",
+  "options": [
+   "Oui, toujours",
+   "Non, il est insensible à la casse",
+   "Seulement pour les TLD",
+   "Seulement en IPv6"
+  ],
+  "answer": 1,
+  "explain": "aix.univ-amu.fr et Aix.Univ-AMU.fr désignent le même domaine."
+ },
+ {
+  "id": "rx-q482",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Qu'est-ce qu'un FQDN ?",
+  "options": [
+   "Un alias CNAME",
+   "Un nom de domaine complètement qualifié, situant sa position absolue dans la hiérarchie (terminé par un point)",
+   "Un type d'enregistrement DNS",
+   "Le nom du serveur DNS primaire"
+  ],
+  "answer": 1,
+  "explain": "Fully Qualified Domain Name : ex. allegro.aix.univ-amu.fr. — le point final marque la racine."
+ },
+ {
+  "id": "rx-q483",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Pourquoi certaines requêtes DNS utilisent-elles TCP plutôt qu'UDP ?",
+  "options": [
+   "Par défaut, toutes les requêtes utilisent TCP",
+   "Quand la réponse dépasse 512 octets, ou pour les transferts de zone",
+   "TCP est obligatoire pour les enregistrements MX",
+   "UDP est désactivé par défaut"
+  ],
+  "answer": 1,
+  "explain": "La quasi-totalité des requêtes utilisent UDP (rapide) ; TCP prend le relais pour les réponses longues et les transferts de zone."
+ },
+ {
+  "id": "rx-q484",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Quel type d'enregistrement DNS contient l'adresse IPv6 d'un ordinateur ?",
+  "options": [
+   "A",
+   "AAAA",
+   "CNAME",
+   "PTR"
+  ],
+  "answer": 1,
+  "explain": "A = IPv4, AAAA = IPv6."
+ },
+ {
+  "id": "rx-q485",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Quel type d'enregistrement indique le serveur de courrier (SMTP) d'un domaine ?",
+  "options": [
+   "NS",
+   "MX",
+   "SOA",
+   "PTR"
+  ],
+  "answer": 1,
+  "explain": "MX (Mail eXchanger), chacun avec une priorité : la plus petite valeur est préférée."
+ },
+ {
+  "id": "rx-q486",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Que contient un enregistrement SOA ?",
+  "options": [
+   "Uniquement l'adresse IP du domaine",
+   "Le serveur primaire, l'email du responsable, le numéro de série et des durées (refresh, retry, expire, TTL négatif)",
+   "La liste des sous-domaines",
+   "La clé publique DNSSEC"
+  ],
+  "answer": 1,
+  "explain": "Le SOA (Start Of Authority) regroupe les paramètres d'autorité de la zone, utiles notamment à la réplication maître/esclave."
+ },
+ {
+  "id": "rx-q487",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Quel paquet Debian fournit un serveur DNS ?",
+  "options": [
+   "bind9",
+   "isc-dhcp-server",
+   "samba",
+   "openvpn"
+  ],
+  "answer": 0,
+  "explain": "bind9 est le serveur DNS de référence sous Debian/Ubuntu."
+ },
+ {
+  "id": "rx-q488",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Dans named.conf.local, quelle directive désigne un serveur comme esclave d'une zone ?",
+  "options": [
+   "type master;",
+   "type slave; avec masters { IP; };",
+   "type cache;",
+   "type forward;"
+  ],
+  "answer": 1,
+  "explain": "Une zone esclave précise type slave; et l'adresse du serveur maître dans masters { … };."
+ },
+ {
+  "id": "rx-q489",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Quel sous-domaine particulier gère la résolution inverse en IPv4 ?",
+  "options": [
+   "in-addr.arpa",
+   "ip6.arpa",
+   "reverse.dns",
+   "ptr.arpa"
+  ],
+  "answer": 0,
+  "explain": "La résolution inverse IPv4 s'appuie sur la hiérarchie in-addr.arpa (ip6.arpa pour IPv6)."
+ },
+ {
+  "id": "rx-q490",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 1,
+  "q": "Quel est le problème fondamental auquel répond DNSSEC ?",
+  "options": [
+   "Le DNS est trop lent",
+   "Le DNS, nativement, n'authentifie rien : une réponse peut être falsifiée",
+   "Le DNS ne supporte pas IPv6",
+   "Le DNS ne fonctionne pas avec TCP"
+  ],
+  "answer": 1,
+  "explain": "Sans DNSSEC, un attaquant peut falsifier une réponse DNS ou empoisonner un cache."
+ },
+ {
+  "id": "rx-q491",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Dans la chaîne de confiance DNSSEC, quel enregistrement est publié dans les serveurs du TLD parent ?",
+  "options": [
+   "DNSKEY",
+   "RRSIG",
+   "DS",
+   "SOA"
+  ],
+  "answer": 2,
+  "explain": "Le DS (Delegation Signer) ancre la confiance dans le parent, à partir de la KSK de la zone enfant."
+ },
+ {
+  "id": "rx-q492",
+  "chapter": "6-4-dns-approfondi",
+  "difficulty": 2,
+  "q": "Quelle commande signe une zone DNS avec DNSSEC (ZSK + KSK) ?",
+  "options": [
+   "dnssec-keygen",
+   "dnssec-signzone",
+   "named-checkzone",
+   "dig +dnssec"
+  ],
+  "answer": 1,
+  "explain": "dnssec-signzone produit le fichier de zone signé (db.exemple.signed) et les enregistrements DS."
+ },
+ {
+  "id": "rx-q493",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Quelle alternative sécurisée à FTP permet de transférer des fichiers via SSH ?",
+  "options": [
+   "SFTP",
+   "NFS",
+   "SAMBA",
+   "Telnet"
+  ],
+  "answer": 0,
+  "explain": "SFTP transite par SSH (port 22) : plus besoin d'exposer FTP en clair (port 20/21)."
+ },
+ {
+  "id": "rx-q494",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Quel port utilise NFS ?",
+  "options": [
+   "445",
+   "2049",
+   "139",
+   "3000"
+  ],
+  "answer": 1,
+  "explain": "NFS utilise le port 2049."
+ },
+ {
+  "id": "rx-q495",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Sur un serveur NFS, où déclare-t-on les dossiers partagés et les machines autorisées ?",
+  "options": [
+   "/etc/exports",
+   "/etc/samba/smb.conf",
+   "/etc/fstab uniquement",
+   "/etc/dhcp/dhcpd.conf"
+  ],
+  "answer": 0,
+  "explain": "/etc/exports liste, par ligne, un dossier partagé et les hôtes/réseaux autorisés avec leurs droits (rw, sync…)."
+ },
+ {
+  "id": "rx-q496",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 2,
+  "q": "D'où vient le nom SAMBA ?",
+  "options": [
+   "D'un acronyme technique sans rapport avec Windows",
+   "Du protocole SMB (Server Message Block) utilisé par Windows pour le partage de fichiers",
+   "D'un projet Google",
+   "D'un standard ISO"
+  ],
+  "answer": 1,
+  "explain": "SAMBA est l'implémentation open source Unix du protocole SMB de Windows."
+ },
+ {
+  "id": "rx-q497",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Pourquoi ne faut-il jamais exposer les ports 445 et 137-139 sur Internet ?",
+  "options": [
+   "Ils consomment trop de bande passante",
+   "Ils ont servi de vecteur à plusieurs rançongiciels, dont WannaCry",
+   "Ils sont réservés à Microsoft",
+   "Ce sont des ports IPv6 uniquement"
+  ],
+  "answer": 1,
+  "explain": "Une faille du protocole SMB a été exploitée par WannaCry ; ces ports ne doivent jamais sortir sur Internet."
+ },
+ {
+  "id": "rx-q498",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 2,
+  "q": "Comment définit-on, côté serveur SAMBA, le mot de passe d'un utilisateur pour accéder au partage ?",
+  "options": [
+   "passwd utilisateur",
+   "smbpasswd -a utilisateur",
+   "adduser utilisateur",
+   "ssh-copy-id utilisateur"
+  ],
+  "answer": 1,
+  "explain": "Le mot de passe Samba est distinct du mot de passe Unix ; il se définit avec smbpasswd -a."
+ },
+ {
+  "id": "rx-q499",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Dans le couple Prometheus/Grafana, quel outil collecte et stocke les métriques ?",
+  "options": [
+   "Grafana",
+   "Prometheus",
+   "node_exporter uniquement",
+   "Samba"
+  ],
+  "answer": 1,
+  "explain": "Prometheus collecte (modèle pull) et stocke les métriques dans sa base de séries temporelles ; Grafana les visualise."
+ },
+ {
+  "id": "rx-q500",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Quel port utilise Prometheus par défaut ?",
+  "options": [
+   "3000",
+   "9090",
+   "9100",
+   "8080"
+  ],
+  "answer": 1,
+  "explain": "Prometheus écoute sur le port 9090 (Grafana sur 3000, node_exporter sur 9100)."
+ },
+ {
+  "id": "rx-q501",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Quel composant, installé sur chaque machine surveillée, expose les métriques système sur le port 9100 ?",
+  "options": [
+   "node_exporter",
+   "grafana-server",
+   "bind9",
+   "radvd"
+  ],
+  "answer": 0,
+  "explain": "node_exporter expose les métriques système (CPU, RAM, disque…) via /metrics, interrogées par Prometheus."
+ },
+ {
+  "id": "rx-q502",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 2,
+  "q": "Pourquoi fait-on tourner Prometheus sous un utilisateur système dédié, sans shell de connexion ?",
+  "options": [
+   "Pour gagner en performance",
+   "Pour limiter les dégâts en cas de faille dans le service (pas de droits root)",
+   "C'est une obligation légale",
+   "Pour permettre l'accès SSH direct"
+  ],
+  "answer": 1,
+  "explain": "Un service compromis tournant sous un utilisateur dédié, non-root et sans shell, limite la portée d'une attaque."
+ },
+ {
+  "id": "rx-q503",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 2,
+  "q": "Quelle option du service Prometheus permet de recharger la configuration sans redémarrer le service ?",
+  "options": [
+   "--storage.tsdb.retention.time",
+   "--web.enable-lifecycle",
+   "--log.level",
+   "--config.file"
+  ],
+  "answer": 1,
+  "explain": "--web.enable-lifecycle autorise un rechargement à chaud via une requête HTTP POST sur /-/reload."
+ },
+ {
+  "id": "rx-q504",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Quelle commande valide la syntaxe d'un fichier prometheus.yml avant de l'appliquer ?",
+  "options": [
+   "promtool check config",
+   "systemctl check prometheus",
+   "dig prometheus.yml",
+   "nmap prometheus.yml"
+  ],
+  "answer": 0,
+  "explain": "promtool check config /etc/prometheus/prometheus.yml vérifie la syntaxe du fichier."
+ },
+ {
+  "id": "rx-q505",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 2,
+  "q": "Dans prometheus.yml, qu'est-ce qui doit obligatoirement être unique pour chaque bloc de scrape_configs ?",
+  "options": [
+   "Le nombre de targets",
+   "Le job_name",
+   "La valeur de labels",
+   "L'adresse IP du serveur Prometheus"
+  ],
+  "answer": 1,
+  "explain": "Deux job_name identiques empêchent Prometheus de démarrer."
+ },
+ {
+  "id": "rx-q506",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 1,
+  "q": "Quel est l'identifiant du tableau de bord Grafana « Node Exporter Full », prêt à importer ?",
+  "options": [
+   "1860",
+   "9090",
+   "2049",
+   "445"
+  ],
+  "answer": 0,
+  "explain": "Le dashboard 1860 affiche CPU, mémoire, disques et réseau de chaque machine surveillée."
+ },
+ {
+  "id": "rx-q507",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 2,
+  "q": "Dans Grafana, où ajoute-t-on Prometheus comme source de données ?",
+  "options": [
+   "Connections → Data sources → Add new data source",
+   "Dashboards → New → Import",
+   "Alerting → Contact points",
+   "Administration → Users"
+  ],
+  "answer": 0,
+  "explain": "On y sélectionne Prometheus, on renseigne son URL (ex. http://IP:9090), puis Save & test."
+ },
+ {
+  "id": "rx-q508",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 2,
+  "q": "En PromQL, à quoi sert la fonction rate() appliquée à node_cpu_seconds_total ?",
+  "options": [
+   "À afficher la valeur brute du compteur",
+   "À calculer une vitesse par seconde à partir d'un compteur qui ne fait qu'augmenter",
+   "À réinitialiser le compteur",
+   "À convertir des secondes en minutes"
+  ],
+  "answer": 1,
+  "explain": "rate() calcule le taux de variation par seconde d'un compteur monotone, donnant ainsi un pourcentage d'utilisation exploitable."
+ },
+ {
+  "id": "rx-q509",
+  "chapter": "6-5-partage-fichiers-supervision",
+  "difficulty": 2,
+  "q": "Un target reste DOWN dans Prometheus. Que faut-il vérifier en premier ?",
+  "options": [
+   "Le mot de passe admin de Grafana",
+   "Que node_exporter tourne, que le port 9100 est ouvert, et la route réseau",
+   "La version de WireGuard installée",
+   "Le fichier /etc/resolv.conf uniquement"
+  ],
+  "answer": 1,
+  "explain": "Les causes les plus fréquentes d'un target DOWN sont un node_exporter arrêté, un pare-feu qui bloque 9100, ou une route cassée."
  }
 ]

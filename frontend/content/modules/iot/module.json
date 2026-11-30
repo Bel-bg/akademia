@@ -7,6 +7,7 @@
   "color": "#0E9F9A",
   "level": "Licence 3",
   "estimatedHours": 14,
+  "cursus": ["IG3"],
   "parts": [
     {
       "id": "ch1",
@@ -26,7 +27,9 @@
         "2-1-couches-protocoles",
         "2-2-capteurs-actionneurs",
         "2-3-systemes-embarques",
-        "2-4-cloud-edge"
+        "2-4-cloud-edge",
+        "2-5-protocoles-applicatifs",
+        "2-6-liaisons-sans-fil-lpwan"
       ]
     },
     {
@@ -135,6 +138,22 @@
       "summary": "Glossaire, dix points à retenir, formules, et corrections apportées au cours d'origine.",
       "minutes": 6,
       "file": "d-glossaire-fiches.md"
+    },
+    {
+      "id": "2-5-protocoles-applicatifs",
+      "number": "2.5",
+      "title": "Protocoles applicatifs en pratique : MQTT, CoAP, AMQP, HTTP",
+      "summary": "QoS, ports, en-têtes, exchanges, arbre de décision et cas pratique d'irrigation au Bénin.",
+      "minutes": 14,
+      "file": "2-5-protocoles-applicatifs.md"
+    },
+    {
+      "id": "2-6-liaisons-sans-fil-lpwan",
+      "number": "2.6",
+      "title": "Liaisons sans fil et LPWAN : Wi-Fi, BLE, Zigbee, LoRaWAN, NB-IoT",
+      "summary": "Choisir une technologie, classes LoRaWAN, NB-IoT, et attaques radio.",
+      "minutes": 12,
+      "file": "2-6-liaisons-sans-fil-lpwan.md"
     }
   ],
   "features": {

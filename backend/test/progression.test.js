@@ -235,3 +235,99 @@ test('formation lessons reward XP once and the last lesson completes the formati
   assert.throws(() => progression.applyAction(state, { type: 'formation-lesson', moduleId: 'bdd-oracle', formationId: formation.id, lessonId: 'faux' }, content));
   assert.ok(total > 0);
 });
+
+test("normalizeAnnee : 2 ou 3, tout le reste retombe sur 3 (comptes existants)", () => {
+  const { normalizeAnnee } = require('../services/progressionService');
+  assert.equal(normalizeAnnee(2), 2);
+  assert.equal(normalizeAnnee('2'), 2);
+  assert.equal(normalizeAnnee(3), 3);
+  assert.equal(normalizeAnnee(undefined), 3);
+  assert.equal(normalizeAnnee(null), 3);
+  assert.equal(normalizeAnnee('L2'), 2);
+  assert.equal(normalizeAnnee('5'), 3);
+});
+
+test('la Battle ne concerne que IG3 : les autres classes et filières n’y comptent pas', () => {
+  const users = {
+    a: { filiere: 'ARI', annee: 3, xp: 100 },
+    b: { filiere: 'AIP', annee: 3, programme: 'IG', xp: 40 },
+    c: { filiere: 'AIP', annee: 2, xp: 500 }, // IG2 : pas de Battle
+    d: { filiere: 'ARI', xp: 10 }, // sans année = 3ᵉ année, sans programme = IG
+    e: { filiere: 'ARI', annee: 3, programme: 'GRH', xp: 900 }, // autre filière : jamais dans la Battle
+  };
+  const ref = new Date('2026-11-04T10:00:00');
+  const battle = progression.computeBattleScores(users, ref);
+  assert.equal(battle.ariScore, 110);
+  assert.equal(battle.aipScore, 40);
+  assert.equal(battle.aipMembers, 1);
+  assert.equal(battle.id, 'battle-2026-11-02');
+  // Le paramètre d'année est ignoré : même résultat
+  assert.equal(progression.computeBattleScores(users, ref, 2).ariScore, 110);
+});
+
+test('cursus : classes, spécialité IG3 uniquement, accès aux modules par classe', () => {
+  const c = require('../services/cursus');
+  assert.equal(c.classCode('grh', 2), 'GRH2');
+  assert.equal(c.normalizeProgramme('inconnue'), 'IG');
+  assert.equal(c.normalizeAnnee(1), 1);
+  assert.equal(c.normalizeAnnee(undefined), 3);
+  assert.equal(c.normalizeSpecialite('IG', 3, 'ari'), 'ARI');
+  assert.equal(c.normalizeSpecialite('IG', 2, 'ARI'), null); // IG1/IG2 : pas de spécialité
+  assert.equal(c.normalizeSpecialite('GRH', 3, 'ARI'), null);
+  assert.deepEqual(c.accessCodes('IG', 3, 'AIP'), ['IG3', 'IG3-AIP']);
+  assert.deepEqual(c.accessCodes('GBA', 1), ['GBA1']);
+  // Ancien format `annee` : 2 = IG2, absent = IG3
+  assert.deepEqual(c.moduleCodes({ annee: 2 }), ['IG2']);
+  assert.deepEqual(c.moduleCodes({}), ['IG3']);
+  assert.ok(c.moduleVisibleFor({ cursus: ['IG3'] }, 'IG', 3, 'ARI'));
+  assert.ok(!c.moduleVisibleFor({ cursus: ['IG3-AIP'] }, 'IG', 3, 'ARI'));
+  assert.ok(c.moduleVisibleFor({ cursus: ['IG3-AIP'] }, 'IG', 3, 'AIP'));
+  assert.ok(!c.moduleVisibleFor({ cursus: ['IG3'] }, 'GRH', 3, null));
+  assert.equal(c.themeFor('IG', 3, 'AIP'), 'violet');
+  assert.equal(c.themeFor('IG', 1, null), 'ciel');
+  assert.equal(c.themeFor('GRH', 2, null), 'corail');
+});
+
+test('identité d’un profil : filière inconnue ou spécialité manquante en IG3 refusées', async () => {
+  await assert.rejects(progressStore.signUpUser({ email: 'a@b.co', password: 'secret1', username: 'testeur', programme: 'XYZ', annee: 2 }), /Filière inconnue/);
+  await assert.rejects(progressStore.signUpUser({ email: 'a@b.co', password: 'secret1', username: 'testeur', programme: 'IG', annee: 3 }), /spécialité/);
+  await assert.rejects(progressStore.signUpUser({ email: 'a@b.co', password: 'secret1', username: 'testeur', programme: 'GRH', annee: 4 }), /Année invalide/);
+});
+
+test('spaced repetition: intervals grow on success, reset and lose ease on a miss', () => {
+  const today = '2026-11-23';
+  let item = progression.demote(undefined, today);
+  assert.equal(item.ivl, 1);
+  assert.equal(item.lapses, 1);
+  assert.equal(item.due, '2026-11-24');
+  const ivls = [];
+  for (let i = 0; i < 3; i++) { item = progression.promote(item, today); ivls.push(item.ivl); }
+  assert.deepEqual(ivls.slice(0, 2), [3, 7]);
+  assert.ok(ivls[2] > 7, 'le 3e intervalle dépasse une semaine');
+  const hard = progression.demote(item, today);
+  assert.equal(hard.ivl, 1);
+  assert.ok(hard.ease < item.ease, 'une erreur réduit la facilité');
+  assert.ok(hard.ease >= 1.3);
+});
+
+test('spaced repetition: legacy Leitner items still work and long intervals graduate', () => {
+  const legacy = { box: 3, due: '2026-11-20', seen: 2 };
+  const next = progression.promote(legacy, '2026-11-23');
+  assert.ok(next.ivl >= 7);
+  let item = { box: 5, due: '2026-11-23', seen: 9, ivl: 45, ease: 2.8, lapses: 0 };
+  assert.equal(progression.promote(item, '2026-11-23'), null);
+});
+
+test('quest completion is validated against server content and rewarded once', () => {
+  const quest = content.getQuests('bdd-oracle')[0];
+  assert.ok(quest, 'bdd-oracle doit avoir au moins une quête');
+  const first = progression.applyAction(progression.defaultState(), { type: 'quest', moduleId: 'bdd-oracle', questId: quest.id }, content);
+  const again = progression.applyAction(first.state, { type: 'quest', moduleId: 'bdd-oracle', questId: quest.id }, content);
+  assert.equal(first.summary.lines[0].xp, 90);
+  assert.deepEqual(first.state.quests['bdd-oracle'], [quest.id]);
+  assert.equal(first.state.counters.quests, 1);
+  assert.ok(first.state.badges['quest-1']);
+  assert.equal(again.summary, null);
+  assert.equal(again.state.xp, first.state.xp);
+  assert.throws(() => progression.applyAction(first.state, { type: 'quest', moduleId: 'bdd-oracle', questId: 'inexistante' }, content), /Quête invalide/);
+});

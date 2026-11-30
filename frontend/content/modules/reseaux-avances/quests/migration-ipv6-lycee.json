@@ -1,0 +1,399 @@
+{
+  "id": "migration-ipv6-lycee",
+  "order": 11,
+  "title": "Migration IPv6 du lycée technique de Cotonou",
+  "ticket": "RSX-3111",
+  "priority": "Normale",
+  "client": "Lycée technique de Cotonou",
+  "minutes": 45,
+  "level": "Avancé",
+  "chapters": [
+    "3-4-ipv6",
+    "1-3-adressage-ipv4",
+    "2-1-subnetting"
+  ],
+  "teaser": "128 bits, des deux-points partout, et un lycée qui doit migrer. Tu m'accompagnes ?",
+  "dialogue": [
+    "{user}, le lycée technique de Cotonou doit préparer son passage à IPv6. L'opérateur lui a attribué un préfixe, et personne ne sait quoi en faire.",
+    "Il faut écrire les adresses correctement, découper le préfixe en sous-réseaux, comprendre comment une machine fabrique son adresse toute seule, puis configurer le routeur.",
+    "IPv6 est plus simple qu'IPv4 une fois qu'on a compris ses règles. Mais une erreur de notation passe très mal.",
+    "Prêt(e) à compter en hexadécimal ?"
+  ],
+  "outro": "Préfixe découpé, adresses calculées, routeur configuré. Le lycée est prêt pour la suite.",
+  "context": [
+    "Le lycée technique de Cotonou a reçu de son opérateur le préfixe IPv6 2001:db8:acad::/48. Son routeur R-LYC dessert deux réseaux (administration sur g0/0, laboratoire sur g0/1) et se relie à l'opérateur (R-FAI) par g0/2.",
+    "Plan voulu : un /64 par réseau (le préfixe /64 est la taille normale d'un LAN en IPv6). Administration : sous-réseau 1, laboratoire : sous-réseau 2, liaison opérateur : sous-réseau ff. L'adresse du routeur sur chaque réseau se termine par ::1 ; l'opérateur est en ::2 sur la liaison."
+  ],
+  "objectives": [
+    "Écrire et compresser une adresse IPv6",
+    "Découper un /48 en sous-réseaux /64",
+    "Calculer une adresse EUI-64 et le lien-local",
+    "Configurer IPv6 sur un routeur (adresses, routage, route par défaut)",
+    "Reconnaître les types d'adresses IPv6"
+  ],
+  "net": {
+    "devices": [
+      {
+        "id": "R-LYC",
+        "kind": "router",
+        "label": "R-LYC",
+        "config": []
+      },
+      {
+        "id": "R-FAI",
+        "kind": "router",
+        "label": "R-FAI",
+        "config": [
+          "interface g0/0",
+          "no shutdown"
+        ]
+      },
+      {
+        "id": "PC-ADM",
+        "kind": "pc",
+        "ip": {
+          "addr": "192.168.1.10",
+          "mask": "255.255.255.0",
+          "gw": "192.168.1.1"
+        }
+      },
+      {
+        "id": "PC-LABO",
+        "kind": "pc",
+        "ip": {
+          "addr": "192.168.2.10",
+          "mask": "255.255.255.0",
+          "gw": "192.168.2.1"
+        }
+      }
+    ],
+    "links": [
+      {
+        "a": "R-LYC:g0/0",
+        "b": "PC-ADM:eth0"
+      },
+      {
+        "a": "R-LYC:g0/1",
+        "b": "PC-LABO:eth0"
+      },
+      {
+        "a": "R-LYC:g0/2",
+        "b": "R-FAI:g0/0"
+      }
+    ]
+  },
+  "reference": [
+    {
+      "title": "Compression",
+      "sql": "1. supprimer les zéros de tête de chaque groupe\n2. remplacer UNE seule suite de groupes à zéro par ::"
+    },
+    {
+      "title": "EUI-64",
+      "sql": "MAC aa:bb:cc:dd:ee:ff → aabb:ccff:fedd:eeff\npuis inverser le 7e bit du premier octet (00 → 02)"
+    },
+    {
+      "title": "Configurer un routeur",
+      "sql": "ipv6 unicast-routing\ninterface g0/0\n ipv6 address 2001:db8:acad:1::1/64\n no shutdown\nipv6 route ::/0 <voisin>"
+    },
+    {
+      "title": "Types d'adresses",
+      "sql": "fe80::/10 lien-local   fc00::/7 unique locale   2000::/3 globale\nff00::/8 multicast   ::1 bouclage"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Écrire une adresse IPv6",
+      "task": "Applique les règles d'écriture : compresse la première adresse, développe la seconde (8 groupes de 4 chiffres).",
+      "fields": [
+        {
+          "id": "comp",
+          "label": "**Compresse** : `2001:0db8:0000:0000:0000:ff00:0042:8329`",
+          "answer": "2001:db8::ff00:42:8329"
+        },
+        {
+          "id": "exp",
+          "label": "**Développe** : `fe80::1`",
+          "answer": "fe80:0000:0000:0000:0000:0000:0000:0001"
+        }
+      ],
+      "solution": "On supprime les zéros de tête (0db8 → db8, 0042 → 42) puis on remplace la plus longue suite de groupes à zéro par :: : 2001:db8::ff00:42:8329. fe80::1 : le :: remplace six groupes nuls : fe80:0000:0000:0000:0000:0000:0000:0001.",
+      "explain": "On ne peut utiliser :: qu'une seule fois par adresse, sinon on ne saurait plus combien de groupes nuls chacun représente. C'est pourquoi fe80::4cd:ffa1::1 est invalide."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Découper le /48",
+      "task": "Le préfixe attribué est `2001:db8:acad::/48`. Chaque réseau reçoit un /64 en faisant varier le 4e groupe (l'identifiant de sous-réseau).",
+      "fields": [
+        {
+          "id": "n",
+          "label": "**Nombre de /64** dans un /48",
+          "answer": 65536,
+          "accept": [
+            "2^16",
+            "2**16"
+          ]
+        },
+        {
+          "id": "s4",
+          "label": "**Préfixe** du sous-réseau numéro 4",
+          "answer": "2001:db8:acad:4::/64"
+        },
+        {
+          "id": "r2",
+          "label": "**Adresse** du routeur (::1) dans le sous-réseau 2",
+          "answer": "2001:db8:acad:2::1"
+        },
+        {
+          "id": "bits",
+          "label": "Nombre de **bits d'hôte** dans un /64",
+          "answer": 64
+        }
+      ],
+      "solution": "Entre /48 et /64 il y a 16 bits de sous-réseau : 2¹⁶ = 65 536 sous-réseaux. Sous-réseau 4 : 2001:db8:acad:4::/64. Routeur du sous-réseau 2 : 2001:db8:acad:2::1. Un /64 laisse 128 − 64 = 64 bits d'hôte.",
+      "explain": "En IPv6, on ne compte plus les hôtes : un /64 en contient 2⁶⁴. On découpe par blocs de 4 bits (un chiffre hexadécimal) ou de 16 bits (un groupe), ce qui rend le plan d'adressage lisible."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Une adresse fabriquée à partir de la MAC",
+      "task": "Un poste du lycée a l'adresse MAC `00:1a:2b:3c:4d:5e`. Calcule son identifiant d'interface **EUI-64**, puis ses adresses lien-local et globale dans le sous-réseau 1.",
+      "fields": [
+        {
+          "id": "iid",
+          "label": "**Identifiant d'interface** EUI-64 (4 groupes)",
+          "answer": "021a:2bff:fe3c:4d5e",
+          "accept": [
+            "21a:2bff:fe3c:4d5e"
+          ]
+        },
+        {
+          "id": "lla",
+          "label": "Adresse **lien-local** (compressée)",
+          "answer": "fe80::21a:2bff:fe3c:4d5e"
+        },
+        {
+          "id": "gua",
+          "label": "Adresse **globale** dans `2001:db8:acad:1::/64`",
+          "answer": "2001:db8:acad:1:21a:2bff:fe3c:4d5e"
+        }
+      ],
+      "solution": "On coupe la MAC en deux, on insère fffe au milieu : 001a:2bff:fe3c:4d5e, puis on inverse le 7e bit du premier octet : 00 devient 02 → 021a:2bff:fe3c:4d5e. Lien-local : fe80::21a:2bff:fe3c:4d5e. Globale : 2001:db8:acad:1:21a:2bff:fe3c:4d5e.",
+      "explain": "L'EUI-64 permet à un poste de fabriquer seul son adresse (SLAAC) à partir du préfixe annoncé par le routeur. Il révèle cependant la MAC dans l'adresse : c'est pourquoi les systèmes récents utilisent des identifiants aléatoires."
+    },
+    {
+      "id": "s4",
+      "kind": "cli",
+      "title": "Configurer IPv6 sur R-LYC",
+      "devices": [
+        "R-LYC"
+      ],
+      "task": "Sur **R-LYC** : active le routage IPv6, donne à `g0/0` l'adresse `2001:db8:acad:1::1/64`, à `g0/1` `2001:db8:acad:2::1/64` et à `g0/2` `2001:db8:acad:ff::1/64`, **active** les trois interfaces, puis ajoute la route par défaut vers l'opérateur `2001:db8:acad:ff::2`. Vérifie avec `show ipv6 interface brief`.",
+      "hints": [
+        "ipv6 unicast-routing se tape en configuration globale.",
+        "interface g0/0 puis ipv6 address ... puis no shutdown.",
+        "ipv6 route ::/0 2001:db8:acad:ff::2"
+      ],
+      "checks": [
+        {
+          "t": "cfg",
+          "label": "Routage IPv6 activé",
+          "device": "R-LYC",
+          "pattern": "^ipv6 unicast-routing"
+        },
+        {
+          "t": "cfg",
+          "label": "g0/0 : 2001:db8:acad:1::1/64",
+          "device": "R-LYC",
+          "pattern": "interface GigabitEthernet0/0[\\s\\S]*?ipv6 address 2001:db8:acad:1::1/64"
+        },
+        {
+          "t": "cfg",
+          "label": "g0/1 : 2001:db8:acad:2::1/64",
+          "device": "R-LYC",
+          "pattern": "interface GigabitEthernet0/1[\\s\\S]*?ipv6 address 2001:db8:acad:2::1/64"
+        },
+        {
+          "t": "cfg",
+          "label": "g0/2 : 2001:db8:acad:ff::1/64",
+          "device": "R-LYC",
+          "pattern": "interface GigabitEthernet0/2[\\s\\S]*?ipv6 address 2001:db8:acad:ff::1/64"
+        },
+        {
+          "t": "iface",
+          "label": "Les trois interfaces sont actives",
+          "device": "R-LYC",
+          "name": "g0/0",
+          "up": true
+        },
+        {
+          "t": "iface",
+          "label": "g0/1 est active",
+          "device": "R-LYC",
+          "name": "g0/1",
+          "up": true
+        },
+        {
+          "t": "iface",
+          "label": "g0/2 est active",
+          "device": "R-LYC",
+          "name": "g0/2",
+          "up": true
+        },
+        {
+          "t": "cfg",
+          "label": "Route par défaut IPv6 vers l'opérateur",
+          "device": "R-LYC",
+          "pattern": "^ipv6 route ::/0 2001:db8:acad:ff::2"
+        },
+        {
+          "t": "ran",
+          "label": "Vérification avec show ipv6 interface brief",
+          "device": "R-LYC",
+          "pattern": "^sh(ow)? ipv6 int"
+        }
+      ],
+      "solution": [
+        {
+          "device": "R-LYC",
+          "lines": [
+            "configure terminal",
+            "ipv6 unicast-routing",
+            "interface g0/0",
+            "ipv6 address 2001:db8:acad:1::1/64",
+            "no shutdown",
+            "interface g0/1",
+            "ipv6 address 2001:db8:acad:2::1/64",
+            "no shutdown",
+            "interface g0/2",
+            "ipv6 address 2001:db8:acad:ff::1/64",
+            "no shutdown",
+            "exit",
+            "ipv6 route ::/0 2001:db8:acad:ff::2",
+            "end",
+            "show ipv6 interface brief"
+          ]
+        }
+      ],
+      "explain": "Sans ipv6 unicast-routing, le routeur peut avoir des adresses IPv6 mais ne route pas entre elles. La route par défaut ::/0 est l'équivalent IPv6 de 0.0.0.0/0. Le routeur se charge d'annoncer le préfixe /64 aux postes de chaque LAN."
+    },
+    {
+      "id": "s5",
+      "kind": "fields",
+      "title": "Reconnaître les types d'adresses",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Adresses relevées sur le réseau",
+          "columns": [
+            "N°",
+            "Adresse"
+          ],
+          "rows": [
+            [
+              "1",
+              "fe80::a00:27ff:fe4e:66a1"
+            ],
+            [
+              "2",
+              "2a00:1450::1"
+            ],
+            [
+              "3",
+              "fd12:3456::1"
+            ],
+            [
+              "4",
+              "ff02::2"
+            ],
+            [
+              "5",
+              "::1"
+            ]
+          ]
+        }
+      ],
+      "task": "Identifie le **type** de chaque adresse : lien-local, globale (unicast), unique locale (ULA), multicast ou bouclage.",
+      "fields": [
+        {
+          "id": "a1",
+          "label": "Adresse **1**",
+          "answer": "lien-local",
+          "accept": [
+            "lien local",
+            "link-local",
+            "lla",
+            "fe80"
+          ]
+        },
+        {
+          "id": "a2",
+          "label": "Adresse **2**",
+          "answer": "globale",
+          "accept": [
+            "global",
+            "globale unicast",
+            "unicast globale",
+            "gua",
+            "unicast",
+            "publique"
+          ]
+        },
+        {
+          "id": "a3",
+          "label": "Adresse **3**",
+          "answer": "unique locale",
+          "accept": [
+            "ula",
+            "unique-locale",
+            "locale",
+            "privée",
+            "privee"
+          ]
+        },
+        {
+          "id": "a4",
+          "label": "Adresse **4**",
+          "answer": "multicast",
+          "accept": [
+            "multidiffusion",
+            "tous les routeurs"
+          ]
+        },
+        {
+          "id": "a5",
+          "label": "Adresse **5**",
+          "answer": "bouclage",
+          "accept": [
+            "loopback",
+            "boucle locale",
+            "localhost"
+          ]
+        }
+      ],
+      "solution": "fe80::/10 = lien-local ; 2a00::/12 (famille 2000::/3) = globale ; fd00::/8 = unique locale (ULA, l'équivalent des adresses privées) ; ff02::2 = multicast « tous les routeurs du lien » ; ::1 = bouclage.",
+      "explain": "Le préfixe dit tout : fe80 (portée du lien seul, jamais routée), 2/3 (Internet), fc/fd (privé), ff (multicast). IPv6 n'a pas de diffusion (broadcast) : elle est remplacée par du multicast."
+    },
+    {
+      "id": "s6",
+      "kind": "choice",
+      "title": "Et le NAT ?",
+      "task": "Un enseignant demande : « Avec IPv6, on garde le NAT comme en IPv4, non ? ». Que lui réponds-tu ?",
+      "options": [
+        "Non : l'espace d'adressage est assez vaste pour donner une adresse globale à chaque machine ; la protection vient d'un pare-feu avec état, pas du NAT",
+        "Oui : sans NAT, IPv6 ne fonctionne pas",
+        "Oui, car les adresses IPv6 sont privées par défaut",
+        "Non, mais alors il n'y a plus aucune protection possible"
+      ],
+      "answer": 0,
+      "explain": "Le NAT a été inventé pour économiser les adresses IPv4. IPv6 rétablit la connectivité de bout en bout : chaque poste a une adresse globale, et c'est le pare-feu qui décide de ce qui entre. Une adresse ULA (fd00::/8) reste possible pour du trafic purement interne."
+    }
+  ],
+  "debrief": [
+    "Compression : zéros de tête supprimés et un seul :: ; un /48 contient 65 536 sous-réseaux /64 ; un /64 laisse 64 bits d'hôte.",
+    "EUI-64 : fffe inséré au milieu de la MAC et 7e bit inversé ; types d'adresses : fe80 (lien), 2000::/3 (globale), fc00::/7 (ULA), ff (multicast), ::1.",
+    "Sur un routeur : ipv6 unicast-routing, ipv6 address, no shutdown, ipv6 route ::/0 ; pas de NAT en IPv6 mais un pare-feu."
+  ]
+}

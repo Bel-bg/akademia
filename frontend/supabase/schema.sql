@@ -1,7 +1,8 @@
 -- ============================================================
--- Akademia — Schéma Supabase & Règles Métier Universitaires
+-- Akademia - Schéma Supabase & Règles Métier Universitaires
 -- À exécuter dans la console Supabase : SQL Editor > New query > Run
 -- ============================================================
+-- IMPORTANT : après ce script, exécuter migration-cursus.sql (filières, années 1-3, spécialité IG3 et trigger d'inscription).
 
 -- 0) Optionnel : Nettoyage manuel des comptes de test (décommenter uniquement si souhaité)
 -- delete from auth.users;
@@ -20,6 +21,11 @@ create table if not exists public.profiles (
 
 -- Si la table existait déjà, s'assurer que la colonne filiere est présente
 alter table public.profiles add column if not exists filiere text check (filiere in ('ARI', 'AIP'));
+
+-- Année d'études (2 = 2ᵉ année, 3 = 3ᵉ année). Les comptes existants sont en 3ᵉ année.
+-- Contrairement à la filière, elle reste modifiable (passage 2 → 3 chaque rentrée).
+alter table public.profiles add column if not exists annee smallint not null default 3 check (annee in (2, 3));
+create index if not exists profiles_annee_xp_idx on public.profiles (annee, xp desc);
 
 create unique index if not exists profiles_username_lower_idx on public.profiles (lower(username));
 create index if not exists profiles_xp_idx on public.profiles (xp desc);
@@ -66,6 +72,8 @@ create table if not exists public.battles (
   updated_at   timestamptz not null default now()
 );
 
+-- Une Battle oppose ARI et AIP au sein d'une même année d'études (3 = historique existant).
+alter table public.battles add column if not exists annee smallint not null default 3 check (annee in (2, 3));
 create index if not exists battles_status_idx on public.battles (status);
 create index if not exists battles_ends_at_idx on public.battles (ends_at desc);
 
@@ -125,8 +133,10 @@ as $$
 declare
   wanted_username text := nullif(trim(new.raw_user_meta_data->>'username'), '');
   wanted_filiere  text := upper(nullif(trim(new.raw_user_meta_data->>'filiere'), ''));
+  wanted_annee    text := nullif(trim(new.raw_user_meta_data->>'annee'), '');
   final_username  text;
   valid_filiere   text := 'ARI';
+  valid_annee     smallint := 3;
   initial_theme   text := 'ciel';
 begin
   if wanted_filiere in ('ARI', 'AIP') then
@@ -135,17 +145,20 @@ begin
   if valid_filiere = 'AIP' then
     initial_theme := 'violet';
   end if;
+  if wanted_annee in ('2', '3') then
+    valid_annee := wanted_annee::smallint;
+  end if;
 
   final_username := coalesce(wanted_username, 'etudiant_' || substr(replace(new.id::text, '-', ''), 1, 6));
   begin
-    insert into public.profiles (id, username, filiere)
-    values (new.id, final_username, valid_filiere)
+    insert into public.profiles (id, username, filiere, annee)
+    values (new.id, final_username, valid_filiere, valid_annee)
     on conflict (id) do update
       set filiere = coalesce(public.profiles.filiere, excluded.filiere);
   exception when unique_violation then
     -- pseudo déjà pris : ajout d'un suffixe unique pour ne jamais bloquer l'inscription
-    insert into public.profiles (id, username, filiere)
-    values (new.id, left(final_username, 20) || '_' || substr(replace(new.id::text, '-', ''), 1, 5), valid_filiere)
+    insert into public.profiles (id, username, filiere, annee)
+    values (new.id, left(final_username, 20) || '_' || substr(replace(new.id::text, '-', ''), 1, 5), valid_filiere, valid_annee)
     on conflict (id) do nothing;
   end;
 
@@ -333,3 +346,43 @@ create policy "progress_receipts_own" on public.progress_action_receipts
   with check (auth.uid() = user_id);
 revoke all on public.progress_action_receipts from anon, authenticated;
 grant select, insert on public.progress_action_receipts to authenticated;
+-- Notifications : boîte de réception, rappels d'inactivité, mémoire des nouveautés de contenu.
+-- À exécuter une fois dans Supabase (SQL Editor). Sans danger si relancé.
+
+-- 1) Boîte de réception (écrite et lue uniquement par le backend, avec la clé service)
+create table if not exists public.notifications (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  kind        text not null,
+  title       text not null,
+  body        text not null,
+  url         text not null default '/',
+  tag         text,
+  created_at  timestamptz not null default now(),
+  read_at     timestamptz
+);
+create index if not exists notifications_user_idx on public.notifications (user_id, created_at desc);
+create index if not exists notifications_tag_idx on public.notifications (user_id, tag) where read_at is null;
+alter table public.notifications enable row level security;
+revoke all on public.notifications from anon, authenticated;
+grant all on public.notifications to service_role;
+
+-- 2) Étape du dernier rappel d'inactivité envoyé à chaque utilisateur
+create table if not exists public.reminder_state (
+  user_id          uuid primary key references auth.users(id) on delete cascade,
+  stage            int not null default 0,
+  last_reminder_at timestamptz
+);
+alter table public.reminder_state enable row level security;
+revoke all on public.reminder_state from anon, authenticated;
+grant all on public.reminder_state to service_role;
+
+-- 3) Petite mémoire clé/valeur du backend (liste du contenu déjà annoncé)
+create table if not exists public.app_kv (
+  key        text primary key,
+  value      jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.app_kv enable row level security;
+revoke all on public.app_kv from anon, authenticated;
+grant all on public.app_kv to service_role;

@@ -1,0 +1,499 @@
+{
+  "id": "plan-adressage-agence",
+  "order": 1,
+  "title": "Plan d'adressage VLSM de l'agence de Porto-Novo",
+  "ticket": "RSX-3101",
+  "priority": "Normale",
+  "client": "Banque Sahélia",
+  "minutes": 40,
+  "level": "Intermédiaire",
+  "chapters": [
+    "1-3-adressage-ipv4",
+    "2-1-subnetting",
+    "2-2-vlsm",
+    "2-3-resume-routes"
+  ],
+  "teaser": "Une agence à câbler, un bloc d'adresses, aucune marge d'erreur. Tu m'aides ?",
+  "dialogue": [
+    "{user}, première mission sérieuse. Banque Sahélia ouvre une agence à Porto-Novo et son plan d'adressage n'existe pas encore.",
+    "On leur a attribué un seul bloc : 192.168.20.0/24. Quatre services, un lien vers le siège. Si le découpage gaspille des adresses, ils manqueront de place dans deux ans.",
+    "Tu calcules le plan en VLSM, tu le configures sur le routeur de l'agence, puis tu résumes les routes pour le siège.",
+    "Chaque bit compte. Tu es prêt(e) ?"
+  ],
+  "outro": "Plan propre, routeur configuré, une seule route côté siège. La banque ne sait même pas qu'elle t'a eu.",
+  "context": [
+    "Banque Sahélia ouvre une agence à Porto-Novo. Le siège t'a confié le plan d'adressage : un seul bloc IPv4 privé, 192.168.20.0/24, à découper en sous-réseaux de tailles différentes (VLSM) pour quatre services et un lien point à point avec le siège.",
+    "Besoins : Caisse 100 postes, Comptabilité 50, Direction 20, Serveurs 10. Convention de la banque : la passerelle de chaque réseau est la première adresse utilisable, les sous-réseaux sont attribués du plus grand au plus petit en partant du début du bloc."
+  ],
+  "objectives": [
+    "Déterminer le masque minimal pour chaque besoin",
+    "Calculer réseau, plage utilisable et broadcast",
+    "Appliquer le plan sur un routeur réel",
+    "Résumer les routes de l'agence en une seule",
+    "Repérer un résumé de routes inexact"
+  ],
+  "net": {
+    "devices": [
+      {
+        "id": "R-AG",
+        "kind": "router",
+        "label": "R-AG",
+        "config": []
+      },
+      {
+        "id": "R-SIEGE",
+        "kind": "router",
+        "label": "R-SIEGE",
+        "config": [
+          "interface g0/0",
+          "ip address 192.168.20.241 255.255.255.252",
+          "no shutdown"
+        ]
+      },
+      {
+        "id": "PC-CAISSE",
+        "kind": "pc",
+        "ip": {
+          "addr": "192.168.20.10",
+          "mask": "255.255.255.128",
+          "gw": "192.168.20.1"
+        }
+      },
+      {
+        "id": "PC-COMPTA",
+        "kind": "pc",
+        "ip": {
+          "addr": "192.168.20.130",
+          "mask": "255.255.255.192",
+          "gw": "192.168.20.129"
+        }
+      },
+      {
+        "id": "SRV-AG",
+        "kind": "server",
+        "ip": {
+          "addr": "192.168.20.226",
+          "mask": "255.255.255.240",
+          "gw": "192.168.20.225"
+        },
+        "services": {
+          "443": "https"
+        }
+      }
+    ],
+    "links": [
+      {
+        "a": "R-AG:g0/0",
+        "b": "PC-CAISSE:eth0"
+      },
+      {
+        "a": "R-AG:g0/1",
+        "b": "PC-COMPTA:eth0"
+      },
+      {
+        "a": "R-AG:g0/3",
+        "b": "SRV-AG:eth0"
+      },
+      {
+        "a": "R-AG:g0/4",
+        "b": "R-SIEGE:g0/0"
+      }
+    ]
+  },
+  "reference": [
+    {
+      "title": "Combien d'adresses ?",
+      "sql": "hôtes = 2^n − 2   (n = bits d'hôtes)\n/25 → 126   /26 → 62   /27 → 30   /28 → 14   /29 → 6   /30 → 2"
+    },
+    {
+      "title": "Calculer un sous-réseau",
+      "sql": "taille du bloc = 2^(32 − préfixe)\nadresse réseau : premier du bloc\nbroadcast : dernier du bloc\nhôtes : de réseau + 1 à broadcast − 1"
+    },
+    {
+      "title": "Configurer une interface",
+      "sql": "interface g0/0\n description CAISSE\n ip address 192.168.20.1 255.255.255.128\n no shutdown"
+    },
+    {
+      "title": "Route résumée",
+      "sql": "ip route <réseau> <masque> <prochain saut>"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Le bon masque pour chaque besoin",
+      "task": "Pour chaque besoin, trouve le **plus petit préfixe** (`/n`) qui offre assez d'adresses d'hôtes. La liaison point à point avec le siège n'a besoin que de 2 adresses.",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Besoins de l'agence",
+          "columns": [
+            "Réseau",
+            "Postes à adresser"
+          ],
+          "rows": [
+            [
+              "Caisse",
+              "100"
+            ],
+            [
+              "Comptabilité",
+              "50"
+            ],
+            [
+              "Direction",
+              "20"
+            ],
+            [
+              "Serveurs",
+              "10"
+            ],
+            [
+              "Liaison vers le siège",
+              "2 (routeur à chaque bout)"
+            ]
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "id": "caisse",
+          "label": "Préfixe **Caisse**",
+          "answer": "/25",
+          "accept": [
+            "25",
+            "255.255.255.128"
+          ],
+          "placeholder": "/n"
+        },
+        {
+          "id": "compta",
+          "label": "Préfixe **Comptabilité**",
+          "answer": "/26",
+          "accept": [
+            "26",
+            "255.255.255.192"
+          ],
+          "placeholder": "/n"
+        },
+        {
+          "id": "dir",
+          "label": "Préfixe **Direction**",
+          "answer": "/27",
+          "accept": [
+            "27",
+            "255.255.255.224"
+          ],
+          "placeholder": "/n"
+        },
+        {
+          "id": "srv",
+          "label": "Préfixe **Serveurs**",
+          "answer": "/28",
+          "accept": [
+            "28",
+            "255.255.255.240"
+          ],
+          "placeholder": "/n"
+        },
+        {
+          "id": "lien",
+          "label": "Préfixe de la **liaison** point à point",
+          "answer": "/30",
+          "accept": [
+            "30",
+            "255.255.255.252"
+          ],
+          "placeholder": "/n"
+        }
+      ],
+      "solution": "100 hôtes → 2⁷ = 128 adresses, donc /25 (126 hôtes). 50 → /26 (62). 20 → /27 (30). 10 → /28 (14). Liaison : 2 hôtes → /30.",
+      "explain": "On cherche le plus petit n tel que 2ⁿ − 2 ≥ besoin (on retire l'adresse réseau et le broadcast). Choisir plus grand gaspille des adresses ; plus petit est insuffisant."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Premier bloc : la Caisse",
+      "task": "En partant du début du bloc 192.168.20.0, attribue le sous-réseau de la **Caisse** (le plus grand besoin) et calcule ses caractéristiques.",
+      "fields": [
+        {
+          "id": "net",
+          "label": "Adresse **réseau**",
+          "answer": "192.168.20.0"
+        },
+        {
+          "id": "mask",
+          "label": "**Masque** (décimal pointé)",
+          "answer": "255.255.255.128"
+        },
+        {
+          "id": "first",
+          "label": "**Première** adresse utilisable (passerelle)",
+          "answer": "192.168.20.1"
+        },
+        {
+          "id": "last",
+          "label": "**Dernière** adresse utilisable",
+          "answer": "192.168.20.126"
+        },
+        {
+          "id": "bc",
+          "label": "Adresse de **broadcast**",
+          "answer": "192.168.20.127"
+        },
+        {
+          "id": "n",
+          "label": "**Nombre d'hôtes** possibles",
+          "answer": 126
+        }
+      ],
+      "solution": "/25 : blocs de 128. Réseau 192.168.20.0, masque 255.255.255.128, utilisables 192.168.20.1 à .126, broadcast 192.168.20.127, 126 hôtes.",
+      "explain": "Un /25 découpe le dernier octet en deux moitiés de 128 adresses : 0-127 et 128-255. Le broadcast est toujours la dernière adresse du bloc."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Les blocs suivants",
+      "task": "Continue à la suite de la Caisse, sans chevauchement ni trou : **Comptabilité**, **Direction**, **Serveurs** puis la **liaison**.",
+      "fields": [
+        {
+          "id": "c_net",
+          "label": "**Comptabilité** : adresse réseau",
+          "answer": "192.168.20.128"
+        },
+        {
+          "id": "c_bc",
+          "label": "**Comptabilité** : broadcast",
+          "answer": "192.168.20.191"
+        },
+        {
+          "id": "d_net",
+          "label": "**Direction** : adresse réseau",
+          "answer": "192.168.20.192"
+        },
+        {
+          "id": "d_last",
+          "label": "**Direction** : dernière adresse utilisable",
+          "answer": "192.168.20.222"
+        },
+        {
+          "id": "s_net",
+          "label": "**Serveurs** : adresse réseau",
+          "answer": "192.168.20.224"
+        },
+        {
+          "id": "s_bc",
+          "label": "**Serveurs** : broadcast",
+          "answer": "192.168.20.239"
+        },
+        {
+          "id": "l_net",
+          "label": "**Liaison** : adresse réseau",
+          "answer": "192.168.20.240"
+        },
+        {
+          "id": "l_last",
+          "label": "**Liaison** : dernière adresse utilisable",
+          "answer": "192.168.20.242"
+        }
+      ],
+      "solution": "Compta /26 : 192.168.20.128 → broadcast .191. Direction /27 : .192 → utilisables .193 à .222, broadcast .223. Serveurs /28 : .224 → broadcast .239. Liaison /30 : .240 → utilisables .241 et .242, broadcast .243.",
+      "explain": "Chaque bloc commence là où le précédent finit (broadcast + 1). Attribuer du plus grand au plus petit évite que des blocs mal alignés se chevauchent : en VLSM, un bloc de taille 2ⁿ doit commencer à un multiple de 2ⁿ."
+    },
+    {
+      "id": "s4",
+      "kind": "cli",
+      "title": "Configurer le routeur de l'agence",
+      "devices": [
+        "R-AG",
+        "PC-CAISSE"
+      ],
+      "task": "Sur **R-AG**, configure les interfaces selon le plan : passerelle = première adresse utilisable. Caisse `g0/0`, Comptabilité `g0/1`, Direction `g0/2`, Serveurs `g0/3`, liaison siège `g0/4` (adresse **.242**). N'oublie pas d'activer chaque interface, puis vérifie avec un `ping`.",
+      "hints": [
+        "Mode configuration : configure terminal, puis interface g0/0.",
+        "ip address 192.168.20.1 255.255.255.128 puis no shutdown. Les interfaces d'un routeur démarrent éteintes.",
+        "Pour vérifier : show ip interface brief, puis ping 192.168.20.10."
+      ],
+      "checks": [
+        {
+          "t": "iface",
+          "label": "g0/0 (Caisse) : 192.168.20.1/25, active",
+          "device": "R-AG",
+          "name": "g0/0",
+          "ip": "192.168.20.1/25",
+          "up": true
+        },
+        {
+          "t": "iface",
+          "label": "g0/1 (Comptabilité) : 192.168.20.129/26, active",
+          "device": "R-AG",
+          "name": "g0/1",
+          "ip": "192.168.20.129/26",
+          "up": true
+        },
+        {
+          "t": "iface",
+          "label": "g0/2 (Direction) : 192.168.20.193/27, active",
+          "device": "R-AG",
+          "name": "g0/2",
+          "ip": "192.168.20.193/27",
+          "up": false
+        },
+        {
+          "t": "iface",
+          "label": "g0/3 (Serveurs) : 192.168.20.225/28, active",
+          "device": "R-AG",
+          "name": "g0/3",
+          "ip": "192.168.20.225/28",
+          "up": true
+        },
+        {
+          "t": "iface",
+          "label": "g0/4 (liaison) : 192.168.20.242/30, active",
+          "device": "R-AG",
+          "name": "g0/4",
+          "ip": "192.168.20.242/30",
+          "up": true
+        },
+        {
+          "t": "ping",
+          "label": "R-AG joint le poste de la Caisse",
+          "from": "R-AG",
+          "to": "192.168.20.10"
+        },
+        {
+          "t": "ping",
+          "label": "R-AG joint le serveur de l'agence",
+          "from": "R-AG",
+          "to": "192.168.20.226"
+        }
+      ],
+      "solution": [
+        {
+          "device": "R-AG",
+          "lines": [
+            "configure terminal",
+            "interface g0/0",
+            "description CAISSE",
+            "ip address 192.168.20.1 255.255.255.128",
+            "no shutdown",
+            "interface g0/1",
+            "description COMPTA",
+            "ip address 192.168.20.129 255.255.255.192",
+            "no shutdown",
+            "interface g0/2",
+            "description DIRECTION",
+            "ip address 192.168.20.193 255.255.255.224",
+            "interface g0/3",
+            "description SERVEURS",
+            "ip address 192.168.20.225 255.255.255.240",
+            "no shutdown",
+            "interface g0/4",
+            "description LIEN-SIEGE",
+            "ip address 192.168.20.242 255.255.255.252",
+            "no shutdown",
+            "end",
+            "show ip interface brief",
+            "ping 192.168.20.10",
+            "ping 192.168.20.226"
+          ]
+        }
+      ],
+      "explain": "Un routeur démarre avec toutes ses interfaces éteintes : sans no shutdown, rien ne passe. L'interface Direction n'est pas branchée à un équipement : elle reste « down », et c'est normal tant que personne n'est connecté. Une adresse invalide (réseau ou broadcast) ou un chevauchement serait refusé par le routeur."
+    },
+    {
+      "id": "s5",
+      "kind": "fields",
+      "title": "Résumer l'agence pour le siège",
+      "task": "Le siège veut **une seule route** vers toute l'agence plutôt qu'une route par sous-réseau. Trouve le plus petit bloc qui contient tous les sous-réseaux de l'agence (de 192.168.20.0 à 192.168.20.243).",
+      "fields": [
+        {
+          "id": "prefix",
+          "label": "**Adresse de réseau** du résumé",
+          "answer": "192.168.20.0"
+        },
+        {
+          "id": "len",
+          "label": "**Préfixe** du résumé",
+          "answer": "/24",
+          "accept": [
+            "24",
+            "255.255.255.0"
+          ]
+        }
+      ],
+      "solution": "Les six blocs occupent 192.168.20.0 à 192.168.20.243. Le plus petit bloc aligné qui les contient tous est le /24 entier : 192.168.20.0/24 (masque 255.255.255.0).",
+      "explain": "Résumer, c'est trouver le préfixe commun à tous les réseaux. Ici les 24 premiers bits sont identiques pour toutes les adresses de l'agence : un seul /24 suffit."
+    },
+    {
+      "id": "s6",
+      "kind": "cli",
+      "title": "La route résumée côté siège",
+      "devices": [
+        "R-SIEGE"
+      ],
+      "task": "Sur **R-SIEGE**, ajoute **une seule route statique** vers l'agence (le résumé trouvé), via l'adresse du routeur de l'agence sur la liaison. Vérifie avec un `ping` vers le serveur et vers le poste de la Caisse.",
+      "hints": [
+        "ip route <réseau> <masque> <prochain saut>",
+        "Le prochain saut est l'adresse de R-AG sur la liaison : 192.168.20.242.",
+        "Contrôle : show ip route"
+      ],
+      "checks": [
+        {
+          "t": "route",
+          "label": "R-SIEGE possède la route statique 192.168.20.0/24 via 192.168.20.242",
+          "device": "R-SIEGE",
+          "prefix": "192.168.20.0/24",
+          "code": "S",
+          "via": "192.168.20.242"
+        },
+        {
+          "t": "ping",
+          "label": "R-SIEGE joint le serveur de l'agence",
+          "from": "R-SIEGE",
+          "to": "192.168.20.226"
+        },
+        {
+          "t": "ping",
+          "label": "R-SIEGE joint le poste de la Caisse",
+          "from": "R-SIEGE",
+          "to": "192.168.20.10"
+        }
+      ],
+      "solution": [
+        {
+          "device": "R-SIEGE",
+          "lines": [
+            "configure terminal",
+            "ip route 192.168.20.0 255.255.255.0 192.168.20.242",
+            "end",
+            "show ip route",
+            "ping 192.168.20.226",
+            "ping 192.168.20.10"
+          ]
+        }
+      ],
+      "explain": "Une route résumée remplace six routes par une seule : la table de routage du siège reste petite. Elle cache les détails de l'agence ; si un sous-réseau change, le siège n'a rien à modifier."
+    },
+    {
+      "id": "s7",
+      "kind": "choice",
+      "title": "Un résumé piégé",
+      "task": "À Cotonou, l'équipe veut résumer en une route quatre réseaux de ses agences : 10.4.2.0/24, 10.4.3.0/24, 10.4.4.0/24 et 10.4.5.0/24. Un stagiaire propose 10.4.4.0/22. Qu'en penses-tu ?",
+      "options": [
+        "C'est faux : 10.4.4.0/22 ne couvre ni 10.4.2.0 ni 10.4.3.0 ; il faudrait un bloc plus large (10.4.0.0/21) qui inclurait aussi des réseaux qui ne sont pas à nous",
+        "C'est correct : un /22 contient toujours quatre réseaux /24",
+        "C'est correct si on ajoute une route par défaut",
+        "C'est faux : il faudrait un /23"
+      ],
+      "answer": 0,
+      "explain": "Un /22 couvre quatre /24 consécutifs mais alignés : 10.4.4.0/22 va de 10.4.4.0 à 10.4.7.255. Nos réseaux commencent en 10.4.2.0. Le plus petit bloc qui les contient tous est 10.4.0.0/21 (10.4.0.0 à 10.4.7.255), qui englobe des adresses qui ne nous appartiennent pas : le résumé n'est pas exact."
+    }
+  ],
+  "debrief": [
+    "VLSM : on choisit pour chaque besoin le plus petit préfixe tel que 2ⁿ − 2 ≥ nombre d'hôtes, et on attribue du plus grand au plus petit.",
+    "Un routeur démarre avec les interfaces éteintes : no shutdown. Une adresse réseau ou broadcast n'est pas utilisable comme adresse d'hôte.",
+    "Un résumé de routes doit être exact : le préfixe commun aux réseaux, aligné sur la taille du bloc, sans inclure d'adresses étrangères."
+  ]
+}

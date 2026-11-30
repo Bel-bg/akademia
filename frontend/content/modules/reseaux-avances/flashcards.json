@@ -376,5 +376,671 @@
   "front": "Ping étendu",
   "back": "`ping DEST source INTERFACE-LAN` : teste vraiment le retour.",
   "tag": "Dépannage"
+ },
+ {
+  "id": "rx-f064",
+  "front": "Wi-Fi vs 802.11",
+  "back": "Wi-Fi = marque de la Wi-Fi Alliance ; 802.11 = norme IEEE.",
+  "tag": "Bases"
+ },
+ {
+  "id": "rx-f065",
+  "front": "λ = c / f",
+  "back": "2,4 GHz → 12,5 cm ; 5,5 GHz → 5,5 cm ; 60 GHz → 5 mm.",
+  "tag": "Radio"
+ },
+ {
+  "id": "rx-f066",
+  "front": "dBm",
+  "back": "10 log10(P/1 mW). 1 W = 30 dBm ; 100 mW = 20 ; 1 mW = 0 ; 0,001 mW = −30.",
+  "tag": "Radio"
+ },
+ {
+  "id": "rx-f067",
+  "front": "Règles 3 dB / 10 dB",
+  "back": "+3 dB = ×2 ; +10 dB = ×10.",
+  "tag": "Radio"
+ },
+ {
+  "id": "rx-f068",
+  "front": "PIRE",
+  "back": "P émetteur − pertes câble + gain antenne (dBm). Limitée par la réglementation.",
+  "tag": "Radio"
+ },
+ {
+  "id": "rx-f069",
+  "front": "SNR",
+  "back": "RSSI − plancher de bruit (dB). Il détermine la modulation utilisable.",
+  "tag": "Radio"
+ },
+ {
+  "id": "rx-f070",
+  "front": "Cible RSSI voix/vidéo",
+  "back": "≥ −67 dBm. Excellent > −55 ; faible < −80.",
+  "tag": "Radio"
+ },
+ {
+  "id": "rx-f071",
+  "front": "WPAN / WLAN / WMAN / WWAN",
+  "back": "Personnel (BT, Zigbee) / local (Wi-Fi) / métropolitain (BLR, PtP) / étendu (cellulaire). LPWAN : LoRaWAN, NB-IoT…",
+  "tag": "Catégories"
+ },
+ {
+  "id": "rx-f072",
+  "front": "BSS / ESS",
+  "back": "BSS = 1 AP + ses stations ; ESS = plusieurs BSS même SSID reliés par un DS.",
+  "tag": "Architecture"
+ },
+ {
+  "id": "rx-f073",
+  "front": "BSSID vs SSID",
+  "back": "BSSID = MAC de la radio de l'AP ; SSID = nom (32 octets max).",
+  "tag": "Architecture"
+ },
+ {
+  "id": "rx-f074",
+  "front": "Modes 802.11",
+  "back": "Infrastructure, ad hoc (IBSS), mesh (802.11s), WDS/pont, moniteur.",
+  "tag": "Architecture"
+ },
+ {
+  "id": "rx-f075",
+  "front": "Couches 802.11",
+  "back": "LLC / MAC / PLCP / PMD.",
+  "tag": "Architecture"
+ },
+ {
+  "id": "rx-f076",
+  "front": "Canaux 2,4 GHz",
+  "back": "13 canaux espacés de 5 MHz ; non chevauchants : 1, 6, 11. f = 2407 + 5n.",
+  "tag": "Canaux"
+ },
+ {
+  "id": "rx-f077",
+  "front": "Fréquence canal 5 GHz",
+  "back": "f = 5000 + 5n MHz ; canal 36 = 5180 MHz.",
+  "tag": "Canaux"
+ },
+ {
+  "id": "rx-f078",
+  "front": "DFS / TPC",
+  "back": "DFS : quitter le canal si radar (CAC 60 s). TPC : réduire la puissance.",
+  "tag": "Canaux"
+ },
+ {
+  "id": "rx-f079",
+  "front": "Bande 6 GHz",
+  "back": "5925–7125 MHz ; 59/29/14/7/3 canaux de 20/40/80/160/320 MHz ; WPA3 + PMF obligatoires ; OWE pour l'ouvert.",
+  "tag": "Canaux"
+ },
+ {
+  "id": "rx-f080",
+  "front": "OFDM vs OFDMA",
+  "back": "OFDM : sous-porteuses orthogonales. OFDMA : sous-porteuses réparties en RU entre utilisateurs (Wi-Fi 6/7).",
+  "tag": "PHY"
+ },
+ {
+  "id": "rx-f081",
+  "front": "Modulations",
+  "back": "BPSK 1 bit … 64-QAM 6 … 256-QAM 8 … 1024-QAM 10 … 4096-QAM 12 bits.",
+  "tag": "PHY"
+ },
+ {
+  "id": "rx-f082",
+  "front": "Gains de modulation",
+  "back": "256→1024-QAM : +25 % ; 1024→4096-QAM : +20 %.",
+  "tag": "PHY"
+ },
+ {
+  "id": "rx-f083",
+  "front": "MCS",
+  "back": "Modulation + taux de codage ; adapté au SNR.",
+  "tag": "PHY"
+ },
+ {
+  "id": "rx-f084",
+  "front": "MIMO T×R:S",
+  "back": "4×4:4 = 4 émetteurs, 4 récepteurs, 4 flux spatiaux.",
+  "tag": "PHY"
+ },
+ {
+  "id": "rx-f085",
+  "front": "MU-MIMO",
+  "back": "Servir plusieurs clients simultanément : DL en 11ac Wave 2 (4), UL+DL en 11ax (8).",
+  "tag": "PHY"
+ },
+ {
+  "id": "rx-f086",
+  "front": "Beamforming",
+  "back": "Concentrer l'énergie vers le client en réglant la phase des antennes.",
+  "tag": "PHY"
+ },
+ {
+  "id": "rx-f087",
+  "front": "Formule du débit PHY",
+  "back": "N_SD × N_BPSCS × R × N_SS / (T_sym + T_GI).",
+  "tag": "Débit"
+ },
+ {
+  "id": "rx-f088",
+  "front": "802.11ac 80 MHz 256-QAM 5/6",
+  "back": "433 Mbit/s par flux (867 pour 2 flux).",
+  "tag": "Débit"
+ },
+ {
+  "id": "rx-f089",
+  "front": "802.11ax 80 MHz 1024-QAM",
+  "back": "600 Mbit/s par flux (1201 pour 2).",
+  "tag": "Débit"
+ },
+ {
+  "id": "rx-f090",
+  "front": "Débit réel",
+  "back": "Souvent 50 à 70 % du débit PHY, et partagé.",
+  "tag": "Débit"
+ },
+ {
+  "id": "rx-f091",
+  "front": "Wi-Fi 4 / 5 / 6 / 7",
+  "back": "802.11n / ac / ax / be.",
+  "tag": "Normes"
+ },
+ {
+  "id": "rx-f092",
+  "front": "Wi-Fi 4 (n)",
+  "back": "MIMO, 40 MHz, 600 Mbit/s, 2,4 + 5 GHz.",
+  "tag": "Normes"
+ },
+ {
+  "id": "rx-f093",
+  "front": "Wi-Fi 5 (ac)",
+  "back": "5 GHz, 256-QAM, 160 MHz, MU-MIMO DL (Wave 2).",
+  "tag": "Normes"
+ },
+ {
+  "id": "rx-f094",
+  "front": "Wi-Fi 6 (ax)",
+  "back": "OFDMA, 1024-QAM, BSS Coloring, TWT, MU-MIMO UL/DL ; 6E = en 6 GHz.",
+  "tag": "Normes"
+ },
+ {
+  "id": "rx-f095",
+  "front": "Wi-Fi 7 (be)",
+  "back": "320 MHz, 4096-QAM, MLO, multi-RU, preamble puncturing.",
+  "tag": "Normes"
+ },
+ {
+  "id": "rx-f096",
+  "front": "Amendements clés",
+  "back": "e = QoS ; i = WPA2 ; k/v/r = roaming ; w = PMF ; s = mesh ; ah = HaLow ; ad/ay = 60 GHz ; bb = Li-Fi.",
+  "tag": "Normes"
+ },
+ {
+  "id": "rx-f097",
+  "front": "CSMA/CA",
+  "back": "Écouter, attendre DIFS + backoff, émettre, attendre l'ACK. Pas de détection de collision.",
+  "tag": "MAC"
+ },
+ {
+  "id": "rx-f098",
+  "front": "Nœud caché",
+  "back": "Deux stations qui ne s'entendent pas ; remède : RTS/CTS.",
+  "tag": "MAC"
+ },
+ {
+  "id": "rx-f099",
+  "front": "Temporisations OFDM",
+  "back": "SIFS 16 µs ; slot 9 µs ; DIFS = 34 µs.",
+  "tag": "MAC"
+ },
+ {
+  "id": "rx-f100",
+  "front": "Fenêtre de contention",
+  "back": "CWmin 15, CWmax 1023 : 15, 31, 63, 127, 255, 511, 1023.",
+  "tag": "MAC"
+ },
+ {
+  "id": "rx-f101",
+  "front": "NAV",
+  "back": "Réservation virtuelle du canal copiée depuis le champ durée des trames.",
+  "tag": "MAC"
+ },
+ {
+  "id": "rx-f102",
+  "front": "EDCA / WMM",
+  "back": "AC_VO (AIFSN 2, CW 3) > AC_VI (2, 7) > AC_BE (3, 15) > AC_BK (7, 15).",
+  "tag": "MAC"
+ },
+ {
+  "id": "rx-f103",
+  "front": "Connexion Wi-Fi",
+  "back": "Scan → authentification → association (AID) → 802.1X/PSK → 4-way handshake (PTK, GTK) → DHCP.",
+  "tag": "MAC"
+ },
+ {
+  "id": "rx-f104",
+  "front": "Roaming",
+  "back": "Le client décide ; aides : 802.11k (voisins), v (suggestion), r (réauthentification rapide).",
+  "tag": "MAC"
+ },
+ {
+  "id": "rx-f105",
+  "front": "PoE",
+  "back": "af 15,4 W ; at 30 W ; bt 60/90 W.",
+  "tag": "Conception"
+ },
+ {
+  "id": "rx-f106",
+  "front": "Règles de conception",
+  "back": "RSSI ≥ −67 dBm, recouvrement 15–20 %, 25–50 clients/radio, désactiver les bas débits, puissance modérée.",
+  "tag": "Conception"
+ },
+ {
+  "id": "rx-f107",
+  "front": "Atténuation des murs",
+  "back": "Plâtre ≈ 3 dB ; brique 6–10 dB ; béton 12–20 dB.",
+  "tag": "Conception"
+ },
+ {
+  "id": "rx-f108",
+  "front": "Commandes Wi-Fi Linux",
+  "back": "iw dev, iw list, iw dev wlan0 scan, nmcli device wifi list, iw dev wlan0 link, iw reg set BJ.",
+  "tag": "Conception"
+ },
+ {
+  "id": "rx-f109",
+  "front": "WEP",
+  "back": "RC4, IV 24 bits, CRC-32 : cassé en minutes.",
+  "tag": "Sécurité"
+ },
+ {
+  "id": "rx-f110",
+  "front": "WPA vs WPA2",
+  "back": "WPA : RC4 + TKIP (48 bits, Michael). WPA2 : AES-CCMP, PBKDF2 4096, PSK 8–63 caractères.",
+  "tag": "Sécurité"
+ },
+ {
+  "id": "rx-f111",
+  "front": "WPA3",
+  "back": "SAE (Dragonfly), PMF obligatoire, OWE, DPP, mode 192 bits ; mode transition à éviter.",
+  "tag": "Sécurité"
+ },
+ {
+  "id": "rx-f112",
+  "front": "802.1X",
+  "back": "Supplicant – authenticator (AP) – RADIUS (UDP 1812). EAP-TLS, PEAP-MSCHAPv2, EAP-TTLS.",
+  "tag": "Sécurité"
+ },
+ {
+  "id": "rx-f113",
+  "front": "Evil twin",
+  "back": "Faux AP au même SSID ; contrer en validant le certificat du serveur RADIUS.",
+  "tag": "Sécurité"
+ },
+ {
+  "id": "rx-f114",
+  "front": "FSPL",
+  "back": "20 log d(km) + 20 log f(MHz) + 32,45 ; doubler d ou f = +6 dB.",
+  "tag": "Liaisons"
+ },
+ {
+  "id": "rx-f115",
+  "front": "Bilan de liaison",
+  "back": "Pr = PTx − Lc + GTx − FSPL + GRx − Lc ; marge = Pr − sensibilité ≥ 10–15 dB.",
+  "tag": "Liaisons"
+ },
+ {
+  "id": "rx-f116",
+  "front": "Exemple 5 GHz / 10 km",
+  "back": "FSPL 126,4 dB ; Pr −57,4 dBm ; marge +17,6 dB (sensibilité −75).",
+  "tag": "Liaisons"
+ },
+ {
+  "id": "rx-f117",
+  "front": "Zone de Fresnel",
+  "back": "r = 17,32 √(d_km/(4 f_GHz)) ; dégager ≥ 60 % (≈ 12,2 m à 5 GHz/10 km).",
+  "tag": "Liaisons"
+ },
+ {
+  "id": "rx-f118",
+  "front": "Pointage d'antenne",
+  "back": "Pré-pointage (azimut, élévation, déclinaison) puis pointage fin sur RSSI/SNR ; attention aux lobes secondaires.",
+  "tag": "Liaisons"
+ },
+ {
+  "id": "rx-f119",
+  "front": "Radio Mobile",
+  "back": "Longley-Rice (ITM) + SRTM : profil de terrain, Fresnel, marge.",
+  "tag": "Liaisons"
+ },
+ {
+  "id": "rx-f120",
+  "front": "Telnet vs SSH",
+  "back": "Telnet (port 23) transmet en clair ; SSH (port 22) chiffre tout.",
+  "tag": "Services Linux"
+ },
+ {
+  "id": "rx-f121",
+  "front": "Bastion SSH",
+  "back": "Jump host : point d'entrée unique, centralise et trace les accès aux serveurs internes.",
+  "tag": "Services Linux"
+ },
+ {
+  "id": "rx-f122",
+  "front": "ssh -J",
+  "back": "Fait rebondir la connexion SSH via un bastion : ssh -J user@Bastion admin@IpInterne.",
+  "tag": "Services Linux"
+ },
+ {
+  "id": "rx-f123",
+  "front": "OpenVPN / WireGuard",
+  "back": "Ports 1194 et 51820. WireGuard : plus récent, clés simples, plus performant.",
+  "tag": "Services Linux"
+ },
+ {
+  "id": "rx-f124",
+  "front": "DNSSEC",
+  "back": "Signe les enregistrements DNS (ZSK/KSK) pour empêcher la falsification des réponses.",
+  "tag": "Services Linux"
+ },
+ {
+  "id": "rx-f125",
+  "front": "NTP",
+  "back": "Port 123 : synchronise l'horloge des équipements sans pile interne.",
+  "tag": "Services Linux"
+ },
+ {
+  "id": "rx-f126",
+  "front": "SMB / SAMBA",
+  "back": "Port 445 (+ 137-139 NetBIOS) : partage compatible Windows. Jamais exposé sur Internet.",
+  "tag": "Services Linux"
+ },
+ {
+  "id": "rx-f127",
+  "front": "/etc/exports",
+  "back": "Fichier NFS qui déclare les dossiers partagés et les machines autorisées.",
+  "tag": "Services Linux"
+ },
+ {
+  "id": "rx-f128",
+  "front": "Prometheus / Grafana",
+  "back": "Prometheus collecte (modèle pull, via node_exporter) ; Grafana visualise.",
+  "tag": "Services Linux"
+ },
+ {
+  "id": "rx-f129",
+  "front": "node_exporter",
+  "back": "Expose les métriques système d'une machine sur le port 9100.",
+  "tag": "Services Linux"
+ },
+ {
+  "id": "rx-f130",
+  "front": "Handshake WPA2 capturable",
+  "back": "S'échange en clair sur les ondes : son contenu est protégé, pas l'échange lui-même.",
+  "tag": "Sécurité Wi-Fi"
+ },
+ {
+  "id": "rx-f131",
+  "front": "Dictionnaire hors ligne WPA2",
+  "back": "Recalcule PBKDF2 (4096 itérations) pour chaque mot candidat et compare au handshake capturé.",
+  "tag": "Sécurité Wi-Fi"
+ },
+ {
+  "id": "rx-f132",
+  "front": "Pourquoi PBKDF2 est lent exprès",
+  "back": "Ralentit volontairement chaque tentative d'un dictionnaire hors ligne.",
+  "tag": "Sécurité Wi-Fi"
+ },
+ {
+  "id": "rx-f133",
+  "front": "Désauthentification forgée",
+  "back": "Force un client connecté à se reconnecter pour rejouer le handshake sous écoute ; bloquée par PMF.",
+  "tag": "Sécurité Wi-Fi"
+ },
+ {
+  "id": "rx-f134",
+  "front": "Faille WPS",
+  "back": "PIN vérifié en 2 moitiés de 4 chiffres : espace de recherche ~10⁴+10⁴ au lieu de 10⁸.",
+  "tag": "Sécurité Wi-Fi"
+ },
+ {
+  "id": "rx-f135",
+  "front": "Pourquoi WPA3/SAE résiste au dictionnaire",
+  "back": "Chaque tentative exige une interaction en direct avec l'AP, qui peut la limiter.",
+  "tag": "Sécurité Wi-Fi"
+ },
+ {
+  "id": "rx-f136",
+  "front": "TCP/IP (vocabulaire)",
+  "back": "Désigne, par abus de langage, l'ensemble des protocoles de base d'Internet : TCP, UDP, IPv4, IPv6, ICMP, ARP.",
+  "tag": "Sockets/systemd"
+ },
+ {
+  "id": "rx-f137",
+  "front": "Définition d'un socket",
+  "back": "IP source, IP destination, port source, port destination, service : le point de communication d'une application.",
+  "tag": "Sockets/systemd"
+ },
+ {
+  "id": "rx-f138",
+  "front": "systemctl : restart vs reload",
+  "back": "restart arrête puis relance (coupe les connexions) ; reload recharge la config à chaud, sans coupure.",
+  "tag": "Sockets/systemd"
+ },
+ {
+  "id": "rx-f139",
+  "front": "Sections d'un fichier .service",
+  "back": "[Unit] métadonnées/dépendances, [Service] comment l'exécuter, [Install] comment l'activer au démarrage.",
+  "tag": "Sockets/systemd"
+ },
+ {
+  "id": "rx-f140",
+  "front": "Après création d'un service systemd",
+  "back": "systemctl daemon-reload puis systemctl enable service.",
+  "tag": "Sockets/systemd"
+ },
+ {
+  "id": "rx-f141",
+  "front": "Netplan",
+  "back": "Outil de configuration réseau YAML, principal sous Ubuntu depuis 18.04 (/etc/netplan/*.yaml, puis netplan apply).",
+  "tag": "Sockets/systemd"
+ },
+ {
+  "id": "rx-f142",
+  "front": "Debian : configuration réseau traditionnelle",
+  "back": "/etc/network/interfaces (adresses) + /etc/resolv.conf (DNS) ; redémarrage via systemctl restart networking.",
+  "tag": "Sockets/systemd"
+ },
+ {
+  "id": "rx-f143",
+  "front": "Telnet vs SSH (ports et sécurité)",
+  "back": "Telnet : port 23, tout en clair, obsolète. SSH : port 22, tout chiffré, aussi utilisé par Ansible.",
+  "tag": "Bastion SSH"
+ },
+ {
+  "id": "rx-f144",
+  "front": "Authentification par clé SSH",
+  "back": "ssh-keygen (génère la paire), puis ssh-copy-id user@IP (dépose la clé publique dans ~/.ssh/authorized_keys du serveur).",
+  "tag": "Bastion SSH"
+ },
+ {
+  "id": "rx-f145",
+  "front": "Bastion SSH : les 3 bénéfices",
+  "back": "Réduction de la surface d'attaque, contrôle/traçabilité des accès, séparation des flux (double authentification possible).",
+  "tag": "Bastion SSH"
+ },
+ {
+  "id": "rx-f146",
+  "front": "ssh -J",
+  "back": "Rebondit via un bastion : ssh -J victor@Bastion admin@IP_Interne.",
+  "tag": "Bastion SSH"
+ },
+ {
+  "id": "rx-f147",
+  "front": "sshd_config durci (essentiel)",
+  "back": "PermitRootLogin no, PasswordAuthentication no, PubkeyAuthentication yes, MaxAuthTries 3, AllowUsers, port non standard.",
+  "tag": "Bastion SSH"
+ },
+ {
+  "id": "rx-f148",
+  "front": "OpenVPN vs WireGuard",
+  "back": "OpenVPN : port 1194, TLS, script + certificats. WireGuard : port 51820, Curve25519/ChaCha20, fichier .conf + clés, plus simple et performant.",
+  "tag": "VPN"
+ },
+ {
+  "id": "rx-f149",
+  "front": "wg0.conf : sections",
+  "back": "[Interface] = le serveur (adresse, clé privée, port) ; une section [Peer] par client (clé publique, AllowedIPs).",
+  "tag": "VPN"
+ },
+ {
+  "id": "rx-f150",
+  "front": "DHCP : ports et fichier",
+  "back": "Ports 67 (serveur) / 68 (client) ; paquet isc-dhcp-server ; configuration dans /etc/dhcp/dhcpd.conf.",
+  "tag": "DHCPv6/NTP"
+ },
+ {
+  "id": "rx-f151",
+  "front": "Réservation DHCP par MAC",
+  "back": "Section host { hardware ethernet MAC; fixed-address IP; } dans dhcpd.conf.",
+  "tag": "DHCPv6/NTP"
+ },
+ {
+  "id": "rx-f152",
+  "front": "Les 3 modes IPv6",
+  "back": "SLAAC (routeur seul), DHCPv6 sans état/stateless (routeur + options DHCPv6), DHCPv6 avec état/stateful (DHCPv6 attribue aussi l'adresse).",
+  "tag": "DHCPv6/NTP"
+ },
+ {
+  "id": "rx-f153",
+  "front": "radvd",
+  "back": "Router ADVertisement Daemon : envoie les annonces de routeur (RA) nécessaires au SLAAC, configuré dans /etc/radvd.conf.",
+  "tag": "DHCPv6/NTP"
+ },
+ {
+  "id": "rx-f154",
+  "front": "NTP : à quoi ça sert",
+  "back": "Port 123 ; synchronise l'horloge des équipements sans pile CMOS (routeurs, caméras, imprimantes, bornes Wi-Fi) ; chrony/ntpd sous Linux.",
+  "tag": "DHCPv6/NTP"
+ },
+ {
+  "id": "rx-f155",
+  "front": "Hiérarchie du DNS",
+  "back": "Racine → TLD (génériques : com/edu/org/net/gov/mil ; pays ISO 3166 : fr/uk/bj) → domaines → sous-domaines.",
+  "tag": "DNS avancé"
+ },
+ {
+  "id": "rx-f156",
+  "front": "ICANN et registres",
+  "back": "L'ICANN crée les TLD et délègue leur gestion : VeriSign (.com/.net), AFNIC (.fr), Bénin Télécoms/Jeny SAS (.bj).",
+  "tag": "DNS avancé"
+ },
+ {
+  "id": "rx-f157",
+  "front": "Les 3 contacts d'un dépôt de domaine",
+  "back": "Administratif (responsable), facturation (payeur), technique — consultables via whois.",
+  "tag": "DNS avancé"
+ },
+ {
+  "id": "rx-f158",
+  "front": "FQDN",
+  "back": "Fully Qualified Domain Name : nom de domaine complet, position absolue dans la hiérarchie, terminé par un point (ex. allegro.aix.univ-amu.fr.).",
+  "tag": "DNS avancé"
+ },
+ {
+  "id": "rx-f159",
+  "front": "DNS : UDP ou TCP ?",
+  "back": "UDP pour la quasi-totalité des requêtes (rapide) ; TCP si la réponse dépasse 512 octets ou pour les transferts de zone. Port 53 dans les deux cas.",
+  "tag": "DNS avancé"
+ },
+ {
+  "id": "rx-f160",
+  "front": "Types d'enregistrements DNS",
+  "back": "A (IPv4), AAAA (IPv6), MX (mail, priorité), CNAME (alias), NS (délégation), PTR (inverse), SOA (autorité de zone).",
+  "tag": "DNS avancé"
+ },
+ {
+  "id": "rx-f161",
+  "front": "Résolution inverse",
+  "back": "Obtenir le FQDN à partir d'une IP, via un enregistrement PTR dans la zone in-addr.arpa (IPv4) ou ip6.arpa (IPv6).",
+  "tag": "DNS avancé"
+ },
+ {
+  "id": "rx-f162",
+  "front": "bind9 : maître vs esclave",
+  "back": "type master; (zone de référence) ou type slave; masters { IP_du_maître; }; (copie redondante, récupérée automatiquement).",
+  "tag": "DNS avancé"
+ },
+ {
+  "id": "rx-f163",
+  "front": "DNSSEC : le problème résolu",
+  "back": "Le DNS n'authentifie nativement rien (réponse falsifiable, empoisonnement de cache) ; DNSSEC signe chaque enregistrement via une PKI.",
+  "tag": "DNSSEC"
+ },
+ {
+  "id": "rx-f164",
+  "front": "ZSK, KSK, DS",
+  "back": "ZSK signe les enregistrements de la zone ; KSK signe la ZSK ; DS (publié chez le parent) ancre la confiance sur la KSK.",
+  "tag": "DNSSEC"
+ },
+ {
+  "id": "rx-f165",
+  "front": "Signer une zone DNSSEC",
+  "back": "dnssec-signzone produit db.exemple.signed (à utiliser à la place de db.exemple) et le fichier dsset-exemple.com (DS à transmettre au registrar).",
+  "tag": "DNSSEC"
+ },
+ {
+  "id": "rx-f166",
+  "front": "FTP vs SFTP",
+  "back": "FTP (20/21) transfère en clair ; SFTP (par SSH, port 22) est l'alternative sécurisée, sans service supplémentaire à exposer.",
+  "tag": "NFS/SAMBA"
+ },
+ {
+  "id": "rx-f167",
+  "front": "NFS : port et configuration",
+  "back": "Port 2049 ; nfs-kernel-server (serveur) + nfs-common (client) ; partages déclarés dans /etc/exports ; montage avec mount ou /etc/fstab.",
+  "tag": "NFS/SAMBA"
+ },
+ {
+  "id": "rx-f168",
+  "front": "SAMBA : ports et danger",
+  "back": "445/TCP (SMB) + 137-139 (NetBIOS) ; jamais exposés sur Internet (vecteur de rançongiciels comme WannaCry).",
+  "tag": "NFS/SAMBA"
+ },
+ {
+  "id": "rx-f169",
+  "front": "Mot de passe Samba",
+  "back": "Distinct du mot de passe Unix ; se définit avec smbpasswd -a utilisateur ; accès client Windows via \\\\IP\\PARTAGE.",
+  "tag": "NFS/SAMBA"
+ },
+ {
+  "id": "rx-f170",
+  "front": "Prometheus vs Grafana",
+  "back": "Prometheus (port 9090) collecte/stocke les métriques en mode pull ; Grafana (port 3000) les visualise, connecté à Prometheus comme source de données.",
+  "tag": "Prometheus/Grafana"
+ },
+ {
+  "id": "rx-f171",
+  "front": "node_exporter",
+  "back": "Installé sur chaque machine surveillée, expose ses métriques système sur le port 9100 (/metrics), interrogé par Prometheus toutes les 15 s.",
+  "tag": "Prometheus/Grafana"
+ },
+ {
+  "id": "rx-f172",
+  "front": "Pourquoi un utilisateur système dédié pour Prometheus",
+  "back": "Le service ne tourne jamais en root : en cas de faille, l'attaquant n'obtient que les droits limités de l'utilisateur prometheus (sans shell).",
+  "tag": "Prometheus/Grafana"
+ },
+ {
+  "id": "rx-f173",
+  "front": "Dashboard Grafana 1860",
+  "back": "« Node Exporter Full » : tableau de bord prêt à importer (Dashboards → New → Import → 1860) pour voir CPU/mémoire/disque/réseau de chaque machine.",
+  "tag": "Prometheus/Grafana"
+ },
+ {
+  "id": "rx-f174",
+  "front": "Sécuriser Prometheus/Grafana",
+  "back": "Ne jamais exposer 9090/9100 sur Internet (aucune authentification par défaut) ; changer le mot de passe admin Grafana ; publier Grafana en HTTPS derrière un proxy.",
+  "tag": "Prometheus/Grafana"
  }
 ]

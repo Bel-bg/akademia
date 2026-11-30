@@ -1,0 +1,447 @@
+{
+  "id": "internet-auberge",
+  "order": 8,
+  "title": "Accès Internet de l'auberge du Lac Ahémé : DHCP, NAT, DNS",
+  "ticket": "RSX-3108",
+  "priority": "Normale",
+  "client": "Auberge du Lac Ahémé",
+  "minutes": 45,
+  "level": "Intermédiaire",
+  "chapters": [
+    "4-2-dhcp-dns-nat",
+    "3-2-routage-statique",
+    "1-3-adressage-ipv4"
+  ],
+  "teaser": "Un hôtel, un routeur neuf, une ligne fibre et aucun client connecté. Simple, en théorie.",
+  "dialogue": [
+    "{user}, l'auberge du Lac Ahémé vient d'être raccordée à la fibre. Le routeur est posé, le câble est branché, et personne ne navigue.",
+    "Il faut distribuer des adresses aux ordinateurs de la réception et du Wi-Fi, les faire sortir sur Internet avec une seule adresse publique, et que les noms de sites fonctionnent.",
+    "DHCP, NAT et DNS : le trio d'un accès Internet. Il suffit qu'un seul des trois manque pour que « ça ne marche pas ».",
+    "Tu commences par la liaison avec le fournisseur d'accès."
+  ],
+  "outro": "Les clients se connectent, reçoivent une adresse, résolvent les noms et naviguent. L'auberge n'a rien vu de la complexité.",
+  "context": [
+    "L'auberge du Lac Ahémé dispose d'une seule adresse publique : 203.0.113.5/30, fournie par son opérateur (passerelle 203.0.113.6). Le routeur R1 relie la liaison opérateur (g0/1) et le réseau local 192.168.10.0/24 (g0/0), qui dessert la réception et le Wi-Fi via un commutateur.",
+    "Les postes de la réception (PC-RECEP) et du Wi-Fi (PC-WIFI) sont réglés en DHCP : ils n'ont encore aucune adresse. Le serveur DNS à utiliser est 8.8.8.8. Les 20 premières adresses du LAN sont réservées aux équipements fixes."
+  ],
+  "objectives": [
+    "Configurer la liaison opérateur et la route par défaut",
+    "Mettre en place un serveur DHCP sur routeur (pool, exclusions, passerelle, DNS)",
+    "Configurer le NAT avec surcharge (PAT) pour partager une adresse publique",
+    "Vérifier la résolution de noms",
+    "Lire une table de traduction NAT"
+  ],
+  "net": {
+    "devices": [
+      {
+        "id": "R1",
+        "kind": "router",
+        "label": "R1",
+        "config": []
+      },
+      {
+        "id": "SW1",
+        "kind": "switch",
+        "label": "SW1",
+        "ports": [
+          "f0/1",
+          "f0/2",
+          "g0/1"
+        ]
+      },
+      {
+        "id": "PC-RECEP",
+        "kind": "pc",
+        "ip": {
+          "addr": "0.0.0.0",
+          "mask": "0.0.0.0",
+          "dhcp": true
+        }
+      },
+      {
+        "id": "PC-WIFI",
+        "kind": "pc",
+        "ip": {
+          "addr": "0.0.0.0",
+          "mask": "0.0.0.0",
+          "dhcp": true
+        }
+      },
+      {
+        "id": "ISP",
+        "kind": "internet",
+        "ip": {
+          "addr": "203.0.113.6",
+          "mask": "255.255.255.252"
+        },
+        "answers": [
+          "8.8.8.8",
+          "93.184.216.34"
+        ],
+        "records": {
+          "www.eneam.bj": "93.184.216.34"
+        }
+      }
+    ],
+    "links": [
+      {
+        "a": "R1:g0/0",
+        "b": "SW1:g0/1"
+      },
+      {
+        "a": "SW1:f0/1",
+        "b": "PC-RECEP:eth0"
+      },
+      {
+        "a": "SW1:f0/2",
+        "b": "PC-WIFI:eth0"
+      },
+      {
+        "a": "R1:g0/1",
+        "b": "ISP:eth0"
+      }
+    ]
+  },
+  "reference": [
+    {
+      "title": "Liaison opérateur",
+      "sql": "interface g0/1\n ip address 203.0.113.5 255.255.255.252\n no shutdown\nip route 0.0.0.0 0.0.0.0 203.0.113.6"
+    },
+    {
+      "title": "DHCP sur routeur",
+      "sql": "ip dhcp excluded-address <début> <fin>\nip dhcp pool NOM\n network <réseau> <masque>\n default-router <passerelle>\n dns-server <ip>"
+    },
+    {
+      "title": "NAT avec surcharge",
+      "sql": "access-list 1 permit <réseau> <wildcard>\ninterface g0/0\n ip nat inside\ninterface g0/1\n ip nat outside\nip nat inside source list 1 interface g0/1 overload"
+    },
+    {
+      "title": "Postes",
+      "sql": "ipconfig /renew\nnslookup <nom>\nping <ip>"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "cli",
+      "title": "La liaison avec l'opérateur",
+      "devices": [
+        "R1"
+      ],
+      "task": "Configure **R1** : `g0/1` côté opérateur (203.0.113.5/30) et `g0/0` côté LAN (192.168.10.254/24), les deux **actives**, puis une **route par défaut** vers 203.0.113.6. Vérifie que R1 joint l'opérateur.",
+      "hints": [
+        "ip address 203.0.113.5 255.255.255.252 puis no shutdown.",
+        "ip route 0.0.0.0 0.0.0.0 203.0.113.6",
+        "ping 203.0.113.6"
+      ],
+      "checks": [
+        {
+          "t": "iface",
+          "label": "g0/1 (opérateur) : 203.0.113.5/30, active",
+          "device": "R1",
+          "name": "g0/1",
+          "ip": "203.0.113.5/30",
+          "up": true
+        },
+        {
+          "t": "iface",
+          "label": "g0/0 (LAN) : 192.168.10.254/24, active",
+          "device": "R1",
+          "name": "g0/0",
+          "ip": "192.168.10.254/24",
+          "up": true
+        },
+        {
+          "t": "route",
+          "label": "Route par défaut vers 203.0.113.6",
+          "device": "R1",
+          "prefix": "0.0.0.0/0",
+          "code": "S",
+          "via": "203.0.113.6"
+        },
+        {
+          "t": "ping",
+          "label": "R1 joint la passerelle de l'opérateur",
+          "from": "R1",
+          "to": "203.0.113.6"
+        }
+      ],
+      "solution": [
+        {
+          "device": "R1",
+          "lines": [
+            "configure terminal",
+            "interface g0/1",
+            "ip address 203.0.113.5 255.255.255.252",
+            "no shutdown",
+            "interface g0/0",
+            "ip address 192.168.10.254 255.255.255.0",
+            "no shutdown",
+            "exit",
+            "ip route 0.0.0.0 0.0.0.0 203.0.113.6",
+            "end",
+            "ping 203.0.113.6"
+          ]
+        }
+      ],
+      "explain": "Un accès Internet est un routeur d'extrémité : une route par défaut vers l'opérateur suffit. La liaison /30 ne contient que deux adresses utilisables (la nôtre et celle de l'opérateur)."
+    },
+    {
+      "id": "s2",
+      "kind": "cli",
+      "title": "Distribuer les adresses (DHCP)",
+      "devices": [
+        "R1",
+        "PC-RECEP",
+        "PC-WIFI"
+      ],
+      "task": "Sur **R1**, crée un serveur DHCP : **exclus** les adresses `192.168.10.1` à `192.168.10.20`, pool `HOTEL` pour `192.168.10.0/24`, passerelle `192.168.10.254`, DNS `8.8.8.8`. Puis, sur `PC-RECEP` et `PC-WIFI`, demande un bail avec `ipconfig /renew`.",
+      "hints": [
+        "ip dhcp excluded-address 192.168.10.1 192.168.10.20 se tape en mode configuration globale, avant le pool.",
+        "ip dhcp pool HOTEL puis network, default-router et dns-server.",
+        "Sur le poste : ipconfig /renew, puis ipconfig /all."
+      ],
+      "checks": [
+        {
+          "t": "cfg",
+          "label": "Plage 192.168.10.1 à .20 exclue",
+          "device": "R1",
+          "pattern": "^ip dhcp excluded-address 192\\.168\\.10\\.1 192\\.168\\.10\\.20"
+        },
+        {
+          "t": "cfg",
+          "label": "Pool avec passerelle et DNS",
+          "device": "R1",
+          "pattern": "ip dhcp pool HOTEL[\\s\\S]*?default-router 192\\.168\\.10\\.254[\\s\\S]*?dns-server 8\\.8\\.8\\.8"
+        },
+        {
+          "t": "hostip",
+          "label": "PC-RECEP a reçu une adresse du LAN avec la bonne passerelle",
+          "device": "PC-RECEP",
+          "in": "192.168.10.0/24",
+          "gw": "192.168.10.254"
+        },
+        {
+          "t": "hostip",
+          "label": "PC-WIFI a reçu une adresse du LAN avec la bonne passerelle",
+          "device": "PC-WIFI",
+          "in": "192.168.10.0/24",
+          "gw": "192.168.10.254"
+        }
+      ],
+      "solution": [
+        {
+          "device": "R1",
+          "lines": [
+            "configure terminal",
+            "ip dhcp excluded-address 192.168.10.1 192.168.10.20",
+            "ip dhcp pool HOTEL",
+            "network 192.168.10.0 255.255.255.0",
+            "default-router 192.168.10.254",
+            "dns-server 8.8.8.8",
+            "end",
+            "show ip dhcp binding"
+          ]
+        },
+        {
+          "device": "PC-RECEP",
+          "lines": [
+            "ipconfig /renew"
+          ]
+        },
+        {
+          "device": "PC-WIFI",
+          "lines": [
+            "ipconfig /renew"
+          ]
+        }
+      ],
+      "explain": "Un serveur DHCP répond à la requête d'un poste avec une adresse, un masque, une passerelle et un serveur DNS. Les adresses exclues évitent qu'il distribue celles de machines fixes (imprimantes, bornes, la passerelle elle-même)."
+    },
+    {
+      "id": "s3",
+      "kind": "cli",
+      "title": "Partager l'adresse publique (NAT)",
+      "devices": [
+        "R1",
+        "PC-RECEP"
+      ],
+      "task": "Les adresses `192.168.10.x` sont privées : elles ne sont pas routables sur Internet. Configure le **NAT avec surcharge** sur R1 : l'ACL `1` désigne le LAN, `g0/0` est **inside**, `g0/1` est **outside**, et la traduction utilise l'adresse de `g0/1`. Teste ensuite depuis `PC-RECEP` : `ping 8.8.8.8`.",
+      "hints": [
+        "access-list 1 permit 192.168.10.0 0.0.0.255",
+        "ip nat inside source list 1 interface g0/1 overload",
+        "Sans ip nat inside / outside sur les interfaces, rien n'est traduit."
+      ],
+      "checks": [
+        {
+          "t": "cfg",
+          "label": "Règle de traduction : liste 1, interface g0/1, overload",
+          "device": "R1",
+          "pattern": "^ip nat inside source list 1 interface GigabitEthernet0/1 overload"
+        },
+        {
+          "t": "cfg",
+          "label": "g0/0 est inside",
+          "device": "R1",
+          "pattern": "interface GigabitEthernet0/0[\\s\\S]*?ip nat inside"
+        },
+        {
+          "t": "cfg",
+          "label": "g0/1 est outside",
+          "device": "R1",
+          "pattern": "interface GigabitEthernet0/1[\\s\\S]*?ip nat outside"
+        },
+        {
+          "t": "ping",
+          "label": "PC-RECEP joint 8.8.8.8 sur Internet",
+          "from": "PC-RECEP",
+          "to": "8.8.8.8"
+        },
+        {
+          "t": "nat",
+          "label": "R1 a créé au moins une traduction",
+          "device": "R1",
+          "min": 1
+        }
+      ],
+      "solution": [
+        {
+          "device": "R1",
+          "lines": [
+            "configure terminal",
+            "access-list 1 permit 192.168.10.0 0.0.0.255",
+            "interface g0/0",
+            "ip nat inside",
+            "interface g0/1",
+            "ip nat outside",
+            "exit",
+            "ip nat inside source list 1 interface g0/1 overload",
+            "end"
+          ]
+        },
+        {
+          "device": "PC-RECEP",
+          "lines": [
+            "ping 8.8.8.8"
+          ]
+        },
+        {
+          "device": "R1",
+          "lines": [
+            "show ip nat translations"
+          ]
+        }
+      ],
+      "explain": "Sans NAT, le paquet part avec une adresse source privée : Internet ne sait pas y répondre et le ping reste sans réponse. Avec la surcharge (PAT), le routeur remplace l'adresse source par la sienne et distingue les clients par le numéro de port : une seule adresse publique suffit pour tout le LAN."
+    },
+    {
+      "id": "s4",
+      "kind": "cli",
+      "title": "Résoudre les noms (DNS)",
+      "devices": [
+        "PC-RECEP"
+      ],
+      "task": "Vérifie que la résolution de noms marche depuis `PC-RECEP` : `nslookup www.eneam.bj`, puis ouvre le site avec `curl http://www.eneam.bj`.",
+      "hints": [
+        "nslookup interroge le serveur DNS reçu par DHCP (8.8.8.8).",
+        "Si nslookup échoue alors que ping 8.8.8.8 marche, regarde la ligne dns-server du pool."
+      ],
+      "checks": [
+        {
+          "t": "ran",
+          "label": "Résolution du nom par nslookup",
+          "device": "PC-RECEP",
+          "pattern": "^nslookup www\\.eneam\\.bj"
+        },
+        {
+          "t": "ran",
+          "label": "Ouverture du site par son nom",
+          "device": "PC-RECEP",
+          "pattern": "^curl .*www\\.eneam\\.bj"
+        },
+        {
+          "t": "tcp",
+          "label": "Le site répond sur le port 80",
+          "from": "PC-RECEP",
+          "to": "93.184.216.34",
+          "port": 80,
+          "expect": "open"
+        }
+      ],
+      "solution": [
+        {
+          "device": "PC-RECEP",
+          "lines": [
+            "nslookup www.eneam.bj",
+            "curl http://www.eneam.bj"
+          ]
+        }
+      ],
+      "explain": "Pour naviguer, il faut trois choses : une adresse (DHCP), un chemin de sortie (route par défaut + NAT) et la résolution de noms (DNS). Si on peut joindre 8.8.8.8 par son IP mais pas un nom, le problème est le DNS, pas le routage."
+    },
+    {
+      "id": "s5",
+      "kind": "fields",
+      "title": "Lire la table NAT",
+      "artifact": [
+        {
+          "kind": "text",
+          "title": "show ip nat translations (relevé le soir)",
+          "text": "Pro  Inside global         Inside local          Outside local         Outside global\ntcp  203.0.113.5:1025      192.168.10.21:49152   93.184.216.34:80      93.184.216.34:80\ntcp  203.0.113.5:1026      192.168.10.22:49153   93.184.216.34:80      93.184.216.34:80\nicmp 203.0.113.5:1         192.168.10.21:1       8.8.8.8:1             8.8.8.8:1"
+        }
+      ],
+      "task": "Le gérant demande « pourquoi tout le monde apparaît avec la même adresse sur Internet ? ». Réponds avec la table.",
+      "fields": [
+        {
+          "id": "pub",
+          "label": "**Adresse publique** vue par les sites visités",
+          "answer": "203.0.113.5"
+        },
+        {
+          "id": "who",
+          "label": "Quel poste **privé** correspond au port global **1026** ?",
+          "answer": "192.168.10.22"
+        },
+        {
+          "id": "n",
+          "label": "Combien de **postes privés différents** apparaissent ?",
+          "answer": 2
+        },
+        {
+          "id": "tech",
+          "label": "**Nom** de cette technique (surcharge d'adresse)",
+          "answer": "PAT",
+          "accept": [
+            "NAT overload",
+            "overload",
+            "NAT avec surcharge",
+            "surcharge",
+            "NAPT",
+            "NAT surcharge"
+          ]
+        }
+      ],
+      "solution": "Toutes les traductions partent de 203.0.113.5 (l'adresse de g0/1). Le port global 1026 correspond à 192.168.10.22. Deux postes différents (.21 et .22). C'est le PAT (NAT overload) : plusieurs adresses privées partagent une adresse publique grâce aux numéros de port.",
+      "explain": "Les deux connexions vers le même serveur se distinguent par le numéro de port global (1025, 1026). Le routeur note la correspondance dans sa table et s'en sert pour renvoyer les réponses au bon poste."
+    },
+    {
+      "id": "s6",
+      "kind": "choice",
+      "title": "Revue de conception",
+      "task": "Le gérant propose de donner aux ordinateurs des adresses publiques « pour éviter le NAT ». Quelle est la réponse juste ?",
+      "options": [
+        "L'opérateur ne fournit qu'une adresse publique : le NAT (PAT) permet à tout le réseau de la partager, et masque en plus l'adressage interne",
+        "C'est impossible : un routeur ne peut pas avoir d'adresse publique",
+        "C'est possible, mais seulement pour la réception",
+        "Le NAT ralentit toujours la connexion de moitié"
+      ],
+      "answer": 0,
+      "explain": "Les adresses IPv4 publiques sont rares et facturées. Le PAT est la solution standard : un seul identifiant public, des adresses privées en interne. Ce n'est pas une sécurité à lui seul, mais il évite l'exposition directe des postes."
+    }
+  ],
+  "debrief": [
+    "DHCP : exclure les adresses fixes, pool avec réseau, passerelle et DNS ; le poste se met à jour avec ipconfig /renew.",
+    "NAT surcharge : ACL des adresses à traduire, ip nat inside / outside sur les interfaces, ip nat inside source list … interface … overload.",
+    "Une panne de navigation se démêle en trois étages : adresse, chemin de sortie (route + NAT), résolution de noms."
+  ]
+}

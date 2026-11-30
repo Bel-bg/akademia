@@ -10,6 +10,7 @@ import App from './App';
 import { AuthProvider } from './state/AuthContext';
 import { StoreProvider } from './state/Store';
 import { ThemeProvider } from './state/Theme';
+import { LoadingProvider } from './state/LoadingContext';
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -20,7 +21,8 @@ if ('serviceWorker' in navigator) {
         await new Promise<void>((resolve) => navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true }));
       }
       const { prepareOfflineContent } = await import('./lib/content');
-      void prepareOfflineContent();
+      // On laisse d'abord la page respirer : le téléchargement hors ligne démarre quelques secondes après l'affichage.
+      window.setTimeout(() => void prepareOfflineContent(), 6000);
     }).catch(() => undefined);
   });
 }
@@ -31,7 +33,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <AuthProvider>
         <StoreProvider>
           <ThemeProvider>
-            <App />
+            <LoadingProvider>
+              <App />
+            </LoadingProvider>
           </ThemeProvider>
         </StoreProvider>
       </AuthProvider>

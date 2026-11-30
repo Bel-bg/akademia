@@ -1,23 +1,33 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, Folder, GraduationHat } from '@getpapillon/papicons';
-import { Bar, PageTitle } from '@/components/ui';
-import { modules } from '@/lib/content';
+import { Bar, PageTitle, Tag } from '@/components/ui';
+import { classLabel } from '@/lib/cursus';
+import { useIdentity, useMyModules } from '@/state/useAnnee';
 import { moduleRatio, readCount } from '@/lib/stats';
+import { hasUnseenUpdate, isRecentlyPublished, moduleUpdateKey } from '@/lib/novelty';
 import { useStore } from '@/state/Store';
 import { Mascot } from '@/components/Mascot';
+import { renderWithAnimatedEmojis } from '@/components/AnimatedEmoji';
 
 export default function ModulesPage() {
   const { state } = useStore();
+  const identity = useIdentity();
+  const classe = classLabel(identity.programme, identity.annee, identity.filiere);
+  const modules = useMyModules();
   return (
     <>
       <PageTitle
         title="Modules universitaires"
-        sub="Choisis un module pour lire le cours, lancer un QCM, un défi éclair ou une épreuve."
+        sub={`Programme de ${classe} : lis le cours, lance un QCM, un défi éclair ou une épreuve.`}
         icon={<Folder size={30} />}
       />
       <div className="grid gap-5 sm:grid-cols-2">
         {modules.map((m) => {
           const ratio = moduleRatio(state, m);
+          const started = readCount(state, m) > 0;
+          const isDone = ratio >= 1;
+          const isNew = isRecentlyPublished(m.publishedAt) && !started;
+          const isUpdated = hasUnseenUpdate(moduleUpdateKey(m.id), m.updatedAt);
           return (
             <Link
               key={m.id}
@@ -33,16 +43,21 @@ export default function ModulesPage() {
                     <Mascot mood="happy" size={68} color={m.color} animate={false} />
                   </div>
                   <div>
-                    <div className="inline-flex items-center gap-1 rounded-full bg-soft px-3 py-0.5 text-xs font-extrabold text-brand">
-                      <GraduationHat size={14} /> {m.level}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="inline-flex items-center gap-1 rounded-full bg-soft px-3 py-0.5 text-xs font-extrabold text-brand">
+                        <GraduationHat size={14} /> {m.level}
+                      </div>
+                      {isDone && <Tag tone="done">Terminé</Tag>}
+                      {isUpdated && <Tag tone="update">Mis à jour</Tag>}
+                      {isNew && <Tag tone="new">Nouveau</Tag>}
                     </div>
-                    <h2 className="h-display mt-1 text-2xl leading-tight">{m.title}</h2>
+                    <h2 className="h-display mt-1 text-2xl leading-tight">{renderWithAnimatedEmojis(m.title)}</h2>
                     <p className="mt-0.5 flex items-center gap-1.5 text-xs font-bold text-muted">
                       <Clock size={13} /> ~{m.estimatedHours} h · {m.chapters.length} chapitres
                     </p>
                   </div>
                 </div>
-                <p className="mt-4 text-sm font-semibold text-muted">{m.description}</p>
+                <p className="mt-4 text-sm font-semibold text-muted">{renderWithAnimatedEmojis(m.description)}</p>
               </div>
 
               <div className="mt-5 space-y-3">
@@ -60,7 +75,23 @@ export default function ModulesPage() {
             </Link>
           );
         })}
+        {modules.length === 0 && (
+          <p className="card p-6 text-sm font-semibold text-muted sm:col-span-2">
+            Les modules de {classe} arrivent bientôt. Tu seras prévenu dès qu’ils sont publiés ; en attendant, suis le classement de ta classe ou explore les autres filières.
+          </p>
+        )}
       </div>
+
+      <Link
+        to="/explorer"
+        className="card mt-8 flex items-center justify-between gap-3 p-4 transition hover:border-brand/40"
+      >
+        <div>
+          <div className="font-display text-base font-extrabold">Explorer les autres filières et années</div>
+          <div className="text-xs font-bold text-muted">Programmes, modules et classements des autres classes.</div>
+        </div>
+        <ArrowRight size={18} className="shrink-0 text-brand" />
+      </Link>
     </>
   );
 }

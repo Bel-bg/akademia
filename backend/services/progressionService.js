@@ -17,6 +17,9 @@ const FILIERES = {
 
 const DEFAULT_THEME = 'ciel';
 
+// Année d'études : 1, 2 ou 3 (toute autre valeur retombe sur 3 : comptes existants). Voir cursus.js.
+const { normalizeAnnee } = require('./cursus');
+
 function normalizeFiliere(value) {
   if (typeof value !== 'string') return null;
   const upper = value.trim().toUpperCase();
@@ -32,6 +35,7 @@ const XP = {
   chapterRead: 25,
   formationLesson: 20,
   formationDone: 60,
+  questDone: 90,
   perfectQuiz: 30,
   goodQuiz: 15,
   badge: 20,
@@ -74,12 +78,13 @@ function defaultState() {
     dailyGoal: XP.dailyGoal,
     chaptersRead: {},
     formations: {},
+    quests: {},
     attempts: [],
     badges: {},
     review: {},
     chapterStats: {},
     examBest: {},
-    counters: { quizzes: 0, perfectQuizzes: 0, blitzBest: 0, maxCombo: 0, cardsKnown: 0, exams: 0, formations: 0 },
+    counters: { quizzes: 0, perfectQuizzes: 0, blitzBest: 0, maxCombo: 0, cardsKnown: 0, exams: 0, formations: 0, quests: 0 },
   };
 }
 
@@ -91,7 +96,7 @@ function normalizeState(raw) {
   state.theme = themeForFiliere(state.filiere);
   state.daily = { ...base.daily, ...(raw.daily || {}) };
   state.counters = { ...base.counters, ...(raw.counters || {}) };
-  for (const key of ['chaptersRead', 'formations', 'attempts', 'badges', 'review', 'chapterStats', 'examBest']) {
+  for (const key of ['chaptersRead', 'formations', 'quests', 'attempts', 'badges', 'review', 'chapterStats', 'examBest']) {
     if (!raw[key] || typeof raw[key] !== 'object') state[key] = base[key];
   }
   if (!Array.isArray(state.attempts)) state.attempts = [];
@@ -109,7 +114,7 @@ function badgeIds(state, modules) {
     ['combo-20', state.counters.maxCombo >= 20], ['blitz-10', state.counters.blitzBest >= 10], ['blitz-20', state.counters.blitzBest >= 20],
     ['exam-1', state.counters.exams >= 1], ['exam-5', state.counters.exams >= 5], ['exam-14', bestExamRatio >= 0.7],
     ['exam-16', bestExamRatio >= 0.8], ['cards-50', state.counters.cardsKnown >= 50], ['streak-3', state.bestStreak >= 3],
-    ['streak-7', state.bestStreak >= 7], ['streak-30', state.bestStreak >= 30], ['formation-1', (state.counters.formations || 0) >= 1], ['formation-3', (state.counters.formations || 0) >= 3], ['level-5', levelFromXp(state.xp) >= 5],
+    ['streak-7', state.bestStreak >= 7], ['streak-30', state.bestStreak >= 30], ['formation-1', (state.counters.formations || 0) >= 1], ['formation-3', (state.counters.formations || 0) >= 3], ['quest-1', (state.counters.quests || 0) >= 1], ['quest-3', (state.counters.quests || 0) >= 3], ['level-5', levelFromXp(state.xp) >= 5],
     ['level-10', levelFromXp(state.xp) >= 10], ['level-20', levelFromXp(state.xp) >= 20],
   ];
   return candidates.filter(([id, earned]) => earned && !state.badges[id]).map(([id]) => id);
@@ -163,13 +168,23 @@ function addAttempt(state, attempt) {
   return { ...state, attempts: [...state.attempts, entry].slice(-300) };
 }
 
+// Répétition espacée adaptative (type SM-2) : voir frontend/src/lib/progress.ts (même algorithme).
+const GRADUATE_DAYS = 60;
+const boxOf = (ivl) => (ivl <= 1 ? 1 : ivl <= 3 ? 2 : ivl <= 7 ? 3 : ivl <= 14 ? 4 : 5);
+
 function promote(item, today) {
-  const box = Math.min(item.box + 1, 6);
-  return box > 5 ? null : { box, due: dateOffset(today, BOX_DAYS[box]), seen: item.seen + 1 };
+  const prev = item.ivl ?? BOX_DAYS[item.box] ?? 1;
+  const ease = Math.min(3, (item.ease ?? 2.5) + 0.05);
+  const ivl = prev <= 1 ? 3 : prev <= 3 ? 7 : Math.round(prev * ease);
+  if (ivl >= GRADUATE_DAYS) return null;
+  return { box: boxOf(ivl), due: dateOffset(today, ivl), seen: item.seen + 1, ivl, ease, lapses: item.lapses ?? 0 };
 }
 
 function demote(item, today) {
-  return { box: 1, due: dateOffset(today, 1), seen: (item?.seen || 0) + 1 };
+  return {
+    box: 1, due: dateOffset(today, 1), seen: (item?.seen || 0) + 1, ivl: 1,
+    ease: Math.max(1.3, (item?.ease ?? 2.5) - 0.2), lapses: (item?.lapses ?? 0) + 1,
+  };
 }
 
 function requireModule(moduleId, content) {
@@ -206,6 +221,22 @@ function applyFormationLesson(state, modules, input, content) {
     counters: { ...state.counters, formations: (state.counters.formations || 0) + (finished ? 1 : 0) },
   };
   return finish(next, modules, { score: nextDone.length, max: formation.lessons.length }, lines, gain);
+}
+
+function applyQuest(state, modules, input, content) {
+  requireModule(input.moduleId, content);
+  const quest = content.getQuests(input.moduleId).find((item) => item.id === input.questId);
+  if (!quest) throw new Error('Quête invalide');
+  const done = (state.quests || {})[input.moduleId] || [];
+  if (done.includes(quest.id)) return { state, summary: null };
+  const nextDone = [...done, quest.id];
+  const total = content.getQuests(input.moduleId).length;
+  const next = {
+    ...state,
+    quests: { ...(state.quests || {}), [input.moduleId]: nextDone },
+    counters: { ...state.counters, quests: (state.counters.quests || 0) + 1 },
+  };
+  return finish(next, modules, { score: nextDone.length, max: total }, [{ label: `Mission « ${quest.title} » accomplie`, xp: XP.questDone }], XP.questDone);
 }
 
 function applyQuiz(state, modules, input, content) {
@@ -303,7 +334,7 @@ function applyCards(state, modules, input, content) {
     const key = `${module.id}:fc:${id}`;
     const current = review[key];
     if (current) { const next = promote(current, today); if (next) review[key] = next; else delete review[key]; }
-    else review[key] = { box: 2, due: dateOffset(today, BOX_DAYS[2]), seen: 1 };
+    else review[key] = { box: 2, due: dateOffset(today, 3), seen: 1, ivl: 3, ease: 2.5, lapses: 0 };
   }
   for (const id of unknown) review[`${module.id}:fc:${id}`] = demote(review[`${module.id}:fc:${id}`], today);
   const gain = Math.min(XP.cardCap, known.length * XP.cardKnown);
@@ -334,6 +365,7 @@ function applyAction(rawState, input, content) {
   if (input.type === 'set-filiere') return applySetFiliere(state, input.filiere);
   if (input.type === 'chapter-read') return applyChapterRead(state, modules, input.moduleId, input.chapterId, content);
   if (input.type === 'formation-lesson') return applyFormationLesson(state, modules, input, content);
+  if (input.type === 'quest') return applyQuest(state, modules, input, content);
   if (input.type === 'quiz') return applyQuiz(state, modules, input, content);
   if (input.type === 'exam') return applyExam(state, modules, input, content);
   if (input.type === 'cards') return applyCards(state, modules, input, content);
@@ -405,9 +437,15 @@ function getBattleWeekBounds(date = new Date()) {
   };
 }
 
-function computeBattleScores(users = {}, referenceDate = new Date()) {
+// La Battle oppose ARI et AIP et ne concerne que la classe IG3 (seule à avoir des spécialités).
+// L'identifiant reste `battle-AAAA-MM-JJ` (historique existant). Le paramètre `annee` est conservé
+// pour compatibilité mais ignoré : toute autre classe n'a pas de Battle.
+function computeBattleScores(users = {}, referenceDate = new Date(), _annee = 3) {
+  const wantedAnnee = 3;
   const bounds = getBattleWeekBounds(referenceDate);
-  const userList = Object.values(users || {});
+  const userList = Object.values(users || {}).filter(
+    (u) => (u.programme ?? u.state?.programme ?? 'IG') === 'IG' && normalizeAnnee(u.annee ?? u.state?.annee) === wantedAnnee,
+  );
 
   let ariScore = 0;
   let aipScore = 0;
@@ -435,6 +473,7 @@ function computeBattleScores(users = {}, referenceDate = new Date()) {
 
   return {
     ...bounds,
+    annee: wantedAnnee,
     ariScore,
     aipScore,
     ariMembers,
@@ -448,8 +487,11 @@ module.exports = {
   FILIERES,
   DEFAULT_THEME,
   normalizeFiliere,
+  normalizeAnnee,
   themeForFiliere,
   applyAction,
+  promote,
+  demote,
   defaultState,
   importLegacyState,
   normalizeState,

@@ -1,0 +1,19 @@
+[package]
+name = "akademia-mobile"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+dioxus = { workspace = true }
+akademia-core = { path = "../crates/akademia-core" }
+akademia-content = { path = "../crates/akademia-content" }
+akademia-ui = { path = "../crates/akademia-ui" }
+
+# `dx` active la feature de plateforme correspondant à la cible ; ces features
+# permettent aussi un `cargo check` direct par plateforme.
+[features]
+default = []
+desktop = ["dioxus/desktop"]
+web = ["dioxus/web"]
+mobile = ["dioxus/mobile"]

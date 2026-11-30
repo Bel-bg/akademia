@@ -12,10 +12,45 @@ const {
   defaultState,
   levelFromXp,
   normalizeFiliere,
+  normalizeAnnee,
   normalizeState,
   themeForFiliere,
   computeBattleScores,
 } = require('./progressionService');
+const cursus = require('./cursus');
+
+// Identité d'un étudiant : filière (programme), année 1-3, spécialité (IG3 uniquement) et thème qui en découle.
+// `filiere` désigne ici la spécialité ARI/AIP ; elle vaut null hors IG3.
+function identityOf({ programme, annee, filiere } = {}) {
+  const p = cursus.normalizeProgramme(programme);
+  const a = cursus.normalizeAnnee(annee);
+  const spec = cursus.normalizeSpecialite(p, a, filiere);
+  return { programme: p, annee: a, filiere: spec, theme: cursus.themeFor(p, a, spec) };
+}
+
+function httpError(message, status = 400) {
+  const err = new Error(message);
+  err.status = status;
+  return err;
+}
+
+// Vérifie une identité fournie par un client (inscription / changement de profil) ; renvoie l'identité normalisée.
+function validateIdentity({ programme, annee, filiere }, fallback = {}) {
+  const wantedProgramme = programme ?? fallback.programme;
+  if (programme !== undefined && !cursus.PROGRAMMES[String(programme).trim().toUpperCase()]) {
+    throw httpError('Filière inconnue.');
+  }
+  if (annee !== undefined && !cursus.isValidAnnee(annee)) throw httpError('Année invalide (1, 2 ou 3).');
+  const id = identityOf({
+    programme: wantedProgramme,
+    annee: annee ?? fallback.annee,
+    filiere: filiere ?? fallback.filiere,
+  });
+  if (cursus.specialitesFor(id.programme, id.annee).length && !id.filiere) {
+    throw httpError('Choisis ta spécialité : ARI ou AIP.');
+  }
+  return id;
+}
 
 const DB_DIR = path.resolve(__dirname, '../data');
 const DB_FILE = path.join(DB_DIR, 'db.json');
@@ -222,14 +257,16 @@ function saveDb(db = dbCache) {
 }
 
 function sanitizeUser(user) {
-  const filiere = normalizeFiliere(user.state?.filiere ?? user.filiere) || 'ARI';
-  const theme = themeForFiliere(filiere);
+  const identity = identityOf({
+    programme: user.programme ?? user.state?.programme,
+    annee: user.annee ?? user.state?.annee,
+    filiere: user.state?.filiere ?? user.filiere,
+  });
   return {
     id: user.id,
     email: user.email,
     username: user.username || 'Étudiant',
-    filiere,
-    theme,
+    ...identity,
   };
 }
 
@@ -267,12 +304,16 @@ async function isUsernameTakenSupabase(username, excludeUserId = null) {
   }
 }
 
-async function upsertSupabaseProfile(accessToken, { id, username, filiere, xp, level, streak }) {
+async function upsertSupabaseProfile(accessToken, { id, username, filiere, programme, annee, xp, level, streak }) {
   const now = new Date().toISOString();
+  const spec = normalizeFiliere(filiere);
   const payload = {
     id,
     username,
-    filiere: normalizeFiliere(filiere) || 'ARI',
+    // Jamais de null : la spécialité, une fois choisie, ne se retire pas (déclencheur SQL).
+    ...(spec ? { filiere: spec } : {}),
+    ...(programme !== undefined ? { programme: cursus.normalizeProgramme(programme) } : {}),
+    ...(annee !== undefined ? { annee: normalizeAnnee(annee) } : {}),
     ...(xp !== undefined ? { xp } : {}),
     ...(level !== undefined ? { level } : {}),
     ...(streak !== undefined ? { streak } : {}),
@@ -285,7 +326,8 @@ async function upsertSupabaseProfile(accessToken, { id, username, filiere, xp, l
       body: JSON.stringify(payload),
     });
   } catch {
-    const { filiere: _omit, ...fallbackPayload } = payload;
+    // Colonne manquante (schéma pas encore migré) : on réessaie sans filière, année ni programme.
+    const { filiere: _omit, annee: _omitAnnee, programme: _omitProgramme, ...fallbackPayload } = payload;
     await supabaseRequest('/rest/v1/profiles?on_conflict=id', accessToken, {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
@@ -294,11 +336,15 @@ async function upsertSupabaseProfile(accessToken, { id, username, filiere, xp, l
   }
 }
 
-async function signUpUser({ email, password, username, filiere }) {
+async function signUpUser({ email, password, username, filiere, annee, programme }) {
   const cleanEmail = String(email || '').trim().toLowerCase();
   const cleanUsername = String(username || '').trim();
   const cleanPassword = String(password || '');
-  const normFiliere = normalizeFiliere(filiere) || 'ARI';
+  // Anciens clients : sans `programme` on suppose IG ; sans `annee`, 3.
+  const identity = validateIdentity({ programme, annee, filiere });
+  const normFiliere = identity.filiere;
+  const normAnnee = identity.annee;
+  const normProgramme = identity.programme;
 
   if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
     const err = new Error('Adresse e-mail invalide.');
@@ -340,7 +386,7 @@ async function signUpUser({ email, password, username, filiere }) {
           email: cleanEmail,
           password: cleanPassword,
           email_confirm: true,
-          user_metadata: { username: cleanUsername, filiere: normFiliere },
+          user_metadata: { username: cleanUsername, filiere: normFiliere, annee: normAnnee, programme: normProgramme },
         }),
       });
       const createdUser = await readResponse(createRes);
@@ -368,7 +414,7 @@ async function signUpUser({ email, password, username, filiere }) {
         body: JSON.stringify({
           email: cleanEmail,
           password: cleanPassword,
-          data: { username: cleanUsername, filiere: normFiliere },
+          data: { username: cleanUsername, filiere: normFiliere, annee: normAnnee, programme: normProgramme },
         }),
       });
       const signUpData = await readResponse(signUpRes);
@@ -407,7 +453,7 @@ async function signUpUser({ email, password, username, filiere }) {
     const initialState = normalizeState({
       ...defaultState(),
       filiere: normFiliere,
-      theme: themeForFiliere(normFiliere),
+      theme: identity.theme,
     });
 
     if (userId && (accessToken || cfg.serviceRoleKey)) {
@@ -417,6 +463,8 @@ async function signUpUser({ email, password, username, filiere }) {
           id: userId,
           username: cleanUsername,
           filiere: normFiliere,
+          programme: normProgramme,
+          annee: normAnnee,
           xp: 0,
           level: 1,
           streak: 0,
@@ -447,8 +495,10 @@ async function signUpUser({ email, password, username, filiere }) {
         id: userId || crypto.randomUUID(),
         email: cleanEmail,
         username: cleanUsername,
+        programme: normProgramme,
         filiere: normFiliere,
-        theme: themeForFiliere(normFiliere),
+        annee: normAnnee,
+        theme: identity.theme,
       },
       state: initialState,
     };
@@ -472,7 +522,7 @@ async function signUpUser({ email, password, username, filiere }) {
   const state = normalizeState({
     ...defaultState(),
     filiere: normFiliere,
-    theme: themeForFiliere(normFiliere),
+    theme: identity.theme,
   });
 
   const user = {
@@ -480,7 +530,9 @@ async function signUpUser({ email, password, username, filiere }) {
     email: cleanEmail,
     username: cleanUsername,
     passwordHash: hashPassword(cleanPassword),
+    programme: normProgramme,
     filiere: normFiliere,
+    annee: normAnnee,
     xp: 0,
     level: 1,
     streak: 0,
@@ -541,10 +593,12 @@ async function signInUser({ email, password }) {
       loadProgress(accessToken, authUser.id).catch(() => null),
     ]);
 
-    const filiere =
-      normalizeFiliere(
-        loadedState?.filiere ?? profile?.filiere ?? authUser?.user_metadata?.filiere,
-      ) || 'ARI';
+    const identity = identityOf({
+      programme: profile?.programme ?? authUser?.user_metadata?.programme,
+      annee: profile?.annee ?? authUser?.user_metadata?.annee,
+      filiere: loadedState?.filiere ?? profile?.filiere ?? authUser?.user_metadata?.filiere,
+    });
+    const { filiere, annee } = identity;
     const username =
       profile?.username ||
       authUser?.user_metadata?.username ||
@@ -553,7 +607,7 @@ async function signInUser({ email, password }) {
     const state = normalizeState({
       ...(loadedState || defaultState()),
       filiere,
-      theme: themeForFiliere(filiere),
+      theme: identity.theme,
     });
 
     if (!profile) {
@@ -561,6 +615,8 @@ async function signInUser({ email, password }) {
         id: authUser.id,
         username,
         filiere,
+        programme: identity.programme,
+        annee,
         xp: state.xp,
         level: levelFromXp(state.xp),
         streak: state.streak,
@@ -577,8 +633,10 @@ async function signInUser({ email, password }) {
         id: authUser.id,
         email: authUser.email || cleanEmail,
         username,
+        programme: identity.programme,
         filiere,
-        theme: themeForFiliere(filiere),
+        annee,
+        theme: identity.theme,
       },
       state,
     };
@@ -635,8 +693,11 @@ async function refreshUserSession(refreshToken) {
     const profile = authUser?.id
       ? await getProfile(accessToken, authUser.id).catch(() => null)
       : null;
-    const filiere =
-      normalizeFiliere(profile?.filiere ?? authUser?.user_metadata?.filiere) || 'ARI';
+    const identity = identityOf({
+      programme: profile?.programme ?? authUser?.user_metadata?.programme,
+      annee: profile?.annee ?? authUser?.user_metadata?.annee,
+      filiere: profile?.filiere ?? authUser?.user_metadata?.filiere,
+    });
     const username =
       profile?.username ||
       authUser?.user_metadata?.username ||
@@ -650,8 +711,7 @@ async function refreshUserSession(refreshToken) {
             id: authUser.id,
             email: authUser.email,
             username,
-            filiere,
-            theme: themeForFiliere(filiere),
+            ...identity,
           }
         : null,
     };
@@ -747,15 +807,14 @@ async function verifyAccessToken(accessToken) {
       if (!response.ok) return null;
       const user = await response.json();
       if (!user?.id) return null;
-      const filiere = normalizeFiliere(user.user_metadata?.filiere);
+      const identity = identityOf(user.user_metadata || {});
       return {
         id: user.id,
         email: user.email,
         username:
           user.user_metadata?.username ||
           (user.email ? user.email.split('@')[0] : 'Étudiant'),
-        filiere,
-        theme: themeForFiliere(filiere),
+        ...identity,
         user_metadata: user.user_metadata,
       };
     } catch {
@@ -775,18 +834,27 @@ async function verifyAccessToken(accessToken) {
 async function getProfile(accessToken, userId) {
   if (isSupabaseConfigured()) {
     try {
-      const rows = await supabaseRequest(
-        `/rest/v1/profiles?select=id,username,filiere,xp,level,streak,created_at&id=eq.${encodeURIComponent(userId)}&limit=1`,
-        accessToken,
-      );
+      let rows;
+      try {
+        rows = await supabaseRequest(
+          `/rest/v1/profiles?select=id,username,filiere,programme,annee,xp,level,streak,created_at&id=eq.${encodeURIComponent(userId)}&limit=1`,
+          accessToken,
+        );
+      } catch {
+        // Colonnes `annee`/`programme` pas encore migrées : on lit sans elles (IG, année 3 par défaut).
+        rows = await supabaseRequest(
+          `/rest/v1/profiles?select=id,username,filiere,xp,level,streak,created_at&id=eq.${encodeURIComponent(userId)}&limit=1`,
+          accessToken,
+        );
+      }
       const row = rows?.[0];
       if (!row) return null;
-      const filiere = normalizeFiliere(row.filiere);
+      const identity = identityOf(row);
       return {
         id: row.id,
         username: row.username,
-        filiere,
-        theme: themeForFiliere(filiere),
+        ...identity,
+        storedFiliere: normalizeFiliere(row.filiere),
         xp: row.xp ?? 0,
         level: row.level ?? levelFromXp(row.xp ?? 0),
         streak: row.streak ?? 0,
@@ -802,8 +870,7 @@ async function getProfile(accessToken, userId) {
       return {
         id: row.id,
         username: row.username,
-        filiere: null,
-        theme: themeForFiliere(null),
+        ...identityOf({}),
         xp: row.xp ?? 0,
         level: row.level ?? levelFromXp(row.xp ?? 0),
         streak: row.streak ?? 0,
@@ -830,11 +897,13 @@ async function loadProgress(accessToken, userId) {
     const rawState = rows?.[0]?.state ?? null;
     if (!rawState) return null;
     const normalized = normalizeState(rawState);
-    const resolvedFiliere = normalizeFiliere(normalized.filiere ?? profile?.filiere);
-    if (resolvedFiliere) {
-      normalized.filiere = resolvedFiliere;
-      normalized.theme = themeForFiliere(resolvedFiliere);
-    }
+    const identity = identityOf({
+      programme: profile?.programme,
+      annee: profile?.annee,
+      filiere: normalized.filiere ?? profile?.filiere,
+    });
+    normalized.filiere = identity.filiere;
+    normalized.theme = identity.theme;
     return normalized;
   }
 
@@ -848,12 +917,14 @@ async function loadProgress(accessToken, userId) {
 async function saveProgress(accessToken, userId, state) {
   if (isSupabaseConfigured()) {
     const profile = await getProfile(accessToken, userId).catch(() => null);
-    const existingFiliere = normalizeFiliere(profile?.filiere || state?.filiere);
+    const identity = identityOf({
+      programme: profile?.programme,
+      annee: profile?.annee,
+      filiere: profile?.filiere ?? state?.filiere,
+    });
     const normalized = normalizeState(state);
-    if (existingFiliere) {
-      normalized.filiere = existingFiliere;
-      normalized.theme = themeForFiliere(existingFiliere);
-    }
+    normalized.filiere = identity.filiere;
+    normalized.theme = identity.theme;
     const now = new Date().toISOString();
 
     await supabaseRequest('/rest/v1/user_state?on_conflict=user_id', accessToken, {
@@ -895,7 +966,9 @@ async function saveProgress(accessToken, userId, state) {
       await upsertSupabaseProfile(accessToken, {
         id: userId,
         username: fallbackUsername,
-        filiere: normalized.filiere || authUser?.filiere || 'ARI',
+        filiere: normalized.filiere || authUser?.filiere || undefined,
+        programme: authUser?.programme,
+        annee: authUser?.annee,
         xp: normalized.xp,
         level: levelFromXp(normalized.xp),
         streak: normalized.streak,
@@ -912,14 +985,16 @@ async function saveProgress(accessToken, userId, state) {
     err.status = 404;
     throw err;
   }
-  const existingFiliere = normalizeFiliere(user.filiere || user.state?.filiere);
+  const identity = identityOf({
+    programme: user.programme,
+    annee: user.annee,
+    filiere: user.filiere || user.state?.filiere,
+  });
   const normalized = normalizeState(state);
-  if (existingFiliere) {
-    normalized.filiere = existingFiliere;
-    normalized.theme = themeForFiliere(existingFiliere);
-  }
+  normalized.filiere = identity.filiere;
+  normalized.theme = identity.theme;
   user.state = normalized;
-  user.filiere = normalized.filiere;
+  user.filiere = normalized.filiere ?? user.filiere;
   user.xp = normalized.xp;
   user.level = levelFromXp(normalized.xp);
   user.streak = normalized.streak;
@@ -928,7 +1003,25 @@ async function saveProgress(accessToken, userId, state) {
   return normalized;
 }
 
-async function updateProfile(accessToken, userId, { username, filiere }) {
+function assertUsernameFormat(clean) {
+  if (!/^[\w.\- ·À-ÿ]{3,28}$/.test(clean)) throw httpError('Pseudo invalide (3 à 24 caractères).');
+}
+
+// Résout l'identité demandée par un patch de profil. `current.filiere` doit être la spécialité STOCKÉE (même hors IG3) :
+// elle ne peut plus changer une fois choisie (déclencheur SQL), mais n'est utilisée que dans la classe IG3.
+function resolvePatchIdentity(patch, current) {
+  const touches = patch.programme !== undefined || patch.annee !== undefined || patch.filiere !== undefined;
+  const stored = normalizeFiliere(current.filiere);
+  if (patch.filiere !== undefined) {
+    const wanted = normalizeFiliere(patch.filiere);
+    if (!wanted) throw httpError('Spécialité invalide (ARI ou AIP attendu).');
+    if (stored && stored !== wanted) throw httpError('La spécialité ne peut plus être modifiée une fois choisie.');
+  }
+  return touches ? validateIdentity(patch, current) : identityOf(current);
+}
+
+async function updateProfile(accessToken, userId, { username, filiere, annee, programme }) {
+  const patch = { programme, annee, filiere };
   if (isSupabaseConfigured()) {
     const [profile, currentState, authUser] = await Promise.all([
       getProfile(accessToken, userId).catch(() => null),
@@ -937,51 +1030,30 @@ async function updateProfile(accessToken, userId, { username, filiere }) {
     ]);
 
     let finalUsername = profile?.username || authUser?.username || 'Étudiant';
-    let finalFiliere = normalizeFiliere(
-      profile?.filiere ?? currentState?.filiere ?? authUser?.filiere,
-    );
-
     if (typeof username === 'string' && username.trim()) {
       const clean = username.trim();
-      if (!/^[\w.\- ·À-ÿ]{3,28}$/.test(clean)) {
-        const err = new Error('Pseudo invalide (3 à 24 caractères).');
-        err.status = 400;
-        throw err;
-      }
-      if (await isUsernameTakenSupabase(clean, userId)) {
-        const err = new Error('Ce pseudo est déjà pris.');
-        err.status = 409;
-        throw err;
-      }
+      assertUsernameFormat(clean);
+      if (await isUsernameTakenSupabase(clean, userId)) throw httpError('Ce pseudo est déjà pris.', 409);
       finalUsername = clean;
     }
 
-    if (filiere !== undefined) {
-      const norm = normalizeFiliere(filiere);
-      if (!norm) {
-        const err = new Error('Filière invalide (ARI ou AIP attendu).');
-        err.status = 400;
-        throw err;
-      }
-      if (finalFiliere && finalFiliere !== norm) {
-        const err = new Error('La filière ne peut plus être modifiée une fois choisie.');
-        err.status = 400;
-        throw err;
-      }
-      finalFiliere = norm;
-    }
-
-    const resolvedFiliere = finalFiliere || 'ARI';
+    const identity = resolvePatchIdentity(patch, {
+      programme: profile?.programme ?? authUser?.programme,
+      annee: profile?.annee ?? authUser?.annee,
+      filiere: profile?.storedFiliere ?? profile?.filiere ?? currentState?.filiere ?? authUser?.filiere,
+    });
     const nextState = normalizeState({
       ...(currentState || defaultState()),
-      filiere: resolvedFiliere,
-      theme: themeForFiliere(resolvedFiliere),
+      filiere: identity.filiere,
+      theme: identity.theme,
     });
 
     await upsertSupabaseProfile(accessToken, {
       id: userId,
       username: finalUsername,
-      filiere: resolvedFiliere,
+      filiere: identity.filiere,
+      programme: identity.programme,
+      annee: identity.annee,
       xp: nextState.xp,
       level: levelFromXp(nextState.xp),
       streak: nextState.streak,
@@ -998,61 +1070,38 @@ async function updateProfile(accessToken, userId, { username, filiere }) {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ data: { username: finalUsername, filiere: resolvedFiliere } }),
+        body: JSON.stringify({
+          data: { username: finalUsername, filiere: identity.filiere, annee: identity.annee, programme: identity.programme },
+        }),
       }).catch(() => {});
     }
 
     return {
-      user: {
-        id: userId,
-        email: authUser?.email,
-        username: finalUsername,
-        filiere: resolvedFiliere,
-        theme: themeForFiliere(resolvedFiliere),
-      },
+      user: { id: userId, email: authUser?.email, username: finalUsername, ...identity },
       state: nextState,
     };
   }
 
   const db = loadDb();
   const user = db.users[userId];
-  if (!user) {
-    const err = new Error('Utilisateur introuvable');
-    err.status = 404;
-    throw err;
-  }
+  if (!user) throw httpError('Utilisateur introuvable', 404);
 
   if (typeof username === 'string' && username.trim()) {
     const clean = username.trim();
-    if (!/^[\w.\- ·À-ÿ]{3,28}$/.test(clean)) {
-      const err = new Error('Pseudo invalide (3 à 24 caractères).');
-      err.status = 400;
-      throw err;
-    }
-    if (findUserByUsername(db, clean, userId)) {
-      const err = new Error('Ce pseudo est déjà pris.');
-      err.status = 409;
-      throw err;
-    }
+    assertUsernameFormat(clean);
+    if (findUserByUsername(db, clean, userId)) throw httpError('Ce pseudo est déjà pris.', 409);
     user.username = clean;
   }
 
-  if (filiere !== undefined) {
-    const norm = normalizeFiliere(filiere);
-    if (!norm) {
-      const err = new Error('Filière invalide (ARI ou AIP attendu).');
-      err.status = 400;
-      throw err;
-    }
-    const currentFiliere = normalizeFiliere(user.filiere || user.state?.filiere);
-    if (currentFiliere && currentFiliere !== norm) {
-      const err = new Error('La filière ne peut plus être modifiée une fois choisie.');
-      err.status = 400;
-      throw err;
-    }
-    user.filiere = norm;
-    user.state = normalizeState({ ...user.state, filiere: norm, theme: themeForFiliere(norm) });
-  }
+  const identity = resolvePatchIdentity(patch, {
+    programme: user.programme,
+    annee: user.annee,
+    filiere: user.filiere || user.state?.filiere,
+  });
+  user.programme = identity.programme;
+  user.annee = identity.annee;
+  if (identity.filiere) user.filiere = identity.filiere;
+  user.state = normalizeState({ ...user.state, filiere: identity.filiere, theme: identity.theme });
 
   user.updatedAt = new Date().toISOString();
   saveDb(db);
@@ -1063,73 +1112,135 @@ async function updateProfile(accessToken, userId, { username, filiere }) {
 }
 
 // ==================== CLASSEMENT & BATTLES ====================
-async function getLeaderboard(accessToken, limit = 50) {
+// Une « classe » = filière + année, ex. « GRH2 » ou « IG3 ». Ancien format : année seule = classe IG de cette année.
+function parseClasse(classe, anneeLegacy) {
+  const m = /^([A-Za-z]+)([123])$/.exec(String(classe ?? '').trim());
+  if (m && cursus.PROGRAMMES[m[1].toUpperCase()]) return { programme: m[1].toUpperCase(), annee: Number(m[2]) };
+  if (cursus.isValidAnnee(anneeLegacy)) return { programme: cursus.DEFAULT_PROGRAMME, annee: Number(anneeLegacy) };
+  return null;
+}
+
+async function getLeaderboard(accessToken, limit = 50, filter = {}) {
   const safeLimit = Math.min(1000, Math.max(1, Number.parseInt(limit, 10) || 50));
+  const wanted = parseClasse(filter?.classe, filter?.annee);
+  const toRow = (r) => {
+    const identity = identityOf(r);
+    const xp = r.xp ?? 0;
+    return {
+      id: r.id,
+      username: r.username,
+      programme: identity.programme,
+      filiere: identity.filiere,
+      annee: identity.annee,
+      xp,
+      level: r.level ?? levelFromXp(xp),
+      streak: r.streak ?? 0,
+    };
+  };
+
   if (isSupabaseConfigured()) {
+    const order = 'order=xp.desc,streak.desc,id.asc';
     let rows;
     try {
+      const where = wanted ? `&programme=eq.${wanted.programme}&annee=eq.${wanted.annee}` : '';
       rows = await supabaseRequest(
-        `/rest/v1/profiles?select=id,username,filiere,xp,level,streak&order=xp.desc,streak.desc,id.asc&limit=${safeLimit}`,
+        `/rest/v1/profiles?select=id,username,filiere,programme,annee,xp,level,streak${where}&${order}&limit=${safeLimit}`,
         accessToken,
       );
     } catch {
-      rows = await supabaseRequest(
-        `/rest/v1/profiles?select=id,username,xp,level,streak&order=xp.desc,streak.desc,id.asc&limit=${safeLimit}`,
-        accessToken,
-      );
+      // Colonne `programme` pas encore migrée : tout le monde est en IG. Une autre filière renvoie donc une liste vide.
+      if (wanted && wanted.programme !== cursus.DEFAULT_PROGRAMME) return [];
+      try {
+        const where = wanted ? `&annee=eq.${wanted.annee}` : '';
+        rows = await supabaseRequest(
+          `/rest/v1/profiles?select=id,username,filiere,annee,xp,level,streak${where}&${order}&limit=${safeLimit}`,
+          accessToken,
+        );
+      } catch {
+        // Colonne `annee` absente aussi : tout le monde est en IG3.
+        if (wanted && wanted.annee !== 3) return [];
+        try {
+          rows = await supabaseRequest(
+            `/rest/v1/profiles?select=id,username,filiere,xp,level,streak&${order}&limit=${safeLimit}`,
+            accessToken,
+          );
+        } catch {
+          rows = await supabaseRequest(
+            `/rest/v1/profiles?select=id,username,xp,level,streak&${order}&limit=${safeLimit}`,
+            accessToken,
+          );
+        }
+      }
     }
-    return (rows || []).map((r) => ({
-      id: r.id,
-      username: r.username,
-      filiere: normalizeFiliere(r.filiere) || 'ARI',
-      xp: r.xp ?? 0,
-      level: r.level ?? levelFromXp(r.xp ?? 0),
-      streak: r.streak ?? 0,
-    }));
+    return (rows || []).map(toRow);
   }
 
   const db = loadDb();
   return Object.values(db.users)
-    .map((u) => {
-      const filiere = normalizeFiliere(u.state?.filiere ?? u.filiere) || 'ARI';
-      const xp = u.state?.xp ?? u.xp ?? 0;
-      const streak = u.state?.streak ?? u.streak ?? 0;
-      return {
+    .map((u) =>
+      toRow({
         id: u.id,
         username: u.username,
-        filiere,
-        xp,
-        level: levelFromXp(xp),
-        streak,
-      };
-    })
+        programme: u.programme,
+        annee: u.annee,
+        filiere: u.state?.filiere ?? u.filiere,
+        xp: u.state?.xp ?? u.xp ?? 0,
+        streak: u.state?.streak ?? u.streak ?? 0,
+      }),
+    )
+    .filter((u) => !wanted || (u.programme === wanted.programme && u.annee === wanted.annee))
     .sort((a, b) => b.xp - a.xp)
     .slice(0, safeLimit);
 }
 
-async function getBattleData(referenceDate = new Date()) {
+// La Battle ARI contre AIP ne concerne que la classe IG3 : le paramètre est conservé pour compatibilité, mais ignoré.
+async function getBattleData(referenceDate = new Date(), _anneeInput = 3) {
+  const annee = 3;
   if (isSupabaseConfigured()) {
     try {
       let profiles = [];
       try {
         profiles =
-          (await supabaseRequest('/rest/v1/profiles?select=id,filiere,xp&limit=5000', null)) || [];
+          (await supabaseRequest('/rest/v1/profiles?select=id,filiere,programme,annee,xp&limit=5000', null)) || [];
       } catch {
-        profiles = [];
+        // Colonnes `programme`/`annee` pas encore migrées : tout le monde est en IG, 3ᵉ année.
+        try {
+          profiles =
+            (await supabaseRequest('/rest/v1/profiles?select=id,filiere,xp&limit=5000', null)) || [];
+        } catch {
+          profiles = [];
+        }
       }
       const usersMap = {};
       for (const p of profiles) {
-        usersMap[p.id] = { filiere: normalizeFiliere(p.filiere) || 'ARI', xp: p.xp ?? 0 };
+        usersMap[p.id] = {
+          filiere: normalizeFiliere(p.filiere),
+          programme: cursus.normalizeProgramme(p.programme),
+          annee: normalizeAnnee(p.annee),
+          xp: p.xp ?? 0,
+        };
       }
-      const currentBattle = computeBattleScores(usersMap, referenceDate);
+      const currentBattle = computeBattleScores(usersMap, referenceDate, annee);
 
       let history = [];
       try {
-        const battleRows =
-          (await supabaseRequest(
-            '/rest/v1/battles?select=*&status=eq.completed&order=ends_at.desc&limit=20',
-            null,
-          )) || [];
+        let battleRows;
+        try {
+          battleRows =
+            (await supabaseRequest(
+              `/rest/v1/battles?select=*&status=eq.completed&annee=eq.${annee}&order=ends_at.desc&limit=20`,
+              null,
+            )) || [];
+        } catch {
+          // Colonne `annee` absente de `battles` : l'historique existant est celui de la 3ᵉ année.
+          battleRows =
+            annee === 3
+              ? (await supabaseRequest(
+                  '/rest/v1/battles?select=*&status=eq.completed&order=ends_at.desc&limit=20',
+                  null,
+                )) || []
+              : [];
+        }
         history = battleRows.map((b) => ({
           id: b.id,
           weekLabel: b.week_label || b.weekLabel,
@@ -1171,7 +1282,7 @@ async function getBattleData(referenceDate = new Date()) {
   if (!Array.isArray(db.battleHistory)) {
     db.battleHistory = [];
   }
-  const currentBattle = computeBattleScores(db.users, referenceDate);
+  const currentBattle = computeBattleScores(db.users, referenceDate, annee);
 
   if (currentBattle.isFinished) {
     const existingIdx = db.battleHistory.findIndex((b) => b.id === currentBattle.id);
@@ -1185,6 +1296,7 @@ async function getBattleData(referenceDate = new Date()) {
       ariMembers: currentBattle.ariMembers,
       aipMembers: currentBattle.aipMembers,
       winner: currentBattle.winner,
+      annee,
       status: 'completed',
     };
     if (existingIdx >= 0) {
@@ -1197,7 +1309,7 @@ async function getBattleData(referenceDate = new Date()) {
 
   return {
     currentBattle,
-    history: db.battleHistory,
+    history: db.battleHistory.filter((b) => normalizeAnnee(b.annee) === annee),
   };
 }
 
@@ -1350,7 +1462,44 @@ function overtakenPlayerIds(before, after, userId) {
   return before.slice(newRank, oldRank).map((player) => player.id);
 }
 
+// Liste complète des étudiants pour l'administration (nécessite SUPABASE_SERVICE_ROLE_KEY).
+// Retourne null si Supabase n'est pas utilisable : l'appelant retombe alors sur le stockage local.
+async function listUsersForAdmin() {
+  const cfg = getSupabaseConfig();
+  if (!cfg || !cfg.serviceRoleKey) return null;
+  try {
+    const [profiles, states, authList] = await Promise.all([
+      supabaseRequest('/rest/v1/profiles?select=*&limit=5000', null),
+      supabaseRequest('/rest/v1/user_state?select=user_id,state,updated_at&limit=5000', null),
+      supabaseRequest('/auth/v1/admin/users?per_page=1000', null).catch(() => null),
+    ]);
+    const stateById = new Map((states || []).map((r) => [r.user_id, r]));
+    const emailById = new Map(((authList && authList.users) || []).map((u) => [u.id, u.email]));
+    return (profiles || []).map((p) => {
+      const st = stateById.get(p.id);
+      return {
+        id: p.id,
+        email: emailById.get(p.id) || null,
+        username: p.username,
+        filiere: p.filiere,
+        programme: p.programme ?? cursus.DEFAULT_PROGRAMME,
+        annee: p.annee ?? 3,
+        xp: p.xp,
+        level: p.level,
+        streak: p.streak,
+        createdAt: p.created_at,
+        updatedAt: st?.updated_at || p.updated_at,
+        state: st?.state ? normalizeState(st.state) : {},
+      };
+    });
+  } catch (err) {
+    console.warn('[admin] lecture Supabase impossible :', err.message);
+    return null;
+  }
+}
+
 module.exports = {
+  listUsersForAdmin,
   addPostComment,
   deleteConversationForParticipants,
   deleteMessageForParticipants,
@@ -1358,6 +1507,8 @@ module.exports = {
   getBattleData,
   getFeed,
   getLeaderboard,
+  identityOf,
+  parseClasse,
   getProfile,
   insertMessage,
   isConfigured,

@@ -187,8 +187,9 @@ const MODULE_ICONS = {
 async function getAdminStats() {
   const now = new Date();
   const rawDb = loadRawDb();
-  const usersList = Object.values(rawDb.users || {});
-  const battleData = await progressService.getBattleData().catch(() => ({ currentBattle: null, history: [] }));
+  const remoteUsers = await progressService.listUsersForAdmin();
+  const usersList = remoteUsers || Object.values(rawDb.users || {});
+  const battleData = await progressService.getBattleData(new Date(), 3).catch(() => ({ currentBattle: null, history: [] }));
   const modulesList = contentService.getModules();
 
   // 1. MODULES & CONTENT STATS (100% REAL VALID DATA, ZERO MOCK)
@@ -304,9 +305,15 @@ async function getAdminStats() {
 
   // Sanitized detailed user list (NO PASSWORD HASHES)
   const allUsers = usersList.map((user) => {
-    const filiere = (user.filiere || user.state?.filiere || 'ARI').toUpperCase();
-    if (filiere === 'ARI') ariUsersCount++;
-    else if (filiere === 'AIP') aipUsersCount++;
+    // « Classe » lisible : IG3 · ARI, GRH2… (la spécialité n'existe qu'en IG3 ; les autres comptent dans « autres »).
+    const identity = progressService.identityOf({
+      programme: user.programme ?? user.state?.programme,
+      annee: user.annee ?? user.state?.annee,
+      filiere: user.filiere || user.state?.filiere,
+    });
+    const filiere = `${identity.programme}${identity.annee}${identity.filiere ? ` · ${identity.filiere}` : ''}`;
+    if (identity.filiere === 'ARI') ariUsersCount++;
+    else if (identity.filiere === 'AIP') aipUsersCount++;
     else otherUsersCount++;
 
     const xp = Number(user.xp ?? user.state?.xp) || 0;
@@ -448,12 +455,12 @@ async function getAdminStats() {
     },
     {
       id: 'inter-filiere-battle',
-      name: 'Battle Inter-Filieres (ARI vs AIP)',
+      name: 'Battle Inter-Filieres (ARI vs AIP, IG3 uniquement)',
       iconName: 'Globe',
       status: 'operational',
       statusLabel: battleData.currentBattle?.isFinished ? 'Cloturee' : 'En cours',
       description: 'Duel hebdomadaire du lundi 00h au samedi 18h avec calcul dynamique des scores de filieres.',
-      metrics: `Semaine ${battleData.currentBattle?.weekLabel || 'Active'}, ARI: ${battleData.currentBattle?.ariScore || 0} pts vs AIP: ${battleData.currentBattle?.aipScore || 0} pts`,
+      metrics: `Semaine ${battleData.currentBattle?.weekLabel || 'Active'} - IG3: ARI ${battleData.currentBattle?.ariScore || 0} pts vs AIP ${battleData.currentBattle?.aipScore || 0} pts`,
     },
     {
       id: 'leaderboard-ranking',
@@ -597,8 +604,20 @@ async function getAdminStats() {
   };
 }
 
-function renderAdminHtml(stats) {
-  const statsJson = JSON.stringify(stats);
+const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]);
+const escapeDeep = (v) => {
+  if (typeof v === 'string') return escapeHtml(v);
+  if (Array.isArray(v)) return v.map(escapeDeep);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, escapeDeep(x)]));
+  return v;
+};
+
+function renderAdminHtml(rawStats) {
+  // Pseudos et emails sont saisis par les utilisateurs : on les échappe avant de les insérer dans le HTML,
+  // et on neutralise « < » dans le JSON embarqué pour qu'un « </script> » ne puisse pas sortir du bloc <script>.
+  const stats = { ...rawStats, allUsers: escapeDeep(rawStats.allUsers), leaderboard: escapeDeep(rawStats.leaderboard) };
+  const statsJson = JSON.stringify(rawStats).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
 
   return `<!doctype html>
 <html lang="fr" data-theme="violet">
@@ -1589,7 +1608,7 @@ function renderAdminHtml(stats) {
                 <div class="font-mono" style="font-size:0.75rem; color:var(--muted);">${u.id}</div>
               </td>
               <td>
-                <span class="badge ${u.filiere === 'AIP' ? 'badge-brand' : 'badge-gold'} font-mono">${u.filiere}</span>
+                <span class="badge ${String(u.filiere).includes('AIP') ? 'badge-brand' : 'badge-gold'} font-mono">${u.filiere}</span>
               </td>
               <td>
                 <span class="badge badge-brand font-mono">Niv. ${u.level}</span>
@@ -1670,7 +1689,7 @@ function renderAdminHtml(stats) {
                 </div>
               </td>
               <td>
-                <span class="badge ${u.filiere === 'AIP' ? 'badge-brand' : 'badge-gold'} font-mono">${u.filiere}</span>
+                <span class="badge ${String(u.filiere).includes('AIP') ? 'badge-brand' : 'badge-gold'} font-mono">${u.filiere}</span>
               </td>
               <td>
                 <div style="display:flex; flex-direction:column; gap:2px;">
@@ -1867,5 +1886,6 @@ function renderAdminHtml(stats) {
 module.exports = {
   getAdminStats,
   renderAdminHtml,
+  escapeHtml,
   renderPapicon,
 };

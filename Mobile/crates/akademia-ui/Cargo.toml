@@ -1,0 +1,10 @@
+[package]
+name = "akademia-ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Design system Akademia pour Dioxus (thèmes, boutons, cartes, puces, progression)"
+
+[dependencies]
+dioxus = { workspace = true }
+akademia-core = { path = "../akademia-core" }

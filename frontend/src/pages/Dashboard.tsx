@@ -10,9 +10,10 @@ import {
   Tasks,
 } from '@getpapillon/papicons';
 import { Bar, Ring } from '@/components/ui';
-import { modules } from '@/lib/content';
+import { useMyModules } from '@/state/useAnnee';
+import { classLabel, isBattleClass } from '@/lib/cursus';
 import { levelProgress, nextTier, tierFor, XP } from '@/lib/gamification';
-import { dueCardIds, dueQuestionIds } from '@/lib/progress';
+import { dueByModule, weakChapters } from '@/lib/adaptive';
 import { moduleRatio, nextChapter } from '@/lib/stats';
 import { fmtDate, fmtNum, fmtScore } from '@/lib/utils';
 import { useAuth } from '@/state/AuthContext';
@@ -25,20 +26,31 @@ import { cn } from '@/lib/utils';
 export default function Dashboard() {
   const { state } = useStore();
   const { user } = useAuth();
-  const { theme, filiere, customPseudo } = useTheme();
+  const modules = useMyModules();
+  const { theme, identity, filiere, customPseudo } = useTheme();
+  const classe = classLabel(identity.programme, identity.annee, identity.filiere);
+  const inBattle = isBattleClass(identity.programme, identity.annee) && !!filiere;
   const lp = levelProgress(state.xp);
   const tier = tierFor(lp.level);
   const nt = nextTier(lp.level);
   const goalRatio = Math.min(1, state.daily.xp / state.dailyGoal);
-  const due = modules.reduce(
-    (n, m) => n + dueQuestionIds(state, m.id).length + dueCardIds(state, m.id).length,
-    0,
-  );
+  const dueMods = dueByModule(state, modules);
+  const due = dueMods.reduce((n, d) => n + d.questions + d.cards, 0);
+  const weak = weakChapters(state, modules);
   const last = state.attempts[0];
   const resume =
     modules.find((m) => (state.chaptersRead[m.id]?.length ?? 0) > 0 && moduleRatio(state, m) < 1) ??
     modules[0];
   const nc = resume ? nextChapter(state, resume) : undefined;
+  const hasRead = Object.values(state.chaptersRead).some((l) => l.length > 0);
+  const hasQcm = state.attempts.some((a) => a.kind === 'qcm' || a.kind === 'blitz' || a.kind === 'review');
+  const hasFormation = Object.values(state.formations ?? {}).some((l) => l.length > 0);
+  const firstSteps = [
+    { done: hasRead, label: 'Lis ton premier chapitre', to: resume && nc ? `/m/${resume.id}/lire/${nc.id}` : '/modules' },
+    { done: hasQcm, label: 'Teste-toi avec un QCM', to: resume ? `/m/${resume.id}/qcm` : '/modules' },
+    { done: hasFormation, label: 'Essaie une formation guidée', to: '/formations' },
+  ];
+  const showStart = state.xp < 500 && firstSteps.some((x) => !x.done);
   const displayName = user && !user.guest ? user.username : customPseudo;
 
   return (
@@ -57,7 +69,7 @@ export default function Dashboard() {
             <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-white backdrop-blur-sm">
               <GraduationHat size={15} />
               <span>
-                Filière {filiere} · Niveau {lp.level} ({tier.name})
+                {classe} · Niveau {lp.level} ({tier.name})
               </span>
             </div>
 
@@ -91,7 +103,7 @@ export default function Dashboard() {
                     'btn btn-lg',
                     theme === 'violet'
                       ? 'btn-primary'
-                      : 'bg-white text-ink shadow-[0_4px_0_0_rgba(0,0,0,0.18)] hover:brightness-95',
+                      : 'bg-white text-slate-900 shadow-[0_4px_0_0_rgba(0,0,0,0.18)] hover:brightness-95',
                   )}
                 >
                   <span>
@@ -105,6 +117,108 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
+
+      {/* ==================== POUR BIEN DÉMARRER (nouveaux utilisateurs) ==================== */}
+      {showStart && (
+        <section className="card border-2 border-brand/25 p-5">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="h-display text-xl">Pour bien démarrer</h2>
+            <span className="text-xs font-extrabold text-muted">
+              {firstSteps.filter((x) => x.done).length}/{firstSteps.length}
+            </span>
+          </div>
+          <ol className="grid gap-2.5 sm:grid-cols-3">
+            {firstSteps.map((x, i) => (
+              <li key={x.label}>
+                <Link
+                  to={x.to}
+                  className={cn(
+                    'flex items-center gap-3 rounded-2xl border p-3.5 transition hover:-translate-y-0.5 hover:shadow-card',
+                    x.done ? 'border-good/40 bg-good/10' : 'border-line/70 bg-card',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-sm font-extrabold',
+                      x.done ? 'bg-good text-white' : 'bg-soft text-brand',
+                    )}
+                  >
+                    {x.done ? '✓' : i + 1}
+                  </span>
+                  <span className={cn('text-sm font-extrabold', x.done && 'text-muted line-through')}>{x.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {/* ==================== À RÉVISER AUJOURD'HUI (répétition espacée, tous modules) ==================== */}
+      {due > 0 && (
+        <section className="card space-y-3 border-2 border-brand/25 bg-soft/60 p-5">
+          <div className="flex items-center gap-3">
+            <FlameBadgeIcon size={28} />
+            <div>
+              <div className="font-display text-lg font-extrabold">
+                {due} élément{due > 1 ? 's' : ''} à réviser aujourd’hui
+              </div>
+              <div className="text-xs font-bold text-muted">
+                Chaque question revient juste avant que tu l’oublies : plus tu la réussis, plus elle s’espace.
+              </div>
+            </div>
+          </div>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {dueMods.map((d) => (
+              <li key={d.moduleId} className="flex items-center justify-between gap-3 rounded-2xl border border-line/70 bg-card p-3">
+                <div className="min-w-0">
+                  <div className="truncate font-display text-sm font-extrabold">{d.title}</div>
+                  <div className="text-[11px] font-bold text-muted">
+                    {d.questions > 0 && `${d.questions} question${d.questions > 1 ? 's' : ''}`}
+                    {d.questions > 0 && d.cards > 0 && ' · '}
+                    {d.cards > 0 && `${d.cards} carte${d.cards > 1 ? 's' : ''}`}
+                  </div>
+                </div>
+                <Link
+                  to={d.questions > 0 ? `/m/${d.moduleId}/qcm?mode=review` : `/m/${d.moduleId}/cartes`}
+                  className="btn btn-primary !px-3 !py-1.5 text-xs"
+                >
+                  Réviser <ArrowRight size={14} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* ==================== CHAPITRES À RENFORCER (maîtrise estimée) ==================== */}
+      {weak.length > 0 && (
+        <section className="card space-y-3 p-5">
+          <div>
+            <h2 className="font-display text-lg font-extrabold">Chapitres à renforcer</h2>
+            <p className="text-xs font-bold text-muted">D’après tes réponses aux QCM : voilà où tu perds le plus de points.</p>
+          </div>
+          <ul className="space-y-2">
+            {weak.map((w) => (
+              <li key={`${w.moduleId}:${w.chapterId}`}>
+                <Link
+                  to={`/m/${w.moduleId}/qcm?chap=${encodeURIComponent(w.chapterId)}`}
+                  className="flex items-center gap-3 rounded-2xl border border-line/70 bg-card p-3 transition hover:border-brand/50"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-extrabold">{w.chapterTitle}</div>
+                    <div className="truncate text-[11px] font-bold text-muted">{w.moduleTitle}</div>
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line/60">
+                      <div className="h-full rounded-full bg-bad" style={{ width: `${Math.max(6, Math.round(w.mastery * 100))}%` }} />
+                    </div>
+                  </div>
+                  <span className="shrink-0 text-xs font-extrabold text-bad">{Math.round(w.mastery * 100)} %</span>
+                  <ArrowRight size={14} className="shrink-0 text-muted" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* ==================== TUILES DE GAMIFICATION (Séries, XP, Objectif, Classement) ==================== */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -165,65 +279,11 @@ export default function Dashboard() {
             <div className="text-xs font-extrabold uppercase tracking-wide text-muted">
               Classement
             </div>
-            <div className="h-display text-2xl leading-tight">#5 · {filiere}</div>
-            <div className="text-[11px] font-bold text-brand">Voir le podium →</div>
+            <div className="h-display text-2xl leading-tight">Classe {classe}</div>
+            <div className="text-[11px] font-bold text-brand">Voir ma place →</div>
           </div>
         </Link>
       </section>
-
-      {/* ==================== BANNIÈRE BATTLE DE LA SEMAINE (AIP vs ARI) ==================== */}
-      <section className="card overflow-hidden p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand text-white shadow-btn-brand">
-              <Crown size={24} />
-            </span>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="rounded-full bg-soft px-2.5 py-0.5 text-[11px] font-extrabold text-brand">
-                  Battle de la semaine
-                </span>
-                <span className="text-xs font-bold text-muted">En direct</span>
-              </div>
-              <h2 className="h-display mt-0.5 flex items-center gap-1.5 text-xl">
-                <span>Duel des filières : AIP vs ARI</span>
-                <CrossedSwordsIcon size={20} className="text-brand" />
-              </h2>
-              <p className="text-xs font-bold text-muted">
-                Vote pour ta filière et gagne des XP pour hisser ton camp sur la 1re marche !
-              </p>
-            </div>
-          </div>
-          <Link to="/actu" className="btn btn-primary">
-            <Newspaper size={18} /> Participer au duel
-          </Link>
-        </div>
-      </section>
-
-      {/* ==================== RÉVISIONS ESPACÉES DUES ==================== */}
-      {due > 0 && (
-        <section className="card flex flex-wrap items-center justify-between gap-3 border-2 border-brand/25 bg-soft/60 p-5">
-          <div className="flex items-center gap-3">
-            <FlameBadgeIcon size={28} />
-            <div>
-              <div className="font-display text-lg font-extrabold">
-                {due} élément{due > 1 ? 's' : ''} à réviser aujourd’hui
-              </div>
-              <div className="text-xs font-bold text-muted">
-                La répétition espacée fixe tes notions durablement avant les examens.
-              </div>
-            </div>
-          </div>
-          {modules
-            .filter((m) => dueQuestionIds(state, m.id).length > 0)
-            .slice(0, 1)
-            .map((m) => (
-              <Link key={m.id} to={`/m/${m.id}/qcm?mode=review`} className="btn btn-primary">
-                Réviser maintenant <ArrowRight size={16} />
-              </Link>
-            ))}
-        </section>
-      )}
 
       {/* ==================== MES MODULES UNIVERSITAIRES ==================== */}
       <section>
@@ -279,6 +339,69 @@ export default function Dashboard() {
             );
           })}
         </div>
+      </section>
+
+      {/* ==================== DÉCOUVRIR ==================== */}
+      <section className="grid gap-4 lg:grid-cols-2">
+      {/* ==================== FORMATIONS COACHÉES ==================== */}
+      <section className="card p-5 relative overflow-hidden bg-gradient-to-r from-card via-card to-soft/40 border-2 border-brand/20">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand text-white shadow-btn-brand">
+              <GraduationHat size={24} />
+            </span>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="rounded-full bg-soft px-2.5 py-0.5 text-[11px] font-extrabold text-brand">
+                  Formations coachées
+                </span>
+                <span className="text-xs font-bold text-muted">Terminal, SQL, code</span>
+              </div>
+              <h2 className="h-display mt-0.5 flex items-center gap-1.5 text-xl">
+                <span>Formations interactives & coachées</span>
+              </h2>
+              <p className="text-xs font-bold text-muted">
+                Apprends avec Nimbo pas à pas, pratique sur terminal et SQL, et partage tes formations.
+              </p>
+            </div>
+          </div>
+          <Link to="/formations" className="btn btn-primary">
+            <span>Voir les formations</span> <ArrowRight size={16} />
+          </Link>
+        </div>
+      </section>
+
+      {/* ==================== BANNIÈRE BATTLE DE LA SEMAINE (AIP vs ARI) ==================== */}
+      {inBattle && (
+        <section className="card overflow-hidden p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand text-white shadow-btn-brand">
+                <Crown size={24} />
+              </span>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full bg-soft px-2.5 py-0.5 text-[11px] font-extrabold text-brand">
+                    Battle de la semaine
+                  </span>
+                  <span className="text-xs font-bold text-muted">En direct</span>
+                </div>
+                <h2 className="h-display mt-0.5 flex items-center gap-1.5 text-xl">
+                  <span>Duel des filières : AIP vs ARI</span>
+                  <CrossedSwordsIcon size={20} className="text-brand" />
+                </h2>
+                <p className="text-xs font-bold text-muted">
+                  Vote pour ta filière et gagne des XP pour hisser ton camp sur la 1re marche !
+                </p>
+              </div>
+            </div>
+            <Link to="/actu" className="btn btn-primary">
+              <Newspaper size={18} /> Participer au duel
+            </Link>
+          </div>
+        </section>
+      )}
+
       </section>
 
       {/* ==================== DERNIÈRE ACTIVITÉ ==================== */}

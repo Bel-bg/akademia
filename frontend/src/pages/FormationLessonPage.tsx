@@ -5,8 +5,13 @@ import { Spinner } from '@/components/ui';
 import { CoachBubble, TypingDots, UserBubble } from '@/components/CoachBubble';
 import { GlassesCloud } from '@/components/GlassesCloud';
 import { Inline } from '@/components/Markdown';
+import { PrereqCard } from '@/components/PrereqCard';
 import { fireConfetti } from '@/components/Celebrations';
+import { sfxSpeak } from '@/lib/sfx';
+import { AnimatedEmoji, renderWithAnimatedEmojis } from '@/components/AnimatedEmoji';
+import { TerminalMissionView } from '@/components/TerminalMissionView';
 import { getModule, loadFormations } from '@/lib/content';
+import { formationUpdateKey, markUpdateSeen } from '@/lib/novelty';
 import type { Formation, FormationStep, Summary } from '@/lib/types';
 import { useStore } from '@/state/Store';
 
@@ -37,7 +42,7 @@ export function normalizeShell(cmd: string): string {
 }
 
 const delayFor = (s: FormationStep) => (s.type === 'say' ? Math.min(1500, 500 + s.text.length * 9) : 550);
-const isInteractive = (s: FormationStep) => s.type === 'choice' || s.type === 'exercise';
+const isInteractive = (s: FormationStep) => s.type === 'choice' || s.type === 'exercise' || s.type === 'terminal';
 
 type Result = { ok: boolean; picked?: number; tries: number; text?: string };
 
@@ -51,6 +56,11 @@ export default function FormationLessonPage() {
     loadFormations(moduleId).then((x) => alive && setList(x)).catch(() => alive && setList([]));
     return () => { alive = false; };
   }, [moduleId]);
+  useEffect(() => {
+    if (!moduleId || !fid) return;
+    const found = list?.find((x) => x.id === fid);
+    if (found) markUpdateSeen(formationUpdateKey(moduleId, fid), found.updatedAt);
+  }, [moduleId, fid, list]);
   if (!m) return <Navigate to="/modules" replace />;
   if (!list) return <Spinner />;
   const f = list.find((x) => x.id === fid);
@@ -64,6 +74,7 @@ function Player({ f, lessonId, moduleTitle }: { f: Formation; lessonId: string; 
   const li = f.lessons.findIndex((l) => l.id === lessonId);
   const nextLesson = f.lessons[li + 1];
   const steps = lesson.steps;
+  const returnTo = `/m/${f.moduleId}/formation/${f.id}/${lessonId}`;
   const nav = useNavigate();
   const { finishFormationLesson } = useStore();
 
@@ -78,7 +89,12 @@ function Player({ f, lessonId, moduleTitle }: { f: Formation; lessonId: string; 
   const finished = pos >= steps.length && !waiting;
   const typing = !finished && !waiting;
 
-  const advance = useCallback(() => setPos((p) => Math.min(steps.length, p + 1)), [steps.length]);
+  const advance = useCallback(() => {
+    setPos((p) => {
+      if (steps[p]?.type === 'say') sfxSpeak();
+      return Math.min(steps.length, p + 1);
+    });
+  }, [steps]);
 
   useEffect(() => {
     if (!typing) return;
@@ -97,7 +113,7 @@ function Player({ f, lessonId, moduleTitle }: { f: Formation; lessonId: string; 
   }, [finished, finishFormationLesson, f, lessonId]);
 
   const answer = (idx: number, r: Result) => setResults((x) => ({ ...x, [idx]: r }));
-  const exoCount = steps.filter((s) => s.type === 'exercise' || s.type === 'choice').length;
+  const exoCount = steps.filter((s) => s.type === 'exercise' || s.type === 'choice' || s.type === 'terminal').length;
   const exoOk = Object.values(results).filter((r) => r.ok && r.tries <= 1).length;
   const streak = useMemo(() => {
     let s = 0;
@@ -112,19 +128,25 @@ function Player({ f, lessonId, moduleTitle }: { f: Formation; lessonId: string; 
           <Link to={`/m/${f.moduleId}/formation/${f.id}`} className="btn btn-ghost !p-2" aria-label="Retour au parcours"><ArrowLeft size={18} /></Link>
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-extrabold text-muted">{moduleTitle} · {f.title}</p>
-            <p className="truncate font-display text-base font-extrabold">{lesson.emoji} Leçon {li + 1}/{f.lessons.length} — {lesson.title}</p>
+            <p className="truncate font-display text-base font-extrabold"><AnimatedEmoji emoji={lesson.emoji} /> Leçon {li + 1}/{f.lessons.length} - {lesson.title}</p>
           </div>
-          {streak >= 2 && <span key={streak} className="chip animate-pop bg-gold/30 text-ink">🔥 x{streak}</span>}
+          {streak >= 2 && <span key={streak} className="chip animate-pop bg-gold/30 text-ink"><AnimatedEmoji emoji="🔥" /> x{streak}</span>}
         </div>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-soft">
           <div className="h-full rounded-full transition-all duration-500" style={{ width: `${(Math.min(pos, steps.length) / steps.length) * 100}%`, background: f.color }} />
         </div>
       </div>
 
+      {f.prerequisites && f.prerequisites.length > 0 && (
+        <div className="mb-3 space-y-2">
+          {f.prerequisites.map((r) => <PrereqCard key={`${r.moduleId ?? ''}${r.formation}`} r={r} moduleId={f.moduleId} returnTo={returnTo} hideWhenDone />)}
+        </div>
+      )}
+
       <div className="flex-1 space-y-3.5 pb-6">
         {steps.slice(0, pos).map((s, i) => {
-          const prevCoach = i > 0 && steps[i - 1].type !== 'choice' && steps[i - 1].type !== 'exercise';
-          return <StepView key={i} s={s} showAvatar={!prevCoach} color={f.color} result={results[i]} onResult={(r) => answer(i, r)} />;
+          const prevCoach = i > 0 && steps[i - 1].type !== 'choice' && steps[i - 1].type !== 'exercise' && steps[i - 1].type !== 'terminal';
+          return <StepView key={i} s={s} showAvatar={!prevCoach} color={f.color} moduleId={f.moduleId} returnTo={returnTo} result={results[i]} onResult={(r) => answer(i, r)} />;
         })}
         {typing && (
           <button type="button" onClick={advance} className="block text-left" aria-label="Accélérer">
@@ -135,17 +157,17 @@ function Player({ f, lessonId, moduleTitle }: { f: Formation; lessonId: string; 
         {finished && (
           <div className="rise-in card relative overflow-hidden p-6 text-center" style={{ background: `linear-gradient(160deg, ${f.color}30, transparent 70%)` }}>
             <div className="mx-auto w-fit"><GlassesCloud size={120} color={f.color} /></div>
-            <h2 className="h-display text-2xl">Leçon terminée ! 🎉</h2>
+            <h2 className="h-display text-2xl">Leçon terminée ! <AnimatedEmoji emoji="🎉" /></h2>
             <p className="mt-1 font-semibold text-muted">{exoCount > 0 && <>Du premier coup : <b className="text-ink">{exoOk}/{exoCount}</b>. </>}Chaque erreur t’a appris quelque chose.</p>
             {summary === undefined && !error && <p className="mt-3"><TypingDots /></p>}
             {summary && (
               <div className="mx-auto mt-4 w-fit rounded-2xl bg-card px-5 py-3 shadow-card animate-pop">
                 <p className="font-display text-3xl font-extrabold text-brand">+{summary.xp} XP</p>
                 {summary.lines.map((l) => <p key={l.label} className="text-xs font-bold text-muted">{l.label} · +{l.xp}</p>)}
-                {summary.levelUp && <p className="mt-1 text-sm font-extrabold text-gold">⬆️ Niveau {summary.newLevel} !</p>}
+                {summary.levelUp && <p className="mt-1 text-sm font-extrabold text-gold"><AnimatedEmoji emoji="⬆️" /> Niveau {summary.newLevel} !</p>}
               </div>
             )}
-            {summary === null && !error && <p className="mt-3 text-sm font-bold text-muted">Leçon déjà validée : rien de plus à gagner, mais la révision, ça ne fait jamais de mal 😉</p>}
+            {summary === null && !error && <p className="mt-3 text-sm font-bold text-muted">{renderWithAnimatedEmojis('Leçon déjà validée : rien de plus à gagner, mais la révision, ça ne fait jamais de mal 😉')}</p>}
             {error && <p className="mt-3 text-sm font-bold text-bad">{error}</p>}
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               {nextLesson ? (
@@ -153,7 +175,7 @@ function Player({ f, lessonId, moduleTitle }: { f: Formation; lessonId: string; 
                   Leçon suivante <ArrowRight size={18} />
                 </button>
               ) : (
-                <button type="button" className="btn btn-primary btn-lg shine-sweep" onClick={() => nav(`/m/${f.moduleId}/formation/${f.id}`)}>🎓 Voir mon parcours</button>
+                <button type="button" className="btn btn-primary btn-lg shine-sweep" onClick={() => nav(`/m/${f.moduleId}/formation/${f.id}`)}><AnimatedEmoji emoji="🎓" /> Voir mon parcours</button>
               )}
               <Link to={`/m/${f.moduleId}`} className="btn btn-soft">Retour au module</Link>
             </div>
@@ -180,8 +202,8 @@ function CodeBlock({ title, sql }: { title?: string; sql: string }) {
   );
 }
 
-function StepView({ s, showAvatar, color, result, onResult }: {
-  s: FormationStep; showAvatar: boolean; color: string; result?: Result; onResult: (r: Result) => void;
+function StepView({ s, showAvatar, color, moduleId, returnTo, result, onResult }: {
+  s: FormationStep; showAvatar: boolean; color: string; moduleId: string; returnTo: string; result?: Result; onResult: (r: Result) => void;
 }) {
   if (s.type === 'say') return <CoachBubble text={s.text} avatar={showAvatar} color={color} />;
   if (s.type === 'code') {
@@ -192,7 +214,12 @@ function StepView({ s, showAvatar, color, result, onResult }: {
       </div>
     );
   }
+  if (s.type === 'prereq') return <div className="bubble-in ml-[3.4rem]"><PrereqCard r={s} moduleId={moduleId} returnTo={returnTo} /></div>;
   if (s.type === 'choice') return <ChoiceView s={s} color={color} result={result} onResult={onResult} />;
+  if (s.type === 'terminal') {
+    if (result) return <UserBubble className="font-mono text-xs">Atelier terminé en {result.tries} commande(s).</UserBubble>;
+    return <TerminalMissionView intro={s.intro} missions={s.missions} color={color} onResult={onResult} />;
+  }
   return <ExerciseView s={s} color={color} result={result} onResult={onResult} />;
 }
 
@@ -254,11 +281,11 @@ function ExerciseView({ s, color, result, onResult }: { s: Extract<FormationStep
               onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') check(); }}
               className="w-full resize-y rounded-2xl border-2 border-line bg-[#141B2D] p-3 font-mono text-[13px] text-slate-100 outline-none transition focus:border-brand"
             />
-            {s.hints.slice(0, hints).map((h, i) => <p key={i} className="bubble-in rounded-2xl bg-gold/20 px-3.5 py-2 text-sm font-bold">💡 Indice {i + 1} : {h}</p>)}
-            {msg && <p className="text-sm font-bold text-muted">{msg}</p>}
+            {s.hints.slice(0, hints).map((h, i) => <p key={i} className="bubble-in rounded-2xl bg-gold/20 px-3.5 py-2 text-sm font-bold"><AnimatedEmoji emoji="💡" /> Indice {i + 1} : {renderWithAnimatedEmojis(h)}</p>)}
+            {msg && <p className="text-sm font-bold text-muted">{renderWithAnimatedEmojis(msg)}</p>}
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={check} className="btn btn-primary">Vérifier ✓</button>
-              {hints < s.hints.length && <button type="button" onClick={() => setHints((h) => h + 1)} className="btn btn-soft">💡 Un indice</button>}
+              {hints < s.hints.length && <button type="button" onClick={() => setHints((h) => h + 1)} className="btn btn-soft"><AnimatedEmoji emoji="💡" /> Un indice</button>}
               {tries >= 2 && <button type="button" onClick={giveUp} className="btn btn-ghost">Voir la solution</button>}
             </div>
           </>
