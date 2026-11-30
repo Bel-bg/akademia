@@ -29,7 +29,9 @@ jobs:
     timeout-minutes: 45
     defaults:
       run:
-        working-directory: Mobile
+        # `dx` doit tourner dans le crate binaire (comme en local), pas à la
+        # racine du workspace Cargo.
+        working-directory: Mobile/app
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
@@ -92,6 +94,6 @@ jobs:
         with:
           name: akademia-apk
           path: |
-            Mobile/dist/*.apk
-            Mobile/gen/**/outputs/apk/**/*.apk
+            Mobile/app/dist/*.apk
+            Mobile/**/outputs/apk/**/*.apk
           if-no-files-found: error

@@ -4,4 +4,4 @@ gen/
 *.keystore
 *.jks
 local.properties
-/dist/
+dist/
