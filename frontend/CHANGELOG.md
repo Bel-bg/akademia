@@ -5,6 +5,11 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.36.1] — 2026-11-30
+
+### Changé
+- **Mini-terminal des missions Linux — vrai look de terminal** : barre de titre avec trois pastilles de couleur et l'identité de la session, écran continu (la commande, son résultat et la ligne de saisie s'enchaînent, sans cadre ni fond séparés pour le champ de saisie), et des boutons « Exécuter »/« Effacer la saisie » discrets sous l'écran plutôt qu'en gros boutons flottants.
+
 ## [1.36.0] — 2026-11-29
 
 ### Ajouté
