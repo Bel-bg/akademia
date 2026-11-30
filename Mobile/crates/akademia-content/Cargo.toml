@@ -1,0 +1,11 @@
+[package]
+name = "akademia-content"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Contenu Akademia embarqué au build depuis frontend/content"
+
+[dependencies]
+akademia-core = { path = "../akademia-core" }
+serde = { workspace = true }
+serde_json = { workspace = true }

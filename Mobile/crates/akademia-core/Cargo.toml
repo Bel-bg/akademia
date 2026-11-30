@@ -1,0 +1,10 @@
+[package]
+name = "akademia-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Domaine Akademia : types, gamification, progression, SM-2 (pur Rust, testable)"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
