@@ -1,8 +1,9 @@
 name: APK Android
 
 # Construit l'APK de l'application Dioxus (`Mobile/`) sur un runner Android
-# complet (SDK + NDK + JDK 17) et le publie en artefact téléchargeable.
-# Lancement manuel : onglet Actions → « APK Android » → Run workflow.
+# complet (SDK + NDK + JDK 17) et l'attache à la Release `apk-latest`
+# (https://github.com/Bel-bg/akademia/releases/tag/apk-latest), réécrite à
+# chaque build. Lancement manuel : onglet Actions → « APK Android ».
 on:
   push:
     paths:
@@ -11,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: apk-android-${{ github.ref }}
@@ -89,11 +90,20 @@ jobs:
             --out-dir dist
           ls -lh dist
 
-      - name: Publier l'APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: akademia-apk
-          path: |
-            Mobile/app/dist/*.apk
-            Mobile/**/outputs/apk/**/*.apk
-          if-no-files-found: error
+      # Release unique et réécrite à chaque build : l'URL de téléchargement
+      # reste stable. `--latest=false` pour ne pas voler le badge « Latest »
+      # aux vraies versions numérotées du projet.
+      - name: Attacher l'APK à la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cp dist/app-debug.apk akademia.apk
+          notes="APK Android (arm64) — commit ${GITHUB_SHA:0:7} sur ${GITHUB_REF_NAME}, build ${GITHUB_RUN_NUMBER}."
+          if gh release view apk-latest >/dev/null 2>&1; then
+            gh release edit apk-latest --title 'APK Android — dernier build' --notes "$notes"
+          else
+            gh release create apk-latest --title 'APK Android — dernier build' --notes "$notes" --latest=false
+          fi
+          gh release upload apk-latest akademia.apk --clobber
+          gh release view apk-latest --json url -q .url
