@@ -118,7 +118,19 @@ button.qx-pill { cursor: pointer; }
 .qx-node.done { opacity: .85; }
 
 /* Terminal */
-.qx-term { background: #07031a; border: 2px solid var(--a); border-radius: 14px; padding: 10px 12px; margin-top: 10px; box-shadow: 0 0 22px var(--a); font: 14.5px/1.45 'Fira Code Variable', 'Fira Code', monospace; color: var(--lime); }
+.qx-term {
+  background: #050308; border: 1px solid #ffffff20; border-radius: 10px; padding: 10px 12px; margin-top: 10px; overflow: hidden;
+  box-shadow: 0 0 0 1px #00000080, 0 20px 44px -18px #000c; font: 14.5px/1.5 'Fira Code Variable', 'Fira Code', monospace; color: var(--lime);
+}
+/* Barre de titre façon fenêtre de terminal : trois pastilles (palette du jeu) + identité de session. Déborde jusqu'aux bords (marges négatives) puisque .qx-term a son propre renfoncement. */
+.qx-term .tb { display: flex; align-items: center; gap: 10px; margin: -10px -12px 8px; padding: 8px 12px; background: #ffffff09; border-bottom: 1px solid #ffffff16; }
+.qx-term .tb .dots { display: flex; gap: 6px; flex: none; }
+.qx-term .tb .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; background: #fff3; }
+.qx-term .tb .dots i:nth-child(1) { background: var(--pink); }
+.qx-term .tb .dots i:nth-child(2) { background: var(--yel); }
+.qx-term .tb .dots i:nth-child(3) { background: var(--lime); }
+.qx-term .tb .who { color: var(--mut); font-size: 12.5px; }
+.qx-term .tb .who b { color: var(--cy); font-weight: 600; }
 .qx-term .st { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: var(--mut); font-size: 12.5px; border-bottom: 1px dashed #ffffff25; padding-bottom: 6px; margin-bottom: 6px; }
 .qx-term .st b { color: var(--cy); font-weight: 600; }
 .qx-term .st .tx { color: var(--yel); }
@@ -130,6 +142,14 @@ button.qx-pill { cursor: pointer; }
 .qx-term th { text-align: left; color: var(--cy); font-weight: 600; padding: 0 14px 2px 0; border-bottom: 1px solid #ffffff30; white-space: nowrap; }
 .qx-term td { padding: 0 14px 0 0; white-space: nowrap; color: #e8fff0; }
 .qx-term td.r { text-align: right; }
+/* Ligne de saisie vécue, à même l'écran : le prompt courant et le champ continuent le flux, sans cadre ni fond distinct */
+.qx-term .o .in { display: flex; gap: 8px; align-items: flex-start; }
+.qx-term .o .pr { flex: none; color: var(--lime); white-space: pre; }
+.qx-term .o textarea.cmdline {
+  flex: 1; min-width: 0; box-sizing: border-box; resize: none; overflow: hidden; background: transparent; color: #fff;
+  border: 0; border-radius: 0; padding: 0; margin: 0; font: inherit; line-height: inherit; caret-color: var(--lime); outline: 0;
+}
+/* Console SQL : garde un cadre de saisie séparé (ordres multi-lignes terminés par ; ou /) */
 .qx-term textarea, .qx-ed {
   width: 100%; box-sizing: border-box; resize: vertical; background: #0d0630; color: #fff; border: 2px solid #ffffff2a; border-radius: 10px;
   padding: 8px 10px; font: inherit; caret-color: var(--yel); outline: 0;
@@ -137,6 +157,14 @@ button.qx-pill { cursor: pointer; }
 .qx-term textarea:focus, .qx-ed:focus { border-color: var(--a); }
 .qx-ed { min-height: 240px; font: 14px/1.5 'Fira Code Variable', 'Fira Code', monospace; margin-top: 8px; }
 .qx-term .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+/* Barre d'actions discrète sous l'écran du mini-shell, plutôt que des gros boutons flottants. Déborde aussi jusqu'aux bords. */
+.qx-term .bar { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin: 8px -12px -10px; padding: 8px 12px 10px; border-top: 1px solid #ffffff14; }
+.qx-term .bar button {
+  font: 12.5px 'Fira Code Variable', 'Fira Code', monospace; color: var(--mut); background: transparent; border: 1px solid #ffffff22;
+  border-radius: 6px; padding: 4px 10px; cursor: pointer; transition: border-color .15s, color .15s;
+}
+.qx-term .bar button:hover:not(:disabled) { color: var(--ink); border-color: var(--a); }
+.qx-term .bar button:disabled { opacity: .35; cursor: not-allowed; }
 
 /* Choix et critères */
 .qx-opt {
