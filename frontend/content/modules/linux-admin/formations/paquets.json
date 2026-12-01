@@ -1,0 +1,614 @@
+{
+ "id": "paquets",
+ "order": 10,
+ "title": "Gérer les paquets comme un pro",
+ "tagline": "apt, dpkg, dépôts, dépendances : installe, vérifie et nettoie les logiciels d'un serveur en toute confiance.",
+ "emoji": "📦",
+ "color": "#0D9488",
+ "level": "Intermédiaire",
+ "minutes": 90,
+ "pitch": [
+  "Salut, c'est encore moi, **Nimbo** ☁️ ! Cette fois on attaque **la gestion des paquets** : comment un serveur Linux installe, met à jour et retire ses logiciels.",
+  "On commence par comprendre ce qu'est vraiment un paquet et pourquoi les gestionnaires comme `apt` existent (spoiler : pour éviter l'enfer des dépendances manuelles).",
+  "Ensuite tu installes, tu vérifies, tu nettoies — et tu termines par un vrai réflexe d'administrateur : **retirer un service installé par défaut mais dangereux** (`telnet`, qui envoie les mots de passe en clair).",
+  "Un serveur bien tenu, c'est d'abord un serveur dont on sait exactement ce qui est installé dessus. Allons-y !"
+ ],
+ "benefits": [
+  "Comprendre ce qu'est un paquet, une dépendance, un dépôt",
+  "Installer, lister et supprimer des paquets avec apt et dpkg",
+  "Savoir quand utiliser remove, purge, autoremove",
+  "Repérer et retirer un paquet installé par défaut mais risqué (telnet)"
+ ],
+ "prerequisites": [
+  {
+   "formation": "terminal",
+   "why": "Il faut déjà savoir taper une commande et lire son résultat dans le terminal."
+  }
+ ],
+ "lessons": [
+  {
+   "id": "concepts",
+   "title": "Qu'est-ce qu'un paquet ?",
+   "emoji": "🧩",
+   "minutes": 14,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Salut ! Moi c'est **Nimbo** ☁️. Avant Linux, installer un logiciel voulait souvent dire : compiler soi-même, trouver à la main toutes les bibliothèques dont il dépend, et prier pour que rien ne casse. Les **gestionnaires de paquets** ont réglé ce problème."
+    },
+    {
+     "type": "say",
+     "text": "Un **paquet** (*package*), c'est une archive qui regroupe : le programme compilé, ses fichiers de configuration par défaut, et la liste de ses **dépendances** — les autres paquets dont il a besoin pour fonctionner."
+    },
+    {
+     "type": "code",
+     "sql": "paquet « htop »\n├── le programme htop\n├── un fichier de config par défaut\n└── dépendances : libc, libncurses…",
+     "lang": "Paquet",
+     "title": "Anatomie d'un paquet"
+    },
+    {
+     "type": "choice",
+     "q": "Pourquoi un gestionnaire de paquets gère-t-il les dépendances automatiquement ?",
+     "options": [
+      "Pour que l'utilisateur n'ait jamais à s'en soucier et évite les logiciels qui ne démarrent pas faute d'une bibliothèque manquante",
+      "Parce que la loi l'exige",
+      "Pour ralentir l'installation volontairement"
+     ],
+     "answer": 0,
+     "explain": "Sans résolution automatique des dépendances, installer un seul programme pouvait demander d'en installer dix autres à la main, dans le bon ordre."
+    },
+    {
+     "type": "say",
+     "text": "Chaque grande famille de distributions a ses outils. Sur Debian/Ubuntu (notre terrain de jeu) : `dpkg` et `apt`. Sur Red Hat/Fedora/CentOS : `rpm` et `dnf` (autrefois `yum`)."
+    },
+    {
+     "type": "code",
+     "sql": "Debian / Ubuntu   →  dpkg (bas niveau, .deb)   +  apt (haut niveau, résout les dépendances)\nRed Hat / Fedora  →  rpm  (bas niveau, .rpm)   +  dnf (haut niveau, résout les dépendances)",
+     "lang": "Familles",
+     "title": "Deux mondes, la même logique"
+    },
+    {
+     "type": "choice",
+     "q": "Quelle est la différence essentielle entre `dpkg` et `apt` ?",
+     "options": [
+      "`dpkg` installe un fichier .deb précis sans résoudre ses dépendances ; `apt` sait aller chercher les dépendances manquantes dans les dépôts",
+      "Ce sont deux noms pour exactement la même commande",
+      "`apt` ne fonctionne que sur Red Hat"
+     ],
+     "answer": 0,
+     "explain": "`dpkg -i paquet.deb` installe un paquet déjà téléchargé mais échoue si une dépendance manque. `apt install paquet` va chercher paquet et toutes ses dépendances dans les dépôts configurés."
+    },
+    {
+     "type": "say",
+     "text": "On va donc travailler avec `apt` (et `dpkg` pour l'inspection) sur notre serveur simulé. Si le terminal lui-même est encore flou pour toi, fais d'abord « Dompter le terminal »."
+    },
+    {
+     "type": "prereq",
+     "formation": "terminal",
+     "why": "On part du principe que tu sais déjà naviguer et taper une commande simple."
+    }
+   ]
+  },
+  {
+   "id": "depots",
+   "title": "Dépôts et synchronisation",
+   "emoji": "🗂️",
+   "minutes": 14,
+   "steps": [
+    {
+     "type": "say",
+     "text": "`apt` ne connaît pas tous les logiciels du monde par magie : il consulte une liste de **dépôts** (*repositories*), des serveurs qui hébergent les paquets disponibles pour ta distribution."
+    },
+    {
+     "type": "code",
+     "sql": "/etc/apt/sources.list\ndeb http://archive.ubuntu.com/ubuntu  noble main restricted universe multiverse",
+     "lang": "Fichier",
+     "title": "Un dépôt déclaré"
+    },
+    {
+     "type": "say",
+     "text": "Ta machine garde en **cache local** la liste des paquets disponibles dans ces dépôts (noms, versions, dépendances). Ce cache peut devenir périmé : un nouveau paquet publié hier n'y apparaît pas tant que tu ne l'as pas rafraîchi."
+    },
+    {
+     "type": "code",
+     "sql": "apt update\n→ Contacte les dépôts configurés et télécharge la liste à jour des paquets disponibles.\n→ Ne modifie AUCUN logiciel déjà installé : il met juste le catalogue à jour.",
+     "lang": "Terminal",
+     "title": "Synchroniser le catalogue"
+    },
+    {
+     "type": "choice",
+     "q": "Que fait exactement `apt update` ?",
+     "options": [
+      "Il met à jour le catalogue des paquets disponibles, sans toucher aux logiciels déjà installés",
+      "Il met à jour tous les logiciels déjà installés vers leur dernière version",
+      "Il supprime les paquets inutilisés"
+     ],
+     "answer": 0,
+     "explain": "`apt update` rafraîchit uniquement la liste des paquets connus. C'est `apt upgrade` qui met ensuite à jour les logiciels installés."
+    },
+    {
+     "type": "exercise",
+     "q": "Avant d'installer quoi que ce soit sur un serveur tout juste livré, quelle commande faut-il lancer en premier pour être sûr de voir les toutes dernières versions disponibles ?",
+     "hints": [
+      "Un seul mot anglais : « mettre à jour » le catalogue."
+     ],
+     "accept": [
+      "sudo apt update",
+      "apt-get update",
+      "sudo apt-get update"
+     ],
+     "solution": "apt update",
+     "explain": "`apt update` (souvent précédé de `sudo`) synchronise le catalogue local avec les dépôts.",
+     "placeholder": "Écris ta commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "say",
+     "text": "Pour **voir ce qui est déjà installé**, deux outils complémentaires : `dpkg -l` (liste brute, bas niveau) et `apt list --installed` (liste au format d'apt)."
+    },
+    {
+     "type": "code",
+     "sql": "dpkg -l                 → liste tous les paquets installés (nom, version, description courte)\napt list --installed    → même idée, présentation différente",
+     "lang": "Terminal",
+     "title": "Voir ce qui est installé"
+    },
+    {
+     "type": "exercise",
+     "q": "Quelle commande (avec `dpkg`) affiche la liste de tous les paquets installés sur la machine ?",
+     "hints": [
+      "Une option d'une seule lettre, minuscule, qui veut dire « lister »."
+     ],
+     "accept": [],
+     "solution": "dpkg -l",
+     "explain": "`dpkg -l` liste chaque paquet installé avec sa version.",
+     "placeholder": "Écris ta commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "choice",
+     "q": "Un serveur vient d'être livré. Tu veux savoir si `fail2ban` y est déjà installé, sans l'installer. Que fais-tu ?",
+     "options": [
+      "`dpkg -l` (ou `apt list --installed`) puis tu regardes si `fail2ban` apparaît dans la liste",
+      "`apt install fail2ban` directement, ça ne fait rien si c'est déjà là",
+      "Il n'existe aucun moyen de le savoir sans redémarrer"
+     ],
+     "answer": 0,
+     "explain": "Vérifier avant d'agir est le bon réflexe — même si, comme tu le verras, réinstaller un paquet déjà présent ne casse rien, mieux vaut savoir où on en est."
+    }
+   ]
+  },
+  {
+   "id": "installer",
+   "title": "Installer un paquet",
+   "emoji": "⬇️",
+   "minutes": 16,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Place à l'action : installer un paquet avec `apt install`. La syntaxe est simple, mais un détail compte beaucoup en pratique : l'option `-y`."
+    },
+    {
+     "type": "code",
+     "sql": "apt install htop        → propose le paquet, puis DEMANDE confirmation (o/N)\napt install -y htop     → installe directement, sans demander de confirmation",
+     "lang": "Terminal",
+     "title": "install, avec ou sans -y"
+    },
+    {
+     "type": "choice",
+     "q": "Pourquoi utilise-t-on presque toujours `-y` dans un script d'installation automatisé (ex. provisionnement d'un serveur) ?",
+     "options": [
+      "Parce qu'un script ne peut pas répondre à une question interactive : sans `-y`, il resterait bloqué en attente d'une réponse humaine",
+      "Parce que `-y` installe une version plus récente",
+      "`-y` n'a aucun effet particulier"
+     ],
+     "answer": 0,
+     "explain": "Un script tourne sans personne devant l'écran : `-y` confirme automatiquement, sinon l'installation reste bloquée en attente d'une validation que personne ne donnera."
+    },
+    {
+     "type": "exercise",
+     "q": "Quelle commande installe le paquet `htop` sans demander de confirmation ?",
+     "hints": [
+      "install + une option d'une lettre pour « oui » automatique."
+     ],
+     "accept": [
+      "sudo apt install -y htop",
+      "apt-get install -y htop",
+      "sudo apt-get install -y htop",
+      "apt install htop -y"
+     ],
+     "solution": "apt install -y htop",
+     "explain": "`apt install -y htop` installe directement, sans question.",
+     "placeholder": "Écris ta commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "say",
+     "text": "Et si le paquet est **déjà installé** ? Rien de dramatique : `apt` te répond simplement qu'il est déjà à jour. Réinstaller un paquet déjà présent n'a aucun effet néfaste — c'est **idempotent**."
+    },
+    {
+     "type": "choice",
+     "q": "Tu relances `apt install -y htop` alors que `htop` est déjà installé. Que se passe-t-il ?",
+     "options": [
+      "apt répond que htop est déjà la version la plus récente, et ne change rien",
+      "La commande échoue avec une erreur bloquante",
+      "htop est installé une seconde fois en double"
+     ],
+     "answer": 0,
+     "explain": "apt détecte que le paquet est déjà présent et te le signale simplement, sans erreur."
+    },
+    {
+     "type": "say",
+     "text": "Dernier point avant l'atelier : un nom de paquet qui n'existe dans **aucun dépôt connu** provoque une vraie erreur — logique, apt ne peut pas inventer un logiciel."
+    },
+    {
+     "type": "code",
+     "sql": "apt install -y logicielquinexistepas\n→ E: Impossible de trouver le paquet logicielquinexistepas",
+     "lang": "Terminal",
+     "title": "Paquet introuvable"
+    },
+    {
+     "type": "exercise",
+     "q": "Quelle commande installe à la fois `tree` ET confirme automatiquement sans question ?",
+     "hints": [
+      "Même schéma que pour htop."
+     ],
+     "accept": [
+      "sudo apt install -y tree",
+      "apt-get install -y tree",
+      "apt install tree -y"
+     ],
+     "solution": "apt install -y tree",
+     "explain": "`apt install -y tree` — même logique, un autre nom de paquet.",
+     "placeholder": "Écris ta commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "choice",
+     "q": "Après avoir installé `htop`, comment vérifier qu'il apparaît bien dans la liste des paquets installés ?",
+     "options": [
+      "`dpkg -l` (ou `apt list --installed`) et chercher `htop` dans le résultat",
+      "Redémarrer la machine",
+      "Il n'y a aucun moyen de vérifier"
+     ],
+     "answer": 0,
+     "explain": "`dpkg -l` reflète l'état réel du système : si l'installation a réussi, le paquet y apparaît."
+    }
+   ]
+  },
+  {
+   "id": "maintenir",
+   "title": "Mettre à jour et nettoyer",
+   "emoji": "🧹",
+   "minutes": 15,
+   "steps": [
+    {
+     "type": "say",
+     "text": "`apt update` rafraîchit le catalogue, mais ne touche à rien d'installé. Pour faire évoluer les logiciels déjà présents vers leur dernière version, il existe une autre commande : `apt upgrade`."
+    },
+    {
+     "type": "code",
+     "sql": "apt update                → rafraîchit le catalogue (quoi est disponible)\napt upgrade -y            → met à jour TOUS les paquets installés vers leur dernière version connue\napt update && apt upgrade -y   → l'enchaînement classique, dans cet ordre précis",
+     "lang": "Terminal",
+     "title": "update puis upgrade"
+    },
+    {
+     "type": "choice",
+     "q": "Pourquoi `apt update` doit-il toujours être lancé **avant** `apt upgrade`, et pas l'inverse ?",
+     "options": [
+      "Parce qu'`upgrade` se base sur le catalogue local : s'il n'est pas à jour, apt ne sait même pas qu'une nouvelle version existe",
+      "L'ordre n'a strictement aucune importance",
+      "`upgrade` lance automatiquement `update` tout seul, donc ça ne change rien"
+     ],
+     "answer": 0,
+     "explain": "Sans `update` préalable, `upgrade` travaille sur une vue périmée du catalogue et peut ne rien mettre à jour alors que des correctifs existent."
+    },
+    {
+     "type": "exercise",
+     "q": "Quelle commande met à jour TOUS les paquets déjà installés vers leur dernière version disponible ?",
+     "hints": [
+      "Le mot anglais pour « améliorer / faire monter en version »."
+     ],
+     "accept": [
+      "sudo apt upgrade",
+      "sudo apt upgrade -y",
+      "apt-get upgrade"
+     ],
+     "solution": "apt upgrade",
+     "explain": "`apt upgrade` (souvent avec `-y`) installe les nouvelles versions des paquets déjà présents.",
+     "placeholder": "Écris ta commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "say",
+     "text": "Pour retirer un paquet, deux commandes existent et elles ne font **pas tout à fait la même chose** : `remove` et `purge`."
+    },
+    {
+     "type": "code",
+     "sql": "apt remove monpaquet   → désinstalle le programme, mais garde ses fichiers de CONFIGURATION\napt purge monpaquet    → désinstalle le programme ET supprime aussi ses fichiers de configuration",
+     "lang": "Terminal",
+     "title": "remove vs purge"
+    },
+    {
+     "type": "choice",
+     "q": "Tu veux repartir d'une configuration totalement vierge si tu réinstalles le paquet plus tard. Que choisis-tu ?",
+     "options": [
+      "`apt purge`, pour ne garder aucune trace de l'ancienne configuration",
+      "`apt remove`, qui fait exactement la même chose",
+      "Aucune des deux, il faut supprimer les fichiers à la main"
+     ],
+     "answer": 0,
+     "explain": "`purge` supprime aussi les fichiers de configuration résiduels, contrairement à `remove` qui les laisse en place (utile si tu comptes réinstaller avec les mêmes réglages)."
+    },
+    {
+     "type": "exercise",
+     "q": "Quelle commande supprime complètement le paquet `apache2` ET tous ses fichiers de configuration ?",
+     "hints": [
+      "Le verbe qui veut dire « purifier / nettoyer à fond »."
+     ],
+     "accept": [
+      "sudo apt purge apache2",
+      "sudo apt purge -y apache2"
+     ],
+     "solution": "apt purge apache2",
+     "explain": "`apt purge apache2` retire le programme et sa configuration.",
+     "placeholder": "Écris ta commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "say",
+     "text": "Dernier réflexe de ménage : avec le temps, des paquets installés **comme simples dépendances** d'un autre logiciel deviennent inutiles (le logiciel principal a été retiré, mais ses dépendances traînent encore). `apt autoremove` les repère et les propose à la suppression."
+    },
+    {
+     "type": "choice",
+     "q": "À quoi sert `apt autoremove` ?",
+     "options": [
+      "À supprimer les paquets installés comme dépendances et devenus inutiles",
+      "À réinstaller automatiquement tous les paquets",
+      "À annuler la dernière installation"
+     ],
+     "answer": 0,
+     "explain": "`autoremove` fait le ménage des dépendances orphelines, pour garder un système propre et léger."
+    }
+   ]
+  },
+  {
+   "id": "securite",
+   "title": "Paquets et sécurité",
+   "emoji": "🛡️",
+   "minutes": 15,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Gérer les paquets, ce n'est pas qu'installer ce qu'on veut : c'est aussi **savoir ce qui tourne déjà** sur un serveur — et parfois retirer ce qui n'aurait jamais dû y être."
+    },
+    {
+     "type": "say",
+     "text": "Beaucoup d'images de serveur livrent encore `telnet` par défaut, pour des raisons historiques. Le problème : `telnet` envoie **tout en clair**, identifiants et mots de passe compris — contrairement à `ssh`, chiffré de bout en bout (vu au chapitre 4.4)."
+    },
+    {
+     "type": "code",
+     "sql": "telnet   → connexion à distance, AUCUN chiffrement : tout circule en clair sur le réseau\nssh      → connexion à distance, chiffrée : c'est lui qu'on utilise aujourd'hui",
+     "lang": "Comparaison",
+     "title": "telnet vs ssh"
+    },
+    {
+     "type": "choice",
+     "q": "Pourquoi retirer `telnet` d'un serveur en production, même si personne ne s'en sert « normalement » ?",
+     "options": [
+      "Parce qu'un service installé est un service potentiellement activable : s'il traîne, un attaquant (ou une erreur de config) peut s'en servir pour faire transiter des identifiants en clair",
+      "Parce que telnet prend trop de place sur le disque",
+      "Il n'y a aucune raison, telnet est parfaitement sûr"
+     ],
+     "answer": 0,
+     "explain": "Le principe de base du durcissement (*hardening*) : moins un serveur a de logiciels installés, moins il offre de portes d'entrée possibles. Un paquet non utilisé mais présent reste un risque latent."
+    },
+    {
+     "type": "exercise",
+     "q": "Quelle commande retire le paquet `telnet` du serveur (en gardant la configuration, donc un simple `remove`) ?",
+     "hints": [
+      "remove + le nom du paquet."
+     ],
+     "accept": [
+      "sudo apt remove telnet",
+      "sudo apt remove -y telnet",
+      "apt-get remove telnet"
+     ],
+     "solution": "apt remove telnet",
+     "explain": "`apt remove telnet` retire le binaire telnet du serveur.",
+     "placeholder": "Écris ta commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "say",
+     "text": "À l'inverse, certains paquets **renforcent** la sécurité. `fail2ban` surveille les journaux de connexion et bannit automatiquement une adresse IP après plusieurs tentatives de connexion échouées — un bon complément à ce que tu as vu sur `sudo` et PAM."
+    },
+    {
+     "type": "exercise",
+     "q": "Quel paquet installer pour bannir automatiquement une IP après plusieurs échecs de connexion répétés ?",
+     "hints": [
+      "Son nom évoque littéralement « 2 bannissements » après des échecs."
+     ],
+     "accept": [
+      "sudo apt install -y fail2ban",
+      "apt-get install fail2ban"
+     ],
+     "solution": "apt install -y fail2ban",
+     "explain": "`fail2ban` est l'outil de référence pour ce rôle.",
+     "placeholder": "Écris ta commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "choice",
+     "q": "Avant de livrer un serveur en production, quel réflexe résume le mieux cette leçon ?",
+     "options": [
+      "Lister précisément ce qui est installé, retirer ce qui n'est pas utile ou risqué, et installer ce qui renforce la sécurité",
+      "Installer le plus de paquets possible « au cas où »",
+      "Ne jamais toucher aux paquets pour éviter de casser quoi que ce soit"
+     ],
+     "answer": 0,
+     "explain": "Un serveur fiable est un serveur dont on maîtrise précisément le contenu : ni trop (surface d'attaque), ni trop peu (outils de supervision/sécurité absents)."
+    }
+   ]
+  },
+  {
+   "id": "atelier",
+   "title": "Atelier pratique : prépare un serveur",
+   "emoji": "🧰",
+   "minutes": 10,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Place à un vrai mini-terminal. Ce serveur simulé vient d'être livré : à toi de le préparer comme tu le ferais pour de vrai, étape par étape."
+    },
+    {
+     "type": "terminal",
+     "intro": "Objectif : mettre à jour le catalogue, installer deux outils utiles, vérifier l'installation, puis retirer un paquet risqué. Astuce : dans ce terminal, place toujours le nom du paquet juste après `install`, l'option `-y` en dernier.",
+     "missions": [
+      {
+       "prompt": "Synchronise la liste des paquets disponibles avant toute installation.",
+       "hint": "apt update",
+       "explain": "`apt update` rafraîchit le catalogue local depuis les dépôts.",
+       "check": {
+        "commandPattern": "^(sudo )?apt(-get)? update$",
+        "mustError": false
+       }
+      },
+      {
+       "prompt": "Installe l'outil de supervision `htop`, sans que la commande demande de confirmation (mets `-y` après le nom du paquet).",
+       "hint": "apt install htop -y",
+       "explain": "`-y` confirme automatiquement l'installation ; place-le après le nom du paquet.",
+       "check": {
+        "commandPattern": "^(sudo )?apt(-get)? install htop( -y)?$",
+        "mustError": false
+       }
+      },
+      {
+       "prompt": "Installe aussi `tree`, qui affiche une arborescence de dossiers — toujours sans confirmation manuelle.",
+       "hint": "apt install tree -y",
+       "explain": "Même logique que pour htop, avec un autre paquet.",
+       "check": {
+        "commandPattern": "^(sudo )?apt(-get)? install tree( -y)?$",
+        "mustError": false
+       }
+      },
+      {
+       "prompt": "Vérifie la liste complète des paquets installés sur ce serveur.",
+       "hint": "dpkg -l",
+       "explain": "`dpkg -l` doit maintenant faire apparaître `htop` et `tree` dans la liste.",
+       "check": {
+        "commandPattern": "^dpkg -l$",
+        "mustError": false
+       }
+      },
+      {
+       "prompt": "Ce serveur a été livré avec `telnet`, un protocole non chiffré : retire-le du système.",
+       "hint": "apt remove telnet",
+       "explain": "`apt remove telnet` (ou `apt purge telnet`) referme cette porte d'entrée inutile.",
+       "check": {
+        "commandPattern": "^(sudo )?apt(-get)? (remove|purge)( -y)? telnet$",
+        "mustError": false
+       }
+      },
+      {
+       "prompt": "Confirme qu'il a bien disparu en réaffichant la liste des paquets installés.",
+       "hint": "dpkg -l",
+       "explain": "`telnet` ne doit plus apparaître dans la liste.",
+       "check": {
+        "commandPattern": "^dpkg -l$",
+        "mustError": false
+       }
+      }
+     ]
+    },
+    {
+     "type": "say",
+     "text": "Regarde ce que tu viens de faire : synchroniser le catalogue, installer deux outils utiles sans intervention manuelle, vérifier l'état réel du système, puis retirer un service dangereux. C'est exactement le travail d'un administrateur qui prépare un serveur pour la production."
+    }
+   ]
+  },
+  {
+   "id": "defi",
+   "title": "Défi final : les paquets",
+   "emoji": "🏆",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Défi final ! Cinq situations, comme en TP. Prends ton temps."
+    },
+    {
+     "type": "exercise",
+     "q": "**Défi 1/5** - Rafraîchis le catalogue des paquets disponibles.",
+     "hints": [
+      "Le tout premier réflexe avant d'installer quoi que ce soit."
+     ],
+     "accept": [
+      "sudo apt update",
+      "apt-get update"
+     ],
+     "solution": "apt update",
+     "explain": "`apt update`.",
+     "placeholder": "Écris ta commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "exercise",
+     "q": "**Défi 2/5** - Installe `git`, sans que la commande ne demande de confirmation.",
+     "hints": [
+      "install + l'option d'une lettre pour confirmer automatiquement."
+     ],
+     "accept": [
+      "sudo apt install -y git",
+      "apt install git -y",
+      "apt-get install -y git"
+     ],
+     "solution": "apt install -y git",
+     "explain": "`apt install -y git`.",
+     "placeholder": "Écris ta commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "choice",
+     "q": "**Défi 3/5** - Quelle commande affiche TOUS les paquets installés, format `dpkg` ?",
+     "options": [
+      "dpkg -l",
+      "dpkg --new",
+      "apt show"
+     ],
+     "answer": 0,
+     "explain": "`dpkg -l` liste l'intégralité des paquets installés."
+    },
+    {
+     "type": "exercise",
+     "q": "**Défi 4/5** - Supprime `git` ET ses fichiers de configuration (pas juste `remove`).",
+     "hints": [
+      "Le verbe qui va plus loin que « remove »."
+     ],
+     "accept": [
+      "sudo apt purge git",
+      "sudo apt purge -y git"
+     ],
+     "solution": "apt purge git",
+     "explain": "`apt purge git` retire le programme et sa configuration.",
+     "placeholder": "Écris ta commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "choice",
+     "q": "**Défi 5/5 (boss)** - Un serveur fraîchement livré a `telnet` installé par défaut et aucun outil de bannissement d'IP. Que fais-tu dans l'ordre le plus logique ?",
+     "options": [
+      "apt update, puis apt remove telnet, puis apt install -y fail2ban",
+      "apt install -y fail2ban, puis apt remove telnet, sans jamais faire apt update",
+      "Rien : un serveur livré par défaut est déjà sécurisé"
+     ],
+     "answer": 0,
+     "explain": "On synchronise d'abord le catalogue (`update`), puis on retire ce qui est risqué (`telnet`) et on installe ce qui protège (`fail2ban`)."
+    },
+    {
+     "type": "say",
+     "text": "🎓 **Bravo !** Tu sais maintenant installer, vérifier, mettre à jour et nettoyer les paquets d'un serveur Linux — et retirer ce qui n'aurait jamais dû y traîner. Un futur serveur bien tenu commence exactement comme ça."
+    }
+   ]
+  }
+ ]
+}
