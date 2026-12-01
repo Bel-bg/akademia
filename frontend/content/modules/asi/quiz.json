@@ -488,5 +488,775 @@
     ],
     "answer": 1,
     "explain": "Le Scrum of Scrums permet à des ambassadeurs d'équipes distinctes de se coordonner et d'éliminer les frictions d'interfaces sur un produit commun."
+  },
+  {
+    "id": "q-asi-36",
+    "chapter": "1-1-donnees-info-systemes",
+    "difficulty": 2,
+    "q": "Dans la théorie des systèmes, qu'est-ce qu'une « rétroaction négative » (régulation correctrice) ?",
+    "options": [
+      "Une panne électrique qui arrête les ordinateurs",
+      "Un retour d'information qui corrige un écart par rapport à l'objectif visé",
+      "Un client mécontent qui quitte l'entreprise",
+      "Une baisse de budget décidée par la direction"
+    ],
+    "answer": 1,
+    "explain": "Une rétroaction négative (correctrice) vise à réduire l'écart observé sur les sorties (ex. : taux d'échec trop élevé en algèbre → mise en place d'un soutien)."
+  },
+  {
+    "id": "q-asi-37",
+    "chapter": "1-1-donnees-info-systemes",
+    "difficulty": 3,
+    "q": "Selon le modèle systémique de J.-L. Le Moigne, quel est le rôle du Système d'Information entre le système opérant et le système de pilotage ?",
+    "options": [
+      "Il remplace totalement les employés du système opérant",
+      "Il mémorise les faits du système opérant, les transmet au pilotage et redescend les décisions vers le terrain",
+      "Il ne sert qu'à imprimer les bulletins en fin d'année",
+      "Il gère uniquement le matériel informatique"
+    ],
+    "answer": 1,
+    "explain": "Le SI est la courroie de transmission bidirectionnelle : il informe le pilotage (décideurs) et répercute les décisions vers le système opérant."
+  },
+  {
+    "id": "q-asi-38",
+    "chapter": "1-2-si-vs-systeme-informatique",
+    "difficulty": 2,
+    "q": "Quelle famille de SI permet principalement de simuler des scénarios prospectifs pour décider s'il faut ouvrir une nouvelle filière dans 2 ans ?",
+    "options": [
+      "Un SI Opérationnel (TPS)",
+      "Un SI d'Aide à la Décision (SIAD / BI)",
+      "Un lecteur de code-barres",
+      "Un logiciel de messagerie instantanée"
+    ],
+    "answer": 1,
+    "explain": "Le SIAD (Système d'Information d'Aide à la Décision) agrège les données historiques pour simuler des scénarios et éclairer les décisions stratégiques."
+  },
+  {
+    "id": "q-asi-39",
+    "chapter": "1-2-si-vs-systeme-informatique",
+    "difficulty": 3,
+    "q": "Dans l'urbanisation d'un Système d'Information, quelles sont les 4 couches classiques du plus métier au plus matériel ?",
+    "options": [
+      "Métier → Fonctionnelle → Applicative → Technique",
+      "Technique → Matériel → Logiciel → Câbles",
+      "Comptable → Secrétariat → Direction → Parents",
+      "Donnée → Bit → Octet → Disque"
+    ],
+    "answer": 0,
+    "explain": "L'urbanisation structure le SI en 4 couches cohérentes : Métier (processus), Fonctionnelle (blocs), Applicative (logiciels/flux) et Technique (infrastructure)."
+  },
+  {
+    "id": "q-asi-40",
+    "chapter": "1-3-alignement-et-transformation",
+    "difficulty": 2,
+    "q": "Parmi les 4 leviers de la transformation numérique, lequel est le plus souvent oublié alors qu'il conditionne le succès de tous les autres ?",
+    "options": [
+      "Le levier Culture (accompagnement, formation et évolution des habitudes)",
+      "L'achat d'imprimantes laser",
+      "La couleur du logo de l'entreprise",
+      "Le remplacement des bureaux"
+    ],
+    "answer": 0,
+    "explain": "Le meilleur logiciel échoue si les équipes n'ont pas été formées et accompagnées pour changer leurs habitudes de travail."
+  },
+  {
+    "id": "q-asi-41",
+    "chapter": "1-3-alignement-et-transformation",
+    "difficulty": 2,
+    "q": "Quel obstacle à la transformation numérique se résout principalement en associant les utilisateurs dès le début et en désignant des ambassadeurs ?",
+    "options": [
+      "La résistance au changement",
+      "Les coupures d'électricité",
+      "La capacité du disque dur",
+      "La vitesse de la fibre optique"
+    ],
+    "answer": 0,
+    "explain": "Associer les équipes dès la conception lève les craintes de perdre ses repères ou son poste et transforme les réticences en adhésion."
+  },
+  {
+    "id": "q-asi-42",
+    "chapter": "2-1-organisation-et-matrice-raci",
+    "difficulty": 2,
+    "q": "Dans une matrice RACI, quelle anomalie présente la cellule d'un acteur notée « C / I » ?",
+    "options": [
+      "Aucune, c'est la meilleure pratique recommandée",
+      "Elle est redondante et interdite : un acteur consulté (C) échange déjà avec l'équipe et est donc de fait informé (I)",
+      "Cela signifie que la tâche est annulée",
+      "Cela impose que la personne soit le directeur"
+    ],
+    "answer": 1,
+    "explain": "Seul le cumul R/A est admis dans une cellule RACI ; C et I ensemble (ou R/A avec C/I) sont des cumuls interdits."
+  },
+  {
+    "id": "q-asi-43",
+    "chapter": "2-1-organisation-et-matrice-raci",
+    "difficulty": 3,
+    "q": "Quelle structure organisationnelle croise une hiérarchie par spécialité métier et une direction par projet ?",
+    "options": [
+      "La structure matricielle",
+      "La structure purement familiale",
+      "La structure horizontale sans manager",
+      "L'organigramme en étoile"
+    ],
+    "answer": 0,
+    "explain": "La structure matricielle combine l'axe fonctionnel (compétences métier) et l'axe projet (livrables transverses)."
+  },
+  {
+    "id": "q-asi-44",
+    "chapter": "2-2-cartographie-et-bpmn",
+    "difficulty": 2,
+    "q": "Dans un schéma BPMN 2.0, que doit-on obligatoirement utiliser pour représenter un échange entre deux Pools distincts ?",
+    "options": [
+      "Un flux de séquence en flèche pleine",
+      "Un flux de messages en pointillés",
+      "Une passerelle parallèle (+)",
+      "Un cercle épais de fin"
+    ],
+    "answer": 1,
+    "explain": "On ne trace jamais de flux de séquence (flèche pleine) entre deux pools différents : seuls les flux de messages en pointillés traversent les frontières de pools."
+  },
+  {
+    "id": "q-asi-45",
+    "chapter": "2-2-cartographie-et-bpmn",
+    "difficulty": 2,
+    "q": "Comment doit être nommée toute tâche (activité) dans un diagramme BPMN conforme ?",
+    "options": [
+      "Par un nom commun (ex. 'Inscription')",
+      "Par un verbe à l'infinitif suivi d'un complément (ex. 'Vérifier le dossier')",
+      "Par le prénom de l'employé",
+      "Par un code hexadécimal"
+    ],
+    "answer": 1,
+    "explain": "Une activité BPMN désigne une action à réaliser et s'intitule par un verbe à l'infinitif + complément."
+  },
+  {
+    "id": "q-asi-46",
+    "chapter": "2-2-cartographie-et-bpmn",
+    "difficulty": 3,
+    "q": "En BPMN, quelle est la fonction d'une seconde passerelle parallèle (+) placée en aval de deux branches parallèles ?",
+    "options": [
+      "Elle choisit aléatoirement une seule des deux branches",
+      "Elle synchronise et attend la fin de toutes les branches avant de poursuivre le processus",
+      "Elle annule la première branche",
+      "Elle supprime les couloirs"
+    ],
+    "answer": 1,
+    "explain": "La passerelle parallèle (+) de convergence bloque l'avancement tant que toutes les branches parallèles entrantes ne sont pas achevées."
+  },
+  {
+    "id": "q-asi-47",
+    "chapter": "2-3-diagnostic-et-optimisation",
+    "difficulty": 2,
+    "q": "Un processus séquentiel comporte 3 postes : Accueil (50/j), Saisie Excel (14/j) et Encaissement (35/j). On double la capacité de l'Accueil à 100/j. Quel est le nouveau débit du processus ?",
+    "options": [
+      "100 dossiers/j",
+      "50 dossiers/j",
+      "14 dossiers/j",
+      "35 dossiers/j"
+    ],
+    "answer": 2,
+    "explain": "Accélérer un poste situé hors du goulot d'étranglement (14 dossiers/j) ne change rien au débit global du système."
+  },
+  {
+    "id": "q-asi-48",
+    "chapter": "2-3-diagnostic-et-optimisation",
+    "difficulty": 2,
+    "q": "Quand privilégie-t-on la « réingénierie (BPR) » plutôt que l'« amélioration continue » ?",
+    "options": [
+      "Quand le processus fonctionne déjà très bien",
+      "Quand les dysfonctionnements sont structurels (doubles saisies multiples, pertes, absence de base commune) et exigent de repenser le processus de zéro",
+      "Quand on veut simplement changer la couleur d'un bouton",
+      "Uniquement lorsque l'entreprise ferme définitivement"
+    ],
+    "answer": 1,
+    "explain": "De petites retouches ne suffisent pas face à un processus fondamentalement cassé : la réingénierie repart de la finalité client."
+  },
+  {
+    "id": "q-asi-49",
+    "chapter": "3-1-parties-prenantes-et-collecte",
+    "difficulty": 2,
+    "q": "Sur la grille Influence × Intérêt, dans quel quadrant place-t-on typiquement la secrétaire et les formateurs (fort intérêt quotidien, faible pouvoir hiérarchique formel) ?",
+    "options": [
+      "Tenir informé / Écouter attentivement",
+      "Surveiller de loin",
+      "Ignorer totalement",
+      "Sous-traiter"
+    ],
+    "answer": 0,
+    "explain": "Bien que leur pouvoir hiérarchique soit faible, leur intérêt est très fort : ce sont la source n° 1 des besoins métier réels."
+  },
+  {
+    "id": "q-asi-50",
+    "chapter": "3-1-parties-prenantes-et-collecte",
+    "difficulty": 2,
+    "q": "Lors d'une observation sur site, vous voyez une secrétaire tenir un carnet papier à côté de son ordinateur pour noter les relances. Que révèle ce contournement ?",
+    "options": [
+      "Que la secrétaire n'aime pas les claviers",
+      "Un besoin métier essentiel que l'outil informatique actuel ne couvre pas",
+      "Une faute professionnelle grave à sanctionner",
+      "Que le cahier coûte moins cher que l'électricité"
+    ],
+    "answer": 1,
+    "explain": "Un contournement observé est presque toujours le symptôme d'un besoin non couvert par le système existant."
+  },
+  {
+    "id": "q-asi-51",
+    "chapter": "3-2-exigences-et-priorisation",
+    "difficulty": 2,
+    "q": "Pourquoi l'énoncé « Le système gère les paiements et envoie automatiquement les bulletins » est-il une mauvaise exigence ?",
+    "options": [
+      "Il viole le critère d'unicité : il mêle deux exigences distinctes en une seule phrase",
+      "Il est trop court",
+      "Il contient un verbe à l'indicatif",
+      "Il ne mentionne pas le nom du développeur"
+    ],
+    "answer": 0,
+    "explain": "Une exigence doit être unique (atomique) afin de pouvoir être priorisée, estimée, tracée et testée indépendamment."
+  },
+  {
+    "id": "q-asi-52",
+    "chapter": "3-2-exigences-et-priorisation",
+    "difficulty": 3,
+    "q": "Dans un projet, qui joue le rôle de Maîtrise d'Ouvrage (MOA) par opposition à la Maîtrise d'Œuvre (MOE) ?",
+    "options": [
+      "La MOA est l'équipe qui écrit le code source",
+      "La MOA est le client porteur du besoin qui finance et valide la recette ; la MOE est l'équipe qui conçoit et réalise la solution",
+      "La MOA et la MOE désignent exactement la même personne",
+      "La MOE est le ministère de tutelle"
+    ],
+    "answer": 1,
+    "explain": "La MOA exprime le *quoi* et valide le produit fini ; la MOE assume le *comment* technique et réalise le système."
+  },
+  {
+    "id": "q-asi-53",
+    "chapter": "3-3-modelisation-uml-et-tracabilite",
+    "difficulty": 2,
+    "q": "En UML, quelle relation entre deux cas d'utilisation indique que le cas A exécute systématiquement et obligatoirement le cas B (ex. Authentifier) ?",
+    "options": [
+      "<<extend>>",
+      "<<include>>",
+      "<<ignore>>",
+      "<<delete>>"
+    ],
+    "answer": 1,
+    "explain": "<<include>> traduit une inclusion systématique et obligatoire, tandis que <<extend>> traduit une extension optionnelle ou conditionnelle."
+  },
+  {
+    "id": "q-asi-54",
+    "chapter": "3-3-modelisation-uml-et-tracabilite",
+    "difficulty": 2,
+    "q": "Quel diagramme UML répond spécifiquement à la question : « Dans quel ordre chronologique les objets s'échangent-ils des messages ? »",
+    "options": [
+      "Le diagramme de classes",
+      "Le diagramme de séquence",
+      "Le diagramme de déploiement",
+      "La matrice RACI"
+    ],
+    "answer": 1,
+    "explain": "Le diagramme de séquence représente l'ordre chronologique des interactions et messages échangés entre acteurs et composants."
+  },
+  {
+    "id": "q-asi-55",
+    "chapter": "3-3-modelisation-uml-et-tracabilite",
+    "difficulty": 2,
+    "q": "Pourquoi privilégier PlantUML dans un projet utilisant Git ?",
+    "options": [
+      "Parce que PlantUML génère automatiquement une base Oracle",
+      "Parce que le diagramme est décrit en texte brut et peut donc être versionné, comparé (git diff) et relu en Pull Request dans Git",
+      "Parce qu'il ne nécessite aucun acteur ni cas d'utilisation",
+      "Parce qu'il remplace les tests unitaires"
+    ],
+    "answer": 1,
+    "explain": "Le format texte de PlantUML s'intègre parfaitement dans Git (historique des modifications, branches, revues de code)."
+  },
+  {
+    "id": "q-asi-56",
+    "chapter": "4-1-gestion-projet-wbs-gantt",
+    "difficulty": 2,
+    "q": "Selon l'estimation PERT à 3 points E = (O + 4M + P) / 6, quelle est l'estimation pour Optimiste = 3, Probable = 6, Pessimiste = 15 ?",
+    "options": [
+      "7 jours-homme",
+      "8 jours-homme",
+      "9 jours-homme",
+      "6 jours-homme"
+    ],
+    "answer": 0,
+    "explain": "(3 + 4×6 + 15) / 6 = (3 + 24 + 15) / 6 = 42 / 6 = 7 jours-homme."
+  },
+  {
+    "id": "q-asi-57",
+    "chapter": "4-1-gestion-projet-wbs-gantt",
+    "difficulty": 2,
+    "q": "Pourquoi ne doit-on jamais planifier un développeur à 100 % de sa capacité sur toute la durée d'un projet ?",
+    "options": [
+      "Pour conserver une marge de manœuvre face aux imprévus, réunions et aléas techniques",
+      "Parce que les développeurs refusent de travailler le vendredi",
+      "Parce que Git bloque les commits au-delà de 80 %",
+      "Uniquement pour payer moins cher"
+    ],
+    "answer": 0,
+    "explain": "Une planification à 100 % casse au moindre aléa (maladie, bug complexe, réunion imprévue)."
+  },
+  {
+    "id": "q-asi-58",
+    "chapter": "4-1-gestion-projet-wbs-gantt",
+    "difficulty": 2,
+    "q": "À quoi sert la réunion de Retour d'Expérience (REX) lors de la clôture d'un projet ?",
+    "options": [
+      "À licencier les membres en retard",
+      "À capitaliser ce qui a bien marché, analyser les écarts prévu/réel et améliorer les estimations des projets suivants",
+      "À rédiger le cahier des charges initial",
+      "À supprimer le code source"
+    ],
+    "answer": 1,
+    "explain": "Sauter la clôture et le REX condamne l'organisation à répéter exactement les mêmes erreurs d'estimation au projet suivant."
+  },
+  {
+    "id": "q-asi-59",
+    "chapter": "4-2-methodes-predictives-vs-agiles",
+    "difficulty": 2,
+    "q": "Dans le Cycle en V, quelle phase ascendante de test valide directement le niveau « Conception Générale » ?",
+    "options": [
+      "Les tests unitaires",
+      "Les tests d'intégration",
+      "La recette finale",
+      "Le scan des fiches papier"
+    ],
+    "answer": 1,
+    "explain": "Symétrie du Cycle en V : Exigences ↔ Recette ; Conception Générale ↔ Tests d'intégration ; Conception Détaillée ↔ Tests unitaires."
+  },
+  {
+    "id": "q-asi-60",
+    "chapter": "4-2-methodes-predictives-vs-agiles",
+    "difficulty": 2,
+    "q": "En méthode agile, que signifie l'acronyme SACT mené en flux continu au sein de chaque itération ?",
+    "options": [
+      "Spécification, Architecture, Codage, Tests",
+      "Serveur, Antivirus, Câble, Terminal",
+      "Secrétaire, Apprenant, Comptable, Tuteur",
+      "Sprint, Audit, Clôture, Tri"
+    ],
+    "answer": 0,
+    "explain": "Dans un sprint agile, Spécification, Architecture, Codage et Tests se déroulent en continu et non en grandes phases séparées de plusieurs mois."
+  },
+  {
+    "id": "q-asi-61",
+    "chapter": "4-3-cadre-scrum-approfondi",
+    "difficulty": 2,
+    "q": "Quelle différence distingue le « Déploiement » de la « Mise en service » dans un projet Scrum ?",
+    "options": [
+      "Le déploiement installe une version sur un environnement pour apprendre/tester (valeur d'apprentissage) ; la mise en service la livre aux utilisateurs finaux (valeur métier)",
+      "Ce sont deux mots strictement synonymes",
+      "La mise en service se fait avant le codage",
+      "Le déploiement est réservé aux méthodes en cascade"
+    ],
+    "answer": 0,
+    "explain": "Pour mettre en service, il faut déployer, mais on peut déployer en préproduction en fin de sprint pour collecter du feedback sans mettre en service."
+  },
+  {
+    "id": "q-asi-62",
+    "chapter": "4-3-cadre-scrum-approfondi",
+    "difficulty": 2,
+    "q": "Qu'advient-il d'une « Story épique » (Epic) dans le backlog une fois qu'elle a été affinée et découpée en User Stories prêtes pour un sprint ?",
+    "options": [
+      "Elle reste figée au sommet du backlog pour toujours",
+      "Une fois décomposée en stories, l'epic disparaît",
+      "Elle est transformée en document Word de 200 pages",
+      "Elle est archivée dans la corbeille Git"
+    ],
+    "answer": 1,
+    "explain": "Une epic est une story trop grosse ou mal connue ; après affinage et découpage en stories atomiques, elle disparaît."
+  },
+  {
+    "id": "q-asi-63",
+    "chapter": "4-3-cadre-scrum-approfondi",
+    "difficulty": 3,
+    "q": "Comment s'appelle l'ordre dans un Backlog Produit Scrum ?",
+    "options": [
+      "Un ordre alphabétique",
+      "Un ordre strict sans ex-aequo (si A précède B, A est prioritaire sur B)",
+      "Un classement aléatoire tiré chaque lundi",
+      "Un classement par couleur de carte"
+    ],
+    "answer": 1,
+    "explain": "Il n'y a pas d'ex-aequo dans un backlog Scrum : le PO tranche strictement l'ordre de valeur pour concentrer l'effort."
+  },
+  {
+    "id": "q-asi-64",
+    "chapter": "4-3-cadre-scrum-approfondi",
+    "difficulty": 3,
+    "q": "Si les vérifications de la Définition de Fini (DoD) pour le résultat d'un sprint révèlent un défaut de qualité interne non corrigé à la date de fin, que fait l'équipe ?",
+    "options": [
+      "Elle repousse la fin du sprint de 4 jours",
+      "Le sprint se termine à la date prévue, elle ajoute une story pour rembourser la dette technique et en parle en rétrospective",
+      "Elle supprime les tests unitaires pour passer au vert",
+      "Elle cache le défaut au Product Owner"
+    ],
+    "answer": 1,
+    "explain": "On ne repousse jamais la date du sprint : la dette technique est rendue transparente dans le backlog et traitée en rétrospective."
+  },
+  {
+    "id": "q-asi-65",
+    "chapter": "4-3-cadre-scrum-approfondi",
+    "difficulty": 3,
+    "q": "À grande échelle (plusieurs équipes sur un même produit), comment appelle-t-on la personne qui coordonne et arbitre un groupe de plusieurs Product Owners ?",
+    "options": [
+      "Le Product Manager (ou PO de PO)",
+      "Le Scrum Master suprême",
+      "Le contrôleur financier",
+      "L'administrateur système"
+    ],
+    "answer": 0,
+    "explain": "Le groupe de PO fonctionne comme une équipe dotée d'un PO de PO (souvent nommé Product Manager) qui arbitre les priorités globales."
+  },
+  {
+    "id": "q-asi-66",
+    "chapter": "5-1-git-fondamentaux-et-architecture",
+    "difficulty": 1,
+    "q": "Pourquoi qualifie-t-on Git de DVCS (Système de gestion de versions décentralisé) ?",
+    "options": [
+      "Parce qu'il ne fonctionne qu'avec une connexion permanente à un serveur central",
+      "Parce que chaque développeur dispose localement d'un dépôt complet avec tout l'historique des commits",
+      "Parce qu'il interdit tout serveur distant comme GitHub",
+      "Parce qu'il ne versionne que les images"
+    ],
+    "answer": 1,
+    "explain": "Contrairement à SVN (centralisé), chaque clone Git contient localement l'intégralité du dépôt et de l'historique."
+  },
+  {
+    "id": "q-asi-67",
+    "chapter": "5-1-git-fondamentaux-et-architecture",
+    "difficulty": 2,
+    "q": "Quels sont les quatre types d'objets internes stockés dans la base de données d'un dépôt Git ?",
+    "options": [
+      "table, view, trigger, sequence",
+      "blob, tree, commit, tag",
+      "class, interface, package, enum",
+      "pool, lane, task, gateway"
+    ],
+    "answer": 1,
+    "explain": "Git manipule uniquement 4 objets : blob (contenu de fichier), tree (arborescence), commit (instantané + métadonnées/parents) et tag (étiquette annotée)."
+  },
+  {
+    "id": "q-asi-68",
+    "chapter": "5-1-git-fondamentaux-et-architecture",
+    "difficulty": 2,
+    "q": "Combien de caractères hexadécimaux comporte une empreinte SHA-1 complète dans Git ?",
+    "options": [
+      "16 caractères",
+      "32 caractères",
+      "40 caractères (160 bits)",
+      "64 caractères"
+    ],
+    "answer": 2,
+    "explain": "Un hash SHA-1 fait 160 bits, représentés par 40 caractères hexadécimaux (les 7 à 10 premiers suffisent généralement en commande)."
+  },
+  {
+    "id": "q-asi-69",
+    "chapter": "5-1-git-fondamentaux-et-architecture",
+    "difficulty": 1,
+    "q": "Quelles sont les trois zones principales de travail dans Git ?",
+    "options": [
+      "Copie de travail, Zone de transit (Index/Staging), Dépôt local (.git/)",
+      "RAM, Disque dur, Imprimante",
+      "Backlog, Sprint, Rétrospective",
+      "Entrée, Traitement, Rétroaction"
+    ],
+    "answer": 0,
+    "explain": "On édite dans la copie de travail, on prépare le prochain instantané dans l'index (`git add`), puis on fige l'instantané dans le dépôt local (`git commit`)."
+  },
+  {
+    "id": "q-asi-70",
+    "chapter": "5-1-git-fondamentaux-et-architecture",
+    "difficulty": 2,
+    "q": "Vous avez accidentellement ajouté et commité un fichier `.env` contenant des mots de passe. Quelle commande le retire du suivi Git SANS le supprimer de votre disque ?",
+    "options": [
+      "git rm .env",
+      "git rm --cached .env",
+      "git clean -f",
+      "rm -rf .git"
+    ],
+    "answer": 1,
+    "explain": "`git rm --cached <fichier>` supprime le fichier de l'index Git tout en le laissant intact dans le répertoire de travail (à compléter avec `.gitignore`)."
+  },
+  {
+    "id": "q-asi-71",
+    "chapter": "5-1-git-fondamentaux-et-architecture",
+    "difficulty": 1,
+    "q": "Quelle commande permet d'afficher les différences entre la zone d'index (fichiers `staged`) et le dernier commit ?",
+    "options": [
+      "git diff",
+      "git diff --staged",
+      "git status -a",
+      "git log --oneline"
+    ],
+    "answer": 1,
+    "explain": "`git diff` seul compare copie de travail et index ; `git diff --staged` (ou `--cached`) compare l'index et HEAD."
+  },
+  {
+    "id": "q-asi-72",
+    "chapter": "5-1-git-fondamentaux-et-architecture",
+    "difficulty": 2,
+    "q": "Quelle est la différence entre un tag léger (`git tag v1.0`) et un tag annoté (`git tag -a v1.0 -m \"...\"`) ?",
+    "options": [
+      "Le tag annoté est un véritable objet Git stockant auteur, date et message ; le tag léger n'est qu'un simple pointeur sur un commit",
+      "Le tag léger est chiffré en AES",
+      "Le tag annoté supprime la branche courante",
+      "Il n'y a aucune différence"
+    ],
+    "answer": 0,
+    "explain": "Pour les livraisons officielles, on privilégie les tags annotés (`-a`) qui tracent qui a étiqueté la version, quand et pourquoi."
+  },
+  {
+    "id": "q-asi-73",
+    "chapter": "5-1-git-fondamentaux-et-architecture",
+    "difficulty": 2,
+    "q": "Quelle commande affiche, ligne par ligne, l'auteur et le commit ayant modifié un fichier pour la dernière fois ?",
+    "options": [
+      "git blame <fichier>",
+      "git clean <fichier>",
+      "git archive <fichier>",
+      "git init <fichier>"
+    ],
+    "answer": 0,
+    "explain": "`git blame` annote chaque ligne du fichier avec le hash du dernier commit, l'auteur et la date."
+  },
+  {
+    "id": "q-asi-74",
+    "chapter": "5-2-git-branches-fusion-et-historique",
+    "difficulty": 1,
+    "q": "Techniquement, qu'est-ce qu'une branche dans Git ?",
+    "options": [
+      "Une copie complète de tous les fichiers dans un sous-dossier caché",
+      "Un simple pointeur mobile vers un commit",
+      "Un serveur virtuel séparé",
+      "Un fichier ZIP archivé"
+    ],
+    "answer": 1,
+    "explain": "Une branche Git est un simple fichier de 41 octets contenant l'empreinte SHA-1 d'un commit ; c'est pourquoi créer une branche est quasi instantané."
+  },
+  {
+    "id": "q-asi-75",
+    "chapter": "5-2-git-branches-fusion-et-historique",
+    "difficulty": 2,
+    "q": "Que désigne la référence `HEAD~2` dans Git ?",
+    "options": [
+      "Deux branches parallèles",
+      "Le grand-parent du commit courant (2 ancêtres en arrière suivant le 1er parent)",
+      "Les deux derniers fichiers modifiés",
+      "Le deuxième dépôt distant"
+    ],
+    "answer": 1,
+    "explain": "`HEAD~n` remonte de `n` générations le long du premier parent ; `HEAD^2` désigne le second parent d'un commit de fusion."
+  },
+  {
+    "id": "q-asi-76",
+    "chapter": "5-2-git-branches-fusion-et-historique",
+    "difficulty": 2,
+    "q": "Quelle option de `git merge` oblige Git à créer un véritable commit de fusion à deux parents même si une avance rapide (Fast-Forward) était possible ?",
+    "options": [
+      "--ff-only",
+      "--no-ff",
+      "--squash",
+      "--soft"
+    ],
+    "answer": 1,
+    "explain": "`git merge --no-ff` force un commit de fusion, gardant la trace visuelle de la branche fonctionnalité dans le graphe d'historique."
+  },
+  {
+    "id": "q-asi-77",
+    "chapter": "5-2-git-branches-fusion-et-historique",
+    "difficulty": 2,
+    "q": "Que fait la stratégie `git merge --squash feature` ?",
+    "options": [
+      "Elle supprime définitivement tous les fichiers de feature",
+      "Elle regroupe l'ensemble des modifications de tous les commits de feature en un seul jeu de changements indexés prêts à être commités",
+      "Elle annule la fusion précédente",
+      "Elle envoie un e-mail au Product Owner"
+    ],
+    "answer": 1,
+    "explain": "Le `--squash` condense plusieurs commits brouillons d'une branche en un seul commit propre sur la branche cible."
+  },
+  {
+    "id": "q-asi-78",
+    "chapter": "5-2-git-branches-fusion-et-historique",
+    "difficulty": 2,
+    "q": "Lors d'un conflit de fusion, quels trois délimiteurs Git insère-t-il dans le fichier concerné ?",
+    "options": [
+      "<<<, ---, >>>",
+      "<<<<<<<, =======, >>>>>>>",
+      "/*, //, */",
+      "BEGIN, MIDDLE, END"
+    ],
+    "answer": 1,
+    "explain": "Entre `<<<<<<< HEAD` et `=======` figure la version courante ; entre `=======` et `>>>>>>> branche` figure la version entrante."
+  },
+  {
+    "id": "q-asi-79",
+    "chapter": "5-2-git-branches-fusion-et-historique",
+    "difficulty": 3,
+    "q": "Quelle règle de sécurité impérative doit-on respecter avec `git rebase` ?",
+    "options": [
+      "Ne jamais rebaser une branche déjà poussée et partagée avec d'autres développeurs",
+      "Toujours rebaser la branche main sur les branches feature",
+      "Ne jamais utiliser git rebase sur une branche locale",
+      "Exécuter git reset --hard après chaque rebase"
+    ],
+    "answer": 0,
+    "explain": "Le rebase réécrit les empreintes SHA-1 des commits : sur une branche partagée, cela désynchronise l'historique de toute l'équipe."
+  },
+  {
+    "id": "q-asi-80",
+    "chapter": "5-2-git-branches-fusion-et-historique",
+    "difficulty": 2,
+    "q": "Quelle est la différence entre `git reset --soft HEAD~1` et `git reset --hard HEAD~1` ?",
+    "options": [
+      "`--soft` annule le commit mais conserve vos modifications indexées (staged) ; `--hard` efface le commit, l'index ET vos modifications dans les fichiers",
+      "`--hard` crée un nouveau commit inverse, `--soft` supprime la branche",
+      "Aucune différence",
+      "`--soft` ne fonctionne que sur GitHub"
+    ],
+    "answer": 0,
+    "explain": "`--soft` préserve index et copie de travail ; `--mixed` (défaut) vide l'index mais garde les fichiers ; `--hard` détruit tout travail non sauvegardé."
+  },
+  {
+    "id": "q-asi-81",
+    "chapter": "5-2-git-branches-fusion-et-historique",
+    "difficulty": 2,
+    "q": "Quelle commande est sûre pour annuler un commit qui a déjà été poussé (`git push`) sur une branche d'équipe ?",
+    "options": [
+      "git reset --hard HEAD~1",
+      "git revert <commit>",
+      "git commit --amend",
+      "git clean -f"
+    ],
+    "answer": 1,
+    "explain": "`git revert` crée un nouveau commit qui applique l'opération inverse sans réécrire le passé partagé."
+  },
+  {
+    "id": "q-asi-82",
+    "chapter": "5-2-git-branches-fusion-et-historique",
+    "difficulty": 2,
+    "q": "À quoi sert la commande `git stash` ?",
+    "options": [
+      "À supprimer définitivement les branches fusionnées",
+      "À mettre de côté temporairement des modifications non commitées afin de retrouver une copie de travail propre pour changer de branche",
+      "À compresser le dépôt en fichier ZIP",
+      "À changer l'adresse e-mail de l'auteur"
+    ],
+    "answer": 1,
+    "explain": "`git stash` remise le travail en cours ; on le récupère ensuite avec `git stash pop`."
+  },
+  {
+    "id": "q-asi-83",
+    "chapter": "5-3-git-distant-workflows-et-integration",
+    "difficulty": 2,
+    "q": "Quelle est la différence fondamentale entre `git fetch` et `git pull` ?",
+    "options": [
+      "`git fetch` télécharge les commits distants dans les branches de suivi (`origin/*`) sans modifier la copie de travail ; `git pull` fait `fetch` puis fusionne (`merge`) automatiquement",
+      "`git fetch` envoie vos commits vers le serveur ; `git pull` les supprime",
+      "`git pull` ne fonctionne qu'en SSH",
+      "Il n'y a aucune différence"
+    ],
+    "answer": 0,
+    "explain": "`git fetch` permet d'inspecter les changements distants avant de décider comment les intégrer."
+  },
+  {
+    "id": "q-asi-84",
+    "chapter": "5-3-git-distant-workflows-et-integration",
+    "difficulty": 2,
+    "q": "Que réalise l'option `-u` (ou `--set-upstream`) dans `git push -u origin main` ?",
+    "options": [
+      "Elle force la suppression de la branche distante",
+      "Elle lie la branche locale `main` à la branche distante `origin/main` comme branche de suivi (tracking branch)",
+      "Elle convertit le dépôt en Subversion",
+      "Elle désactive la vérification SSL"
+    ],
+    "answer": 1,
+    "explain": "Une fois le lien de suivi établi avec `-u`, les prochains `git push` et `git pull` n'ont plus besoin de préciser `origin main`."
+  },
+  {
+    "id": "q-asi-85",
+    "chapter": "5-3-git-distant-workflows-et-integration",
+    "difficulty": 3,
+    "q": "Pourquoi recommande-t-on `git pull --rebase` lorsque plusieurs développeurs travaillent sur une même branche de fonctionnalité ?",
+    "options": [
+      "Pour éviter de polluer l'historique avec de multiples commits de fusion inutiles « Merge branch ... of ... »",
+      "Pour supprimer le travail des autres développeurs",
+      "Parce que `git pull` ne télécharge pas les tags",
+      "Pour contourner les Pull Requests"
+    ],
+    "answer": 0,
+    "explain": "`git pull --rebase` rejoue vos commits locaux non encore poussés au-dessus des commits récupérés sur le distant, gardant un historique linéaire propre."
+  },
+  {
+    "id": "q-asi-86",
+    "chapter": "5-3-git-distant-workflows-et-integration",
+    "difficulty": 2,
+    "q": "Dans le workflow Gitflow, quelles sont les deux branches permanentes ?",
+    "options": [
+      "feature et hotfix",
+      "main (ou master) et develop",
+      "release et staging",
+      "origin et HEAD"
+    ],
+    "answer": 1,
+    "explain": "Gitflow maintient deux branches permanentes (`main` pour la production taggée et `develop` pour l'intégration) et trois types de branches temporaires (`feature`, `release`, `hotfix`)."
+  },
+  {
+    "id": "q-asi-87",
+    "chapter": "5-3-git-distant-workflows-et-integration",
+    "difficulty": 3,
+    "q": "En Gitflow, depuis quelle branche crée-t-on une branche `hotfix/*` et vers quelles branches doit-elle être fusionnée ?",
+    "options": [
+      "Créée depuis `develop`, fusionnée dans `feature`",
+      "Créée depuis `main`, puis fusionnée dans `main` (avec un tag) ET dans `develop`",
+      "Créée depuis `release`, fusionnée uniquement dans `main`",
+      "Créée depuis `main`, fusionnée uniquement dans `main`"
+    ],
+    "answer": 1,
+    "explain": "Un hotfix part de `main` pour corriger la production sans embarquer les chantiers de `develop`, puis est reporté dans `main` (taggué) et `develop` pour ne pas perdre le correctif."
+  },
+  {
+    "id": "q-asi-88",
+    "chapter": "5-3-git-distant-workflows-et-integration",
+    "difficulty": 1,
+    "q": "À quoi sert une Pull Request (PR) sur GitHub ou Bitbucket ?",
+    "options": [
+      "À supprimer automatiquement le dépôt distant",
+      "À proposer l'intégration d'une branche, déclencher une revue de code par les pairs et exécuter les vérifications avant fusion",
+      "À chiffrer le disque dur",
+      "À remplacer le Product Owner"
+    ],
+    "answer": 1,
+    "explain": "La PR structure la collaboration : revue de code ligne par ligne, discussions, tests automatisés (CI) et choix de la stratégie de fusion (`--no-ff`, squash...)."
+  },
+  {
+    "id": "q-asi-89",
+    "chapter": "5-3-git-distant-workflows-et-integration",
+    "difficulty": 2,
+    "q": "Quelle est la forme d'une URL SSH d'un dépôt GitHub ?",
+    "options": [
+      "ftp://github.com/utilisateur/depot",
+      "git@github.com:<utilisateur>/<depot>.git",
+      "ssh://127.0.0.1/depot",
+      "http://github.com/ssh"
+    ],
+    "answer": 1,
+    "explain": "En SSH, l'URL prend la forme `git@github.com:<utilisateur>/<depot>.git` (contre `https://github.com/<utilisateur>/<depot>.git` en HTTPS)."
+  },
+  {
+    "id": "q-asi-90",
+    "chapter": "5-3-git-distant-workflows-et-integration",
+    "difficulty": 3,
+    "q": "Quelle commande permet d'effacer toutes ses modifications et commits locaux non poussés pour repartir exactement à l'identique de `origin/main` ?",
+    "options": [
+      "git fetch origin && git reset --hard origin/main",
+      "git commit --amend && git push",
+      "git branch -d main",
+      "git stash list"
+    ],
+    "answer": 0,
+    "explain": "`git fetch origin` récupère le dernier état distant, puis `git reset --hard origin/main` aligne branche, index et copie de travail dessus."
   }
 ]

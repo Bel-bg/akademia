@@ -35,25 +35,25 @@ export default function ModulesPage() {
               className="card group flex flex-col justify-between p-6 transition hover:-translate-y-1 hover:shadow-pop"
             >
               <div>
-                <div className="flex items-center gap-4">
+                <div className="flex items-start gap-3.5 sm:items-center sm:gap-4">
                   <div
-                    className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl shadow-sm transition-transform group-hover:scale-105"
+                    className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl shadow-sm transition-transform group-hover:scale-105 sm:h-20 sm:w-20 sm:rounded-3xl"
                     style={{ background: m.color + '26' }}
                   >
-                    <Mascot mood="happy" size={68} color={m.color} animate={false} />
+                    <Mascot mood="happy" size={64} color={m.color} animate={false} className="h-14 w-14 sm:h-16 sm:w-16" />
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <div className="inline-flex items-center gap-1 rounded-full bg-soft px-3 py-0.5 text-xs font-extrabold text-brand">
+                      <div className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-soft px-3 py-0.5 text-xs font-extrabold text-brand">
                         <GraduationHat size={14} /> {m.level}
                       </div>
                       {isDone && <Tag tone="done">Terminé</Tag>}
                       {isUpdated && <Tag tone="update">Mis à jour</Tag>}
                       {isNew && <Tag tone="new">Nouveau</Tag>}
                     </div>
-                    <h2 className="h-display mt-1 text-2xl leading-tight">{renderWithAnimatedEmojis(m.title)}</h2>
+                    <h2 className="h-display mt-1 text-xl leading-tight sm:text-2xl">{renderWithAnimatedEmojis(m.title)}</h2>
                     <p className="mt-0.5 flex items-center gap-1.5 text-xs font-bold text-muted">
-                      <Clock size={13} /> ~{m.estimatedHours} h · {m.chapters.length} chapitres
+                      <Clock size={13} className="shrink-0" /> ~{m.estimatedHours} h · {m.chapters.length} chapitres
                     </p>
                   </div>
                 </div>

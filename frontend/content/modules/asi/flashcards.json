@@ -286,5 +286,257 @@
     "front": "Qu'est-ce qu'un Burndown Chart dans un suivi Scrum ?",
     "back": "Un graphique montrant l'effort restant (en jours-homme ou points) jour après jour. Si la courbe réelle reste au-dessus de la ligne idéale, l'équipe est en retard et doit ajuster le contenu.",
     "tag": "Scrum"
+  },
+  {
+    "id": "fc-asi-49",
+    "front": "Qu'est-ce qu'une rétroaction négative vs positive dans un système ?",
+    "back": "- Rétroaction négative (correctrice) : réduit un écart par rapport à l'objectif (ex: soutien scolaire suite à de mauvaises notes).\n- Rétroaction positive (amplificatrice) : renforce une dynamique qui fonctionne (ex: ouvrir une nouvelle promotion suite au succès).",
+    "tag": "Fondamentaux SI"
+  },
+  {
+    "id": "fc-asi-50",
+    "front": "Quels sont les 3 sous-systèmes du modèle de Le Moigne ?",
+    "back": "1. Système opérant (piloté) : réalise le travail quotidien.\n2. Système de pilotage : décide et contrôle.\n3. Système d'information (SI) : assure la liaison bidirectionnelle entre les deux.",
+    "tag": "Fondamentaux SI"
+  },
+  {
+    "id": "fc-asi-51",
+    "front": "Quelles sont les 4 couches de l'urbanisation d'un SI ?",
+    "back": "1. Couche Métier (processus)\n2. Couche Fonctionnelle (blocs applicatifs)\n3. Couche Applicative (logiciels et flux)\n4. Couche Technique (serveurs, réseaux, stockage).",
+    "tag": "Fondamentaux SI"
+  },
+  {
+    "id": "fc-asi-52",
+    "front": "Quels sont les 4 obstacles majeurs à une transformation numérique ?",
+    "back": "1. Résistance au changement (parade : associer dès le début)\n2. Déficit de compétences (parade : former avant la bascule)\n3. Coûts (parade : avancer par paliers)\n4. Sécurité (parade : sauvegardes, contrôle d'accès).",
+    "tag": "Stratégie SI"
+  },
+  {
+    "id": "fc-asi-53",
+    "front": "Quelles combinaisons sont INTERDITES dans une matrice RACI ?",
+    "back": "- Aucun A ou plusieurs A sur une ligne\n- Aucun R sur une ligne\n- Cumul C et I dans une cellule\n- Cumul de R ou A avec C ou I\nSeul le cumul R/A est autorisé.",
+    "tag": "Processus & BPMN"
+  },
+  {
+    "id": "fc-asi-54",
+    "front": "Quelles sont les 5 erreurs les plus fréquentes en BPMN 2.0 ?",
+    "back": "1. Nommer une tâche par un nom au lieu d'un verbe à l'infinitif\n2. Tracer un flux plein entre deux pools (il faut des pointillés)\n3. Laisser des sorties de passerelle (X) sans étiquette\n4. Multiplier les événements de début sans raison\n5. Oublier de refermer une passerelle parallèle (+).",
+    "tag": "Processus & BPMN"
+  },
+  {
+    "id": "fc-asi-55",
+    "front": "Quelle différence entre Amélioration Continue et Réingénierie (BPR) ?",
+    "back": "- Amélioration continue : petits ajustements progressifs à faible risque.\n- Réingénierie (BPR) : repenser le processus presque de zéro à partir de son objectif final (nécessaire quand doubles saisies et pertes s'accumulent).",
+    "tag": "Processus & BPMN"
+  },
+  {
+    "id": "fc-asi-56",
+    "front": "Comment mener un entretien de recueil des besoins (Avant / Pendant / Après) ?",
+    "back": "- Avant : préparer des questions ouvertes (comment ? quoi ?).\n- Pendant : écouter, éviter d'orienter vers une solution, reformuler.\n- Après : rédiger un compte rendu et le faire valider par écrit par l'interlocuteur.",
+    "tag": "Besoins & UML"
+  },
+  {
+    "id": "fc-asi-57",
+    "front": "En UML, quelle différence entre <<include>> et <<extend>> sur un cas d'utilisation ?",
+    "back": "- <<include>> : inclusion obligatoire et systématique (ex: Enregistrer paiement inclut Authentifier).\n- <<extend>> : extension optionnelle ou conditionnelle (ex: Alerte retard étend Enregistrer retour).",
+    "tag": "Besoins & UML"
+  },
+  {
+    "id": "fc-asi-58",
+    "front": "Quel outil UML privilégier pour versionner ses diagrammes avec Git ?",
+    "back": "PlantUML (ou Mermaid) : le diagramme est écrit en texte pur, ce qui permet de le stocker dans Git, de voir les différences (git diff) et de le relire en Pull Request.",
+    "tag": "Besoins & UML"
+  },
+  {
+    "id": "fc-asi-59",
+    "front": "Quelles sont les 4 techniques pour valider les exigences avant de coder ?",
+    "back": "1. Revue des spécifications avec les utilisateurs\n2. Maquette (wireframe / prototype)\n3. Scénario déroulé pas à pas\n4. Critères d'acceptation mesurables (Given/When/Then).",
+    "tag": "Besoins & UML"
+  },
+  {
+    "id": "fc-asi-60",
+    "front": "Quelles sont les 4 étapes pour maîtriser un changement d'exigence ?",
+    "back": "1. Demande écrite et nominative\n2. Analyse d'impact (coûts, délais, matrice de traçabilité, tests)\n3. Décision formelle (acceptée, reportée ou refusée)\n4. Mise à jour des exigences, modèles et tests.",
+    "tag": "Besoins & UML"
+  },
+  {
+    "id": "fc-asi-61",
+    "front": "Quelles sont les 5 phases du cycle de vie d'un projet ?",
+    "back": "1. Initialisation (pourquoi ?)\n2. Planification (comment, quand, combien ?)\n3. Réalisation (construction)\n4. Suivi et contrôle (en parallèle de la réalisation)\n5. Clôture (recette, bilan, REX, passage de relais).",
+    "tag": "Gestion de projet"
+  },
+  {
+    "id": "fc-asi-62",
+    "front": "Quelle est la formule d'estimation PERT à 3 points ?",
+    "back": "E = (O + 4M + P) / 6\nO = Optimiste, M = Plus probable (Most likely), P = Pessimiste.",
+    "tag": "Gestion de projet"
+  },
+  {
+    "id": "fc-asi-63",
+    "front": "Quelle différence entre « Déploiement » et « Mise en service » en Scrum ?",
+    "back": "- Déploiement : installer une version sur un environnement pour apprendre et tester (valeur d'apprentissage).\n- Mise en service : livrer aux utilisateurs finaux (valeur métier). Elle est décidée par le PO et décorrélée de la fin de sprint.",
+    "tag": "Scrum"
+  },
+  {
+    "id": "fc-asi-64",
+    "front": "Quelles sont les 6 caractéristiques d'un Backlog Produit Scrum ?",
+    "back": "Public (transparent), Réduit (pas de sur-détail), Ordonné strictement (aucun ex-aequo), Unique (un seul backlog), Vivant (évolue) et Émergent (nourri par le feedback).",
+    "tag": "Scrum"
+  },
+  {
+    "id": "fc-asi-65",
+    "front": "Qu'est-ce qu'une Story épique (Epic) et que devient-elle après affinage ?",
+    "back": "Une story trop grosse ou mal connue pour tenir dans un seul sprint. Elle est affinée et découpée en User Stories ; une fois décomposée, l'epic disparaît.",
+    "tag": "Scrum"
+  },
+  {
+    "id": "fc-asi-66",
+    "front": "Quels sont les 4 niveaux concentriques de la Définition de Fini (DoD) ?",
+    "back": "1. Story\n2. Fonctionnalité (inclut l'intégration entre stories)\n3. Résultat du sprint (qualité globale, doc ; sinon dette technique)\n4. Mise en service (perf, support, marketing).",
+    "tag": "Scrum"
+  },
+  {
+    "id": "fc-asi-67",
+    "front": "Comment s'organise Scrum à grande échelle (multi-équipes) ?",
+    "back": "- Équipes « fonctionnalités » (Feature Teams) pluridisciplinaires de bout en bout\n- Sprints synchronisés aux mêmes dates + même DoD\n- Groupe de PO arbitré par un Product Manager (PO de PO)\n- Mêlée des mêlées (Scrum of Scrums) tous les 2-3 jours + intégration continue.",
+    "tag": "Scrum"
+  },
+  {
+    "id": "fc-asi-68",
+    "front": "Quelle est la différence entre un VCS centralisé (SVN) et un DVCS (Git) ?",
+    "back": "En VCS centralisé (SVN), seul le serveur détient l'historique. En DVCS (Git), chaque poste possède localement un dépôt complet avec tout l'historique, permettant de travailler et commiter hors ligne.",
+    "tag": "Git · Fondamentaux"
+  },
+  {
+    "id": "fc-asi-69",
+    "front": "Quels sont les 4 types d'objets internes stockés par Git ?",
+    "back": "1. blob : contenu brut d'un fichier\n2. tree : arborescence d'un dossier (noms, droits, blobs, sous-trees)\n3. commit : instantané (tree) + parents + auteur + message\n4. tag : étiquette annotée nommant un commit.",
+    "tag": "Git · Fondamentaux"
+  },
+  {
+    "id": "fc-asi-70",
+    "front": "Qu'est-ce qu'une empreinte SHA-1 dans Git ?",
+    "back": "Une signature cryptographique unique de 40 caractères hexadécimaux (160 bits) calculée sur le contenu d'un objet. Les 7 à 10 premiers caractères suffisent généralement pour identifier un commit.",
+    "tag": "Git · Fondamentaux"
+  },
+  {
+    "id": "fc-asi-71",
+    "front": "Quelles sont les 3 zones de Git (plus la 4e) ?",
+    "back": "1. Copie de travail (Working Directory)\n2. Zone de transit / Index (Staging Area : .git/index)\n3. Dépôt local (.git/)\n+ 4e zone : la remise temporaire (git stash).",
+    "tag": "Git · Fondamentaux"
+  },
+  {
+    "id": "fc-asi-72",
+    "front": "Quels sont les 5 états possibles d'un fichier dans Git ?",
+    "back": "1. Non suivi (untracked)\n2. Non modifié (unmodified)\n3. Modifié (modified)\n4. Indexé (staged)\n5. Validé (committed).",
+    "tag": "Git · Fondamentaux"
+  },
+  {
+    "id": "fc-asi-73",
+    "front": "Que compare `git diff` vs `git diff --staged` ?",
+    "back": "- `git diff` : compare la copie de travail avec l'index.\n- `git diff --staged` (ou `--cached`) : compare l'index avec le dernier commit (HEAD).",
+    "tag": "Git · Commandes"
+  },
+  {
+    "id": "fc-asi-74",
+    "front": "Comment retirer un fichier sensible (.env) du suivi Git sans le supprimer du disque ?",
+    "back": "Exécuter `git rm --cached .env`, ajouter `.env` dans `.gitignore`, puis commiter ce changement.",
+    "tag": "Git · Commandes"
+  },
+  {
+    "id": "fc-asi-75",
+    "front": "Quelle est la différence entre un tag léger et un tag annoté (`-a`) ?",
+    "back": "- Tag léger (`git tag v1.0`) : simple pointeur sur un commit.\n- Tag annoté (`git tag -a v1.0 -m \"...\"`) : véritable objet Git avec auteur, date et message (recommandé pour les releases).",
+    "tag": "Git · Commandes"
+  },
+  {
+    "id": "fc-asi-76",
+    "front": "À quoi servent `git blame` et `git archive` ?",
+    "back": "- `git blame <fichier>` : affiche l'auteur et le commit de chaque ligne du fichier.\n- `git archive` : génère une archive propre (.zip / .tar.gz) d'un tag/commit sans le dossier `.git`.",
+    "tag": "Git · Commandes"
+  },
+  {
+    "id": "fc-asi-77",
+    "front": "Qu'est-ce qu'une branche et que représente `HEAD` dans Git ?",
+    "back": "Une branche est un simple pointeur mobile vers un commit. `HEAD` est le pointeur symbolique indiquant où l'on se trouve (généralement sur la branche active ; sinon « HEAD détaché »).",
+    "tag": "Git · Branches"
+  },
+  {
+    "id": "fc-asi-78",
+    "front": "Quelle différence entre `HEAD~2` et `HEAD^2` ?",
+    "back": "- `HEAD~2` : 2e ancêtre en remontant les premiers parents (grand-parent).\n- `HEAD^2` : 2e parent immédiat d'un commit de fusion (la branche qui a été fusionnée).",
+    "tag": "Git · Branches"
+  },
+  {
+    "id": "fc-asi-79",
+    "front": "Comparez les 3 stratégies de fusion : Fast-Forward, `--no-ff` et `--squash`.",
+    "back": "- Fast-Forward : avance simplement le pointeur si pas de divergence.\n- `--no-ff` : force un commit de fusion à 2 parents (conserve la trace de la branche dans le graphe).\n- `--squash` : regroupe tous les commits de la branche en 1 seul changement prêt à commiter.",
+    "tag": "Git · Branches"
+  },
+  {
+    "id": "fc-asi-80",
+    "front": "Comment résoudre un conflit de fusion Git ?",
+    "back": "1. Repérer les fichiers avec `git status`\n2. Éditer le fichier en choisissant le bon code et supprimer `<<<<<<<`, `=======`, `>>>>>>>`\n3. Indexer avec `git add <fichier>`\n4. Conclure avec `git commit` (ou annuler avec `git merge --abort`).",
+    "tag": "Git · Branches"
+  },
+  {
+    "id": "fc-asi-81",
+    "front": "Quelle est la règle d'or de `git rebase` et que fait `git rebase -i` ?",
+    "back": "Règle d'or : ne JAMAIS rebaser une branche déjà publiée/partagée (car le rebase réécrit les SHA-1).\n`git rebase -i` permet en local de réordonner, renommer (`reword`), fusionner (`squash`/`fixup`) ou supprimer (`drop`) des commits avant publication.",
+    "tag": "Git · Branches"
+  },
+  {
+    "id": "fc-asi-82",
+    "front": "Comparez `git reset` (`--soft`, `--mixed`, `--hard`) et `git revert`.",
+    "back": "- `reset --soft` : recule HEAD, garde index et fichiers.\n- `reset --mixed` : recule HEAD et vide l'index, garde fichiers.\n- `reset --hard` : recule HEAD et détruit index + fichiers.\n- `git revert` : crée un NOUVEAU commit inverse (seul sûr sur branche partagée !).",
+    "tag": "Git · Annulations"
+  },
+  {
+    "id": "fc-asi-83",
+    "front": "À quoi sert `git stash` et quelles sont ses 3 commandes principales ?",
+    "back": "Met de côté temporairement les modifications non commitées pour nettoyer la copie de travail.\n- `git stash` (ou `push`) : sauvegarde\n- `git stash list` : liste les remises\n- `git stash pop` : réapplique et supprime la remise.",
+    "tag": "Git · Commandes"
+  },
+  {
+    "id": "fc-asi-84",
+    "front": "Quelle différence entre `git fetch`, `git pull` et `git pull --rebase` ?",
+    "back": "- `git fetch` : récupère les commits distants sans toucher à vos fichiers.\n- `git pull` : `fetch` + `merge` (peut créer un commit de fusion).\n- `git pull --rebase` : `fetch` + `rebase` de vos commits locaux par-dessus (historique linéaire propre).",
+    "tag": "Git · Collaboratif"
+  },
+  {
+    "id": "fc-asi-85",
+    "front": "Que fait `git clone <URL>` automatiquement ?",
+    "back": "Crée le dossier, initialise `.git/`, configure le remote `origin`, télécharge tout l'historique, crée le pointeur distant `origin/main` et extrait la branche de suivi locale `main`.",
+    "tag": "Git · Collaboratif"
+  },
+  {
+    "id": "fc-asi-86",
+    "front": "Qu'est-ce qu'une Pull Request (PR) et à quoi sert-elle ?",
+    "back": "Une proposition formelle d'intégration d'une branche vers une autre sur GitHub/GitLab/Bitbucket. Elle déclenche une revue de code par l'équipe et les tests CI avant fusion.",
+    "tag": "Git · Collaboratif"
+  },
+  {
+    "id": "fc-asi-87",
+    "front": "Quelles sont les 5 types de branches du workflow Gitflow ?",
+    "back": "Permanentes : `main` (production taggée) et `develop` (intégration).\nTemporaires : `feature/*` (depuis develop → develop), `release/*` (develop → main + develop), `hotfix/*` (main → main + develop).",
+    "tag": "Git · Collaboratif"
+  },
+  {
+    "id": "fc-asi-88",
+    "front": "Pourquoi fusionner une PR issue d'un ticket Jira/GitHub avec `git merge --no-ff` ?",
+    "back": "Pour conserver visible dans l'historique le regroupement des commits liés au ticket/fonctionnalité, même après suppression de la branche temporaire.",
+    "tag": "Git · Collaboratif"
+  },
+  {
+    "id": "fc-asi-89",
+    "front": "Comment réinitialiser totalement un dépôt local sur l'état exact de `origin/main` ?",
+    "back": "`git fetch origin && git reset --hard origin/main`\n(Attention : détruit tout commit ou modification locale non poussée).",
+    "tag": "Git · Collaboratif"
+  },
+  {
+    "id": "fc-asi-90",
+    "front": "Comment relie-t-on Git, UML et Scrum dans un projet SI moderne ?",
+    "back": "Les exigences (`EF-xx`) deviennent des tickets/stories du Backlog ; chaque story donne une branche `feature/EF-xx` ; les diagrammes PlantUML sont versionnés dans Git ; la revue de code via Pull Request + tests fait partie de la Définition de Fini (DoD).",
+    "tag": "Git · Collaboratif"
   }
 ]

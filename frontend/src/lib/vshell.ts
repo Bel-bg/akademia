@@ -4,6 +4,8 @@
  * Unix courantes. Entièrement pur (state -> state) pour rester facile à tester et à rejouer.
  */
 
+import { runGit } from './vgit';
+
 export interface VFile {
   kind: 'file';
   content: string;
@@ -262,8 +264,14 @@ function runSingle(state: ShellState, argv: string[], stdin: string | null): Out
       return ok(state, state.cwd);
     case 'whoami':
       return ok(state, state.user);
-    case 'echo':
+    case 'echo': {
+      if (rest[0] === '-e') return ok(state, rest.slice(1).join(' ').replace(/\\n/g, '\n').replace(/\\t/g, '\t'));
       return ok(state, rest.join(' '));
+    }
+    case 'printf':
+      return ok(state, (rest[0] ?? '').replace(/\\n/g, '\n').replace(/\\t/g, '\t'));
+    case 'git':
+      return runGit(state, rest, { resolvePath, getEntry, cloneAlong, getParentDir, dir, file });
     case 'cd': {
       const target = resolvePath(state, rest[0] || `/home/${state.user}`);
       const e = getEntry(state, target);
@@ -609,10 +617,48 @@ function runSingle(state: ShellState, argv: string[], stdin: string | null): Out
   }
 }
 
-/** Exécute une ligne complète (gère > >> et | ) et renvoie le nouvel état + la sortie affichée. */
+/** Découpe une ligne selon `&&` en dehors des guillemets simples ou doubles. */
+function splitAndChain(line: string): string[] {
+  const parts: string[] = [];
+  let cur = '';
+  let quote: '"' | "'" | null = null;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quote) {
+      if (c === quote) quote = null;
+      cur += c;
+      continue;
+    }
+    if (c === '"' || c === "'") { quote = c; cur += c; continue; }
+    if (c === '&' && line[i + 1] === '&') {
+      parts.push(cur.trim());
+      cur = '';
+      i++;
+      continue;
+    }
+    cur += c;
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  return parts;
+}
+
+/** Exécute une ligne complète (gère &&, > >> et | ) et renvoie le nouvel état + la sortie affichée. */
 export function runLine(state: ShellState, rawLine: string): Output {
   const line = rawLine.trim();
   if (!line) return ok(state, '');
+
+  const chain = splitAndChain(line);
+  if (chain.length > 1) {
+    let s = state;
+    const out: string[] = [];
+    for (const seg of chain) {
+      const r = runLine(s, seg);
+      s = r.state;
+      if (r.output) out.push(r.output);
+      if (r.error) return { state: { ...s, lastCommand: line, lastError: true }, output: out.join('\n'), error: true };
+    }
+    return { state: { ...s, lastCommand: line, lastError: false }, output: out.join('\n'), error: false };
+  }
 
   // Affectation de variable : « NOM=valeur », seule sur la ligne (pas de pipe ni redirection).
   const assignMatch = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/.exec(line);
@@ -658,7 +704,7 @@ export function runLine(state: ShellState, rawLine: string): Output {
   return { state: { ...s, lastCommand: line, lastError: anyError }, output: finalOutput, error: anyError };
 }
 
-const BASE_PACKAGES = ['bash', 'coreutils', 'openssh-server', 'cron', 'telnet'];
+const BASE_PACKAGES = ['bash', 'coreutils', 'openssh-server', 'cron', 'telnet', 'git'];
 
 export function initialState(user = 'awa', host = 'serveur'): ShellState {
   return {

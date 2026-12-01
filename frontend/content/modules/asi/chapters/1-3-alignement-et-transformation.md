@@ -3,9 +3,9 @@
 Le Système d'Information peut jouer deux rôles distincts selon le niveau de maturité de l'organisation :
 
 1. **Rôle de Support** :
-   Garantir l'exécution fluide et sans erreur des activités de base au quotidien (inscrire, noter, encaisser, éditer une facture).
+   Garantir l'exécution fluide, fiable et sans erreur des activités de base au quotidien (inscrire, noter, encaisser, éditer une facture).
 2. **Rôle d'Avantage Concurrentiel** :
-   Permettre à l'organisation de faire **mieux ou autrement que ses concurrents**, incitant les clients à la choisir préférentiellement (ex. bulletins consultables en ligne 10 minutes après le conseil de classe, paiement automatisé par mobile money avec quittance instantanée).
+   Permettre à l'organisation de faire **mieux ou autrement que ses concurrents**, incitant les clients à la choisir préférentiellement (ex. : bulletins consultables en ligne 10 minutes après le conseil de classe, paiement automatisé par mobile money avec quittance instantanée, suivi personnalisé).
 
 :::attention Règle de priorité vitale
 On commence **toujours** par consolider le rôle de **support**. Une organisation qui n'arrive pas à fiabiliser ses inscriptions ou à suivre sa caisse ne peut prétendre tirer un quelconque avantage concurrentiel de son SI.
@@ -23,14 +23,17 @@ L'information n'a ni la même forme ni le même niveau de détail selon l'échel
 | **Tactique** | Relancer les impayés du mois, équilibrer les charges de cours | Mois, semestre | Synthétique, agrégée (tableaux de bord) |
 | **Stratégique** | Ouvrir une filière, créer un campus régional | 3 à 5 ans | Chiffres globaux, tendances, prospectives |
 
-Un **tableau de bord** est un document ou un écran synthétique regroupant un nombre restreint d'indicateurs clés de performance (*KPI*) permettant à un responsable de suivre l'activité d'un coup d'œil sans se noyer dans le détail opérationnel.
+Un **tableau de bord** est un écran ou document synthétique regroupant un nombre restreint d'indicateurs clés de performance (*KPI*) permettant à un responsable de suivre l'activité d'un coup d'œil sans se noyer dans le détail opérationnel.
 
 ---
 
-### 1.3.3 L'alignement stratégique
+### 1.3.3 L'alignement stratégique (modèle SAM)
 
 :::retenir Définition
-L'**alignement stratégique** consiste à faire en sorte que le Système d'Information serve directement les objectifs stratégiques de l'organisation, et que la stratégie d'entreprise tienne compte des opportunités offertes par les technologies.
+L'**alignement stratégique** (formalisé par **Henderson et Venkatraman**) consiste à assurer une cohérence bidirectionnelle entre :
+1. La **stratégie de l'organisation** et ses **processus métier** ;
+2. Le **Système d'Information** et ses **infrastructures techniques**.
+Le SI doit servir directement les objectifs de l'organisation, et la stratégie doit intégrer les opportunités offertes par les technologies.
 :::
 
 ```text
@@ -49,12 +52,16 @@ L'**alignement stratégique** consiste à faire en sorte que le Système d'Infor
 +-----------------------+
 ```
 
-#### Symptômes caractéristiques d'un désalignement
-Quand le SI ne soutient pas la stratégie (ou que les logiciels sont inadaptés au terrain), quatre symptômes majeurs apparaissent systématiquement :
-1. **Contournement des outils** : les formateurs et agents boudent l'application officielle et conservent leurs propres cahiers ou fichiers Excel personnels.
-2. **Multiplicité des versions de la vérité** : la même information existe sous plusieurs variantes contradictoires (un apprenant avec deux orthographes ou deux soldes différents).
-3. **Absence d'indicateurs fiables** : la direction est aveugle et ne peut pas savoir qui a payé à un instant $T$.
-4. **L'informatique perçue comme un centre de coût** plutôt que comme un levier d'efficacité.
+#### Grille diagnostique : SI aligné vs SI désaligné
+Quand le SI ne soutient pas la stratégie (souvent faute de dialogue entre direction et terrain), des symptômes récurrents apparaissent :
+
+| Critère | SI aligné | SI désaligné (Symptômes) |
+|---|---|---|
+| **Objectifs** | Connus et partagés par l'équipe informatique | Ignorés par l'informatique |
+| **Données** | Une version unique, fiable et centralisée | Plusieurs versions contradictoires (doublons de noms) |
+| **Utilisateurs** | Utilisent l'outil officiel au quotidien | **Contournent** l'outil (fichiers Excel ou carnets parallèles) |
+| **Décisions** | Appuyées sur des chiffres et KPI fiables | Prises « au jugé », direction aveugle sur les impayés |
+| **Perception & Évolution** | Le SI est un levier agile qui suit le métier | Le SI est perçu comme un **coût subi** et figé |
 
 ---
 
@@ -72,16 +79,23 @@ Ces trois notions représentent trois degrés croissants de maturité :
 Pour réussir sa transformation, l'organisation doit actionner simultanément quatre leviers :
 1. **Processus** : simplifier et automatiser les circuits d'activité ;
 2. **Données** : centraliser les données dans un référentiel unique et fiable ;
-3. **Relation client** : offrir de nouveaux canaux de communication directs ;
-4. **Culture** : former les collaborateurs et accompagner le changement d'habitudes.
+3. **Relation client** : communiquer et servir autrement (portail en ligne) ;
+4. **Culture** : former les collaborateurs et faire évoluer les habitudes de travail (levier le plus souvent oublié !).
 :::
 
 ---
 
-### 1.3.5 La démarche de transformation en 3 étapes
+### 1.3.5 Les obstacles à la transformation et la démarche en 3 étapes
 
-On ne transforme pas un système d'information brutalement. On procède par étapes ordonnées et mesurables :
+#### Les 4 obstacles majeurs et leurs parades
+| Obstacle | Pourquoi c'est un frein | Réponse concrète de l'analyste |
+|---|---|---|
+| **Résistance au changement** | Peur de perdre ses repères, son pouvoir ou son poste | Associer les équipes dès la conception et nommer des référents |
+| **Déficit de compétences** | Le personnel ne maîtrise pas les nouveaux outils | Former sur cas réels **avant** la bascule |
+| **Coûts** | Matériel, licences, développements, accompagnement | Avancer par étapes avec ROI mesurable à chaque palier |
+| **Sécurité** | Plus de données numériques = risques accrus de fuite ou de perte | Sauvegardes automatisées, gestion des habilitations (RBAC), chiffrement |
 
+#### La démarche ordonnée en 3 étapes
 ```text
 +------------------------------------+
 | ÉTAPE 1 : Numériser et Centraliser |  (Fiches et notes dans une base de données unique)
@@ -100,5 +114,5 @@ On ne transforme pas un système d'information brutalement. On procède par éta
 
 :::examen Justification de l'ordre à l'examen
 Pourquoi cet ordre précis ?
-**Sans données centralisées et fiabilisées (étape 1), on ne peut techniquement ni automatiser l'édition des bulletins (étape 2), ni ouvrir un portail d'accès en ligne aux apprenants (étape 3).**
+**Sans données centralisées et fiabilisées (étape 1), on ne peut techniquement ni automatiser l'édition des bulletins (étape 2), ni ouvrir un portail d'accès en ligne aux apprenants (étape 3).** À chaque étape, on mesure les gains obtenus (baisse des doubles saisies, délai de publication, taux d'impayés suivis).
 :::

@@ -38,5 +38,21 @@
     "cas": "Backlog produit, rôles Scrum, Définition de Fini (DoD), burndown et Scrum multi-équipes",
     "durationMinutes": 120,
     "points": 20
+  },
+  {
+    "n": 6,
+    "title": "Épreuve n° 6 · Gestion de versions avec Git, Conflits & Gitflow",
+    "scenario": "Incident sécurité et livraison collaborative sur le dépôt du Centre Avenir Formation",
+    "cas": "Objets internes, zones, .gitignore, revert, conflits de fusion, rebase et Gitflow",
+    "durationMinutes": 120,
+    "points": 20
+  },
+  {
+    "n": 7,
+    "title": "Épreuve n° 7 · Sujet de Synthèse Intégral Master (SI, BPMN, UML, Scrum & Git)",
+    "scenario": "Modernisation complète du SI d'un hôpital régional sous contraintes",
+    "cas": "Alignement SI, RACI, goulot BPMN, MoSCoW, chemin critique, Burndown et DoD Gitflow",
+    "durationMinutes": 150,
+    "points": 20
   }
 ]

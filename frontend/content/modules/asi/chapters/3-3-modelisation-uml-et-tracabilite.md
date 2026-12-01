@@ -1,6 +1,6 @@
 ### 3.3.1 Pourquoi modéliser avec UML ?
 
-Un cahier des charges de 50 pages de texte brut contient inévitablement des contradictions, des zones d'ombre ou des ambiguïtés. Un **modèle** est une abstraction visuelle simplifiée qui ne retient que les aspects pertinents du système pour concevoir sa solution logicielle :
+Un cahier des charges de 50 pages de texte brut contient inévitablement des contradictions, des oublis ou des ambiguïtés. Un **modèle** est une représentation visuelle simplifiée du système qui ne garde que ce qui est utile pour le comprendre :
 
 ```text
 [ BESOINS ]           [ EXIGENCES ]         [ MODÈLES UML ]        [ CONCEPTION & CODE ]
@@ -8,37 +8,42 @@ Ce que veulent        Ce que le système     Vue graphique           Comment pro
 les utilisateurs      doit accomplir        structurée              la solution
 ```
 
-**UML 2.0** (*Unified Modeling Language*) est le standard international de modélisation orientée objet.
+**UML 2.0** (*Unified Modeling Language*) est le langage graphique standard maintenu par l'OMG :
+- Il permet de voir le système **d'un coup d'œil** et de détecter les oublis (ex. : qui déclenche tel traitement ?) ;
+- Il fait parler le **même langage** au métier et aux développeurs.
 
 ---
 
 ### 3.3.2 Quel diagramme UML pour quelle question ?
 
-| Question posée par l'analyste | Diagramme UML adapté | Exemple au Centre Avenir Formation |
-|---|---|---|
-| **Qui utilise le système et pour quel service ?** | **Diagramme de Cas d'Utilisation** (*Use Case*) | La secrétaire enregistre une inscription ; le comptable consulte les soldes. |
-| **Quelles informations et structures de données manipule-t-on ?** | **Diagramme de Classes** | Classes `Apprenant`, `Filiere`, `Paiement`, `Bulletin` et leurs relations. |
-| **Dans quel ordre chronologique les objets s'échangent-ils des messages ?** | **Diagramme de Séquence** | Messages échangés entre `IHM_Inscription`, `ControleurScolarite` et `BDD`. |
-| **Comment les étapes algorithmiques s'enchaînent-elles dans le système ?** | **Diagramme d'Activités** | Algorithme de contrôle des prérequis et de calcul de la moyenne générale. |
-| **Par quels états successifs passe une entité du domaine ?** | **Diagramme d'États-Transitions** | Cycle de vie d'un dossier : *Brouillon* $\to$ *En attente* $\to$ *Validé* $\to$ *Archivé*. |
+UML propose 14 diagrammes (structurels et comportementaux). Cinq diagrammes essentiels répondent à la majorité des besoins de l'analyste :
+
+| Question posée par l'analyste | Diagramme UML | Type | Exemple au Centre Avenir Formation |
+|---|---|---|---|
+| **Qui utilise le système et pour quel service ?** | **Cas d'utilisation** (*Use Case*) | Comportemental | La secrétaire inscrit un apprenant ; le comptable consulte les paiements. |
+| **Quelles données et entités manipule-t-on ?** | **Diagramme de classes** | Structurel | Classes `Apprenant`, `Filiere`, `Inscription`, `Paiement`, attributs et multiplicités. |
+| **Dans quel ordre chronologique les objets dialoguent-ils ?** | **Diagramme de séquence** | Comportemental | Échanges entre `Secretaire`, `IHM_Web`, `ServiceInscription` et `BDD`. |
+| **Comment les étapes logiques s'enchaînent-elles ?** | **Diagramme d'activités** | Comportemental | Algorithme du contrôle de doublon et de validation financière. |
+| **Quels états successifs traverse une entité ?** | **États-transitions** | Comportemental | Dossier : *Brouillon* $\to$ *En attente paiement* $\to$ *Validé* $\to$ *Archivé*. |
+
+*(Rappel : le BPMN du chapitre 2 décrit l'organisation métier globale ; le diagramme d'activités UML décrit le comportement interne du système informatique).*
 
 ---
 
-### 3.3.3 Le diagramme de cas d'utilisation
+### 3.3.3 Cas d'utilisation, Classes et Séquence : aller plus loin
 
-Un **cas d'utilisation** (*Use Case*) représente un service fonctionnel complet rendu par le système informatique à un **acteur** externe (humain ou machine). Chaque cas d'utilisation est directement relié au code d'une exigence fonctionnelle :
+#### 1. Relations clés du diagramme de cas d'utilisation
+- **Association** (`Secretaire --> UC1`) : l'acteur déclenche ou participe au service.
+- **`<<include>>`** (inclusion obligatoire) : un cas d'utilisation en inclut systématiquement un autre (ex. `Enregistrer paiement ..> <<include>> Authentifier`).
+- **`<<extend>>`** (extension optionnelle) : un comportement conditionnel s'ajoute dans certains cas (ex. `Envoyer alerte retard ..> <<extend>> Enregistrer retour`).
+- **Généralisation** : un acteur hérite des cas d'un autre (ex. `Directeur --|> Comptable` s'il a tous les droits du comptable en plus des siens).
 
-```text
-                 +------------------------------------------+
-                 |    SYSTÈME DE GESTION DES INSCRIPTIONS    |
-                 |                                          |
-( Secrétaire ) ------> ( Enregistrer une inscription ) [EF-01]
-                 |                                          |
-( Comptable ) -------> ( Consulter l'état des paiements ) [EF-02]
-                 |                                          |
-( Directeur ) -------> ( Obtenir les effectifs par filière ) [EF-03]
-                 +------------------------------------------+
-```
+#### 2. Les outils de modélisation et le versionnage (*Docs-as-Code*)
+| Outil | Principe | Usage recommandé |
+|---|---|---|
+| **PlantUML / Mermaid** | Du **texte** devient automatiquement un diagramme | Idéal pour **versionner les modèles avec Git** et suivre chaque modification ! |
+| **StarUML** | Logiciel de bureau, dessin à la souris | Modèles UML complets générant parfois du squelette de code |
+| **diagrams.net** | Dessin libre, gratuit, en ligne ou bureau | Schémas rapides, cartographies et BPMN 2.0 |
 
 ```plantuml
 @startuml
@@ -49,8 +54,10 @@ package "Gestion Scolarite" {
   usecase "Enregistrer inscription [EF-01]" as UC1
   usecase "Consulter paiements [EF-02]" as UC2
   usecase "Statistiques filieres [EF-03]" as UC3
+  usecase "Verifier doublon" as UC4
 }
 Secretaire --> UC1
+UC1 ..> UC4 : <<include>>
 Comptable --> UC2
 Directeur --> UC3
 @enduml
@@ -58,36 +65,47 @@ Directeur --> UC3
 
 ---
 
-### 3.3.4 La matrice de traçabilité des exigences
+### 3.3.4 La traçabilité bidirectionnelle des exigences
 
 La **traçabilité** est la capacité de suivre une exigence **dans les deux sens** :
-- **Traçabilité amont** : remonter de l'exigence au besoin exprimé par l'utilisateur ;
-- **Traçabilité aval** : relier l'exigence aux modèles de conception, puis aux composants logiciels et aux tests de validation.
+- **Traçabilité amont** : remonter de l'exigence au besoin exprimé et à la partie prenante source ;
+- **Traçabilité aval** : descendre de l'exigence vers le cas d'utilisation UML, les composants logiciels et le scénario de test.
 
-| N° Exigence | Type & Priorité | Cas d'utilisation UML | Scénario de test de validation |
+| N° Exigence | Type & Priorité | Cas d'utilisation UML | Scénario de test de recette |
 |---|---|---|---|
-| **EF-01** | Fonctionnelle (Must) | Enregistrer une inscription | Saisir deux fois le même matricule : le système bloque et affiche un message d'erreur explicite. |
-| **EF-02** | Fonctionnelle (Must) | Consulter les paiements | Sélectionner un apprenant ayant versé 2 mensualités sur 3 : le reste à payer affiché correspond exactement à 1 mensualité. |
-| **EF-03** | Fonctionnelle (Should) | Obtenir les inscrits | Pour 12 inscriptions validées en filière Réseaux, l'indicateur consolidé affiche exactement 12. |
-| **ENF-01** | Performance (Should) | Global | Chronométrer 20 saisies consécutives : aucune ne dépasse 3 secondes de temps de réponse. |
+| **EF-01** | Fonctionnelle (*Must*) | Enregistrer inscription | Saisir deux fois le même apprenant : le second essai est refusé. |
+| **EF-02** | Fonctionnelle (*Must*) | Consulter paiements | Apprenant ayant payé 2 mensualités sur 3 : reste à payer exact = 1 mensualité. |
+| **EF-03** | Fonctionnelle (*Should*) | Statistiques filières | 5 inscrits validés en informatique : le compteur affiche `5`. |
+| **ENF-01** | Performance (*Should*) | *(Transverse / tous cas)* | Chronométrer 10 saisies : toutes s'enregistrent en moins de 3 s. |
 
-:::retenir L'intérêt d'une matrice de traçabilité
-1. **Garantir la couverture des tests** : vérifier qu'aucune exigence n'est livrée sans son test associé ;
-2. **Détecter les dérives** : repérer un cas d'utilisation orphelin qui ne répond à aucune exigence du client ;
-3. **Réaliser l'analyse d'impact** : si une règle change, savoir immédiatement quels modèles et quels tests doivent être mis à jour.
+:::retenir Les 3 apports d'une matrice de traçabilité
+1. **Couverture des tests** : s'assurer qu'aucune exigence n'est oubliée sans test associé ;
+2. **Détection des dérives** : repérer un cas d'utilisation « orphelin » (*gold plating*) qui ne correspond à aucune exigence validée ;
+3. **Analyse d'impact** : évaluer immédiatement quels modèles, fichiers de code et tests devront être modifiés si une exigence évolue.
 :::
 
 ---
 
-### 3.3.5 Maîtriser le changement d'exigences
+### 3.3.5 Valider les exigences et maîtriser les changements
 
-Dans un projet réel, les exigences changent inévitablement en cours de route. On applique une procédure formelle en quatre étapes :
+**Valider les exigences** consiste à vérifier qu'on a bien compris le besoin **avant** de programmer (à ne pas confondre avec *vérifier/tester* le logiciel fini) :
 
-```text
-1. Demande écrite      2. Analyse d'impact     3. Décision formelle     4. Mise à jour
-   (Qui demande quoi)  -> (Délais, coûts, code) -> (Acceptée / Reportée) -> (Spécifications, tests)
-```
+| Technique de validation | Principe | Exemple au Centre Avenir Formation |
+|---|---|---|
+| **Revue de spécifications** | Relecture croisée du cahier des charges avec le métier | Le directeur et la secrétaire relisent et signent la liste EF/ENF. |
+| **Maquette (*Wireframe / Prototype*)** | Dessiner un écran cliquable ou papier avant de coder | Maquette de l'écran de saisie d'inscription. |
+| **Scénario pas à pas** | Dérouler un cas d'usage concret de bout en bout | Simuler une inscription de la fiche jusqu'au reçu. |
+| **Critère d'acceptation** | Définir à l'avance le seuil objectif de réussite | Inscription enregistrée en moins de 3 secondes, 0 doublon. |
 
-:::attention Jamais d'accord oral informel !
-Accepter une modification « entre deux portes » sans tracer l'impact contractuel sur les délais et le budget déséquilibre le projet et conduit inévitablement au conflit lors de la livraison.
+:::attention Jamais de validation uniquement technique !
+Faire valider les exigences uniquement par les développeurs est une erreur grave : seuls les utilisateurs métier et le décideur peuvent confirmer que le besoin réel est fidèlement traduit.
 :::
+
+#### Procédure formelle de gestion du changement (Change Control)
+Les besoins évoluent inévitablement. On ne les subit pas, on les maîtrise en 4 étapes écrites :
+```text
+1. Demande écrite     ---> 2. Analyse d'impact     ---> 3. Décision formelle    ---> 4. Mise à jour
+(Nom, date, motif)         (Coût, délai, modèles,       (Acceptée, reportée        (Exigences, UML,
+                            matrice de traçabilité)      ou refusée par écrit)      code & tests)
+```
+Si le directeur demande en cours de projet d'ajouter la gestion des absences, on trace l'impact (nouvelles EF, nouveaux cas UML, nouveaux tests, décalage de livraison) avant de l'acter par écrit.

@@ -1,0 +1,153 @@
+{
+  "id": "sauvetage-depot-git",
+  "order": 5,
+  "title": "Sauvetage Git : secrets exposés et hotfix",
+  "ticket": "ASI-502",
+  "priority": "Haute",
+  "client": "Centre Avenir Formation",
+  "minutes": 20,
+  "level": "Intermédiaire",
+  "chapters": [
+    "5-1-git-fondamentaux-et-architecture",
+    "5-2-git-branches-fusion-et-historique"
+  ],
+  "setupShell": [
+    "mkdir -p ~/centre-paiement",
+    "cd ~/centre-paiement",
+    "git init",
+    "echo \"PORT=8080\" > app.conf",
+    "git add app.conf",
+    "git commit -m \"v1.0 : configuration initiale\"",
+    "echo \"SECRET_KEY=prod_9981\" > .env",
+    "echo \"TIMEOUT=0\" > app.conf",
+    "git add .",
+    "git commit -m \"wip test rapide\""
+  ],
+  "teaser": "Un stagiaire a commité un fichier .env secret et cassé la config de paiement. Interviens dans la console Git !",
+  "dialogue": [
+    "Alerte sécurité, {user} ! Un développeur junior vient de commiter le fichier `.env` contenant une clé secrète dans le dépôt `~/centre-paiement`, ET il a écrasé `app.conf` avec `TIMEOUT=0`.",
+    "Le dépôt a déjà été poussé sur le serveur d'équipe : hors de question de détruire l'historique avec un `reset --hard` sauvage.",
+    "Tu as accès à la vraie console Git du dépôt `~/centre-paiement`. Inspecte l'historique, bloque `.env` sans le supprimer du disque, annule proprement le commit fautif avec `revert`, puis déploie un `hotfix` taggué.",
+    "Chaque commande compte !"
+  ],
+  "outro": "Secret retiré du suivi Git, `.gitignore` en place, bug annulé proprement et correctif `v1.0.1` taggué. Aucune fuite, aucun historique cassé.",
+  "context": [
+    "Tu es connecté dans le répertoire du dépôt `~/centre-paiement`. Un commit maladroit intitulé « wip test rapide » a ajouté `.env` et modifié `app.conf`.",
+    "Travail demandé : diagnostiquer avec `git log`, protéger `.env`, annuler le commit défectueux proprement, puis livrer un correctif sur branche `hotfix/paiement` fusionnée avec `--no-ff` et taggée `v1.0.1`."
+  ],
+  "objectives": [
+    "Inspecter l'historique des commits (git log --oneline)",
+    "Configurer .gitignore et retirer un fichier du suivi sans l'effacer du disque (git rm --cached)",
+    "Annuler un commit déjà partagé sans réécrire l'historique (git revert)",
+    "Isoler un correctif sur une branche hotfix, fusionner avec --no-ff et poser un tag annoté"
+  ],
+  "reference": [
+    {
+      "title": "Inspecter et protéger",
+      "sql": "git log --oneline\necho \".env\" > .gitignore\ngit rm --cached .env"
+    },
+    {
+      "title": "Annuler proprement (revert)",
+      "sql": "git revert HEAD~1   # ou le hash SHA-1 du commit fautif"
+    },
+    {
+      "title": "Hotfix et tag annoté",
+      "sql": "git checkout -b hotfix/paiement\ngit checkout main && git merge --no-ff hotfix/paiement\ngit tag -a v1.0.1 -m \"Correctif paiement\""
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "shell",
+      "title": "Inspecter le dépôt et l'historique",
+      "task": "Place-toi dans `~/centre-paiement` (`cd ~/centre-paiement`) et consulte l'historique condensé des commits avec `git log --oneline`.",
+      "hints": [
+        "cd ~/centre-paiement",
+        "git log --oneline"
+      ],
+      "checks": [
+        { "t": "cwd", "label": "Tu es dans ~/centre-paiement", "path": "~/centre-paiement" },
+        { "t": "ran", "label": "Historique inspecté avec git log", "pattern": "^git\\s+log" }
+      ],
+      "solution": "cd ~/centre-paiement\ngit log --oneline",
+      "explain": "Avant toute intervention sur un dépôt compromis, `git log --oneline` et `git status` permettent d'identifier exactement les commits en cause."
+    },
+    {
+      "id": "s2",
+      "kind": "shell",
+      "title": "Protéger .env sans le supprimer du disque",
+      "task": "Crée un fichier `.gitignore` contenant `.env`, retire `.env` de l'index Git **tout en le conservant sur le disque** (`git rm --cached .env`), puis valide ce nettoyage avec le message `\"chore: ignore .env\"`.",
+      "hints": [
+        "echo \".env\" > .gitignore",
+        "git rm --cached .env",
+        "git add .gitignore && git commit -m \"chore: ignore .env\""
+      ],
+      "checks": [
+        { "t": "fileContains", "label": ".gitignore exclut .env", "path": "~/centre-paiement/.gitignore", "value": ".env" },
+        { "t": "filePresent", "label": "Le fichier local .env est toujours présent sur le disque", "path": "~/centre-paiement/.env" },
+        { "t": "ran", "label": "git rm --cached .env a été utilisé", "pattern": "git\\s+rm\\s+--cached\\s+\\.env" },
+        { "t": "fileContains", "label": "Le commit de protection est enregistré", "path": "~/centre-paiement/.git/objects/commits.json", "value": "chore: ignore .env" }
+      ],
+      "solution": "echo \".env\" > .gitignore\ngit rm --cached .env\ngit add .gitignore\ngit commit -m \"chore: ignore .env\"",
+      "explain": "`git rm --cached` arrête le suivi Git d'un fichier sans l'effacer du serveur local — indispensable pour les fichiers `.env` de configuration !"
+    },
+    {
+      "id": "s3",
+      "kind": "shell",
+      "title": "Annuler le commit fautif par revert",
+      "task": "Le commit juste avant le tien (`HEAD~1`, intitulé *« wip test rapide »*) avait mis `TIMEOUT=0` dans `app.conf`. Annule ses effets proprement avec **`git revert HEAD~1`** (qui crée un nouveau commit inverse).",
+      "hints": [
+        "git revert HEAD~1"
+      ],
+      "checks": [
+        { "t": "ran", "label": "git revert HEAD~1 exécuté", "pattern": "^git\\s+revert\\s+" },
+        { "t": "fileEquals", "label": "app.conf est restauré à PORT=8080", "path": "~/centre-paiement/app.conf", "value": "PORT=8080" }
+      ],
+      "solution": "git revert HEAD~1",
+      "explain": "Contrairement à `git reset --hard`, `git revert` conserve intact l'historique partagé et ajoute un nouveau commit traçable annulant la modification erronée."
+    },
+    {
+      "id": "s4",
+      "kind": "shell",
+      "title": "Préparer le correctif sur une branche hotfix",
+      "task": "Crée et bascule sur la branche `hotfix/paiement`, écris `TIMEOUT=30` dans `app.conf`, puis indexe et commite avec le message `\"fix: timeout 30s\"`.",
+      "hints": [
+        "git checkout -b hotfix/paiement",
+        "echo \"TIMEOUT=30\" > app.conf && git add app.conf && git commit -m \"fix: timeout 30s\""
+      ],
+      "checks": [
+        { "t": "filePresent", "label": "Branche hotfix/paiement créée", "path": "~/centre-paiement/.git/refs/heads/hotfix/paiement" },
+        { "t": "fileContains", "label": "HEAD pointe sur hotfix/paiement", "path": "~/centre-paiement/.git/HEAD", "value": "hotfix/paiement" },
+        { "t": "fileEquals", "label": "app.conf contient TIMEOUT=30", "path": "~/centre-paiement/app.conf", "value": "TIMEOUT=30" }
+      ],
+      "solution": "git checkout -b hotfix/paiement\necho \"TIMEOUT=30\" > app.conf\ngit add app.conf\ngit commit -m \"fix: timeout 30s\"",
+      "explain": "Isoler un correctif urgent sur une branche `hotfix/*` permet de le tester et le relire avant de l'intégrer à `main`."
+    },
+    {
+      "id": "s5",
+      "kind": "shell",
+      "title": "Fusionner en --no-ff et poser le tag v1.0.1",
+      "task": "Reviens sur `main`, fusionne `hotfix/paiement` en forçant un commit de fusion (`--no-ff`), supprime la branche temporaire `hotfix/paiement`, puis pose le **tag annoté** `v1.0.1` avec le message `\"Correctif paiement\"`.",
+      "hints": [
+        "git checkout main",
+        "git merge --no-ff hotfix/paiement",
+        "git branch -d hotfix/paiement",
+        "git tag -a v1.0.1 -m \"Correctif paiement\""
+      ],
+      "checks": [
+        { "t": "fileContains", "label": "Retour sur la branche main", "path": "~/centre-paiement/.git/HEAD", "value": "refs/heads/main" },
+        { "t": "ran", "label": "Fusion effectuée avec --no-ff", "pattern": "git\\s+merge\\s+--no-ff\\s+hotfix/paiement" },
+        { "t": "fileAbsent", "label": "La branche temporaire hotfix/paiement est supprimée", "path": "~/centre-paiement/.git/refs/heads/hotfix/paiement" },
+        { "t": "filePresent", "label": "Le tag v1.0.1 existe", "path": "~/centre-paiement/.git/refs/tags/v1.0.1" },
+        { "t": "fileContains", "label": "Le tag v1.0.1 est annoté avec son message", "path": "~/centre-paiement/.git/objects/tags.json", "value": "Correctif paiement" }
+      ],
+      "solution": "git checkout main\ngit merge --no-ff hotfix/paiement\ngit branch -d hotfix/paiement\ngit tag -a v1.0.1 -m \"Correctif paiement\"",
+      "explain": "`--no-ff` garde visible l'historique du correctif dans le graphe même après `git branch -d`, et le tag annoté `v1.0.1` fige officiellement la version livrée."
+    }
+  ],
+  "debrief": [
+    "Utilise `.gitignore` + `git rm --cached` pour retirer un secret de l'index Git sans le perdre en local.",
+    "Sur une branche partagée, `git revert` annule un commit proprement sans casser l'historique des collègues.",
+    "Un correctif de production s'isole sur `hotfix/*`, se fusionne avec `--no-ff` et se marque avec un tag annoté (`git tag -a`)."
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "id": "cahier-charges-bibliotheque",
+  "order": 3,
+  "title": "Mission CdCF : Bibliothèque sous tension",
+  "ticket": "ASI-309",
+  "priority": "Haute",
+  "client": "Bibliothèque Universitaire",
+  "minutes": 25,
+  "level": "Intermédiaire",
+  "chapters": [
+    "3-1-parties-prenantes-et-collecte",
+    "3-2-exigences-et-priorisation",
+    "3-3-modelisation-uml-et-tracabilite"
+  ],
+  "teaser": "Les demandes des étudiants et du bibliothécaire sont contradictoires. Formalise le CdCF et le modèle PlantUML.",
+  "dialogue": [
+    "Bonjour {user}. On reprend le dossier de la bibliothèque universitaire en pleine zone de turbulence.",
+    "Le responsable veut « un outil rapide et moderne comme Amazon », le bibliothécaire veut éviter les doublons de prêts, et les étudiants veulent voir la disponibilité en ligne.",
+    "Tu dois trier les vrais besoins, prioriser en MoSCoW, écrire le modèle de cas d'utilisation en **PlantUML** (versionnable dans Git !), et gérer une demande de changement arrivée en cours de route.",
+    "On y va ?"
+  ],
+  "outro": "Exigences cadrées, MoSCoW équilibré, PlantUML propre et changement formalisé par écrit. L'équipe de dev peut démarrer sereinement.",
+  "context": [
+    "{user}, la bibliothèque gère encore ses prêts dans un cahier. Contraintes : ouverture de 8h à 17h, livraison dans 6 semaines par 2 développeurs.",
+    "Tu dois cadrer les parties prenantes, corriger des exigences mal formulées, rédiger le script PlantUML des cas d'utilisation et piloter l'analyse d'impact d'une nouvelle demande."
+  ],
+  "objectives": [
+    "Positionner les parties prenantes sur la grille Influence × Intérêt",
+    "Distinguer besoin, solution et exigence testable",
+    "Prioriser en MoSCoW sans tomber dans le piège du tout-Must",
+    "Écrire un diagramme de cas d'utilisation PlantUML avec relation <<include>>",
+    "Conduire une analyse d'impact lors d'une demande de changement"
+  ],
+  "reference": [
+    {
+      "title": "Critères d'une bonne exigence",
+      "sql": "Claire · Unique (1 seule idée) · Vérifiable (Oui/Non) · Sans solution imposée"
+    },
+    {
+      "title": "Syntaxe PlantUML Cas d'utilisation",
+      "sql": "@startuml\nactor NomActeur\nusecase \"Libellé [EF-01]\" as UC1\nNomActeur --> UC1\nUC1 ..> UC2 : <<include>>\n@enduml"
+    },
+    {
+      "title": "Gestion du changement (4 étapes)",
+      "sql": "1. Demande écrite → 2. Analyse d'impact → 3. Décision formelle → 4. Mise à jour (exigences, UML, tests)"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Recueil des besoins : débusquer le piège Solution",
+      "task": "Lors de l'entretien, le bibliothécaire te dit : *« Je veux un gros tableau Excel partagé sur Google Drive pour noter les livres empruntés. »* Quelle est la meilleure réaction d'analyste ?",
+      "options": [
+        "Noter immédiatement dans le cahier des charges : 'Le système doit être un fichier Excel sur Google Drive'",
+        "Lui demander « Pour quoi faire ? » pour remonter au besoin réel (suivre les prêts et disponibilités sans perte d'information)",
+        "Refuser de l'écouter car les utilisateurs ne savent pas ce qu'ils veulent"
+      ],
+      "answer": 1,
+      "explain": "Excel est une **solution**, pas un besoin. En demandant « Pour quoi faire ? », on dégage le besoin métier véritable sans enfermer la conception technique."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Auditer et prioriser les exigences (MoSCoW)",
+      "task": "Complète la classification MoSCoW et identifie les deux défauts dans la liste de brouillon ci-dessous.",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Brouillon d'exigences reçu",
+          "columns": ["Code", "Énoncé proposé", "Contexte"],
+          "rows": [
+            ["X1", "Le système doit permettre d'enregistrer un prêt et bloquer un exemplaire déjà emprunté.", "Cœur de métier indispensable"],
+            ["X2", "Le système doit être convivial et envoyer des rappels par e-mail 48h avant l'échéance.", "Fonction de confort + terme vague"],
+            ["X3", "La recherche d'un livre doit retourner les résultats en moins de 2 secondes.", "Critère de performance non fonctionnel"]
+          ]
+        }
+      ],
+      "fields": [
+        { "id": "m_x1", "label": "Priorité MoSCoW de X1 (`Must`, `Should`, `Could` ou `Wont`)", "answer": "Must", "accept": ["m"], "placeholder": "Must / Should / Could / Wont" },
+        { "id": "m_x2", "label": "Priorité MoSCoW de la fonction rappel e-mail dans X2", "answer": "Could", "accept": ["c"], "placeholder": "Must / Should / Could / Wont" },
+        { "id": "type_x3", "label": "X3 est-elle une exigence `fonctionnelle` ou `non fonctionnelle` ?", "answer": "non fonctionnelle", "accept": ["enf", "non-fonctionnelle", "performance"], "placeholder": "fonctionnelle / non fonctionnelle" }
+      ],
+      "hints": [
+        "Sans X1, impossible de prêter un livre : c'est un Must.",
+        "Le rappel e-mail est un confort qu'on peut retirer si le délai presse (Could). Et X2 est en plus mauvaise car elle mélange deux idées + 'convivial'."
+      ],
+      "solution": "X1 = Must ; rappel e-mail = Could ; X3 = non fonctionnelle (Performance)",
+      "explain": "Séparer clairement Must, Should et Could permet de tenir le délai de 6 semaines en sacrifiant d'abord le Could si nécessaire. X3 mesure le *comment* (temps < 2 s) : c'est une ENF."
+    },
+    {
+      "id": "s3",
+      "kind": "config",
+      "title": "Rédiger le modèle de cas d'utilisation en PlantUML",
+      "task": "Rédige le script **PlantUML** complet qui modélise : les acteurs `Bibliothecaire` et `Etudiant`, les cas `Enregistrer un pret` (`UC1`), `Consulter disponibilite` (`UC2`) et `Authentifier` (`UC3`). Relie `Bibliothecaire` à `UC1`, `Etudiant` à `UC2`, et indique que `UC1` **inclut obligatoirement** `UC3` (`<<include>>`).",
+      "filename": "bibliotheque.puml",
+      "template": "@startuml\n' Complète le diagramme de cas d'utilisation\n\n@enduml",
+      "hints": [
+        "Déclare `actor Bibliothecaire` et `actor Etudiant`.",
+        "Déclare les `usecase ... as UC1`, `UC2`, `UC3`.",
+        "Ajoute `Bibliothecaire --> UC1`, `Etudiant --> UC2` et `UC1 ..> UC3 : <<include>>`."
+      ],
+      "review": [
+        { "label": "Balises @startuml et @enduml présentes", "pattern": "@startuml[\\s\\S]*@enduml" },
+        { "label": "Acteurs Bibliothecaire et Etudiant déclarés", "pattern": "actor\\s+.*bibliothecaire[\\s\\S]*actor\\s+.*etudiant|actor\\s+.*etudiant[\\s\\S]*actor\\s+.*bibliothecaire" },
+        { "label": "Trois cas d'utilisation UC1, UC2, UC3 définis", "pattern": "usecase[\\s\\S]*uc1[\\s\\S]*usecase[\\s\\S]*uc2[\\s\\S]*usecase[\\s\\S]*uc3" },
+        { "label": "Associations acteurs -> cas d'utilisation", "pattern": "(bibliothecaire|biblio)\\s*--+>\\s*uc1[\\s\\S]*(etudiant|etud)\\s*--+>\\s*uc2|(etudiant|etud)\\s*--+>\\s*uc2[\\s\\S]*(bibliothecaire|biblio)\\s*--+>\\s*uc1" },
+        { "label": "Relation d'inclusion <<include>> entre UC1 et UC3", "pattern": "uc1\\s*\\.+>\\s*uc3\\s*:\\s*<<include>>" }
+      ],
+      "solution": "@startuml\nactor Bibliothecaire\nactor Etudiant\nusecase \"Enregistrer un pret [EF-01]\" as UC1\nusecase \"Consulter disponibilite [EF-03]\" as UC2\nusecase \"Authentifier\" as UC3\nBibliothecaire --> UC1\nEtudiant --> UC2\nUC1 ..> UC3 : <<include>>\n@enduml",
+      "explain": "Écrire tes diagrammes UML en PlantUML permet de les versionner dans Git, de suivre les évolutions ligne par ligne et de maintenir la traçabilité avec les exigences !"
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Valider les exigences avec les bonnes personnes",
+      "task": "Le cahier des charges est prêt. Le chef de projet propose de le faire valider uniquement par les deux développeurs pour gagner du temps. Pourquoi est-ce une faute grave ?",
+      "options": [
+        "Parce que seuls les utilisateurs métier et le décideur peuvent confirmer que le besoin réel est bien compris",
+        "Parce que les développeurs ne savent pas lire le français",
+        "Parce que PlantUML interdit la validation technique"
+      ],
+      "answer": 0,
+      "explain": "Valider les exigences, c'est vérifier l'adéquation au besoin métier (via revue, maquette, scénario et critères d'acceptation) avec le client et les utilisateurs."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "Maîtriser une demande de changement tardive",
+      "task": "En semaine 3, le responsable demande à l'oral dans le couloir : *« Au fait, ajoutez-moi la gestion des amendes par paiement mobile, ce n'est pas grand-chose ! »* Quel réflexe appliquer ?",
+      "options": [
+        "Accepter oralement pour faire plaisir au client et coder en heures supplémentaires",
+        "Exiger une demande écrite, mener une analyse d'impact (coût, délai, matrice de traçabilité, tests) puis acter la décision (acceptée, reportée ou arbitrée contre un Could)",
+        "Refuser catégoriquement toute évolution dans un projet informatique"
+      ],
+      "answer": 1,
+      "explain": "Sans trace écrite ni analyse d'impact via la matrice de traçabilité, les « petits ajouts » font exploser délais et budget et créent des litiges à la recette."
+    }
+  ],
+  "debrief": [
+    "L'astuce « Pour quoi faire ? » permet de séparer le besoin métier de la solution technique suggérée.",
+    "Une exigence professionnelle est Claire, Unique, Vérifiable et Sans solution imposée.",
+    "PlantUML rend les modèles UML versionnables dans Git aux côtés du code et des tests.",
+    "La matrice de traçabilité relie Exigence ↔ Cas d'utilisation ↔ Test et rend possible l'analyse d'impact."
+  ]
+}

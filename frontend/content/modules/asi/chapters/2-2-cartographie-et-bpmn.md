@@ -11,38 +11,42 @@ Dossier du candidat           Vérifier, Encaisser, Affecter        Apprenant in
 ```
 
 #### Processus, Procédure ou Organigramme : ne pas confondre !
-- **L'Organigramme** répond à : *« Qui est rattaché à qui ? »* (Structure hiérarchique statique d'un service).
-- **Le Processus** répond à : *« Comment le travail s'enchaîne-t-il de bout en bout pour délivrer de la valeur ? »* (Il est transversal et traverse plusieurs services).
-- **La Procédure** répond à : *« Comment réaliser concrètement une tâche précise au sein d'un service ? »* (Mode opératoire détaillé).
+| Notion | Question à laquelle elle répond | Exemple au Centre Avenir Formation |
+|---|---|---|
+| **Organigramme** | *Qui est rattaché à qui ?* | La secrétaire dépend hiérarchiquement de la direction. |
+| **Processus** | *Comment le travail s'enchaîne-t-il de bout en bout (souvent entre plusieurs services) ?* | De la candidature à l'affectation effective en classe. |
+| **Procédure** | *Comment réaliser précisément une activité ponctuelle (souvent dans un seul service) ?* | Mode opératoire pour vérifier les pièces d'une fiche d'inscription. |
 
 ---
 
 ### 2.2.2 Les trois familles de processus (Cartographie globale)
 
-Une organisation modélise ses activités en trois grandes familles de processus :
+La **cartographie** offre une vue d'ensemble de tous les processus de l'organisation sur une seule page, classés en trois familles :
 
 ```text
 +------------------------------------------------------------------------+
-| 1. PROCESSUS DE MANAGEMENT : Fixer la stratégie, piloter et contrôler   |
+| 1. PROCESSUS DE MANAGEMENT (Pilotage) : Fixer la stratégie, contrôler  |
 |    (ex. Définir les filières, piloter les budgets, évaluer la qualité) |
 +------------------------------------------------------------------------+
                                     |
 +------------------------------------------------------------------------+
-| 2. PROCESSUS DE RÉALISATION : Cœur de métier (contact direct client)   |
+| 2. PROCESSUS DE RÉALISATION (Métier) : Cœur de métier (valeur client)  |
 |    [ Accueillir ] ---> [ Inscrire ] ---> [ Enseigner ] ---> [ Évaluer ]|
 +------------------------------------------------------------------------+
                                     ^
 +------------------------------------------------------------------------+
-| 3. PROCESSUS DE SUPPORT : Fournir les ressources nécessaires           |
-|    (ex. Gérer la comptabilité, la paie, le matériel, le SI)           |
+| 3. PROCESSUS DE SUPPORT (Soutien) : Fournir moyens et ressources       |
+|    (ex. Gérer les paiements, les RH, le matériel, l'informatique)      |
 +------------------------------------------------------------------------+
 ```
+
+Si les processus de réalisation s'arrêtent, le centre perd immédiatement son activité. Si les processus support s'arrêtent, la réalisation finit par se bloquer à court terme.
 
 ---
 
 ### 2.2.3 La fiche processus
 
-Avant de tracer un schéma, on renseigne la **fiche processus** pour figer le périmètre de travail :
+Avant de tracer un diagramme, l'analyste remplit une **fiche processus** qui cadre les bonnes questions et définit des **indicateurs** (mesures objectives de performance) :
 
 | Rubrique | Contenu pour le processus « Inscrire un apprenant » |
 |---|---|
@@ -51,42 +55,50 @@ Avant de tracer un schéma, on renseigne la **fiche processus** pour figer le p�
 | **Entrées** | Fiche d'inscription, pièces justificatives, premier versement. |
 | **Sorties** | Dossier validé dans le système, quittance/reçu de paiement, liste de classe à jour. |
 | **Acteurs** | Candidat, secrétaire, comptable, formateur. |
-| **Pilote** | La secrétaire académique (responsable du bon déroulement du processus). |
-| **Indicateurs** | Délai moyen d'inscription (jours), taux d'erreurs de saisie sur les noms (%). |
+| **Pilote** | La secrétaire académique (celle qui répond du bon fonctionnement global du processus). |
+| **Indicateurs (KPI)** | Délai moyen d'inscription (jours), taux d'erreurs de saisie sur les noms (%). |
 
 ---
 
 ### 2.2.4 La notation standard BPMN 2.0
 
-**BPMN 2.0** (*Business Process Model and Notation*) est la norme internationale (ISO/IEC 19510) maintenue par l'**OMG** (*Object Management Group*) pour représenter visuellement les processus métier.
+**BPMN 2.0** (*Business Process Model and Notation*) est la norme internationale (ISO/IEC 19510) maintenue par l'**OMG** (*Object Management Group*, qui publie aussi UML) pour modéliser les processus métier de façon universellement lisible.
+
+*(Note : BPMN décrit le travail du point de vue du **métier** ; UML, vu au chapitre 3, décrit le **système informatique** qui le soutient).*
 
 ```text
 [ Événement début ] ---> [ Activité ] ---> < Passerelle > ---> [ Événement fin ]
      (Cercle fin)         (Rectangle)        (Losange)           (Cercle épais)
 ```
 
-#### Les symboles fondamentaux
+#### Les éléments fondamentaux
 1. **Événements (cercles)** :
-   - *Cercle simple* : Événement de début (déclencheur) ;
-   - *Double cercle* : Événement intermédiaire (ex. attente d'un accusé) ;
-   - *Cercle gras* : Événement de fin (aboutissement du processus).
+   - *Cercle simple fin* : Événement de début (déclencheur unique sauf exception justifiée) ;
+   - *Double cercle* : Événement intermédiaire (attente d'un message, délai *timer*, erreur) ;
+   - *Cercle gras épais* : Événement de fin (aboutissement du processus).
 2. **Activités / Tâches (rectangles à coins arrondis)** :
-   - Doivent impérativement être libellées par un **verbe à l'infinitif** suivi d'un complément d'objet (ex. *« Vérifier le dossier »*, *« Encaisser le paiement »*).
+   - Doivent impérativement être nommées par un **verbe à l'infinitif + complément** (ex. *« Vérifier le dossier »*, *« Encaisser le paiement »*). On distingue les tâches manuelles, utilisateur (écran), service (API/automatique) et les sous-processus.
 3. **Flux de séquence (flèche pleine continue)** :
-   - Indique l'ordre temporel d'enchaînement des tâches **au sein d'un même couloir ou d'un même pool**.
+   - Indique l'ordre chronologique d'enchaînement des tâches **à l'intérieur d'un même pool**.
 4. **Passerelles (losanges)** :
-   - **Passerelle exclusive $(X)$** : un seul chemin est emprunté selon une condition (ex. *dossier complet* ou *dossier incomplet*).
-   - **Passerelle parallèle $(+)$** : toutes les branches sont exécutées simultanément. Une seconde passerelle $(+)$ de synchronisation referme la parallèle.
+   - **Passerelle exclusive `(X)`** : un **seul** chemin est emprunté selon une condition (ex. *complet* ou *incomplet*). Chaque branche sortante doit être nommée.
+   - **Passerelle parallèle `(+)`** : **toutes** les branches sont exécutées simultanément. Une seconde passerelle `(+)` referme et synchronise le flux (on n'avance qu'une fois toutes les branches terminées).
+   - **Passerelle inclusive `(O)`** : une ou plusieurs branches peuvent être activées selon les conditions vérifiées.
 
 ---
 
-### 2.2.5 Pools, Couloirs (Lanes) et Flux de messages
+### 2.2.5 Pools, Couloirs (Lanes), Flux de messages et Erreurs fréquentes
 
-- **Pool (bassin)** : Représente une entité organisationnelle ou un participant externe autonome (ex. le *Candidat*, l'*Entreprise cliente*, la *Banque*).
-- **Couloir (*Lane*)** : Représente un rôle, un poste ou un service interne **à l'intérieur** d'un même pool (ex. le couloir *Secrétaire* et le couloir *Comptable* dans le pool du centre).
-- **Flux de messages (flèche en pointillés avec cercle vide au départ)** :
-  - **Représente exclusivement les échanges d'information entre deux pools distincts**.
+- **Pool (bassin)** : Représente un participant ou une organisation entière autonome (ex. le *Candidat*, le *Centre Avenir Formation*).
+- **Couloir (*Lane*)** : Représente un acteur, rôle ou service interne **à l'intérieur** d'un pool (ex. *Secrétaire*, *Comptable*, *Formateur*).
+- **Flux de messages (flèche en pointillés avec cercle vide au départ)** : Représente exclusivement la communication **entre deux pools distincts**.
 
-:::attention Règle d'or absolue en BPMN
-**On ne trace JAMAIS de flux de séquence (flèche pleine) entre deux pools différents !** Entre deux organisations indépendantes, seules des flèches en pointillés de messages peuvent franchir la frontière des pools.
+:::attention Règles d'or et erreurs fréquentes en BPMN
+| Erreur fréquente à l'examen | Bonne pratique BPMN 2.0 |
+|---|---|
+| Nommer une tâche par un nom (*« Inscription »*) | Utiliser un **verbe à l'infinitif** (*« Inscrire un apprenant »*) |
+| Tracer une flèche pleine entre deux pools différents | Utiliser obligatoirement un **flux de messages en pointillés** |
+| Laisser des sorties de passerelle `X` sans étiquette | **Nommer chaque sortie** avec sa condition (*complet*, *incomplet*) |
+| Multiplier les événements de début sans raison | Un seul événement de début, sauf déclencheurs indépendants justifiés |
+| Dessiner un schéma illisible sur une seule page | Découper en sous-processus logiques (outil pratique : **diagrams.net** bibliothèque BPMN) |
 :::

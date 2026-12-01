@@ -1,0 +1,182 @@
+{
+  "id": "modelisation-bpmn-uml",
+  "order": 3,
+  "title": "Modéliser un SI : RACI, BPMN 2.0 et UML",
+  "tagline": "Auditer une matrice RACI, tracer un flux AS-IS/TO-BE en BPMN, spécifier avec MoSCoW et relier à UML et PlantUML.",
+  "emoji": "📐",
+  "color": "#2563EB",
+  "level": "Intermédiaire",
+  "minutes": 45,
+  "publishedAt": "2026-12-01",
+  "pitch": [
+    "Salut ! Je te présente **« Modéliser un SI : RACI, BPMN 2.0 et UML »** 📐.",
+    "En analyse de systèmes d'information, un schéma flou ou une matrice RACI incohérente entraîne des conflits entre services et un logiciel inutilisable.",
+    "Avec moi, tu vas débusquer les pièges classiques d'examen : combinaisons RACI interdites, flux BPMN illégaux entre pools, goulots d'étranglement, fausses exigences et traçabilité PlantUML !"
+  ],
+  "benefits": [
+    "Détecter en 10 secondes toute anomalie dans une matrice RACI",
+    "Appliquer sans erreur les règles BPMN 2.0 (pools, couloirs, passerelles X et +)",
+    "Optimiser un processus AS-IS -> TO-BE dans l'ordre exact des 4 leviers",
+    "Transformer un besoin flou en exigence testable et en diagramme UML"
+  ],
+  "lessons": [
+    {
+      "id": "raci-audit",
+      "title": "Audit d'organisation et matrice RACI",
+      "emoji": "👥",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un organigramme montre la hiérarchie, mais **jamais comment le travail circule**. Pour clarifier qui fait quoi sans ambiguïté, on construit une **matrice RACI**."
+        },
+        {
+          "type": "choice",
+          "q": "Sur une ligne « Valider les bulletins de notes », la matrice indique : Direction = `A`, Secrétaire = `R/A`, Formateur = `C/I`. Combien d'erreurs RACI contient cette ligne ?",
+          "options": [
+            "0 erreur, tout est normal",
+            "1 erreur : deux acteurs ont le rôle A",
+            "2 erreurs : deux A sur la ligne ET cumul interdit C/I sur le Formateur"
+          ],
+          "answer": 2,
+          "explain": "Règles d'or : **un seul `A` par ligne** (sinon responsabilité diluée) et **jamais de cumul `C` et `I`** dans la même cellule (un consulté est déjà informé)."
+        },
+        {
+          "type": "exercise",
+          "q": "Dans une petite équipe, la comptable réalise l'encaissement et en répond directement devant la direction. Quel code RACI unique est recommandé dans sa cellule ?",
+          "hints": [
+            "C'est la seule combinaison de deux lettres autorisée."
+          ],
+          "accept": ["R / A", "A/R", "RA"],
+          "solution": "R/A",
+          "explain": "`R/A` signifie qu'elle réalise (`R`) et qu'elle est responsable du résultat final (`A`)."
+        }
+      ]
+    },
+    {
+      "id": "bpmn-regles",
+      "title": "Règles d'or du BPMN 2.0",
+      "emoji": "🔄",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "En **BPMN 2.0**, tout symbole a un sens strict. À l'examen, 80 % des points perdus viennent des trois pièges suivants."
+        },
+        {
+          "type": "code",
+          "lang": "Méthode BPMN",
+          "title": "Checklist de validation d'un diagramme",
+          "sql": "1. Chaque tâche = Verbe à l'infinitif + complément (ex: 'Vérifier le dossier')\n2. Passerelle (X) = 1 seule sortie prise (toutes les sorties nommées !)\n3. Passerelle (+) = toutes les branches en parallèle (refermée par un 2e +)\n4. Entre 2 Pools = UNIQUEMENT un flux de messages en pointillés (jamais de flèche pleine !)"
+        },
+        {
+          "type": "choice",
+          "q": "Entre le pool `Candidat` et le pool `Centre Avenir Formation`, quel connecteur doit relier l'action « Déposer le dossier » à « Enregistrer l'inscription » ?",
+          "options": [
+            "Un flux de séquence (flèche pleine continue)",
+            "Un flux de messages (flèche en pointillés)",
+            "Une passerelle parallèle (+)"
+          ],
+          "answer": 1,
+          "explain": "Règle absolue BPMN : un **flux de séquence** reste toujours dans un même pool ; entre deux pools distincts, on utilise un **flux de messages en pointillés**."
+        }
+      ]
+    },
+    {
+      "id": "as-is-to-be",
+      "title": "Goulot d'étranglement et 4 leviers (AS-IS → TO-BE)",
+      "emoji": "⚡",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "On modélise toujours l'existant (**AS-IS**) avant la cible (**TO-BE**). Sur l'AS-IS, on mesure la capacité de chaque étape pour identifier le **goulot d'étranglement**."
+        },
+        {
+          "type": "exercise",
+          "q": "Un processus enchaîne 3 étapes séquentielles : Accueil (40 dossiers/j) → Saisie manuelle (15 dossiers/j) → Validation (30 dossiers/j). Si on double la capacité de l'Accueil à 80 dossiers/j, combien de dossiers complets sortent par jour ?",
+          "hints": [
+            "Le débit global est toujours plafonné par l'étape la plus lente (le goulot)."
+          ],
+          "accept": ["15 dossiers/j", "15 dossiers par jour"],
+          "solution": "15",
+          "explain": "Le goulot reste à **15 dossiers/jour** : accélérer une étape hors goulot ne change rien au débit global !"
+        },
+        {
+          "type": "choice",
+          "q": "Dans quel ordre strict applique-t-on les 4 leviers d'optimisation pour passer de l'AS-IS au TO-BE ?",
+          "options": [
+            "Automatiser → Paralléliser → Simplifier → Supprimer",
+            "Supprimer → Simplifier → Paralléliser → Automatiser",
+            "Simplifier → Automatiser → Supprimer → Paralléliser"
+          ],
+          "answer": 1,
+          "explain": "On **automatise toujours en dernier** ! Sinon, on automatise une étape inutile ou redondante."
+        }
+      ]
+    },
+    {
+      "id": "exigences-moscow",
+      "title": "Exigences testables et MoSCoW",
+      "emoji": "📋",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Attention au piège : *« Je veux un fichier Excel partagé »* est une **solution**, pas un **besoin**. Demande toujours **« Pour quoi faire ? »** jusqu'à retrouver le besoin métier."
+        },
+        {
+          "type": "choice",
+          "q": "Laquelle de ces formulations est une **bonne exigence** (Claire, Unique, Vérifiable, Sans solution imposée) ?",
+          "options": [
+            "Le système doit être convivial et rapide grâce à React",
+            "Le système gère les paiements et envoie les bulletins par mail",
+            "Le système doit enregistrer une inscription en moins de 3 secondes"
+          ],
+          "answer": 2,
+          "explain": "Les deux premières sont soit vagues/imposant un outil, soit regroupant deux idées. La troisième est claire, unique, mesurable et sans contrainte d'outil."
+        },
+        {
+          "type": "choice",
+          "q": "Le planning prend 1 semaine de retard avant la rentrée. Quelle catégorie **MoSCoW** retire-t-on en tout premier lieu ?",
+          "options": [
+            "Must",
+            "Should",
+            "Could"
+          ],
+          "answer": 2,
+          "explain": "Les **Could** (confort) sont la première variable d'ajustement pour livrer les **Must** à temps et avec qualité."
+        }
+      ]
+    },
+    {
+      "id": "uml-tracabilite",
+      "title": "UML, PlantUML et Matrice de traçabilité",
+      "emoji": "🧩",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Chaque diagramme UML répond à une question précise : **Cas d'utilisation** (qui/quoi), **Classes** (données), **Séquence** (ordre des échanges), **Activités** (logique interne), **États-transitions** (cycle de vie)."
+        },
+        {
+          "type": "code",
+          "lang": "PlantUML",
+          "title": "Modèle UML versionnable dans Git",
+          "sql": "@startuml\nactor Secretaire\nusecase \"Enregistrer inscription [EF-01]\" as UC1\nusecase \"Verifier doublon\" as UC2\nSecretaire --> UC1\nUC1 ..> UC2 : <<include>>\n@enduml"
+        },
+        {
+          "type": "choice",
+          "q": "Quel outil de modélisation permet de **versionner directement vos diagrammes UML sous forme de texte dans Git** ?",
+          "options": [
+            "Un scan PDF de feuille papier",
+            "PlantUML",
+            "Une capture d'écran PNG"
+          ],
+          "answer": 1,
+          "explain": "**PlantUML** décrit les diagrammes en texte pur, ce qui permet de faire des `git diff`, des revues en Pull Request et de tracer l'évolution des modèles !"
+        }
+      ]
+    }
+  ]
+}

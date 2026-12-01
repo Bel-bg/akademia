@@ -1,0 +1,154 @@
+{
+  "id": "audit-si-centre-avenir",
+  "order": 1,
+  "title": "Audit d'urgence : le SI du Centre Avenir",
+  "ticket": "ASI-101",
+  "priority": "Normale",
+  "client": "Centre Avenir Formation",
+  "minutes": 20,
+  "level": "Fondamental",
+  "chapters": [
+    "1-1-donnees-info-systemes",
+    "1-2-si-vs-systeme-informatique",
+    "1-3-alignement-et-transformation",
+    "2-1-organisation-et-matrice-raci"
+  ],
+  "teaser": "Le directeur soupçonne des doublons et des pertes d'argent. Viens auditer le SI avec moi.",
+  "dialogue": [
+    "Salut {user}. Le directeur du Centre Avenir Formation m'a contacté en urgence : il ne sait même plus combien d'apprenants ont réellement payé ce mois-ci.",
+    "Les secrétaires accusent les ordinateurs, les formateurs gardent leurs propres fichiers Excel, et personne ne sait qui doit relancer les impayés.",
+    "Avant d'acheter le moindre logiciel, tu vas poser le diagnostic complet : données, composantes, alignement et responsabilités RACI.",
+    "Prêt(e) à ouvrir le dossier ?"
+  ],
+  "outro": "Diagnostic carré, RACI assaini et feuille de route ordonnée. La direction sait enfin pourquoi son SI dysfonctionnait — et par où commencer.",
+  "context": [
+    "{user}, le Centre Avenir Formation accueille 3 filières avec : des fiches d'inscription papier au secrétariat, des notes dans des fichiers Excel isolés par formateur, des paiements notés dans un cahier par la comptable, et les listes envoyées par WhatsApp.",
+    "Ta mission : qualifier les éléments observés, identifier les symptômes de désalignement, corriger la matrice RACI du centre et définir la trajectoire de transformation."
+  ],
+  "objectives": [
+    "Distinguer donnée, information et connaissance",
+    "Identifier la composante défaillante parmi les 5 piliers du SI",
+    "Repérer les symptômes d'un désalignement stratégique",
+    "Corriger une matrice RACI non conforme",
+    "Ordonner les 3 étapes de transformation numérique"
+  ],
+  "reference": [
+    {
+      "title": "Pyramide Donnée → Information → Connaissance",
+      "sql": "Donnée : fait brut sans contexte (14,5)\nInformation : donnée contextualisée (Marie a eu 14,5 en algèbre)\nConnaissance : information reliée permettant d'agir (soutien requis sous 8)"
+    },
+    {
+      "title": "Règles d'or RACI",
+      "sql": "1. Un SEUL 'A' (Accountable) par ligne\n2. Au moins un 'R' (Responsible) par ligne\n3. Jamais de cumul C+I, R+C ou R+I dans la même case (seul R/A est admis)"
+    },
+    {
+      "title": "3 étapes de transformation",
+      "sql": "1. Numériser et centraliser les données\n2. Digitaliser les processus\n3. Transformer l'offre"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Qualifier les traces collectées",
+      "task": "Au secrétariat et à la direction, tu relèves 3 éléments bruts. Indique pour chacun s'il s'agit d'une **donnée**, d'une **information** ou d'une **connaissance**.",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Éléments relevés lors de l'entretien",
+          "columns": ["Code", "Élément relevé sur le terrain"],
+          "rows": [
+            ["E1", "25000"],
+            ["E2", "Koffi Mensah (IG3) a versé 25 000 F de scolarité le 12 novembre."],
+            ["E3", "65 % des apprenants ayant plus de 2 mois de retard abandonnent avant mars : une relance automatique dès J+15 s'impose."]
+          ]
+        }
+      ],
+      "fields": [
+        { "id": "e1", "label": "Nature de E1 (`donnee`, `information` ou `connaissance`)", "answer": "donnee", "accept": ["donnée", "une donnée", "une donnee"], "placeholder": "donnee / information / connaissance" },
+        { "id": "e2", "label": "Nature de E2", "answer": "information", "accept": ["une information"], "placeholder": "donnee / information / connaissance" },
+        { "id": "e3", "label": "Nature de E3", "answer": "connaissance", "accept": ["une connaissance"], "placeholder": "donnee / information / connaissance" }
+      ],
+      "hints": [
+        "E1 est un nombre brut sans unité ni contexte.",
+        "E3 relie une règle observée à une décision d'action."
+      ],
+      "solution": "E1 = donnée, E2 = information, E3 = connaissance",
+      "explain": "Une donnée brute (25000) n'a pas de sens seule ; contextualisée, elle devient une information (E2) ; analysée pour décider et agir, elle devient une connaissance (E3)."
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Le piège « Système Informatique vs SI »",
+      "task": "Le directeur te dit : *« Nous n'avons aucun Système d'Information aujourd'hui, et il nous suffit d'acheter un logiciel de scolarité pour tout régler. »* Quel diagnostic est exact ?",
+      "options": [
+        "Il a raison : sans logiciel unique, il n'y a pas de Système d'Information",
+        "Le centre possède déjà un SI (papier, Excel, cahier, procédures), mais il manque d'un système informatique cohérent et de procédures unifiées",
+        "Un ERP fonctionne même si les utilisateurs ne changent aucune de leurs habitudes"
+      ],
+      "answer": 1,
+      "explain": "Le SI existe dès qu'il y a personnes, données et procédures (même sur papier). Acheter un logiciel sans aligner les personnes et les procédures échoue presque toujours."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Auditer la matrice RACI défectueuse",
+      "task": "Voici le brouillon de matrice RACI rédigé par le centre. Repère les anomalies selon les règles d'or RACI.",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Matrice RACI proposée (avec anomalies)",
+          "columns": ["Tâche", "Direction", "Secrétaire", "Comptable", "Formateur"],
+          "rows": [
+            ["T1 : Inscrire un apprenant", "A", "R / A", "C", "I"],
+            ["T2 : Relancer les impayés", "I", "C / I", "A", "-"],
+            ["T3 : Éditer les bulletins", "A", "R", "I", "C"]
+          ]
+        }
+      ],
+      "fields": [
+        { "id": "t1_err", "label": "Sur T1, combien d'acteurs portent le rôle `A` ?", "answer": 2, "placeholder": "Nombre de A" },
+        { "id": "t2_miss", "label": "Quelle lettre RACI obligatoire manque totalement sur la ligne T2 ?", "answer": "R", "accept": ["r", "responsible"], "placeholder": "R, A, C ou I" },
+        { "id": "t2_cell", "label": "Sur T2, quel cumul interdit figure dans la colonne Secrétaire ?", "answer": "C/I", "accept": ["c / i", "ci", "c et i"], "placeholder": "ex. C/I" }
+      ],
+      "hints": [
+        "Regarde la ligne T1 : Direction a A et Secrétaire a R/A.",
+        "Sur T2, qui réalise concrètement la relance ? Et que signifie C / I ensemble ?"
+      ],
+      "solution": "T1 a 2 A (Direction et Secrétaire) ; T2 n'a aucun R et contient le cumul interdit C/I.",
+      "explain": "Chaque ligne RACI exige exactement UN seul `A` et au moins un `R`. Le cumul `C/I` est inutile car une personne consultée est déjà informée."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Prioriser la transformation numérique",
+      "task": "Le directeur veut immédiatement lancer une plateforme de cours à distance avant même d'unifier les fiches papier et le cahier de caisse. Quelle recommandation dois-tu défendre ?",
+      "options": [
+        "Lancer d'abord la plateforme e-learning pour attirer les étudiants, puis centraliser les données l'an prochain",
+        "Commencer par l'Étape 1 (Numériser et centraliser les données dans une base unique), puis Étape 2 (Digitaliser les processus), puis Étape 3 (Transformer l'offre)",
+        "Scanner simplement toutes les fiches papier en PDF et s'arrêter là : c'est déjà la transformation numérique"
+      ],
+      "answer": 1,
+      "explain": "Sans données centralisées et fiabilisées (Étape 1), aucune automatisation des bulletins (Étape 2) ni offre de services en ligne (Étape 3) ne peut tenir."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "Actionner le levier le plus souvent oublié",
+      "task": "Malgré le déploiement du nouveau logiciel, deux formateurs continuent d'utiliser leur fichier Excel personnel. Quel levier de transformation a été négligé ?",
+      "options": [
+        "Le levier Matériel (ajouter plus de RAM sur les ordinateurs)",
+        "Le levier Culture (former et accompagner les équipes pour faire évoluer les habitudes)",
+        "Le levier Numérisation (acheter un scanner plus rapide)"
+      ],
+      "answer": 1,
+      "explain": "Le contournement par Excel est le symptôme classique d'un manque d'accompagnement culturel et de formation : le meilleur outil échoue sans l'adhésion des utilisateurs."
+    }
+  ],
+  "debrief": [
+    "Un SI englobe personnes, procédures, données, logiciels et matériel ; le système informatique n'en est que la partie technique.",
+    "La fonction la plus critique à assainir en premier est souvent le stockage centralisé (référentiel unique sans doublons).",
+    "Une matrice RACI valide exige exactement 1 `A` et au moins 1 `R` par ligne, sans cumul `C/I`.",
+    "La transformation suit un ordre impératif : Centraliser les données → Digitaliser les processus → Transformer l'offre."
+  ]
+}

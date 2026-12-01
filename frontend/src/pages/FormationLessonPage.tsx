@@ -208,13 +208,13 @@ function StepView({ s, showAvatar, color, moduleId, returnTo, result, onResult }
   if (s.type === 'say') return <CoachBubble text={s.text} avatar={showAvatar} color={color} />;
   if (s.type === 'code') {
     return (
-      <div className="bubble-in ml-[3.4rem] space-y-1.5">
+      <div className="bubble-in sm:ml-[3.4rem] space-y-1.5">
         <CodeBlock title={s.title ?? s.lang} sql={s.sql} />
         {s.note && <p className="px-1 text-xs font-bold text-muted">{s.note}</p>}
       </div>
     );
   }
-  if (s.type === 'prereq') return <div className="bubble-in ml-[3.4rem]"><PrereqCard r={s} moduleId={moduleId} returnTo={returnTo} /></div>;
+  if (s.type === 'prereq') return <div className="bubble-in sm:ml-[3.4rem]"><PrereqCard r={s} moduleId={moduleId} returnTo={returnTo} /></div>;
   if (s.type === 'choice') return <ChoiceView s={s} color={color} result={result} onResult={onResult} />;
   if (s.type === 'terminal') {
     if (result) return <UserBubble className="font-mono text-xs">Atelier terminé en {result.tries} commande(s).</UserBubble>;
@@ -227,7 +227,7 @@ function ChoiceView({ s, color, result, onResult }: { s: Extract<FormationStep, 
   return (
     <div className="bubble-in space-y-2.5">
       <CoachBubble avatar={false} color={color} text={`🎯 **${s.q}**`} />
-      <div className="ml-[3.4rem] grid gap-2">
+      <div className="sm:ml-[3.4rem] grid gap-2">
         {s.options.map((o, i) => {
           const picked = result?.picked === i;
           const good = result && i === s.answer;
@@ -272,7 +272,7 @@ function ExerciseView({ s, color, result, onResult }: { s: Extract<FormationStep
         <Inline text={`🛠️ **À toi de jouer :** ${s.q}`} />
         {s.table && <pre className="mt-2 overflow-x-auto rounded-xl bg-soft p-2.5 font-mono text-[11.5px] leading-snug">{s.table}</pre>}
       </CoachBubble>
-      <div className="ml-[3.4rem] space-y-2">
+      <div className="sm:ml-[3.4rem] space-y-2">
         {!result ? (
           <>
             <textarea

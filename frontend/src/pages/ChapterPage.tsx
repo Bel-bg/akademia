@@ -104,19 +104,20 @@ export default function ChapterPage() {
   return (
     <div>
       {/* Barre de progression de lecture en haut */}
-      <div className="fixed inset-x-0 top-0 z-50 h-1.5 bg-transparent lg:pl-72">
+      <div className="fixed inset-x-0 top-0 z-50 h-1.5 bg-transparent lg:pl-64">
         <div
           className="h-full rounded-r-full bg-brand transition-[width]"
           style={{ width: `${progress * 100}%` }}
         />
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <Link to={`/m/${m.id}`} className="btn btn-soft !px-3.5 !py-1.5 text-xs">
-          <ArrowLeft size={15} /> {m.title}
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <Link to={`/m/${m.id}`} className="btn btn-soft min-w-0 max-w-full !px-3.5 !py-1.5 text-xs">
+          <ArrowLeft size={15} className="shrink-0" />
+          <span className="truncate">{m.title}</span>
         </Link>
         <div
-          className="flex items-center gap-1 rounded-full bg-card px-2 py-1 shadow-sm"
+          className="flex shrink-0 items-center gap-1 rounded-full bg-card px-2 py-1 shadow-sm"
           role="group"
           aria-label="Taille du texte"
         >
@@ -140,17 +141,17 @@ export default function ChapterPage() {
         </div>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_240px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-8">
         <article className="min-w-0">
-          <header className="card mb-6 p-6">
+          <header className="card mb-5 p-4 sm:mb-6 sm:p-6">
             <span
               className="inline-block rounded-full px-3 py-0.5 text-xs font-extrabold uppercase tracking-wider text-white"
               style={{ background: m.color }}
             >
               Chapitre {c.number} · {c.minutes} min de lecture
             </span>
-            <h1 className="h-display mt-2 text-3xl sm:text-4xl">{renderWithAnimatedEmojis(c.title)}</h1>
-            <p className="mt-1.5 font-semibold text-muted">{renderWithAnimatedEmojis(c.summary)}</p>
+            <h1 className="h-display mt-2 break-words text-2xl sm:text-3xl lg:text-4xl">{renderWithAnimatedEmojis(c.title)}</h1>
+            <p className="mt-1.5 text-sm font-semibold text-muted sm:text-base">{renderWithAnimatedEmojis(c.summary)}</p>
           </header>
 
           {heads.length > 2 && (
@@ -181,7 +182,7 @@ export default function ChapterPage() {
             </details>
           )}
 
-          <div ref={body} className={cn('card p-5 sm:p-8', big ? 'reader-lg' : 'reader-sm')}>
+          <div ref={body} className={cn('card px-3.5 py-4 sm:p-8', big ? 'reader-lg' : 'reader-sm')}>
             {text === null ? <Spinner /> : <Course text={text} />}
           </div>
 
@@ -231,20 +232,22 @@ export default function ChapterPage() {
             </div>
           )}
 
-          <nav className="mt-6 flex justify-between gap-3">
+          <nav className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-between sm:gap-3">
             {prev ? (
-              <Link to={`/m/${m.id}/lire/${prev.id}`} className="btn btn-soft">
-                <ArrowLeft size={16} /> {prev.number} {prev.title}
+              <Link to={`/m/${m.id}/lire/${prev.id}`} className="btn btn-soft min-w-0 justify-start sm:max-w-[48%]">
+                <ArrowLeft size={16} className="shrink-0" />
+                <span className="truncate">{prev.number} {prev.title}</span>
               </Link>
             ) : (
-              <span />
+              <span className="hidden sm:block" />
             )}
             {next ? (
-              <Link to={`/m/${m.id}/lire/${next.id}`} className="btn btn-soft">
-                {next.number} {next.title} <ArrowRight size={16} />
+              <Link to={`/m/${m.id}/lire/${next.id}`} className="btn btn-soft min-w-0 justify-between sm:max-w-[48%] sm:justify-end">
+                <span className="truncate">{next.number} {next.title}</span>
+                <ArrowRight size={16} className="shrink-0" />
               </Link>
             ) : (
-              <span />
+              <span className="hidden sm:block" />
             )}
           </nav>
         </article>

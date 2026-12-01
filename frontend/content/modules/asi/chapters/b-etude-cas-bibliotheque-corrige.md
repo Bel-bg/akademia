@@ -16,8 +16,8 @@ La bibliothèque d'un institut universitaire gère actuellement l'ensemble de se
 ### B.2 Étape 1 : Cartographie des parties prenantes
 
 On positionne les acteurs sur la matrice **Influence $\times$ Intérêt** :
-1. **Responsable de la bibliothèque** : *Collaborer étroitement* (Forte influence, Fort intérêt - finance et valide).
-2. **Bibliothécaire** : *Tenir informé / Écouter* (Faible influence formelle, Très fort intérêt - utilisateur quotidien clé).
+1. **Responsable de la bibliothèque** : *Collaborer étroitement* (Forte influence, Fort intérêt — finance et valide).
+2. **Bibliothécaire** : *Tenir informé / Écouter* (Faible influence formelle, Très fort intérêt — utilisateur quotidien clé).
 3. **Étudiants** : *Tenir informé / Écouter* (Bénéficiaires directs du service de consultation).
 4. **Direction de l'institut / Tutelle** : *Tenir satisfait* (Forte influence budgétaire, Faible intérêt opérationnel direct).
 
@@ -37,7 +37,7 @@ On positionne les acteurs sur la matrice **Influence $\times$ Intérêt** :
 
 ---
 
-### B.4 Étape 3 : Diagramme de Cas d'Utilisation UML
+### B.4 Étape 3 : Diagramme de Cas d'Utilisation UML (versionné en PlantUML)
 
 ```plantuml
 @startuml
@@ -75,16 +75,15 @@ Biblio ..> UC5 : <<déclenche>>
 
 ---
 
-### B.6 Étape 5 : Planification agile en 3 Sprints Scrum de 2 semaines
+### B.6 Étape 5 : Planification agile, Définition de Fini (DoD) et Workflow Gitflow
 
-Avec 2 développeurs travaillant sur 6 semaines, on dispose de 3 Sprints de 2 semaines (soit environ 20 jours-homme par sprint au total) :
+Avec 2 développeurs travaillant sur 6 semaines, on dispose de **3 Sprints de 2 semaines** (avec une marge de capacité pour les cérémonies Scrum et les revues de code) :
 
-- **Sprint 1 (Semaines 1 et 2)** : Socle de données et gestion des prêts
-  - *Objectif* : Avoir un système fonctionnel permettant d'enregistrer et de clore un prêt d'ouvrage.
-  - *Contenu* : Schéma de base de données, authentification (ENF-02), EF-01 (Prêts) et EF-02 (Retours).
-- **Sprint 2 (Semaines 3 et 4)** : Consultation publique et performances
-  - *Objectif* : Ouvrir la recherche en ligne aux étudiants avec d'excellents temps de réponse.
-  - *Contenu* : EF-03 (Moteur de recherche du catalogue), ENF-01 (Optimisation des requêtes < 2s).
-- **Sprint 3 (Semaines 5 et 6)** : Statistiques, confort et recette finale
-  - *Objectif* : Fournir les rapports à la direction et finaliser la recette.
-  - *Contenu* : EF-04 (Statistiques mensuelles), EF-05 (*Could* : e-mails si le temps le permet), recette globale et formation du bibliothécaire.
+- **Sprint 1 (Semaines 1–2)** : Socle de données et gestion des prêts (*Objectif* : enregistrer et clore un prêt de façon sécurisée — ENF-02, EF-01, EF-02).
+- **Sprint 2 (Semaines 3–4)** : Consultation publique et performances (*Objectif* : ouvrir la recherche en ligne rapide aux étudiants — EF-03, ENF-01).
+- **Sprint 3 (Semaines 5–6)** : Statistiques, confort et recette finale (*Objectif* : rapports de pilotage et mise en service — EF-04, EF-05 *Could* si marge suffisante, recette finale).
+
+#### Définition de Fini (DoD) d'une story
+1. **Fonctionnement** : critères d'acceptation testés et validés sur l'environnement de démo ;
+2. **Qualité externe** : temps de réponse < 2 s respecté, contrôle des accès authentifiés vérifié, aucune régression ;
+3. **Qualité interne (Git)** : développée sur une branche dédiée `feature/BIB-xx-...` issue de `develop`, relue via **Pull Request** et fusionnée avec **`git merge --no-ff`** après passage des tests automatisés. En fin de Sprint 3, une branche `release/1.0` stabilise la version puis fusionne dans `main` avec le tag annoté **`v1.0.0`**.
