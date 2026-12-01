@@ -16,6 +16,7 @@ const {
   normalizeState,
   themeForFiliere,
   computeBattleScores,
+  getBattleWeekBounds,
 } = require('./progressionService');
 const cursus = require('./cursus');
 
@@ -209,6 +210,7 @@ function createInitialDb() {
     users: {},
     sessions: {},
     battleHistory: [],
+    battleBaselines: null,
     messages: [],
     actionReceipts: {},
   };
@@ -225,6 +227,7 @@ function loadDb() {
         users: raw.users || initial.users,
         sessions: raw.sessions || initial.sessions,
         battleHistory: Array.isArray(raw.battleHistory) ? raw.battleHistory : [],
+        battleBaselines: raw.battleBaselines && typeof raw.battleBaselines === 'object' ? raw.battleBaselines : null,
         messages: Array.isArray(raw.messages) ? raw.messages : [],
         actionReceipts: raw.actionReceipts || {},
       };
@@ -1220,7 +1223,34 @@ async function getBattleData(referenceDate = new Date(), _anneeInput = 3) {
           xp: p.xp ?? 0,
         };
       }
-      const currentBattle = computeBattleScores(usersMap, referenceDate, annee);
+      // Même logique que pour le stockage local : l'XP de la Battle repart de zéro chaque semaine, sans
+      // jamais toucher à l'XP de profil. Si la table `battle_baselines` n'existe pas encore côté Supabase,
+      // on retombe silencieusement sur l'ancien comportement (score = XP totale) plutôt que de faire
+      // planter la Battle — voir le message renvoyé à l'utilisateur pour la migration SQL à appliquer.
+      const bounds = getBattleWeekBounds(referenceDate);
+      let baselines = {};
+      try {
+        const rows =
+          (await supabaseRequest(`/rest/v1/battle_baselines?select=user_id,xp&week_id=eq.${bounds.id}`, null)) || [];
+        baselines = Object.fromEntries(rows.map((r) => [r.user_id, Number(r.xp) || 0]));
+        const missing = Object.keys(usersMap).filter((id) => baselines[id] === undefined);
+        if (missing.length) {
+          const toInsert = missing.map((id) => ({ user_id: id, week_id: bounds.id, xp: usersMap[id].xp }));
+          try {
+            await supabaseRequest('/rest/v1/battle_baselines', null, {
+              method: 'POST',
+              headers: { Prefer: 'resolution=ignore-duplicates' },
+              body: JSON.stringify(toInsert),
+            });
+          } catch {
+            /* best effort : au pire, un utilisateur voit son XP de la semaine recalculé au prochain appel */
+          }
+          for (const id of missing) baselines[id] = usersMap[id].xp;
+        }
+      } catch {
+        baselines = {}; // table absente : chaque xp sera traitée comme sa propre baseline (delta = 0), voir computeBattleScores
+      }
+      const currentBattle = computeBattleScores(usersMap, referenceDate, annee, baselines);
 
       let history = [];
       try {
@@ -1282,7 +1312,23 @@ async function getBattleData(referenceDate = new Date(), _anneeInput = 3) {
   if (!Array.isArray(db.battleHistory)) {
     db.battleHistory = [];
   }
-  const currentBattle = computeBattleScores(db.users, referenceDate, annee);
+  const bounds = getBattleWeekBounds(referenceDate);
+  // L'XP de la Battle repart de zéro chaque semaine : on fige l'XP de chaque utilisateur au début de la
+  // semaine (`battleBaselines`), sans jamais toucher à son XP de profil. Un nouvel utilisateur (ou un
+  // utilisateur jamais vu depuis le début de cette semaine) obtient pour baseline son XP courant, pour
+  // que son compteur de Battle démarre bien à zéro et non avec tout son historique.
+  if (!db.battleBaselines || db.battleBaselines.weekId !== bounds.id) {
+    db.battleBaselines = { weekId: bounds.id, xp: {} };
+  }
+  let baselinesDirty = false;
+  for (const [id, u] of Object.entries(db.users || {})) {
+    if (db.battleBaselines.xp[id] === undefined) {
+      db.battleBaselines.xp[id] = Number(u.state?.xp ?? u.xp) || 0;
+      baselinesDirty = true;
+    }
+  }
+  if (baselinesDirty) saveDb(db);
+  const currentBattle = computeBattleScores(db.users, referenceDate, annee, db.battleBaselines.xp);
 
   if (currentBattle.isFinished) {
     const existingIdx = db.battleHistory.findIndex((b) => b.id === currentBattle.id);

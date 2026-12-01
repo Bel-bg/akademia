@@ -318,6 +318,57 @@ test('spaced repetition: legacy Leitner items still work and long intervals grad
   assert.equal(progression.promote(item, '2026-11-23'), null);
 });
 
+test("la Battle repart de zéro chaque semaine, mais l'XP de profil des utilisateurs reste intacte", async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dbPath = path.resolve(__dirname, '../data/db.json');
+  const originalDb = fs.existsSync(dbPath) ? fs.readFileSync(dbPath, 'utf8') : null;
+
+  try {
+    const suffix = Date.now().toString(36);
+    const ari = await progressStore.signUpUser({
+      email: `battle_ari_${suffix}@akademia.test`, password: 'secretPassword123', username: `bari_${suffix}`.slice(0, 20), filiere: 'ARI',
+    });
+    const aip = await progressStore.signUpUser({
+      email: `battle_aip_${suffix}@akademia.test`, password: 'secretPassword123', username: `baip_${suffix}`.slice(0, 20), filiere: 'AIP',
+    });
+
+    const week1 = new Date('2026-11-04T10:00:00'); // mercredi, Battle active
+    const week2 = new Date('2026-11-12T10:00:00'); // mercredi de la semaine suivante
+
+    // Premier appel de la semaine : aucune XP encore gagnée cette semaine-là -> scores à 0, baseline figée.
+    const beforeAny = await progressStore.getBattleData(week1);
+    assert.equal(beforeAny.currentBattle.ariScore, 0);
+    assert.equal(beforeAny.currentBattle.aipScore, 0);
+
+    // Les deux utilisateurs gagnent de l'XP (lecture de chapitre) pendant la semaine.
+    const chapterId = moduleMeta.chapters[0].id;
+    const ariProgressed = progression.applyAction(ari.state, { type: 'chapter-read', moduleId: moduleMeta.id, chapterId }, content);
+    const ariXp = await progressStore.saveProgress(ari.token, ari.user.id, ariProgressed.state);
+    const aipProgressed = progression.applyAction(aip.state, { type: 'chapter-read', moduleId: moduleMeta.id, chapterId }, content);
+    const aipXp = await progressStore.saveProgress(aip.token, aip.user.id, aipProgressed.state);
+    assert.ok(ariXp.xp > 0 && aipXp.xp > 0);
+
+    // La Battle de cette même semaine ne compte QUE l'XP gagnée depuis le premier appel (la baseline).
+    const duringWeek1 = await progressStore.getBattleData(week1);
+    assert.equal(duringWeek1.currentBattle.ariScore, ariXp.xp);
+    assert.equal(duringWeek1.currentBattle.aipScore, aipXp.xp);
+
+    // Nouvelle semaine : le score de la Battle repart de zéro...
+    const startOfWeek2 = await progressStore.getBattleData(week2);
+    assert.equal(startOfWeek2.currentBattle.ariScore, 0);
+    assert.equal(startOfWeek2.currentBattle.aipScore, 0);
+
+    // ...mais l'XP de PROFIL de chacun des deux utilisateurs n'a absolument pas bougé.
+    const ariReloaded = await progressStore.loadProgress(ari.token, ari.user.id);
+    const aipReloaded = await progressStore.loadProgress(aip.token, aip.user.id);
+    assert.equal(ariReloaded.xp, ariXp.xp);
+    assert.equal(aipReloaded.xp, aipXp.xp);
+  } finally {
+    if (originalDb !== null) fs.writeFileSync(dbPath, originalDb, 'utf8');
+  }
+});
+
 test('quest completion is validated against server content and rewarded once', () => {
   const quest = content.getQuests('bdd-oracle')[0];
   assert.ok(quest, 'bdd-oracle doit avoir au moins une quête');

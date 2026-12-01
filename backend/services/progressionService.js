@@ -440,11 +440,21 @@ function getBattleWeekBounds(date = new Date()) {
 // La Battle oppose ARI et AIP et ne concerne que la classe IG3 (seule à avoir des spécialités).
 // L'identifiant reste `battle-AAAA-MM-JJ` (historique existant). Le paramètre `annee` est conservé
 // pour compatibilité mais ignoré : toute autre classe n'a pas de Battle.
-function computeBattleScores(users = {}, referenceDate = new Date(), _annee = 3) {
+//
+// Le score de la Battle ne doit compter QUE l'XP gagnée depuis le début de la semaine en cours : chaque
+// utilisateur conserve tout son XP de profil (classement général, niveau…), mais le score de son camp
+// repart de zéro chaque semaine. `baselines` est une map { [userId]: xpAuDébutDeLaSemaine } fournie par
+// l'appelant (progressService), déjà renseignée pour chaque utilisateur courant (voir la logique de
+// `getBattleData`). Un utilisateur absent de cette map est traité comme n'ayant pas encore gagné d'XP
+// cette semaine (delta = 0), jamais comme comptant tout son total historique.
+//
+// Si `baselines` vaut `null`/`undefined` (aucune notion de semaine fournie par l'appelant — cas des
+// anciens appels et des tests), on retombe sur l'ancien comportement : le score compte l'XP totale.
+function computeBattleScores(users = {}, referenceDate = new Date(), _annee = 3, baselines = null) {
   const wantedAnnee = 3;
   const bounds = getBattleWeekBounds(referenceDate);
-  const userList = Object.values(users || {}).filter(
-    (u) => (u.programme ?? u.state?.programme ?? 'IG') === 'IG' && normalizeAnnee(u.annee ?? u.state?.annee) === wantedAnnee,
+  const userEntries = Object.entries(users || {}).filter(
+    ([, u]) => (u.programme ?? u.state?.programme ?? 'IG') === 'IG' && normalizeAnnee(u.annee ?? u.state?.annee) === wantedAnnee,
   );
 
   let ariScore = 0;
@@ -452,14 +462,16 @@ function computeBattleScores(users = {}, referenceDate = new Date(), _annee = 3)
   let ariMembers = 0;
   let aipMembers = 0;
 
-  for (const u of userList) {
+  for (const [id, u] of userEntries) {
     const filiere = normalizeFiliere(u.state?.filiere ?? u.filiere);
     const xp = Number(u.state?.xp ?? u.xp) || 0;
+    const base = baselines && Object.prototype.hasOwnProperty.call(baselines, id) ? Number(baselines[id]) || 0 : baselines ? xp : 0;
+    const weeklyXp = Math.max(0, xp - base);
     if (filiere === 'ARI') {
-      ariScore += xp;
+      ariScore += weeklyXp;
       ariMembers += 1;
     } else if (filiere === 'AIP') {
-      aipScore += xp;
+      aipScore += weeklyXp;
       aipMembers += 1;
     }
   }
