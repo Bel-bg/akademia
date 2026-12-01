@@ -29,6 +29,7 @@ const SettingsPage = lazy(() => import('@/pages/SettingsPage'));
 const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'));
 const ModulesPage = lazy(() => import('@/pages/ModulesPage'));
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
+const ContactPage = lazy(() => import('@/pages/ContactPage'));
 const ExplorePage = lazy(() => import('@/pages/ExplorePage'));
 const QuizPage = lazy(() => import('@/pages/QuizPage'));
 const QuestMapPage = lazy(() => import('@/pages/QuestMapPage'));
@@ -53,6 +54,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/bienvenue" element={<Suspense fallback={<Spinner />}><LandingPage /></Suspense>} />
+      <Route path="/contact" element={<Suspense fallback={<Spinner />}><ContactPage /></Suspense>} />
       <Route path="/connexion" element={<Suspense fallback={<Spinner />}><AuthPage /></Suspense>} />
       <Route element={<Gate />}>
         <Route index element={<Dashboard />} />
