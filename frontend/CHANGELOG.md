@@ -5,6 +5,14 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.38.0] — 2026-12-01
+
+### Changé
+- **Liste des formations allégée** : une formation terminée disparaît désormais de la vue « Toutes » par défaut. Elle reste accessible d'un clic via l'onglet « Terminées » (qui affiche maintenant leur nombre).
+
+### Corrigé
+- **Battle ARI vs AIP : le score repart vraiment de zéro chaque semaine.** Le score de la Battle ne comptait jusqu'ici que l'XP totale cumulée de chaque filière, qui ne redescendait jamais — ce qui faussait la compétition hebdomadaire. Il ne compte désormais que l'XP gagnée depuis le début de la semaine en cours ; l'XP de profil de chaque utilisateur (niveau, classement général) n'est elle jamais touchée et continue de s'accumuler normalement.
+
 ## [1.37.0] — 2026-12-01
 
 ### Ajouté
