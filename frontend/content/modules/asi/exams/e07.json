@@ -1,0 +1,87 @@
+{
+  "n": 7,
+  "title": "Épreuve n° 7 · Sujet de Synthèse Intégral Master (SI, BPMN, UML, Scrum & Git)",
+  "durationMinutes": 150,
+  "points": 20,
+  "parts": [
+    {
+      "id": "e07p1",
+      "title": "Partie 1 : Audit SI, Alignement et Matrice RACI",
+      "points": 5,
+      "context": "L'hôpital régional Horizon Santé gère ses rendez-vous avec des registres papier, des fichiers Excel par service médical et des appels téléphoniques non tracés. Les dossiers patients sont souvent en double, et les médecins se plaignent de ne pas avoir l'historique des examens.",
+      "questions": [
+        {
+          "id": "e07p1q1",
+          "q": "Identifiez 3 symptômes de désalignement du SI actuel et proposez la feuille de route de transformation en 3 étapes ordonnées avec justification.",
+          "a": "Symptômes de désalignement : 1) Contournement via des fichiers Excel individuels par service ; 2) Multiplicité des versions (dossiers patients en double) ; 3) Absence de visibilité et perte d'historique clinique.\nTransformation en 3 étapes :\n- Étape 1 : Numériser et centraliser (dossier patient unique et référentiel partagé).\n- Étape 2 : Digitaliser les processus (prise de rendez-vous et transmission automatisée des comptes rendus).\n- Étape 3 : Transformer l'offre (portail patient, téléconsultation, rappels SMS).\nJustification : sans données uniques fiables (étape 1), aucune automatisation ni portail patient (étapes 2 et 3) n'est viable.",
+          "points": 2.5
+        },
+        {
+          "id": "e07p1q2",
+          "q": "Établissez une matrice RACI conforme pour 3 tâches (Enregistrer patient, Valider facture, Prescrire examen) entre 4 acteurs : Direction, Accueil, Comptabilité, Médecin.",
+          "a": "Exemple conforme (un seul A et au moins un R par ligne, aucun cumul interdit C/I) :\n- Enregistrer patient : Direction (I), Accueil (R/A), Comptabilité (I), Médecin (I).\n- Valider facture : Direction (A), Accueil (C), Comptabilité (R), Médecin (-).\n- Prescrire examen : Direction (-), Accueil (I), Comptabilité (-), Médecin (R/A).",
+          "points": 2.5
+        }
+      ]
+    },
+    {
+      "id": "e07p2",
+      "title": "Partie 2 : Processus BPMN et Optimisation",
+      "points": 5,
+      "context": "Le parcours d'accueil AS-IS comporte : Accueil (45 patients/h) → Double saisie dans 2 logiciels (12 patients/h) → Facturation (30 patients/h).",
+      "questions": [
+        {
+          "id": "e07p2q1",
+          "q": "Quel est le goulot d'étranglement et quel est le débit maximal actuel ? Que se passe-t-il si on double le personnel à l'Accueil ?",
+          "a": "Le goulot d'étranglement est la double saisie (12 patients/h), qui plafonne le débit total à 12 patients/heure. Doubler le personnel à l'Accueil (90 patients/h) ne change strictement rien au débit final tant que le goulot n'est pas traité.",
+          "points": 2.5
+        },
+        {
+          "id": "e07p2q2",
+          "q": "Appliquez les 4 leviers d'optimisation dans l'ordre strict pour concevoir le TO-BE et précisez les deux règles BPMN à respecter entre le pool Patient et le pool Hôpital.",
+          "a": "1. Supprimer : éliminer la double saisie dans le second logiciel.\n2. Simplifier : une seule fiche numérique saisie une seule fois.\n3. Paralléliser (+) : éditer le reçu et notifier le médecin simultanément.\n4. Automatiser : envoi automatique du rappel de RDV.\nRègles BPMN : flux de messages en pointillés entre deux pools différents (jamais de flèche pleine), et tâches nommées par un verbe à l'infinitif.",
+          "points": 2.5
+        }
+      ]
+    },
+    {
+      "id": "e07p3",
+      "title": "Partie 3 : Ingénierie des Exigences, UML et Planification",
+      "points": 5,
+      "context": "Projet prévu sur 4 tâches : A (Conception BDD, 3j), B (Module RDV, 5j, dépend de A), C (Module Facturation, 8j, dépend de A), D (Recette, 2j, dépend de B et C).",
+      "questions": [
+        {
+          "id": "e07p3q1",
+          "q": "Rédigez une exigence fonctionnelle (Must) et une exigence non fonctionnelle de performance mesurable (Should), puis indiquez comment assurer leur traçabilité.",
+          "a": "- EF-01 (Must) : Le système doit enregistrer un dossier patient avec un identifiant national unique et refuser tout doublon.\n- ENF-01 (Should) : La recherche d'un dossier patient doit afficher le résultat en moins de 2 secondes pour 100 utilisateurs simultanés.\nTraçabilité : matrice bidirectionnelle reliant chaque exigence (EF/ENF) à un cas d'utilisation UML (ex. versionné en PlantUML) et à un scénario de test de recette avec résultat attendu.",
+          "points": 2.5
+        },
+        {
+          "id": "e07p3q2",
+          "q": "Calculez la durée minimale du projet, identifiez le chemin critique et donnez la marge totale de la tâche B (Module RDV).",
+          "a": "- Chemin A → B → D : 3 + 5 + 2 = 10 jours.\n- Chemin A → C → D : 3 + 8 + 2 = 13 jours.\nDurée minimale = 13 jours ; Chemin critique = A-C-D (marge nulle) ; Marge totale de B = 8 - 5 = 3 jours.",
+          "points": 2.5
+        }
+      ]
+    },
+    {
+      "id": "e07p4",
+      "title": "Partie 4 : Scrum, Définition de Fini et Intégration Gitflow",
+      "points": 5,
+      "questions": [
+        {
+          "id": "e07p4q1",
+          "q": "Au milieu d'un Sprint de 2 semaines, le Burndown Chart montre un retard de 6 j/h et le client réclame une fonctionnalité urgente. Comment le PO, le Scrum Master et les Développeurs réagissent-ils ?",
+          "a": "- La date de fin du Sprint (Timebox) n'est JAMAIS repoussée.\n- Le Product Owner arbitre le contenu (peut retirer une story moins prioritaire du sprint en accord avec l'équipe ou reporter la nouvelle demande au sprint suivant après analyse).\n- Le Scrum Master facilite les échanges et lève les blocages techniques sans donner d'ordres hiérarchiques.\n- Les Développeurs restent concentrés sur l'objectif de sprint et respectent la DoD.",
+          "points": 2.5
+        },
+        {
+          "id": "e07p4q2",
+          "q": "Proposez une Définition de Fini (DoD) à 3 catégories intégrant explicitement le workflow Gitflow de l'équipe.",
+          "a": "1. Fonctionnement : critères d'acceptation (Given/When/Then) validés sur environnement de test.\n2. Qualité externe : performance (< 2 s), sécurité des accès et zéro régression.\n3. Qualité interne & Gitflow : développement isolé sur `feature/HS-xx`, tests unitaires verts, diagrammes PlantUML à jour, Pull Request relue par un pair et fusionnée dans `develop` avec `git merge --no-ff` avant préparation de `release/*` vers `main` taggée.",
+          "points": 2.5
+        }
+      ]
+    }
+  ]
+}

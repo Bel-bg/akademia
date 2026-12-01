@@ -1,0 +1,92 @@
+{
+  "n": 6,
+  "title": "Épreuve n° 6 · Gestion de versions avec Git, Conflits & Gitflow",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "e06p1",
+      "title": "Première partie : Architecture interne, Zones et Commandes",
+      "points": 6,
+      "intro": "Répondez avec précision aux questions sur le fonctionnement interne de Git.",
+      "questions": [
+        {
+          "id": "e06p1q1",
+          "q": "Expliquez la différence architecturale entre un VCS centralisé (Subversion) et un DVCS décentralisé (Git), et donnez deux conséquences pratiques.",
+          "a": "Dans un VCS centralisé (SVN), seul le serveur central détient l'historique complet ; les postes clients ne possèdent qu'une copie de travail et dépendent du réseau. Dans un DVCS (Git), chaque clone possède localement l'intégralité du dépôt et de l'historique (`.git/`).\nConséquences : 1) On peut commiter, consulter le log et créer des branches hors ligne ; 2) Chaque poste constitue une sauvegarde complète résiliente en cas de panne du serveur.",
+          "points": 1.5
+        },
+        {
+          "id": "e06p1q2",
+          "q": "Citez les 4 types d'objets manipulés par la base de données Git et précisez le rôle de l'empreinte SHA-1.",
+          "a": "1. blob : contenu brut d'un fichier.\n2. tree : structure d'un répertoire (noms de fichiers, permissions, liens vers blobs et sous-trees).\n3. commit : instantané (tree racine), parents, auteur, date et message.\n4. tag annoté : étiquette nommée durable pointant sur un commit avec métadonnées.\nL'empreinte SHA-1 (40 caractères hexadécimaux / 160 bits) est calculée sur le contenu de chaque objet : elle garantit l'unicité et l'intégrité cryptographique de l'historique.",
+          "points": 1.5
+        },
+        {
+          "id": "e06p1q3",
+          "q": "Décrivez les 3 zones principales de Git (plus la 4e zone) ainsi que les 5 états d'un fichier.",
+          "a": "Zones : 1) Copie de travail (Working Directory), 2) Zone de transit / Index (Staging Area, `.git/index`), 3) Dépôt local (`.git/`), plus 4) La remise temporaire (`git stash`).\n5 états d'un fichier : non suivi (untracked), non modifié (unmodified), modifié (modified), indexé (staged), validé (committed).",
+          "points": 1.5
+        },
+        {
+          "id": "e06p1q4",
+          "q": "Comparez `git reset --soft`, `git reset --mixed`, `git reset --hard` et `git revert`.",
+          "a": "- `git reset --soft HEAD~1` : recule HEAD mais conserve l'index et les fichiers.\n- `git reset --mixed HEAD~1` (défaut) : recule HEAD et vide l'index, tout en gardant les modifications dans la copie de travail.\n- `git reset --hard HEAD~1` : recule HEAD et détruit l'index ET les modifications locales (dangereux).\n- `git revert <commit>` : crée un nouveau commit appliquant l'opération inverse sans réécrire l'historique (seule méthode sûre sur une branche partagée).",
+          "points": 1.5
+        }
+      ]
+    },
+    {
+      "id": "e06p2",
+      "title": "Deuxième partie : Incident en production et Résolution de conflit",
+      "points": 7,
+      "context": "Sur le dépôt du Centre Avenir Formation, un stagiaire a commité par erreur un fichier `.env` contenant des mots de passe sur `main` et a poussé. Par ailleurs, deux développeurs ont modifié la même ligne du fichier `scolarite.conf` sur `develop` et `feature/bulletins`.",
+      "questions": [
+        {
+          "id": "e06p2q1",
+          "q": "Donnez la séquence exacte de commandes permettant de retirer `.env` du suivi Git SANS le supprimer du disque local, d'empêcher tout futur ajout de `.env`, et d'enregistrer cette protection.",
+          "a": "1. Ajouter `.env` au fichier `.gitignore` : `echo \".env\" >> .gitignore`\n2. Désindexer le fichier sans l'effacer du disque : `git rm --cached .env`\n3. Indexer `.gitignore` et commiter : `git add .gitignore && git commit -m \"chore: ignore .env\"`\n(En pratique réelle sur un secret déjà poussé, il faut également révoquer/renouveler la clé exposée.)",
+          "points": 2.5
+        },
+        {
+          "id": "e06p2q2",
+          "q": "Lors de `git merge feature/bulletins` sur `develop`, Git s'arrête avec un conflit dans `scolarite.conf`. Expliquez la signification des marqueurs `<<<<<<<`, `=======`, `>>>>>>>` et détaillez les 4 étapes pour résoudre et finaliser la fusion.",
+          "a": "Entre `<<<<<<< HEAD` et `=======` figure le code de la branche courante (`develop`). Entre `=======` et `>>>>>>> feature/bulletins` figure le code entrant.\nÉtapes : 1) Repérer les fichiers en conflit avec `git status` ; 2) Éditer `scolarite.conf` pour choisir/fusionner le contenu et supprimer impérativement les 3 lignes de marqueurs ; 3) Indexer avec `git add scolarite.conf` ; 4) Conclure avec `git commit` (ou annuler avec `git merge --abort`).",
+          "points": 2.5
+        },
+        {
+          "id": "e06p2q3",
+          "q": "Comparez `git merge` (Fast-Forward vs `--no-ff` vs `--squash`) et `git rebase`, et rappelez la règle d'or du rebase.",
+          "a": "- Fast-Forward : déplace simplement le pointeur s'il n'y a pas eu de divergence.\n- `--no-ff` : force un commit de fusion à 2 parents, conservant la trace de la branche dans le graphe même après sa suppression.\n- `--squash` : regroupe tous les commits de la branche en un seul changement indexé.\n- `git rebase` : rejoue les commits d'une branche sur la pointe d'une autre pour un historique linéaire.\nRègle d'or : ne jamais rebaser une branche déjà publiée/partagée car cela réécrit les hash SHA-1 et casse l'historique des collègues.",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "e06p3",
+      "title": "Troisième partie : Travail collaboratif et Workflow Gitflow",
+      "points": 7,
+      "context": "L'équipe adopte Gitflow relié à Jira / GitHub Projects pour livrer les Sprints Scrum.",
+      "questions": [
+        {
+          "id": "e06p3q1",
+          "q": "Présentez les 5 catégories de branches du modèle Gitflow en précisant leur durée de vie, leur branche d'origine et leur(s) branche(s) de destination.",
+          "a": "- `main` (permanente) : contient uniquement les versions officielles en production, chaque livraison étant étiquetée par un tag.\n- `develop` (permanente, issue de `main`) : branche d'intégration des fonctionnalités prêtes.\n- `feature/*` (temporaire, issue de `develop` → fusionnée dans `develop`) : développement d'une story/fonctionnalité.\n- `release/*` (temporaire, issue de `develop` → fusionnée dans `main` ET `develop`) : stabilisation finale et documentation d'une version.\n- `hotfix/*` (temporaire, issue de `main` → fusionnée dans `main` ET `develop`) : correction urgente en production sans embarquer les développements non finis de `develop`.",
+          "points": 2.5
+        },
+        {
+          "id": "e06p3q2",
+          "q": "Expliquez la différence entre `git fetch`, `git pull` et `git pull --rebase`, et indiquez pourquoi les équipes lient leurs Pull Requests à `--no-ff`.",
+          "a": "- `git fetch` télécharge les commits distants dans les références `origin/*` sans modifier la copie de travail.\n- `git pull` enchaîne `fetch + merge`.\n- `git pull --rebase` enchaîne `fetch + rebase` des commits locaux au-dessus du distant, évitant les commits de fusion parasites entre collègues sur une même branche.\nLier une PR de ticket Jira à `--no-ff` préserve la traçabilité visuelle de chaque fonctionnalité/ticket dans `git log --graph`.",
+          "points": 2.5
+        },
+        {
+          "id": "e06p3q3",
+          "q": "Donnez la séquence de commandes Gitflow pour publier une version `v2.0.0` depuis une branche `release/2.0` déjà stabilisée, la pousser sur `origin`, et ne pas oublier `develop`.",
+          "a": "1. `git checkout main && git merge --no-ff release/2.0`\n2. `git tag -a v2.0.0 -m \"Version 2.0.0\"`\n3. `git checkout develop && git merge --no-ff release/2.0`\n4. `git branch -d release/2.0`\n5. `git push -u origin main develop --tags`",
+          "points": 2
+        }
+      ]
+    }
+  ]
+}

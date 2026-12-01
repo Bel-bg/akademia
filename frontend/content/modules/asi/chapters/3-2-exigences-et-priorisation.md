@@ -1,70 +1,82 @@
-### 3.2.1 Définition et typologie des exigences
+### 3.2.1 De la parole brute à l'exigence formalisée
 
-Une **exigence** est la traduction formelle et rigoureuse d'un besoin utilisateur, exprimée de manière suffisamment précise pour être développée par les informaticiens et validée par les tests. On distingue deux catégories fondamentales :
+Un besoin recueilli auprès du terrain est encore trop général pour être codé ou testé. Une **exigence** (*requirement*) est la reformulation formelle, précise, numérotée et testable d'un besoin. On distingue deux grandes familles d'exigences :
 
 #### 1. Les Exigences Fonctionnelles (EF)
-Elles décrivent **les services métier rendus par le système : ce que le système doit faire**.
-- **Formule de rédaction recommandée** : *« Le système doit [Verbe d'action à l'infinitif] + [Complément d'objet précis] »*.
+Elles décrivent **ce que le système doit faire** : les services métier rendus aux utilisateurs.
+- **Syntaxe recommandée** : *« Le système doit + [verbe d'action précis] + [objet métier] + [condition/contrainte] »*.
 
-| Code | Énoncé de l'exigence fonctionnelle |
-|---|---|
-| **EF-01** | Le système doit enregistrer une inscription et refuser tout dossier en doublon pour un même numéro d'identification. |
-| **EF-02** | Le système doit afficher l'historique des versements et le solde restant dû pour un apprenant sélectionné. |
-| **EF-03** | Le système doit calculer automatiquement et exporter l'effectif total des inscrits par filière. |
+| Code | Besoin brut recueilli | Exigence fonctionnelle formalisée |
+|---|---|---|
+| **EF-01** | Saisir une inscription sans doublon | Le système doit enregistrer une inscription et refuser tout apprenant déjà existant pour la même année académique. |
+| **EF-02** | Voir qui a payé | Le système doit afficher l'historique des paiements effectués et le solde restant dû pour un apprenant. |
+| **EF-03** | Savoir combien d'inscrits par filière | Le système doit calculer et afficher le nombre total d'inscrits validés par filière. |
+| **EF-04** | Envoyer un justificatif rapide | Le système doit générer et transmettre le reçu de paiement par e-mail après validation comptable. |
 
 #### 2. Les Exigences Non Fonctionnelles (ENF)
-Elles spécifient **comment** le système doit rendre ses services : le niveau de qualité de service, les contraintes techniques, réglementaires ou environnementales.
+Elles spécifient **comment** le système doit rendre ses services (qualités d'exécution, sécurité, contraintes techniques ou légales) :
 
-| Catégorie | Question posée | Exemple au Centre Avenir Formation |
+| Catégorie | Question posée | Exemple mesurable (Centre Avenir Formation) |
 |---|---|---|
-| **Performance** | En combien de temps ? | *ENF-01* : Une inscription complète doit être validée et enregistrée en base en **moins de 3 secondes**. |
-| **Sécurité** | Qui a le droit de faire quoi ? | *ENF-02* : La saisie et modification des quittances financières est **strictement réservée** aux profils Comptable et Direction. |
-| **Ergonomie** | Le système est-il facile d'accès ? | *ENF-03* : Une secrétaire formée pendant une heure doit pouvoir enregistrer un dossier sans assistance externe. |
-| **Disponibilité** | Quand le service doit-il fonctionner ? | *ENF-04* : Le système doit être opérationnel et accessible **de 8h à 18h, du lundi au samedi** avec un taux de disponibilité de 99%. |
-| **Compatibilité** | Sur quel matériel ? | *ENF-05* : L'application web doit s'exécuter sur les postes existants sous Windows et Linux sans ajout de mémoire vive. |
+| **Performance** | En combien de temps / quelle charge ? | **ENF-01** : Enregistrer une inscription en **moins de 3 secondes** (jusqu'à 50 utilisateurs simultanés). |
+| **Sécurité** | Qui a accès à quoi ? Traçabilité ? | **ENF-02** : Seuls les profils *Comptable* et *Direction* peuvent modifier ou annuler un paiement (avec journalisation). |
+| **Ergonomie** | Facilité de prise en main ? | **ENF-03** : Une secrétaire formée pendant 1 heure saisit une inscription complète sans assistance. |
+| **Disponibilité** | Quand le système doit-il répondre ? | **ENF-04** : Service disponible de **8 h à 18 h, du lundi au samedi** (taux de disponibilité $\ge 99\,\%$). |
+| **Compatibilité / Portabilité** | Sur quels postes / navigateurs ? | **ENF-05** : Fonctionne sur les PC actuels du centre (Windows/Linux) sans extension matérielle. |
+| **Conformité & Maintenabilité** | Lois (RGPD), code évolutif ? | **ENF-06** : Données personnelles chiffrées et sauvegardées chaque soir ; code versionné sous Git. |
 
----
-
-### 3.2.2 Les 4 critères d'une exigence bien rédigée
-
-Une exigence exploitable par un chef de projet doit obligatoirement respecter quatre critères :
-1. **Claire** : compréhensible de la même façon par l'utilisateur et par le développeur, sans jargon ambigu.
-2. **Unique** : exprime **une seule idée atomique** à la fois (ne jamais mélanger deux fonctionnalités dans une seule phrase).
-3. **Vérifiable (Testable)** : on doit pouvoir concevoir un protocole de test formel qui répond par **Oui** ou par **Non**.
-4. **Sans solution technique imposée** : elle dit *quoi faire*, mais ne préjuge pas de la bibliothèque ou du framework utilisé.
-
-| Formulation défectueuse (À CORRIGER) | Formulation professionnelle conforme |
-|---|---|
-| *« Le système doit être rapide. »* (Non mesurable) | *« Le temps de génération du bulletin de notes ne doit pas excéder 2 secondes. »* |
-| *« Le système gère les paiements et envoie les bulletins. »* (Deux idées distinctes) | Séparer en deux exigences : *EF-02 (Suivi paiements)* et *EF-05 (Édition bulletins)*. |
-| *« L'interface doit être conviviale. »* (Vague et subjectif) | *« Le formulaire d'inscription doit être complété en moins de 5 clics par un utilisateur standard. »* |
-
----
-
-### 3.2.3 La méthode de priorisation MoSCoW
-
-Dans un projet informatique, les ressources, le budget et le temps sont finis. La méthode **MoSCoW** classe les exigences en quatre catégories de priorité :
-
-| Catégorie | Signification | Règle de gestion sur le projet |
-|---|---|---|
-| **M - Must** (*Doit être fait*) | **Indispensable absolu**. Sans cette exigence, le produit n'a aucune valeur métier ou n'est pas utilisable légalement. | Si un seul *Must* manque, le projet ne peut être mis en service. |
-| **S - Should** (*Devrait être fait*) | **Très importante**, mais des solutions de contournement temporaires sont possibles si le délai presse. | Prioritaire dès que les *Must* sont stabilisés. |
-| **C - Could** (*Pourrait être fait*) | **Fonctionnalité de confort** ou d'agrément, réalisée si et seulement s'il reste du temps et du budget. | C'est la **première variable d'ajustement** abandonnée en cas de retard sur le planning. |
-| **W - Won't** (*Ne sera pas fait cette fois*) | Exigence formellement identifiée et validée, mais **reportée à une version ultérieure**. | Évite les dérives de périmètre (*scope creep*). |
-
-:::attention Le piège mortel du « Tout est Must »
-Si un donneur d'ordre déclare que 100% de ses exigences sont des *Must*, la priorisation devient nulle et inapplicable. En cas d'aléa ou de retard de planning, l'équipe ne saura pas quoi sacrifier et le projet s'effondrera sur sa qualité globale.
+:::attention Le coût caché des ENF oubliées
+Oublier une exigence non fonctionnelle (sécurité, performance, sauvegarde) au démarrage oblige souvent à refondre toute l'architecture en fin de projet, à un coût multiplié par 10.
 :::
 
 ---
 
-### 3.2.4 La structure d'un Cahier des Charges fonctionnel
+### 3.2.2 Les 4 critères d'une exigence de qualité (CUVS) et critères d'acceptation
 
-Le **cahier des charges** scelle le contrat de confiance entre le client (maîtrise d'ouvrage) et l'équipe de réalisation (maîtrise d'œuvre) à travers 7 chapitres normés :
-1. **Contexte et objectifs** : présentation de l'organisation, problème constaté, gains attendus ;
-2. **Périmètre du projet** : ce qui est expressément **inclus** et ce qui est expressément **hors périmètre** ;
-3. **Parties prenantes** : profils utilisateurs, droits d'accès et attentes respectives ;
-4. **Exigences détaillées** : catalogue des exigences fonctionnelles et non fonctionnelles priorisées en MoSCoW ;
-5. **Contraintes du projet** : budget alloué, date butoir impérative, contraintes matérielles ou juridiques ;
-6. **Livrables et calendrier prévisionnel** : jalons de livraison et documents attendus ;
-7. **Modalités de recette et validation** : critères formels d'acceptation du système par les utilisateurs.
+Toute exigence d'un cahier des charges professionnel doit être :
+1. **Claire** : une seule interprétation possible entre client et développeur ;
+2. **Unique** : une seule idée atomique par exigence (pas de « et » qui cache deux fonctions distinctes) ;
+3. **Vérifiable (Testable)** : on peut écrire un test qui répond objectivement **Oui** ou **Non** ;
+4. **Sans solution technique imposée** : elle décrit le *quoi*, pas l'outil (ne pas écrire « en PHP » ou « sur Excel » sauf contrainte d'intégration avérée).
+
+| Mauvaise exigence (à rejeter) | Défaut | Bonne exigence reformulée |
+|---|---|---|
+| *« Le système doit être rapide. »* | Non mesurable | *« Une inscription est enregistrée en moins de 3 secondes. »* |
+| *« Le système gère les paiements et envoie les bulletins. »* | Deux idées réunies | Scinder en deux exigences distinctes : EF-02 et EF-05. |
+| *« Le système doit être convivial. »* | Subjectif / invérifiable | *« Une secrétaire formée 1 h saisit un dossier en moins de 5 clics. »* |
+
+#### Formaliser les critères d'acceptation (*Given / When / Then*)
+Pour lever toute ambiguïté avant le codage, on associe souvent à une exigence ou *User Story* un critère d'acceptation vérifiable :
+> **Étant donné** un apprenant ayant déjà un dossier validé en IG3, **quand** la secrétaire tente de créer une seconde fiche avec le même matricule, **alors** le système bloque l'enregistrement et affiche le message « Apprenant déjà inscrit ».
+
+---
+
+### 3.2.3 Prioriser avec la méthode MoSCoW
+
+| Catégorie | Signification | Rôle dans l'arbitrage projet | Exemple |
+|---|---|---|---|
+| **M — Must** | *Indispensable* : sans elle, le produit est inutilisable ou illégal | Socle non négociable de la livraison | EF-01 (saisie unique), ENF-02 (droits paiement) |
+| **S — Should** | *Important* : forte valeur, mais contournable temporairement | Livré dès que le socle *Must* est validé | EF-03 (inscrits/filière), ENF-01 (< 3 s) |
+| **C — Could** | *Confort* : souhaitable s'il reste du temps et du budget | **Première variable abandonnée** en cas de retard | EF-04 (reçu automatique par e-mail) |
+| **W — Won't** | *Hors périmètre actuel* : reporté à une version future | Protège contre la dérive de périmètre (*scope creep*) | Application mobile native pour les parents |
+
+:::attention Le piège du « Tout est Must »
+Si le client classe 100 % des exigences en *Must*, la priorisation ne sert plus à rien : au premier imprévu, l'équipe ne dispose d'aucune marge d'ajustement. En pratique agile, on veille à ce que les *Must* ne dépassent pas environ **60 %** de la charge estimée.
+:::
+
+---
+
+### 3.2.4 Maîtrise d'ouvrage (MOA), Maîtrise d'œuvre (MOE) et Cahier des Charges
+
+Dans un projet structuré, deux responsabilités dialoguent via le **Cahier des Charges Fonctionnel (CdCF)** :
+- **La MOA (Maîtrise d'Ouvrage)** : le client porteur du besoin (ex. le Directeur du Centre Avenir Formation). Elle définit *quoi* faire, finance et valide la recette.
+- **La MOE (Maîtrise d'Œuvre)** : l'équipe ou le prestataire technique qui conçoit et réalise la solution (*comment* le construire).
+
+#### Les 7 rubriques normalisées du Cahier des Charges
+1. **Contexte** : l'organisation, les problèmes actuels, les objectifs stratégiques visés ;
+2. **Périmètre** : ce qui est formellement **inclus** et ce qui est **exclu** (tranché par écrit pour éviter les litiges) ;
+3. **Parties prenantes** : acteurs concernés, rôles, profils d'accès ;
+4. **Exigences** : liste numérotée (EF & ENF) avec priorités MoSCoW et critères d'acceptation ;
+5. **Contraintes** : budget plafond, délais impératifs, équipements existants, normes légales ;
+6. **Livrables et planning** : documents, logiciels attendus et jalons clés ;
+7. **Validation et recette** : protocole vérifiant que le système livré répond aux exigences.

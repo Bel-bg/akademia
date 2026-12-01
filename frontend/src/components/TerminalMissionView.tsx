@@ -74,7 +74,7 @@ export function TerminalMissionView({
     <div className="bubble-in space-y-2.5">
       {intro && <CoachBubble avatar={false} color={color} text={intro} />}
 
-      <div className="ml-[3.4rem] space-y-2">
+      <div className="sm:ml-[3.4rem] space-y-2">
         <div className="flex items-center justify-between gap-2">
           <span className="chip bg-soft text-ink">Mission {Math.min(missionIdx + 1, missions.length)}/{missions.length}</span>
           {!done && mission?.hint && !showHint && (

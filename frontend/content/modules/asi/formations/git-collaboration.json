@@ -1,0 +1,290 @@
+{
+  "id": "git-collaboration",
+  "order": 2,
+  "title": "Git avancé : branches, conflits, GitHub et Gitflow",
+  "tagline": "HEAD, merge (--no-ff, --squash), résolution de conflits, rebase, remote/fetch/pull/push, Pull Requests et Gitflow.",
+  "emoji": "🔀",
+  "color": "#7C3AED",
+  "level": "Intermédiaire",
+  "minutes": 60,
+  "publishedAt": "2026-12-01",
+  "prerequisites": [
+    {
+      "formation": "git-fondamentaux",
+      "why": "Maîtriser les 3 zones, le commit et git status avant de manipuler plusieurs branches."
+    }
+  ],
+  "pitch": [
+    "Bienvenue dans **« Git avancé : branches, conflits, GitHub et Gitflow »** 🔀.",
+    "Travailler seul sur `main`, c'est facile. Mais en entreprise ou en équipe Scrum, tout se passe sur des **branches parallèles**, des **Pull Requests** et un dépôt distant.",
+    "Dans cette formation, tu vas provoquer et **résoudre un vrai conflit de fusion** dans le terminal, comparer `Fast-Forward`, `--no-ff` et `rebase`, et piloter un workflow **Gitflow** complet de bout en bout !"
+  ],
+  "benefits": [
+    "Manipuler branches et pointeur HEAD (~n, ^n) sans appréhension",
+    "Choisir la bonne stratégie : Fast-Forward, --no-ff, --squash ou rebase",
+    "Résoudre un conflit de fusion proprement (<<<<<<< / ======= / >>>>>>>)",
+    "Orchestrer un projet collaboratif avec fetch, pull --rebase, PR et Gitflow"
+  ],
+  "lessons": [
+    {
+      "id": "branches-head",
+      "title": "Branches et pointeur HEAD",
+      "emoji": "🌱",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une **branche** dans Git n'est pas une copie lourde de tout le dossier : c'est un **simple pointeur mobile** vers un commit. En créer une ou basculer dessus est instantané !"
+        },
+        {
+          "type": "code",
+          "lang": "Références",
+          "title": "Naviguer avec HEAD",
+          "sql": "HEAD      -> pointe vers la branche active (ou un commit si détaché)\nHEAD~1    -> premier parent du commit courant (abréviation : HEAD~)\nHEAD~3    -> 3e ancêtre en remontant les premiers parents\nHEAD^2    -> 2e parent immédiat (utile sur un commit de fusion !)"
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle commande unique permet de **créer** la branche `feature/login` ET de **basculer** immédiatement dessus ?",
+          "hints": [
+            "Utilise `git checkout -b ...` ou `git switch -c ...`."
+          ],
+          "accept": ["git switch -c feature/login"],
+          "solution": "git checkout -b feature/login",
+          "explain": "`git checkout -b <nom>` (ou sa variante moderne `git switch -c <nom>`) crée le pointeur et déplace `HEAD` dessus."
+        }
+      ]
+    },
+    {
+      "id": "strategies-merge",
+      "title": "Stratégies de fusion : FF, --no-ff et --squash",
+      "emoji": "🤝",
+      "minutes": 11,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Lorsque tu fusionnes une branche `feature` dans `main`, trois comportements sont possibles :"
+        },
+        {
+          "type": "code",
+          "lang": "Stratégies",
+          "title": "Comparer les 3 fusions",
+          "sql": "git merge feature          -> Fast-Forward si main n'a pas avancé (aucun commit de fusion)\ngit merge --no-ff feature  -> Force un commit de fusion à 2 parents (garde la trace de la branche)\ngit merge --squash feature -> Regroupe tous les commits de feature en 1 seul changement indexé"
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi de nombreuses équipes Scrum/Gitflow imposent-elles `--no-ff` lors de la fusion d'une Pull Request ?",
+          "options": [
+            "Parce que Fast-Forward supprime les fichiers du disque",
+            "Pour conserver dans le graphe d'historique la trace explicite de la branche fonctionnalité, même après sa suppression",
+            "Pour fusionner sans vérifier les conflits"
+          ],
+          "answer": 1,
+          "explain": "Avec `--no-ff`, le commit de fusion à 2 parents préserve la visibilité de la fonctionnalité dans `git log --graph`."
+        },
+        {
+          "type": "terminal",
+          "intro": "Pratique la création de branche et la fusion `--no-ff` dans le terminal.",
+          "missions": [
+            {
+              "prompt": "Crée un dépôt `~/app`, initialise-le, ajoute `base.txt` et fais un 1er commit `\"base\"`.",
+              "hint": "mkdir app && cd app && git init && echo \"base\" > base.txt && git add . && git commit -m \"base\"",
+              "explain": "La branche `main` possède son commit de base.",
+              "check": {
+                "cwd": "/home/awa/app",
+                "filePresent": "/home/awa/app/.git/refs/heads/main"
+              }
+            },
+            {
+              "prompt": "Crée et bascule sur `feature/api` (`git checkout -b feature/api`), crée `api.txt` et commite `\"ajout api\"`.",
+              "hint": "git checkout -b feature/api && echo \"api\" > api.txt && git add . && git commit -m \"ajout api\"",
+              "explain": "La fonctionnalité est isolée sur sa branche dédiée.",
+              "check": {
+                "filePresent": "/home/awa/app/.git/refs/heads/feature/api",
+                "fileContains": { "path": "/home/awa/app/.git/HEAD", "value": "feature/api" }
+              }
+            },
+            {
+              "prompt": "Reviens sur `main` (`git checkout main`), fusionne `feature/api` avec **`--no-ff`**, puis supprime `feature/api` (`git branch -d feature/api`).",
+              "hint": "git checkout main && git merge --no-ff feature/api && git branch -d feature/api",
+              "explain": "Super ! `main` garde un commit de fusion explicite même si la branche temporaire a été nettoyée.",
+              "check": {
+                "fileContains": { "path": "/home/awa/app/.git/HEAD", "value": "refs/heads/main" },
+                "fileAbsent": "/home/awa/app/.git/refs/heads/feature/api",
+                "filePresent": "/home/awa/app/api.txt"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resoudre-conflit",
+      "title": "Provoquer et résoudre un vrai conflit",
+      "emoji": "⚡",
+      "minutes": 12,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un conflit de fusion arrive quand deux branches modifient les **mêmes lignes d'un même fichier**. Pas de panique : Git marque exactement l'endroit du désaccord."
+        },
+        {
+          "type": "code",
+          "lang": "Conflit Git",
+          "title": "Anatomie d'un conflit",
+          "sql": "<<<<<<< HEAD\ntimeout = 30\n=======\ntimeout = 10\n>>>>>>> feature/rapide"
+        },
+        {
+          "type": "terminal",
+          "intro": "Tu vas maintenant provoquer un vrai conflit entre `main` et `fix-delai`, puis le résoudre proprement !",
+          "missions": [
+            {
+              "prompt": "Initialise `~/conflit`, crée `conf.txt` avec `\"delai=5\"` et commite `\"init\"`.",
+              "hint": "mkdir conflit && cd conflit && git init && echo \"delai=5\" > conf.txt && git add . && git commit -m \"init\"",
+              "explain": "L'ancêtre commun est en place.",
+              "check": {
+                "cwd": "/home/awa/conflit",
+                "filePresent": "/home/awa/conflit/.git/refs/heads/main"
+              }
+            },
+            {
+              "prompt": "Crée la branche `fix-delai`, modifie `conf.txt` en `\"delai=2\"` et commite `\"delai 2\"`.",
+              "hint": "git checkout -b fix-delai && echo \"delai=2\" > conf.txt && git add . && git commit -m \"delai 2\"",
+              "explain": "La branche `fix-delai` a sa propre version de `conf.txt`.",
+              "check": {
+                "filePresent": "/home/awa/conflit/.git/refs/heads/fix-delai"
+              }
+            },
+            {
+              "prompt": "Reviens sur `main`, modifie `conf.txt` en `\"delai=3\"`, commite `\"delai 3\"`, puis lance `git merge fix-delai` pour déclencher le conflit.",
+              "hint": "git checkout main && echo \"delai=3\" > conf.txt && git add . && git commit -m \"delai 3\" && git merge fix-delai",
+              "explain": "Le conflit est déclenché ! Git a écrit les marqueurs `<<<<<<<` / `=======` / `>>>>>>>` dans `conf.txt`.",
+              "check": {
+                "mustError": true,
+                "filePresent": "/home/awa/conflit/.git/MERGE_HEAD",
+                "fileContains": { "path": "/home/awa/conflit/conf.txt", "value": "<<<<<<<" }
+              }
+            },
+            {
+              "prompt": "Résous le conflit en choisissant la valeur finale `\"delai=2\"` dans `conf.txt`, indexe avec `git add conf.txt` puis termine la fusion avec `git commit -m \"Merge fix-delai\"`.",
+              "hint": "echo \"delai=2\" > conf.txt && git add conf.txt && git commit -m \"Merge fix-delai\"",
+              "explain": "Conflit résolu en maître ! `MERGE_HEAD` a disparu et la fusion est proprement enregistrée.",
+              "check": {
+                "fileAbsent": "/home/awa/conflit/.git/MERGE_HEAD",
+                "fileEquals": { "path": "/home/awa/conflit/conf.txt", "value": "delai=2" }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rebase-historique",
+      "title": "Rebase et rebasage interactif",
+      "emoji": "📏",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "`git rebase <cible>` permet de réécrire la base de ta branche locale pour obtenir un **historique parfaitement linéaire**, sans commit de fusion."
+        },
+        {
+          "type": "choice",
+          "q": "Dans `git rebase -i HEAD~3`, quelle action fusionne un commit avec le précédent tout en **supprimant** son message brouillon ?",
+          "options": [
+            "reword",
+            "fixup",
+            "drop"
+          ],
+          "answer": 1,
+          "explain": "`fixup` écrase le commit dans le précédent en conservant uniquement le message du précédent (`squash` permet d'éditer/combiner les messages)."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle règle absolue s'applique à `git rebase` ?",
+          "options": [
+            "Ne jamais rebaser une branche déjà poussée et partagée avec d'autres développeurs",
+            "Toujours rebaser directement sur la branche main distante",
+            "Utiliser rebase uniquement pour supprimer des tags"
+          ],
+          "answer": 0,
+          "explain": "Le rebase génère de nouveaux SHA-1 : s'il est fait sur une branche partagée, les historiques divergent et sèment le chaos dans l'équipe."
+        }
+      ]
+    },
+    {
+      "id": "distant-fetch-pull",
+      "title": "Dépôt distant : clone, fetch, pull et push",
+      "emoji": "☁️",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Passons au travail sur forge distante (GitHub, GitLab, Bitbucket). Tu dois maîtriser la différence entre **`git fetch`** et **`git pull`**."
+        },
+        {
+          "type": "code",
+          "lang": "Synchronisation",
+          "title": "fetch vs pull vs push",
+          "sql": "git remote add origin <url>  # Lie le dépôt local au serveur\ngit push -u origin main      # Pousse et associe la branche de suivi (upstream)\ngit fetch origin             # Télécharge les nouveautés SANS toucher à tes fichiers\ngit pull                     # Équivaut à git fetch + git merge\ngit pull --rebase            # Rejoue tes commits locaux par-dessus origin"
+        },
+        {
+          "type": "terminal",
+          "intro": "Clone un dépôt distant simulé, crée une branche de travail et pousse-la vers `origin`.",
+          "missions": [
+            {
+              "prompt": "Clone le dépôt distant `https://github.com/avenir-formation/scolarite.git` (`git clone https://github.com/avenir-formation/scolarite.git`) et entre dans le dossier `scolarite`.",
+              "hint": "git clone https://github.com/avenir-formation/scolarite.git && cd scolarite",
+              "explain": "`git clone` a créé `scolarite`, configuré le remote `origin` et extrait la branche `main`.",
+              "check": {
+                "cwd": "/home/awa/scolarite",
+                "filePresent": "/home/awa/scolarite/.git/refs/remotes/origin/main"
+              }
+            },
+            {
+              "prompt": "Crée une branche `feature/bulletin`, ajoute `bulletin.txt` (`echo \"pdf\" > bulletin.txt`), commite-la puis pousse-la avec `-u` (`git push -u origin feature/bulletin`).",
+              "hint": "git checkout -b feature/bulletin && echo \"pdf\" > bulletin.txt && git add . && git commit -m \"bulletin\" && git push -u origin feature/bulletin",
+              "explain": "Ta branche de suivi est publiée sur `origin` et prête pour ouvrir une Pull Request !",
+              "check": {
+                "filePresent": "/home/awa/scolarite/.git/refs/remotes/origin/feature/bulletin"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gitflow-pr",
+      "title": "Pull Requests et Workflow Gitflow",
+      "emoji": "🚀",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Dans le workflow **Gitflow**, chaque type de branche a un rôle strict : deux branches **permanentes** (`main` et `develop`) et trois branches **temporaires** (`feature/*`, `release/*`, `hotfix/*`)."
+        },
+        {
+          "type": "choice",
+          "q": "Un bug critique survient en production alors que `develop` contient des chantiers non terminés. Depuis quelle branche crée-t-on `hotfix/bug-paiement`, et vers quelles branches la fusionne-t-on ensuite ?",
+          "options": [
+            "Créée depuis develop, fusionnée uniquement dans main",
+            "Créée depuis main, puis fusionnée dans main (avec tag) ET dans develop",
+            "Créée depuis feature/paiement, fusionnée uniquement dans develop"
+          ],
+          "answer": 1,
+          "explain": "On part de `main` (la production saine) pour ne pas embarquer le code inachevé de `develop`, puis on reporte le correctif à la fois sur `main` (taggué) et sur `develop`."
+        },
+        {
+          "type": "choice",
+          "q": "Lors d'une Pull Request, quel est le rôle principal de la revue de code (*Code Review*) ?",
+          "options": [
+            "Permettre à l'équipe de vérifier la qualité, la sécurité et la lisibilité avant la fusion",
+            "Remplacer l'exécution des tests automatisés",
+            "Supprimer automatiquement les branches distantes sans relire"
+          ],
+          "answer": 0,
+          "explain": "La revue de code partage la connaissance au sein de l'équipe et fait partie intégrante de la Définition de Fini (DoD) Scrum."
+        }
+      ]
+    }
+  ]
+}

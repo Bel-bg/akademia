@@ -1,0 +1,333 @@
+{
+  "id": "git-fondamentaux",
+  "order": 1,
+  "title": "Maîtriser Git : bases, zones et historique",
+  "tagline": "DVCS, objets internes, 3 zones, commits propres, .gitignore, historique, reset vs revert et tags dans un vrai terminal.",
+  "emoji": "🌿",
+  "color": "#F97316",
+  "level": "Débutant",
+  "minutes": 55,
+  "publishedAt": "2026-12-01",
+  "pitch": [
+    "Salut ! Je te présente **« Maîtriser Git : bases, zones et historique »** 🌿.",
+    "Dans un projet informatique, perdre du code, écraser le travail d'un collègue ou garder des fichiers `projet_final_v2_ok.zip` est une catastrophe.",
+    "Ensemble, on démonte la boîte noire de Git : comment il stocke tes instantanés avec **SHA-1**, comment circuler entre **Copie de travail, Index et Dépôt local**, comment réparer une erreur sans tout casser, et tu vas tout pratiquer directement dans notre **terminal Git interactif** !"
+  ],
+  "benefits": [
+    "Comprendre l'architecture interne (blob, tree, commit, tag, SHA-1)",
+    "Maîtriser les 3 zones et le cycle add / commit / status / diff",
+    "Protéger tes dépôts avec .gitignore et nettoyer avec git rm / clean",
+    "Annuler proprement avec --amend, reset et revert sans paniquer"
+  ],
+  "lessons": [
+    {
+      "id": "vcs-objets",
+      "title": "VCS vs DVCS et objets internes",
+      "emoji": "🧬",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Salut ! Moi c'est **Nimbo** ☁️. Avant de taper des commandes à l'aveugle, comprenons pourquoi Git a remplacé Subversion (SVN)."
+        },
+        {
+          "type": "say",
+          "text": "Dans un **VCS centralisé** comme SVN, seul le serveur détient l'historique : sans connexion réseau, impossible de valider une version. **Git** est un **DVCS (décentralisé)** : chaque développeur possède localement **tout l'historique du projet** dans son dossier `.git/`."
+        },
+        {
+          "type": "code",
+          "lang": "Git interne",
+          "title": "Les 4 objets d'un dépôt Git",
+          "sql": "blob   -> contenu brut d'un fichier\ntree   -> arborescence d'un dossier (noms + permissions + blobs)\ncommit -> instantané (tree) + parents + auteur + message\ntag    -> étiquette nommée sur un commit (ex: v1.0)"
+        },
+        {
+          "type": "choice",
+          "q": "Comment Git identifie-t-il de manière unique chaque objet (`blob`, `tree`, `commit`) ?",
+          "options": [
+            "Par un numéro auto-incrémenté (1, 2, 3...) comme en SQL",
+            "Par une empreinte SHA-1 de 40 caractères hexadécimaux calculée sur le contenu",
+            "Par l'adresse IP de l'ordinateur du développeur"
+          ],
+          "answer": 1,
+          "explain": "Git calcule un hash **SHA-1** de 160 bits (40 caractères hexadécimaux). Modifier un seul bit d'un fichier change complètement l'empreinte !"
+        },
+        {
+          "type": "choice",
+          "q": "Quel est l'avantage majeur d'un DVCS (Git) par rapport à un VCS centralisé (SVN) ?",
+          "options": [
+            "Il n'y a plus besoin de serveur distant pour collaborer",
+            "Chaque clone dispose de l'historique complet et permet de commiter ou créer des branches hors ligne",
+            "Git compresse automatiquement les images JPEG sans perte"
+          ],
+          "answer": 1,
+          "explain": "Chaque clone local est un dépôt autonome complet : rapidité fulgurante et résilience totale."
+        }
+      ]
+    },
+    {
+      "id": "zones-init",
+      "title": "Les 3 zones, config et git init",
+      "emoji": "📦",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Pour ne jamais te tromper avec Git, garde toujours cette carte mentale devant les yeux : **3 zones** (plus une 4ᵉ remise temporaire, le *stash*)."
+        },
+        {
+          "type": "code",
+          "lang": "Architecture",
+          "title": "Le flux entre les 3 zones",
+          "sql": "Copie de travail  --[ git add ]-->  Zone de transit (Index)  --[ git commit ]-->  Dépôt local (.git/)"
+        },
+        {
+          "type": "choice",
+          "q": "Un fichier vient d'être créé dans ton dossier de travail, tu n'as pas encore tapé `git add`. Quel est son état selon `git status` ?",
+          "options": [
+            "Modifié (modified)",
+            "Indexé (staged)",
+            "Non suivi (untracked)"
+          ],
+          "answer": 2,
+          "explain": "Aucun instantané n'existe encore pour ce fichier dans Git : il est **non suivi** (*untracked*)."
+        },
+        {
+          "type": "terminal",
+          "intro": "Passons au vrai terminal ! Configure ton identité Git puis initialise un premier dépôt pour le Centre Avenir Formation.",
+          "missions": [
+            {
+              "prompt": "Configure ton nom d'auteur globalement : `git config --global user.name \"Awa\"`",
+              "hint": "git config --global user.name \"Awa\"",
+              "explain": "Ton identité globale est enregistrée dans `~/.gitconfig` et signera chacun de tes commits.",
+              "check": {
+                "commandPattern": "^git\\s+config\\s+--global\\s+user\\.name\\s+",
+                "fileContains": { "path": "~/.gitconfig", "value": "name =" }
+              }
+            },
+            {
+              "prompt": "Crée le dossier `centre-si`, entre dedans et initialise un dépôt Git (`mkdir centre-si && cd centre-si && git init`).",
+              "hint": "mkdir centre-si && cd centre-si && git init",
+              "explain": "`git init` a créé le dossier caché `.git/` qui contient désormais toute la base d'objets et les références.",
+              "check": {
+                "cwd": "/home/awa/centre-si",
+                "filePresent": "/home/awa/centre-si/.git/HEAD"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cycle-quotidien",
+      "title": "Cycle quotidien et .gitignore",
+      "emoji": "🔄",
+      "minutes": 11,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le rythme quotidien tient en quatre réflexes : éditer, vérifier avec `git status` / `git diff`, indexer avec `git add`, puis figer un instantané cohérent avec `git commit -m \"...\"`."
+        },
+        {
+          "type": "say",
+          "text": "Mais attention aux fichiers sensibles ou temporaires (`.env`, `*.log`, `node_modules/`). On les exclut avec un fichier **`.gitignore`** dès le début du projet !"
+        },
+        {
+          "type": "terminal",
+          "intro": "Mets ce cycle en pratique sur un dépôt neuf dans le terminal.",
+          "missions": [
+            {
+              "prompt": "Initialise un dépôt dans `~/scolarite` (`mkdir scolarite && cd scolarite && git init`).",
+              "hint": "mkdir scolarite && cd scolarite && git init",
+              "explain": "Le dépôt `~/scolarite` est prêt.",
+              "check": {
+                "cwd": "/home/awa/scolarite",
+                "filePresent": "/home/awa/scolarite/.git/HEAD"
+              }
+            },
+            {
+              "prompt": "Crée un fichier `.gitignore` qui ignore `*.log` (`echo \"*.log\" > .gitignore`).",
+              "hint": "echo \"*.log\" > .gitignore",
+              "explain": "Désormais tout fichier `.log` créé dans le dossier sera automatiquement ignoré par Git.",
+              "check": {
+                "fileContains": { "path": "/home/awa/scolarite/.gitignore", "value": "*.log" }
+              }
+            },
+            {
+              "prompt": "Crée un fichier `README.md` (`echo \"Centre Avenir\" > README.md`) et un fichier ignoré `debug.log` (`touch debug.log`), puis vérifie avec `git status`.",
+              "hint": "echo \"Centre Avenir\" > README.md && touch debug.log && git status",
+              "explain": "Tu constates que `git status` liste `.gitignore` et `README.md`, mais pas `debug.log` grâce au `.gitignore` !",
+              "check": {
+                "commandPattern": "git\\s+status",
+                "filePresent": "/home/awa/scolarite/README.md"
+              }
+            },
+            {
+              "prompt": "Indexe les fichiers suivis avec `git add .` puis valide ton premier commit : `git commit -m \"Initial commit\"`.",
+              "hint": "git add . && git commit -m \"Initial commit\"",
+              "explain": "Ton premier commit est gravé dans `.git/refs/heads/main` !",
+              "check": {
+                "filePresent": "/home/awa/scolarite/.git/refs/heads/main",
+                "fileContains": { "path": "/home/awa/scolarite/.git/objects/commits.json", "value": "Initial commit" }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "historique-inspection",
+      "title": "Explorer l'historique, diff et blame",
+      "emoji": "🔍",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un bon analyste ou développeur sait enquêter dans l'historique pour comprendre *pourquoi* une ligne de code existe et *qui* l'a modifiée."
+        },
+        {
+          "type": "code",
+          "lang": "Terminal",
+          "title": "Commandes d'enquête indispensables",
+          "sql": "git log --oneline --graph --decorate   # Graphe condensé de l'historique\ngit log -p -2                          # Patch complet des 2 derniers commits\ngit show HEAD                          # Détail complet du dernier commit\ngit blame app.py                       # Auteur et commit de chaque ligne\ngit diff --staged                      # Ce qui est prêt dans l'index avant commit"
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle commande affiche les différences entre la **zone d'index** (*staging area*) et le **dernier commit** ?",
+          "hints": [
+            "On utilise `git diff` avec une option qui cible la zone d'index (*staged*)."
+          ],
+          "accept": ["git diff --cached"],
+          "solution": "git diff --staged",
+          "explain": "`git diff` seul compare la copie de travail et l'index ; `git diff --staged` (ou `--cached`) compare l'index et `HEAD`."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle commande affiche ligne par ligne **qui a modifié un fichier `notes.py` en dernier** et dans quel commit ?",
+          "hints": [
+            "Littéralement « blâmer » en anglais..."
+          ],
+          "accept": [],
+          "solution": "git blame notes.py",
+          "explain": "`git blame <fichier>` annote chaque ligne avec le hash du commit, l'auteur et le numéro de ligne."
+        }
+      ]
+    },
+    {
+      "id": "annuler-erreurs",
+      "title": "Réparer ses erreurs : amend, reset et revert",
+      "emoji": "⏪",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Tout le monde fait des erreurs. L'art de Git, c'est de choisir l'outil adapté selon que le commit a déjà été partagé ou non !"
+        },
+        {
+          "type": "code",
+          "lang": "Comparatif",
+          "title": "3 niveaux de reset vs revert",
+          "sql": "git commit --amend        # Corrige le dernier commit LOCAL\ngit reset --soft HEAD~1   # Annule le commit, garde index + fichiers\ngit reset --mixed HEAD~1  # Annule commit + index, garde fichiers\ngit reset --hard HEAD~1   # Efface commit + index + fichiers (DANGER !)\ngit revert <commit>       # Crée un NOUVEAU commit inverse (SÛR en équipe)"
+        },
+        {
+          "type": "choice",
+          "q": "Tu as déjà poussé (`git push`) un commit contenant un bug sur la branche partagée `main`. Quelle commande dois-tu utiliser ?",
+          "options": [
+            "git reset --hard HEAD~1",
+            "git revert HEAD",
+            "git commit --amend"
+          ],
+          "answer": 1,
+          "explain": "`git revert` ne réécrit pas l'historique partagé : il crée un **nouveau commit inverse** propre et traçable par toute l'équipe."
+        },
+        {
+          "type": "terminal",
+          "intro": "Entraîne-toi à désindexer un fichier sensible oublié, puis à annuler un commit avec `git revert`.",
+          "missions": [
+            {
+              "prompt": "Crée un dépôt dans `~/test-fix`, ajoute `app.txt` et fais un 1er commit `\"v1\"` (`mkdir test-fix && cd test-fix && git init && echo \"v1\" > app.txt && git add . && git commit -m \"v1\"`).",
+              "hint": "mkdir test-fix && cd test-fix && git init && echo \"v1\" > app.txt && git add . && git commit -m \"v1\"",
+              "explain": "Le socle initial `v1` est commité.",
+              "check": {
+                "cwd": "/home/awa/test-fix",
+                "fileContains": { "path": "/home/awa/test-fix/.git/objects/commits.json", "value": "v1" }
+              }
+            },
+            {
+              "prompt": "Introduis un bug dans `app.txt` (`echo \"BUG\" > app.txt`), indexe-le et commite-le avec le message `\"bug\"`.",
+              "hint": "echo \"BUG\" > app.txt && git add app.txt && git commit -m \"bug\"",
+              "explain": "Le commit fautif est maintenant dans l'historique.",
+              "check": {
+                "fileContains": { "path": "/home/awa/test-fix/.git/objects/commits.json", "value": "\"bug\"" }
+              }
+            },
+            {
+              "prompt": "Annule proprement ce dernier commit sans réécrire l'historique avec `git revert HEAD`.",
+              "hint": "git revert HEAD",
+              "explain": "Parfait ! `git revert HEAD` a créé un nouveau commit qui restaure `app.txt` à son état `v1`.",
+              "check": {
+                "commandPattern": "^git\\s+revert\\s+HEAD",
+                "fileEquals": { "path": "/home/awa/test-fix/app.txt", "value": "v1" }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tags-stash-archive",
+      "title": "Étiqueter (tag), remiser (stash) et archiver",
+      "emoji": "🏷️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Derniers super-pouvoirs du socle Git : figer une livraison avec un **tag annoté**, mettre un brouillon de côté avec **`git stash`**, et exporter une archive propre avec **`git archive`**."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle option crée un **tag annoté** (véritable objet Git avec auteur, date et message) plutôt qu'un simple tag léger ?",
+          "options": [
+            "-l",
+            "-a",
+            "-f"
+          ],
+          "answer": 1,
+          "explain": "`git tag -a v1.0 -m \"Version 1.0\"` crée un objet tag complet dans la base Git."
+        },
+        {
+          "type": "terminal",
+          "intro": "Pose un tag annoté sur un dépôt et manipule le `stash`.",
+          "missions": [
+            {
+              "prompt": "Crée `~/rel`, initialise Git, crée `main.txt` et fais un commit `\"init\"`.",
+              "hint": "mkdir rel && cd rel && git init && echo \"ok\" > main.txt && git add . && git commit -m \"init\"",
+              "explain": "Dépôt prêt pour le tag.",
+              "check": {
+                "cwd": "/home/awa/rel",
+                "filePresent": "/home/awa/rel/.git/refs/heads/main"
+              }
+            },
+            {
+              "prompt": "Crée un tag annoté `v1.0` avec le message `\"Livraison Sprint 1\"` (`git tag -a v1.0 -m \"Livraison Sprint 1\"`).",
+              "hint": "git tag -a v1.0 -m \"Livraison Sprint 1\"",
+              "explain": "Le tag `v1.0` pointe désormais durablement sur ce commit.",
+              "check": {
+                "filePresent": "/home/awa/rel/.git/refs/tags/v1.0",
+                "fileContains": { "path": "/home/awa/rel/.git/objects/tags.json", "value": "Livraison Sprint 1" }
+              }
+            },
+            {
+              "prompt": "Modifie `main.txt` (`echo \"brouillon\" > main.txt`) puis mets cette modification de côté avec `git stash`.",
+              "hint": "echo \"brouillon\" > main.txt && git stash",
+              "explain": "Bravo ! `main.txt` est revenu propre (`ok`) et ton brouillon est sauvegardé dans `.git/stash.json`, prêt à être rappelé avec `git stash pop`.",
+              "check": {
+                "commandPattern": "git\\s+stash",
+                "fileEquals": { "path": "/home/awa/rel/main.txt", "value": "ok" }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

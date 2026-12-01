@@ -541,25 +541,26 @@ dialog::backdrop {
 
 /* ---------- Mise en forme du cours (.prose-k) ---------- */
 .prose-k {
-  @apply text-[15.5px] leading-[1.78] text-ink;
+  @apply min-w-0 text-[15px] leading-[1.72] text-ink sm:text-[15.5px] sm:leading-[1.78];
+  overflow-wrap: break-word;
 }
 .prose-k h2 {
-  @apply mt-10 mb-3 font-display text-2xl font-extrabold tracking-tight scroll-mt-24 border-b-2 border-line pb-2;
+  @apply mt-8 mb-3 font-display text-xl font-extrabold tracking-tight scroll-mt-24 border-b-2 border-line pb-2 sm:mt-10 sm:text-2xl;
 }
 .prose-k h3 {
-  @apply mt-8 mb-2 font-display text-lg font-extrabold text-brand scroll-mt-24;
+  @apply mt-6 mb-2 font-display text-base font-extrabold text-brand scroll-mt-24 sm:mt-8 sm:text-lg;
 }
 .prose-k h4 {
-  @apply mt-6 mb-1 text-[15px] font-extrabold uppercase tracking-wide text-accent scroll-mt-24;
+  @apply mt-5 mb-1 text-[14px] font-extrabold uppercase tracking-wide text-accent scroll-mt-24 sm:mt-6 sm:text-[15px];
 }
 .prose-k p {
   @apply my-3;
 }
 .prose-k ul {
-  @apply my-3 list-disc space-y-1.5 pl-6 marker:text-brand;
+  @apply my-3 list-disc space-y-1.5 pl-4 marker:text-brand sm:pl-6;
 }
 .prose-k ol {
-  @apply my-3 list-decimal space-y-1.5 pl-6 marker:font-extrabold marker:text-brand;
+  @apply my-3 list-decimal space-y-1.5 pl-4 marker:font-extrabold marker:text-brand sm:pl-6;
 }
 .prose-k li > p {
   @apply my-1;
@@ -569,24 +570,27 @@ dialog::backdrop {
 }
 .prose-k a {
   @apply text-brand font-bold underline underline-offset-2;
+  overflow-wrap: anywhere;
 }
 .prose-k code {
-  @apply rounded-lg bg-soft px-1.5 py-0.5 font-mono text-[13px] font-semibold text-brand;
+  @apply rounded-lg bg-soft px-1.5 py-0.5 font-mono text-[12.5px] font-semibold text-brand sm:text-[13px];
+  overflow-wrap: anywhere;
 }
 .prose-k pre {
-  @apply my-4 overflow-x-auto rounded-2xl border-2 border-line bg-[#141B2D] p-4 text-[13px] leading-relaxed text-slate-100 shadow-card;
+  @apply my-4 max-w-full overflow-x-auto rounded-2xl border-2 border-line bg-[#141B2D] p-3 text-[12px] leading-relaxed text-slate-100 shadow-card sm:p-4 sm:text-[13px];
 }
 .prose-k pre code {
   @apply bg-transparent p-0 text-slate-100 font-normal;
+  overflow-wrap: normal;
 }
 .prose-k table {
-  @apply w-full border-collapse text-[13.5px];
+  @apply w-full border-collapse text-[12.5px] sm:text-[13.5px];
 }
 .prose-k th {
-  @apply bg-soft px-3.5 py-2.5 text-left font-extrabold text-ink;
+  @apply bg-soft px-2.5 py-2 text-left font-extrabold text-ink sm:px-3.5 sm:py-2.5;
 }
 .prose-k td {
-  @apply border-t border-line px-3.5 py-2.5 align-top;
+  @apply border-t border-line px-2.5 py-2 align-top sm:px-3.5 sm:py-2.5;
 }
 .prose-k tr:nth-child(even) td {
   @apply bg-soft/35;
@@ -602,10 +606,18 @@ dialog::backdrop {
   @apply my-8 border-line;
 }
 .reader-lg .prose-k {
-  font-size: 17.5px;
+  font-size: 16px;
 }
 .reader-sm .prose-k {
-  font-size: 14.5px;
+  font-size: 14px;
+}
+@media (min-width: 640px) {
+  .reader-lg .prose-k {
+    font-size: 17.5px;
+  }
+  .reader-sm .prose-k {
+    font-size: 14.5px;
+  }
 }
 
 .no-scrollbar::-webkit-scrollbar {

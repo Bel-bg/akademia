@@ -102,31 +102,37 @@ export default function ModulePage() {
   return (
     <div className="space-y-6">
       {/* Bannière Hero du Module */}
-      <section className="card relative overflow-hidden p-6 sm:p-8">
-        <div className="flex flex-wrap items-center gap-5">
-          <div
-            className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl shadow-sm"
-            style={{ background: m.color + '26' }}
-          >
-            <Mascot mood="happy" graduationCap size={82} color={m.color} animate={false} />
-          </div>
+      <section className="card relative overflow-hidden p-4 sm:p-8">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-6">
+          <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center sm:gap-5">
+            <div
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl shadow-sm sm:h-24 sm:w-24 sm:rounded-3xl"
+              style={{ background: m.color + '26' }}
+            >
+              <Mascot mood="happy" graduationCap size={72} color={m.color} animate={false} className="h-14 w-14 sm:h-20 sm:w-20" />
+            </div>
 
-          <div className="min-w-0 flex-1">
-            <span className="rounded-full bg-soft px-3 py-0.5 text-xs font-extrabold text-brand">
-              {m.level} · ~{m.estimatedHours} h
-            </span>
-            <h1 className="h-display mt-1.5 text-3xl sm:text-4xl">{renderWithAnimatedEmojis(m.title)}</h1>
-            <p className="font-semibold text-muted">{renderWithAnimatedEmojis(m.subtitle)}</p>
-            <div className="mt-3 flex items-center gap-3">
-              <Bar value={moduleRatio(state, m)} color={m.color} h={10} className="max-w-xs" />
-              <span className="font-display text-sm font-extrabold text-ink">
-                {read.size}/{m.chapters.length} chapitres
+            <div className="min-w-0 flex-1">
+              <span className="inline-flex items-center whitespace-nowrap rounded-full bg-soft px-3 py-0.5 text-xs font-extrabold text-brand">
+                {m.level} · ~{m.estimatedHours} h
               </span>
+              <h1 className="h-display mt-1.5 text-2xl leading-tight sm:text-3xl lg:text-4xl">
+                {renderWithAnimatedEmojis(m.title)}
+              </h1>
+              <p className="mt-0.5 text-sm font-semibold text-muted sm:text-base">
+                {renderWithAnimatedEmojis(m.subtitle)}
+              </p>
+              <div className="mt-3 flex items-center gap-3">
+                <Bar value={moduleRatio(state, m)} color={m.color} h={10} className="max-w-xs flex-1" />
+                <span className="shrink-0 whitespace-nowrap font-display text-xs font-extrabold text-ink sm:text-sm">
+                  {read.size}/{m.chapters.length} chapitres
+                </span>
+              </div>
             </div>
           </div>
 
           {nc && (
-            <Link to={`/m/${m.id}/lire/${nc.id}`} className="btn btn-primary btn-lg">
+            <Link to={`/m/${m.id}/lire/${nc.id}`} className="btn btn-primary btn-lg w-full shrink-0 md:w-auto">
               <Play size={18} />
               <span>{read.size ? 'Reprendre' : 'Commencer'}</span>
             </Link>
@@ -135,7 +141,11 @@ export default function ModulePage() {
         <p className="mt-4 max-w-3xl text-sm font-semibold text-muted">{renderWithAnimatedEmojis(m.description)}</p>
       </section>
 
-      <div role="tablist" aria-label="Sections du module" className="sticky top-[3.75rem] z-20 -mx-1 flex gap-1.5 overflow-x-auto rounded-2xl border border-line/70 bg-card/95 p-1.5 shadow-card backdrop-blur-md">
+      <div
+        role="tablist"
+        aria-label="Sections du module"
+        className="no-scrollbar sticky top-[3.6rem] z-20 -mx-1 flex gap-1.5 overflow-x-auto rounded-2xl border border-line/70 bg-card/95 p-1.5 shadow-card backdrop-blur-md sm:top-[3.75rem]"
+      >
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -144,13 +154,13 @@ export default function ModulePage() {
             aria-selected={tab === t.id}
             onClick={() => setParams(t.id === 'cours' ? {} : { tab: t.id }, { replace: true })}
             className={cn(
-              'flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 font-display text-sm font-extrabold transition',
+              'flex shrink-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 font-display text-xs font-extrabold transition sm:gap-2 sm:px-4 sm:text-sm',
               tab === t.id ? 'bg-brand text-white shadow-btn-brand' : 'text-muted hover:bg-soft hover:text-ink',
             )}
           >
             {t.label}
             {t.count ? (
-              <span className={cn('rounded-full px-1.5 text-[11px]', tab === t.id ? 'bg-white/25' : 'bg-soft text-brand')}>
+              <span className={cn('rounded-full px-1.5 text-[10px] sm:text-[11px]', tab === t.id ? 'bg-white/25' : 'bg-soft text-brand')}>
                 {t.count}
               </span>
             ) : null}
@@ -166,7 +176,15 @@ export default function ModulePage() {
           <div className="min-w-0 flex-1 text-white">
             <h2 className="h-display text-2xl">Missions secrètes</h2>
             <p className="mt-1 max-w-xl text-sm font-semibold text-white/80">
-              Un contact anonyme te confie des situations réelles d’administrateur de bases de données : incidents, corrections en production, objets stockés. Tu travailles dans une vraie console SQL.
+              {m.id === 'asi'
+                ? 'Un contact anonyme te confie des missions de terrain : audit de SI, optimisation BPMN, cahier des charges PlantUML, crise de planning Scrum et sauvetage de dépôts Git en console.'
+                : m.id === 'linux-admin'
+                  ? 'Un contact anonyme te confie des interventions système réelles : comptes, droits, processus, sauvegardes et dépannage directement dans un terminal Linux.'
+                  : m.id === 'reseaux-avances'
+                    ? 'Un contact anonyme te confie des déploiements et diagnostics réseau : adressage VLSM, VLAN, routage OSPF, ACL et analyse de trames.'
+                    : m.id === 'bdd-oracle'
+                      ? 'Un contact anonyme te confie des situations réelles d’administrateur de bases de données : incidents, corrections en production, objets stockés. Tu travailles dans une vraie console SQL.'
+                      : 'Un contact anonyme te confie des missions pratiques inspirées de situations réelles pour mettre tes connaissances à l’épreuve.'}
             </p>
             <p className="mt-2 text-sm font-extrabold text-white/90">
               {(state.quests?.[m.id] ?? []).length}/{quests.length} missions accomplies

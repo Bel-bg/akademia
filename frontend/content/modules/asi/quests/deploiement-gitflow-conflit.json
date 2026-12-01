@@ -1,0 +1,154 @@
+{
+  "id": "deploiement-gitflow-conflit",
+  "order": 6,
+  "title": "Mise en prod Gitflow & Conflit de fusion",
+  "ticket": "ASI-518",
+  "priority": "Critique",
+  "client": "Direction Technique ASI",
+  "minutes": 25,
+  "level": "Avancé",
+  "chapters": [
+    "5-2-git-branches-fusion-et-historique",
+    "5-3-git-distant-workflows-et-integration",
+    "4-3-cadre-scrum-approfondi"
+  ],
+  "setupShell": [
+    "mkdir -p ~/portail-asi",
+    "cd ~/portail-asi",
+    "git init",
+    "echo \"version=1.1\" > config.ini",
+    "git add config.ini",
+    "git commit -m \"v1.1.0 stable\"",
+    "git tag -a v1.1.0 -m \"Release 1.1.0\"",
+    "git remote add origin https://github.com/avenir-formation/portail-asi.git",
+    "git checkout -b develop",
+    "echo \"delai_bulletin=48h\" > config.ini",
+    "git add config.ini",
+    "git commit -m \"develop: config 48h\"",
+    "git checkout -b feature/bulletins",
+    "echo \"delai_bulletin=2h\" > config.ini",
+    "git add config.ini",
+    "git commit -m \"feat: bulletins 2h\"",
+    "git checkout develop",
+    "echo \"delai_bulletin=24h\" > config.ini",
+    "git add config.ini",
+    "git commit -m \"develop: cible 24h\""
+  ],
+  "teaser": "Fin du Sprint ! Un conflit bloque l'intégration sur develop et la release 1.2.0 doit partir ce soir.",
+  "dialogue": [
+    "Dernier sprint avant la livraison majeure, {user}. Deux développeurs ont modifié le même paramètre dans `config.ini` : l'un sur `develop` (24h), l'autre sur `feature/bulletins` (2h).",
+    "Tu es le/la responsable d'intégration ce soir. Tu vas déclencher la fusion de `feature/bulletins` dans `develop`, résoudre le conflit en gardant l'objectif retenu (`2h`), puis exécuter la cérémonie Gitflow jusqu'au tag `v1.2.0` poussé sur `origin`.",
+    "Ne laisse aucun marqueur traîner en production !"
+  ],
+  "outro": "Conflit résolu sans erreur, release 1.2 livrée sur main, tag v1.2.0 poussé sur origin. Mission accomplie, agent.",
+  "context": [
+    "Le dépôt `~/portail-asi` suit le modèle **Gitflow** (`main`, `develop`, `feature/bulletins`) et est relié au distant `origin`.",
+    "Tu es actuellement sur `develop`. La Définition de Fini exige que la fonctionnalité `feature/bulletins` soit intégrée proprement avant de couper `release/1.2` et de publier `v1.2.0` sur `main` et `origin`."
+  ],
+  "objectives": [
+    "Identifier et déclencher un conflit de fusion sur develop",
+    "Comprendre les marqueurs <<<<<<<, =======, >>>>>>>",
+    "Résoudre le conflit, indexer et conclure le commit de fusion",
+    "Appliquer Gitflow : release/1.2 → main (--no-ff) + tag annoté v1.2.0 + push"
+  ],
+  "reference": [
+    {
+      "title": "Résoudre un conflit",
+      "sql": "1. git merge <branche>   (provoque le conflit)\n2. Éditer le fichier en supprimant <<<<<<<, =======, >>>>>>>\n3. git add <fichier>\n4. git commit -m \"Merge ...\""
+    },
+    {
+      "title": "Livraison Gitflow",
+      "sql": "git checkout -b release/1.2\ngit checkout main && git merge --no-ff release/1.2\ngit tag -a v1.2.0 -m \"Version 1.2.0\"\ngit push -u origin main --tags"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "shell",
+      "title": "Tenter l'intégration sur develop",
+      "task": "Entre dans `~/portail-asi` (`cd ~/portail-asi`) et lance la fusion de `feature/bulletins` dans `develop` (`git merge feature/bulletins`) pour faire apparaître le conflit.",
+      "hints": [
+        "cd ~/portail-asi",
+        "git merge feature/bulletins"
+      ],
+      "checks": [
+        { "t": "cwd", "label": "Tu es dans ~/portail-asi", "path": "~/portail-asi" },
+        { "t": "ran", "label": "git merge feature/bulletins exécuté", "pattern": "^git\\s+merge\\s+feature/bulletins", "mustError": true },
+        { "t": "filePresent", "label": "Le dépôt est en état de fusion interrompue (MERGE_HEAD)", "path": "~/portail-asi/.git/MERGE_HEAD" },
+        { "t": "fileContains", "label": "config.ini contient les marqueurs de conflit", "path": "~/portail-asi/config.ini", "value": "<<<<<<<" }
+      ],
+      "solution": "cd ~/portail-asi\ngit merge feature/bulletins",
+      "explain": "Git a détecté que `develop` (`24h`) et `feature/bulletins` (`2h`) ont modifié la même ligne depuis l'ancêtre commun (`48h`). Il suspend donc la fusion pour demander un arbitrage humain."
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Lire les marqueurs de conflit",
+      "task": "Dans `config.ini`, tu vois maintenant :\n`<<<<<<< HEAD`\n`delai_bulletin=24h`\n`=======`\n`delai_bulletin=2h`\n`>>>>>>> feature/bulletins`\nQue représente la partie entre `<<<<<<< HEAD` et `=======` ?",
+      "options": [
+        "La version de la branche courante sur laquelle tu te trouves (develop)",
+        "La version de la branche distante origin/main",
+        "Un fichier temporaire ignoré par .gitignore"
+      ],
+      "answer": 0,
+      "explain": "Le bloc au-dessus de `=======` correspond toujours à `HEAD` (ici `develop`) ; le bloc en dessous correspond à la branche en cours de fusion (`feature/bulletins`)."
+    },
+    {
+      "id": "s3",
+      "kind": "shell",
+      "title": "Résoudre le conflit et conclure la fusion",
+      "task": "Le Product Owner tranche : on garde la performance `delai_bulletin=2h`. Remplace le contenu de `config.ini` par `delai_bulletin=2h` (sans aucun marqueur), indexe `config.ini`, puis valide la fusion avec `git commit -m \"Merge feature/bulletins\"`.",
+      "hints": [
+        "echo \"delai_bulletin=2h\" > config.ini",
+        "git add config.ini",
+        "git commit -m \"Merge feature/bulletins\""
+      ],
+      "checks": [
+        { "t": "fileAbsent", "label": "L'état de conflit MERGE_HEAD est clos", "path": "~/portail-asi/.git/MERGE_HEAD" },
+        { "t": "fileEquals", "label": "config.ini contient exactement delai_bulletin=2h", "path": "~/portail-asi/config.ini", "value": "delai_bulletin=2h" }
+      ],
+      "solution": "echo \"delai_bulletin=2h\" > config.ini\ngit add config.ini\ngit commit -m \"Merge feature/bulletins\"",
+      "explain": "Résoudre un conflit consiste toujours à : éditer le fichier (en retirant `<<<<<<<`, `=======`, `>>>>>>>`), indexer (`git add`), puis conclure par `git commit`."
+    },
+    {
+      "id": "s4",
+      "kind": "shell",
+      "title": "Couper release/1.2, livrer sur main et tagguer v1.2.0",
+      "task": "Exécute le flux Gitflow de livraison : crée `release/1.2` depuis `develop`, bascule sur `main`, fusionne `release/1.2` avec **`--no-ff`**, pose le **tag annoté** `v1.2.0` (`\"Version 1.2.0\"`), puis pousse `main` et les tags vers `origin` (`git push -u origin main --tags`).",
+      "hints": [
+        "git checkout -b release/1.2",
+        "git checkout main && git merge --no-ff release/1.2",
+        "git tag -a v1.2.0 -m \"Version 1.2.0\"",
+        "git push -u origin main --tags"
+      ],
+      "checks": [
+        { "t": "filePresent", "label": "La branche release/1.2 a été créée", "path": "~/portail-asi/.git/refs/heads/release/1.2" },
+        { "t": "fileContains", "label": "HEAD pointe sur main", "path": "~/portail-asi/.git/HEAD", "value": "refs/heads/main" },
+        { "t": "ran", "label": "Fusion sur main avec --no-ff", "pattern": "git\\s+merge\\s+--no-ff\\s+release/1\\.2" },
+        { "t": "filePresent", "label": "Le tag v1.2.0 est créé", "path": "~/portail-asi/.git/refs/tags/v1.2.0" },
+        { "t": "filePresent", "label": "main est poussée sur origin", "path": "~/portail-asi/.git/refs/remotes/origin/main" },
+        { "t": "fileContains", "label": "Le tag v1.2.0 est publié sur origin", "path": "~/portail-asi/.git/objects/remotes.json", "value": "v1.2.0" }
+      ],
+      "solution": "git checkout -b release/1.2\ngit checkout main\ngit merge --no-ff release/1.2\ngit tag -a v1.2.0 -m \"Version 1.2.0\"\ngit push -u origin main --tags",
+      "explain": "Livraison Gitflow réussie ! `main` reflète la version officielle `v1.2.0` et tout est sauvegardé et taggué sur le dépôt distant `origin`."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "Dernier réflexe Gitflow après livraison",
+      "task": "Si l'équipe avait fait un dernier correctif de documentation sur `release/1.2` avant de la fusionner dans `main`, que devrait-elle faire impérativement avant de supprimer `release/1.2` ?",
+      "options": [
+        "Fusionner également release/1.2 dans develop pour ne pas perdre ce correctif au prochain sprint",
+        "Faire un git reset --hard sur develop",
+        "Laisser release/1.2 diverger définitivement de develop"
+      ],
+      "answer": 0,
+      "explain": "En Gitflow, une branche `release/*` (tout comme `hotfix/*`) est fusionnée à la fois dans `main` **et** dans `develop` pour que les derniers ajustements ne disparaissent pas."
+    }
+  ],
+  "debrief": [
+    "Un conflit Git n'est jamais une erreur grave : c'est une protection qui demande un arbitrage entre `HEAD` et la branche fusionnée.",
+    "La résolution complète exige : suppression des 3 marqueurs, `git add`, puis `git commit`.",
+    "En Gitflow, `release/*` se coupe depuis `develop`, se fusionne dans `main` (`--no-ff` + tag annoté) et se répercute aussi dans `develop`."
+  ]
+}

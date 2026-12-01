@@ -1,96 +1,111 @@
-### 2.3.1 Modélisation de l'existant (AS-IS) et diagnostic
+### 2.3.1 Modélisation de l'existant (AS-IS) et grille de lecture
 
-Avant d'envisager le moindre changement logiciel, l'analyste doit impérativement modéliser le processus **AS-IS** (*« tel quel »*), qui décrit le fonctionnement réel de l'organisation sur le terrain.
+Avant d'envisager le moindre changement logiciel, l'analyste modélise le processus **AS-IS** (*« tel quel »*), qui décrit le fonctionnement réel observé sur le terrain.
 
-#### L'analyse critique du parcours AS-IS au Centre Avenir Formation
-1. Le candidat remplit une fiche papier au secrétariat ;
+#### Parcours AS-IS au Centre Avenir Formation
+1. Le candidat se présente et remplit une fiche papier au secrétariat ;
 2. La secrétaire recopie la fiche dans un fichier Excel ;
-3. Le candidat se rend à la comptabilité où le paiement est noté dans un cahier ;
-4. La secrétaire diffuse la liste par capture d'écran dans un groupe WhatsApp ;
-5. Le formateur reçoit l'information et démarre son cours.
+3. Le candidat règle à la comptabilité où le montant est noté dans un cahier ;
+4. La secrétaire envoie la liste de classe dans un groupe WhatsApp ;
+5. Le formateur reçoit la liste et démarre le cours.
 
 ```text
-Candidat   : [ Remplir fiche papier ]
-                     | (déplacement)
+Candidat   : [ Se présenter / Fiche papier ]
+                      | (flux physique)
 Secrétaire : [ Recopier dans Excel ] --------------------+
-                                                         | (transmission)
-Comptable  : [ Encaisser et noter dans cahier ]          v
-                                                [ Envoyer sur WhatsApp ]
                                                          |
-Formateur  :                                    [ Recevoir la liste ]
+Comptable  : [ Encaisser et noter dans cahier ]          v
+                                               [ Envoyer sur WhatsApp ]
+                                                         |
+Formateur  :                                   [ Recevoir la liste ]
 ```
+
+#### Méthode de lecture critique d'un schéma AS-IS
+On repère le début, on suit les flèches, on compte les **changements de couloir** et on vérifie les contrôles :
+- **4 changements de couloir** : chaque passage de main engendre un risque d'oubli et de retard ;
+- **4 supports distincts** pour la même donnée (fiche, Excel, cahier, WhatsApp) ;
+- **0 passerelle de contrôle** : aucune vérification de complétude du dossier ni de cohérence avant encaissement ;
+- **0 flèche de retour vers le candidat** : le candidat ignore l'état réel de son inscription.
 
 ---
 
-### 2.3.2 Les 4 symptômes majeurs de dysfonctionnement
+### 2.3.2 Les 4 symptômes classiques de dysfonctionnement
 
-L'analyse d'un schéma AS-IS fait ressortir quatre faiblesses récurrentes :
+Un **dysfonctionnement** est un écart mesurable entre ce que le processus devrait produire et ce qu'il produit réellement :
 
 | Symptôme | Définition | Constat au Centre Avenir Formation |
 |---|---|---|
-| **Double saisie** | Une même donnée est ressaisie manuellement plusieurs fois sur des supports différents. | Saisie sur fiche papier, puis dans Excel, puis dans le cahier comptable. |
-| **Attente** | Un dossier reste bloqué, inerte, entre deux étapes successives. | L'apprenant attend que la comptable saisisse son reçu pour pouvoir être affecté. |
-| **Perte d'information** | Une donnée transmise n'arrive pas ou est dégradée. | Des messages d'inscriptions se perdent dans le fil WhatsApp. |
-| **Retour en arrière** | Une étape passée doit être refaite à cause d'une anomalie détectée tardivement. | Un dossier incomplet n'est découvert qu'après le paiement, obligeant à tout reprendre. |
+| **Double saisie** | La même information est saisie plusieurs fois sur des supports séparés. | Fiche papier, puis fichier Excel, puis cahier comptable. |
+| **Attente** | Le dossier reste bloqué avant l'étape suivante sans traitement. | La liste n'est envoyée sur WhatsApp qu'une fois le paiement noté. |
+| **Perte d'information** | Une donnée n'arrive pas à son destinataire ou est altérée. | Liste de classe oubliée ou noyée dans le fil WhatsApp. |
+| **Retour en arrière** | On doit refaire une étape déjà exécutée à cause d'une anomalie tardive. | Dossier incomplet découvert après paiement, obligeant à annuler/reprendre. |
+
+:::attention Symptôme vs Cause racine
+Un symptôme n'est pas une cause ! « Les bulletins sont en retard » est un **symptôme visible** ; la **cause racine** se lit sur le schéma du processus (recopies manuelles, absence de base partagée, attente séquentielle).
+:::
 
 ---
 
-### 2.3.3 La notion de goulot d'étranglement
+### 2.3.3 Le goulot d'étranglement et le tableau de diagnostic chiffré
 
-:::retenir Définition
-Un **goulot d'étranglement** est l'étape du processus dont la capacité de traitement est **la plus faible**. C'est elle qui impose son rythme et plafonne le débit global de l'organisation.
+:::retenir Définition : Goulot d'étranglement (Théorie des Contraintes)
+Un **goulot d'étranglement** (*bottleneck*) est l'étape du processus dont la capacité de traitement par unité de temps est **la plus faible**. Tout le processus avance au rythme exact de ce goulot.
 :::
 
 ```text
 [ Accueil / Fiche ]      --->   [ Recopie Excel (Goulot) ]   --->   [ Encaissement ]
 (Capacité: 30 dossiers/j)          (Capacité: 12 dossiers/j)           (Capacité: 25 dossiers/j)
 ```
-Même si le secrétariat accueillait 100 candidats par jour, le centre ne pourrait inscrire que **12 apprenants par jour**, car le goulot d'étranglement bloque le flux.
+Même si l'accueil traitait 100 dossiers par jour, le centre n'en inscrirait toujours que **12 par jour**. Accélérer une étape qui n'est pas le goulot ne change strictement rien au débit global !
 
-#### Comment repérer un goulot sur le terrain ?
-- Une file d'attente permanente de dossiers devant un bureau précis ;
-- Un acteur chroniquement surchargé et sous tension ;
-- Les acteurs de l'étape suivante qui attendent sans travail à fournir.
-*(Attention : accélérer une étape située hors du goulot ne change absolument rien au résultat final).*
+#### Signes cliniques d'un goulot sur le terrain
+- Une pile ou file d'attente permanente devant un poste ;
+- Une personne chroniquement débordée et source de retards ;
+- Des étapes en aval qui restent inactives en attente de dossiers.
+
+#### Tableau de diagnostic quantifié (mesures sur échantillon)
+Dans un diagnostic professionnel, on chronomètre des dossiers réels et on relie chaque constat chiffré à sa cause :
+
+| Indicateur | Constat mesuré (exemple) | Cause identifiée sur l'AS-IS |
+|---|---|---|
+| **Délai d'inscription** | 3 jours en moyenne | Recopies et attentes séquentielles entre acteurs |
+| **Saisies d'une même donnée** | 4 saisies (fiche, Excel, cahier, WhatsApp) | Absence de base de données commune |
+| **Taux d'erreurs de saisie** | ~1 dossier sur 10 (10 %) | Recopies manuelles sans contrôle |
+| **Goulot d'étranglement** | Poste Secrétaire (12 dossiers/j) | Cumul accueil + recopie Excel + envoi WhatsApp |
 
 ---
 
 ### 2.3.4 Amélioration continue vs Réingénierie (BPR)
 
-Pour moderniser un processus, deux stratégies s'offrent à l'organisation :
+| Critère | Amélioration continue (*Kaizen / PDCA*) | Réingénierie (*BPR - Business Process Reengineering*) |
+|---|---|---|
+| **Principe** | Petits ajustements réguliers sur l'existant | Repenser le processus presque de zéro à partir de son objectif |
+| **Niveau de risque** | Faible | Plus élevé (bouleverse les habitudes) |
+| **Résultat** | Gains progressifs | Gains rapides et massifs |
+| **Exemple au centre** | Ajouter un champ obligatoire sur la fiche papier | Remplacer papier, Excel et cahier par un formulaire web et une BDD unique |
 
-- **L'amélioration continue** : ajustements progressifs et réguliers à faible risque (ex. ajouter un champ obligatoire sur la fiche d'inscription).
-- **La réingénierie (*Business Process Reengineering - BPR*)** : repenser le processus en profondeur en repartant de l'objectif final à atteindre, en faisant table rase des habitudes passées.
-*(Au Centre Avenir Formation, la multiplicité des ressaisies et l'absence totale de base partagée imposent une réingénierie globale).*
+Quand les dysfonctionnements s'accumulent (doubles saisies + pertes + absence de base commune), de simples retouches ne suffisent plus : la **réingénierie** s'impose.
 
 ---
 
-### 2.3.5 Les 4 leviers d'optimisation (dans l'ordre strict !)
+### 2.3.5 Les 4 leviers d'optimisation (dans l'ordre impératif) et cible TO-BE
 
-Pour transformer un processus AS-IS vers un processus **TO-BE** (*« tel qu'il doit être »*), on applique quatre leviers dans un **ordre hiérarchique impératif** :
+Pour concevoir le processus cible **TO-BE** (*« tel que ce sera »*), l'analyste applique quatre questions dans un ordre strict :
 
-```text
-1. SUPPRIMER  ---> Cette étape est-elle utile ? (Supprimer la recopie manuelle dans Excel)
-      |
-2. SIMPLIFIER ---> Peut-on réduire les étapes ? (Saisie directe unique par le candidat en ligne)
-      |
-3. PARALLÉLISER -> Peut-on faire deux choses en même temps ? (Éditer le reçu et affecter à la classe)
-      |
-4. AUTOMATISER --> Un programme peut-il s'en charger ? (Envoi automatique de la quittance par e-mail)
-```
+1. **Supprimer** : *Cette étape est-elle réellement utile ?* $\to$ Supprimer la recopie dans Excel et l'envoi sur WhatsApp.
+2. **Simplifier** : *Peut-on faire avec moins d'étapes et de supports ?* $\to$ Une seule saisie directe par le candidat en ligne.
+3. **Paralléliser** : *Quelles activités indépendantes peuvent s'exécuter en même temps ?* $\to$ Passerelle parallèle `(+)` pour éditer le reçu par e-mail et affecter en classe simultanément après validation du paiement.
+4. **Automatiser** : *Un logiciel peut-il l'exécuter automatiquement ?* $\to$ Vérification de complétude, génération du reçu PDF, mise à jour en temps réel de la liste de classe.
 
-:::attention Règle d'or de l'analyste
-**On automatise toujours en dernier !** Automatiser une étape inutile ou mal conçue consiste simplement à exécuter un gaspillage plus rapidement.
+:::attention Règle d'or : Automatiser en DERNIER
+**Automatiser une étape inutile ou mal pensée, c'est simplement produire du gaspillage plus vite.** On élimine et on simplifie toujours avant d'informatiser.
 :::
 
----
-
-### 2.3.6 Comparatif de synthèse : AS-IS vs TO-BE
-
-| Critère d'évaluation | Processus AS-IS (Aujourd'hui) | Processus TO-BE (Cible optimisée) |
+#### Comparatif final AS-IS vs TO-BE
+| Critère | AS-IS (Aujourd'hui) | TO-BE (Demain) |
 |---|---|---|
-| **Nombre de saisies** | 4 supports (fiche, Excel, cahier, WhatsApp) | **1 saisie unique** dématérialisée |
-| **Vérification du dossier** | Tardive ou absente | Contrôle automatique de complétude **avant** paiement |
-| **Goulot d'étranglement** | Recopie manuelle de la secrétaire | Supprimé (libre-service candidat et validation rapide) |
-| **Délais moyens** | 3 jours d'attente | Moins de 10 minutes |
-| **Information formateur** | Messages WhatsApp éparpillés | Liste synchronisée en temps réel dans l'application |
+| **Saisies** | 4 supports recopiés à la main | 1 saisie unique par le candidat en ligne |
+| **Vérification** | Aucune avant paiement | Contrôle immédiat avant validation du paiement |
+| **Retour au candidat** | Aucun suivi | Reçu envoyé automatiquement par e-mail |
+| **Parallélisme** | Strictement séquentiel | Reçu et affectation à la classe en parallèle `(+)` |
+| **Liste de classe** | Envoyée manuellement sur WhatsApp | Consultable en temps réel dans l'application |
