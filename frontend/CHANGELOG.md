@@ -5,6 +5,11 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.37.0] — 2026-12-01
+
+### Ajouté
+- **Nouvelle formation « Gérer les paquets comme un pro »** dans le module Administration sous Linux : paquets et dépendances, dépôts et synchronisation (`apt update`), installation (`apt install -y`), mise à jour et nettoyage (`upgrade`, `remove` vs `purge`, `autoremove`), sécurité (retirer `telnet` installé par défaut, installer `fail2ban`), un atelier pratique au terminal simulé, et un défi final. 7 leçons, 57 étapes.
+
 ## [1.36.1] — 2026-11-30
 
 ### Changé
