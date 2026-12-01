@@ -5,6 +5,7 @@
 //! déterministes. [`today`] fournit la valeur par défaut en UTC — le passage à
 //! la date locale de l'appareil se fera dans la couche plateforme.
 
+#[cfg(not(target_arch = "wasm32"))]
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// Clé de jour : `YYYY-MM-DD`.
@@ -49,13 +50,56 @@ pub fn date_key(year: i64, month: i64, day: i64) -> DateKey {
     format(year, month, day)
 }
 
-/// Jour courant (UTC), au format `YYYY-MM-DD`.
-pub fn today() -> DateKey {
-    let seconds = SystemTime::now()
+/// Secondes depuis l'époque Unix.
+///
+/// `SystemTime` panique en WebAssembly : sur le web on interroge l'horloge du
+/// navigateur, qui donne aussi l'heure locale de l'appareil comme le site.
+#[cfg(target_arch = "wasm32")]
+fn now_seconds() -> i64 {
+    (js_sys::Date::now() / 1000.0) as i64
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn now_seconds() -> i64 {
+    SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(0);
-    from_epoch_days(seconds.div_euclid(86_400))
+        .map(|duration| duration.as_secs() as i64)
+        .unwrap_or(0)
+}
+
+/// Millisecondes depuis l'époque Unix, pour les identifiants.
+#[cfg(target_arch = "wasm32")]
+fn now_millis() -> u64 {
+    js_sys::Date::now() as u64
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn now_millis() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_millis() as u64)
+        .unwrap_or(0)
+}
+
+/// Jour courant, au format `YYYY-MM-DD`.
+///
+/// Sur le web, c'est la date **locale** du navigateur (comme `todayKey()` du
+/// site) ; sur les plateformes natives, la date UTC faute de fuseau horaire
+/// dans la bibliothèque standard.
+pub fn today() -> DateKey {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let date = js_sys::Date::new_0();
+        return format(
+            date.get_full_year() as i64,
+            date.get_month() as i64 + 1,
+            date.get_date() as i64,
+        );
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        from_epoch_days(now_seconds().div_euclid(86_400))
+    }
 }
 
 /// Clé de jour à partir d'un nombre de jours depuis l'époque Unix.
@@ -95,10 +139,7 @@ pub fn diff_days(a: &str, b: &str) -> i64 {
 /// Horodatage ISO 8601 en UTC (`2026-11-29T14:03:07Z`), pour les tentatives et
 /// les badges — même format que les dates `toISOString()` du web.
 pub fn now_iso8601() -> String {
-    let seconds = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(0);
+    let seconds = now_seconds();
     let days = seconds.div_euclid(86_400);
     let rem = seconds.rem_euclid(86_400);
     let (year, month, day) = civil_from_days(days);
@@ -115,12 +156,9 @@ pub fn uid() -> String {
     use std::sync::atomic::{AtomicU64, Ordering};
     static COUNTER: AtomicU64 = AtomicU64::new(0);
 
-    let nanos = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_nanos() as u64)
-        .unwrap_or(0);
+    let millis = now_millis();
     let seq = COUNTER.fetch_add(1, Ordering::Relaxed);
-    format!("{nanos:x}{seq:x}")
+    format!("{millis:x}{seq:x}")
 }
 
 #[cfg(test)]

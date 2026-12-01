@@ -8,3 +8,8 @@ description = "Domaine Akademia : types, gamification, progression, SM-2 (pur Ru
 [dependencies]
 serde = { workspace = true }
 serde_json = { workspace = true }
+
+# Sur le web, `std::time::SystemTime` n'est pas implémenté : on lit l'horloge
+# du navigateur (heure locale, comme `todayKey()` sur le site).
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+js-sys = "0.3"

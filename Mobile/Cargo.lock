@@ -30,6 +30,7 @@ dependencies = [
 name = "akademia-core"
 version = "0.1.0"
 dependencies = [
+ "js-sys",
  "serde",
  "serde_json",
 ]
@@ -42,6 +43,9 @@ dependencies = [
  "akademia-core",
  "akademia-ui",
  "dioxus",
+ "reqwest",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
