@@ -100,17 +100,17 @@ export default function Dashboard() {
                 <Link
                   to={`/m/${resume.id}/lire/${nc.id}`}
                   className={cn(
-                    'btn btn-lg',
+                    'btn btn-lg max-w-full whitespace-normal px-5 py-3 text-center text-sm sm:px-7 sm:py-3.5 sm:text-base',
                     theme === 'violet'
                       ? 'btn-primary'
                       : 'bg-white text-slate-900 shadow-[0_4px_0_0_rgba(0,0,0,0.18)] hover:brightness-95',
                   )}
                 >
-                  <span>
+                  <span className="line-clamp-2">
                     {(state.chaptersRead[resume.id]?.length ?? 0) > 0 ? 'Reprendre' : 'Commencer'} :{' '}
                     {nc.title}
                   </span>
-                  <ArrowRight size={18} />
+                  <ArrowRight size={18} className="shrink-0" />
                 </Link>
               </div>
             )}

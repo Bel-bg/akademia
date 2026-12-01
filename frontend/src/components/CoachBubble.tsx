@@ -27,11 +27,11 @@ export function CoachBubble({
   typing?: boolean;
 }) {
   return (
-    <div className="bubble-in flex items-end gap-2.5">
-      <div className="w-11 shrink-0">
-        {avatar && <GlassesCloud size={44} color={color} talking={typing} bob={false} />}
+    <div className="bubble-in flex items-end gap-2 sm:gap-2.5">
+      <div className={cn('shrink-0', avatar ? 'w-9 sm:w-11' : 'hidden sm:block sm:w-11')}>
+        {avatar && <GlassesCloud size={44} color={color} talking={typing} bob={false} className="h-9 w-9 sm:h-11 sm:w-11" />}
       </div>
-      <div className="max-w-[88%] rounded-3xl rounded-bl-md bg-card px-4 py-3 text-[15px] font-semibold leading-relaxed text-ink shadow-card ring-1 ring-line/60">
+      <div className={cn('min-w-0 rounded-3xl rounded-bl-md bg-card px-3.5 py-2.5 text-[14.5px] font-semibold leading-relaxed text-ink shadow-card ring-1 ring-line/60 sm:px-4 sm:py-3 sm:text-[15px]', avatar ? 'max-w-[88%]' : 'max-w-full sm:max-w-[88%]')}>
         {typing ? <TypingDots /> : text ? <Inline text={text} /> : children}
       </div>
     </div>

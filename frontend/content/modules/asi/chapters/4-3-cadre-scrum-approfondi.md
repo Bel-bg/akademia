@@ -1,36 +1,35 @@
-### 4.3.1 Origine et philosophie du cadre Scrum
+### 4.3.1 Origine, philosophie empirique et valeurs de Scrum
 
-Créé en 1995 par **Ken Schwaber** et **Jeff Sutherland**, **Scrum** (terme emprunté au rugby signifiant la *« mêlée »*) est aujourd'hui la méthode agile la plus largement adoptée dans le monde pour le développement de systèmes complexes.
+Apparu en 1995 sous l'impulsion de **Ken Schwaber** et **Jeff Sutherland** (co-signataires du Manifeste Agile), **Scrum** (du rugby : la *mêlée*) n'est pas un processus prescriptif rigide mais un **cadre de processus léger (*process framework*)** fondé sur l'**empirisme** : face à la complexité, la connaissance émerge de l'expérience réelle et des rétroactions fréquentes.
 
-Scrum n'est pas une méthodologie lourde prescriptive, mais un **cadre de processus léger (*process framework*)** fondé sur l'**empirisme** :
-> Face à la complexité, la connaissance s'acquiert par l'expérience et la prise de décision s'appuie sur des faits réels observés.
+Scrum repose sur cinq principes moteurs : **Émergence** (les bonnes idées naissent en chemin), **Priorité à la valeur** (*« arrêter de commencer, commencer par finir »*), **Auto-organisation**, **Transparence visuelle** et **Rythme régulier**.
 
-:::retenir Les trois piliers empiriques de Scrum
-1. **Transparence** : Les aspects significatifs du processus et de l'état d'avancement doivent être visibles par tous (management visuel, backlog partagé).
-2. **Inspection** : Évaluation régulière et critique des artefacts Scrum et de l'avancement vers l'objectif de sprint pour détecter les dérives.
-3. **Adaptation** : Ajustement immédiat du produit ou du processus dès qu'un écart de qualité ou de contenu est identifié.
+:::retenir Les 3 piliers de l'empirisme Scrum
+1. **Transparence** : l'état réel du produit et du backlog est visible et compréhensible par tous (management visuel).
+2. **Inspection** : vérification régulière des artefacts et de la progression vers l'objectif pour détecter les écarts.
+3. **Adaptation** : ajustement rapide du produit ou de la façon de travailler dès qu'un écart apparaît.
 :::
 
 ---
 
-### 4.3.2 Le rythme du Sprint : un bloc de temps rigide (*Timebox*)
+### 4.3.2 Les Sprints : Timebox, Déploiement vs Mise en service
 
-Le cœur de Scrum est le **Sprint** : une itération d'une durée fixe comprise entre **une semaine et un mois** (la norme actuelle étant de 2 à 3 semaines).
+Le cœur de Scrum est le **Sprint** : une itération **itérative et incrémentale** d'une **durée fixe** (1 semaine à 1 mois maximum, généralement 2 ou 3 semaines) qui ne se chevauche jamais avec le suivant.
 
-:::attention La règle absolue du bloc de temps
-**Une fois le sprint lancé, sa date de fin est STRICTEMENT FIXÉE et ne peut jamais être repoussée !**
-Même si l'équipe n'a pas terminé toutes les tâches prévues, le sprint se clôture le jour convenu. Cette discipline évite le syndrome du *« presque fini »*. Les éléments incomplets sont réintégrés au backlog et réestimés pour les sprints suivants.
+:::attention Règle absolue du Bloc de Temps (Timebox)
+**Une fois le sprint démarré, sa date de fin n'est JAMAIS repoussée**, même si toutes les stories ne sont pas terminées !
+Cela évite le syndrome destructeur du *« presque fini »*. À la date prévue, on inspecte objectivement ce qui est vraiment fini ; les stories inachevées retournent dans le backlog pour le sprint suivant.
 :::
 
-- **Mise en service vs Déploiement** :
-  - Le *Déploiement* consiste à installer une version sur une plateforme de test pour apprendre et obtenir du feedback (valeur d'apprentissage).
-  - La *Mise en service* procure de la valeur directe aux utilisateurs finaux en production. Elle peut être décidée indépendamment de la fin du sprint.
+#### Distinguer « Déploiement » et « Mise en service »
+- **Déploiement** : installer une version sur un environnement (ex. préproduction / test) pour obtenir du feedback et réduire les risques (**valeur d'apprentissage**).
+- **Mise en service** : livrer une version aux utilisateurs finaux pour qu'ils l'utilisent concrètement (**valeur métier**). Pour mettre en service il faut déployer, mais on peut déployer sans mettre en service. La mise en service est **décorrélée du sprint** : le Product Owner décide quand mettre en service au plus tôt.
 
 ---
 
-### 4.3.3 Les trois rôles Scrum
+### 4.3.3 Les trois rôles Scrum (et l'absence de chef de projet)
 
-Scrum **élimine formellement le rôle traditionnel de chef de projet** et répartit ses responsabilités entre trois rôles spécialisés :
+Scrum **supprime formellement le rôle traditionnel de chef de projet** et répartit ses responsabilités entre trois rôles :
 
 ```text
 +-----------------------+     +-----------------------+     +-----------------------+
@@ -40,74 +39,71 @@ Scrum **élimine formellement le rôle traditionnel de chef de projet** et répa
 +-----------------------+     +-----------------------+     +-----------------------+
 ```
 
-1. **Le Product Owner (PO - Propriétaire du produit)** :
-   - Porte la vision du produit et maximise la valeur créée ;
-   - Rédige, affine et **ordonne de manière stricte le backlog** (aucun ex-aequo) ;
-   - Arbitre les compromis fonctionnels et décide des dates de mise en service.
-2. **Le Scrum Master (SM)** :
-   - Leader-serviteur qui aide l'équipe à appliquer les valeurs et pratiques de Scrum ;
-   - **Élimine activement les obstacles (*impediments*)** qui bloquent les développeurs ;
-   - **Ne possède AUCUNE autorité hiérarchique** sur l'équipe : il ne commande pas et n'assigne pas le travail.
-3. **L'Équipe de Développement (Les Développeurs)** :
-   - Professionnels pluridisciplinaires (analystes, développeurs, testeurs) responsables de la construction de l'incrément ;
-   - **Auto-organisée** : l'équipe décide elle-même de la façon technique d'atteindre l'objectif du sprint.
+1. **Product Owner (PO)** :
+   - Responsable du résultat produit devant les parties prenantes (stratégie *et* décisions tactiques) ;
+   - **Priorise** et **affine** en continu le backlog, propose l'objectif de sprint et décide du moment de la **mise en service** ;
+   - Reste présent pendant le sprint pour lever les ambiguïtés métier.
+2. **Scrum Master (SM)** :
+   - Fait partie de l'équipe et se met à son service (*servant-leader*) ;
+   - **Élimine les obstacles (*impediments*)**, facilite les rituels et enseigne Scrum jusqu'à ce que l'équipe soit autonome (son implication diminue avec la maturité de l'équipe, contrairement au PO dont l'implication reste constante) ;
+   - **Ne possède AUCUNE autorité hiérarchique** : ce n'est pas un nouveau nom pour « chef de projet » !
+3. **Développeurs (Équipe de réalisation)** :
+   - Pluridisciplinaires et **auto-organisés** : personne ne leur assigne les tâches, ils s'organisent collectivement pour atteindre l'objectif du sprint.
 
 ---
 
-### 4.3.4 Le Backlog Produit et la Définition de Fini (*DoD*)
+### 4.3.4 Le Backlog Produit : caractéristiques, Epics et Stories
 
-Le **Backlog Produit** est la liste ordonnée, unique, publique et évolutive de tout ce qui pourrait être nécessaire dans le produit :
-- **Fonctionnalités (ou *Epics*)** : gros blocs fonctionnels visibles par le client ;
-- **User Stories** : petites unités de valeur métier suffisamment réduites pour être entièrement réalisées, testées et livrées au cours d'un seul sprint.
+À la différence des spécifications traditionnelles figées dans un gros document vite obsolète, le **Backlog Produit** est :
+**Public** (transparent pour tous) · **Réduit** (sans accumuler des détails inutiles à long terme) · **Ordonné strictement** (*aucun ex-aequo* : si A précède B, A sera réalisé avant B) · **Unique** (un seul backlog pour concentrer l'effort) · **Vivant** (évolue en permanence) · **Émergent** (alimenté par le feedback).
 
-#### La Définition de Fini (*Definition of Done - DoD*)
-Un élément n'est pas considéré comme achevé simplement parce que le code a été saisi. La **DoD** est une liste de contrôle exigeante partagée par toute l'équipe :
-
-| Catégorie de vérification | Critères constitutifs de la DoD |
-|---|---|
-| **1. Fonctionnement** | Tous les tests des critères d'acceptation de la story sont exécutés avec succès. |
-| **2. Qualité Externe** | Ergonomie validée, temps de réponse sous le seuil, sécurité vérifiée, aucune régression. |
-| **3. Qualité Interne** | Code relu en binôme (*code review*), normes respectées, tests unitaires écrits, documentation à jour. |
+#### Backlog de fourniture vs Backlog de travail
+- **Backlog de fourniture** : contient les **fonctionnalités** (gros blocs de valeur visibles par les parties prenantes) ;
+- **Backlog de travail (de sprint)** : contient les **User Stories** (petits morceaux réalisables et testables en **un seul sprint**).
+- **Story épique (*Epic*)** : story trop grosse ou trop mal connue pour entrer dans un sprint en l'état. Elle doit être **affinée** et découpée en plusieurs stories ; **une fois décomposée, l'epic disparaît**.
 
 ---
 
-### 4.3.5 Les quatre événements d'un Sprint
+### 4.3.5 Le sens de « Fini » : Objectif de Sprint et Définition de Fini (DoD)
 
-Un sprint est structuré par quatre rituels synchronisés :
+Un développeur qui dit « c'est fini, j'ai codé » alors que l'ergonomie ou l'intégration n'est pas vérifiée crée du *« presque fini »*. Scrum sécurise deux dimensions :
+- **Le contenu** via l'**Objectif de Sprint** (*Sprint Goal*) : le cap commun qui aligne toute l'équipe ;
+- **La qualité** via la **Définition de Fini (*Definition of Done — DoD*)** : liste de contrôle élaborée avant le premier sprint (lors du *prélude*), affichée visiblement, et vérifiée au fil de l'eau dès qu'une story s'achève.
+
+#### Les 3 catégories et 4 niveaux de la DoD
+On vérifie 3 catégories :
+1. **Fonctionnement** : tests des critères d'acceptation passés sur l'environnement cible ;
+2. **Qualité externe** : utilisabilité, fiabilité, performance, sécurité, absence de régression ;
+3. **Qualité interne** : lisibilité, revue de code (*code review* / Pull Request), tests unitaires, documentation, maintenabilité.
+
+Et la DoD se décline à **4 niveaux concentriques** : **Story** $\to$ **Fonctionnalité** *(une fonctionnalité n'est pas finie simplement parce que ses stories le sont : une story de finition/intégration peut être nécessaire)* $\to$ **Résultat du sprint** *(qualité globale du code et documentation ; si échec, on ajoute une story de remboursement de dette technique)* $\to$ **Mise en service** *(tests de charge, notes de version, support/marketing)*.
+
+---
+
+### 4.3.6 Les quatre événements d'un Sprint et le suivi (Burndown)
 
 ```text
-[ LUNDI MATIN ]       ---> [ QUOTIDIEN : 15 MIN ] ---> [ VENDREDI APM ]   ---> [ VENDREDI SOIR ]
-Sprint Planning             Daily Scrum (Mêlée)         Sprint Review            Sprint Retrospective
-(Que faire & comment)       (Debout, 3 questions)       (Démo & Feedback)        (Amélioration continue)
+[ DÉBUT SPRINT ]      ---> [ QUOTIDIEN : 15 MIN ] ---> [ FIN SPRINT ]      ---> [ FIN SPRINT ]
+Planification (Planning)    Mêlée (Daily Scrum)         Revue (Review)           Rétrospective
+(Objectif + Backlog sprint) (Debout, 3 questions)       (Démo + Feedback)        (Améliorer le processus)
 ```
 
-1. **Sprint Planning (Planification)** :
-   L'équipe choisit les éléments prioritaires en haut du backlog et formule un **objectif de sprint** (*Sprint Goal*).
-2. **Daily Scrum (La Mêlée quotidienne)** :
-   Réunion de 15 minutes chrono, debout devant le tableau visuel :
-   - *Qu'ai-je accompli hier pour rapprocher l'équipe du but ?*
-   - *Que vais-je faire aujourd'hui ?*
-   - *Quels sont les obstacles qui me bloquent ?*
-3. **Sprint Review (Revue de sprint)** :
-   Démonstration de l'incrément fonctionnel fini aux parties prenantes pour recueillir leurs impressions et adapter le backlog.
-4. **Sprint Retrospective (Rétrospective)** :
-   Réunion interne à l'équipe Scrum pour examiner ce qui a bien fonctionné, ce qui a posé problème, et décider d'un plan d'amélioration de ses pratiques pour le sprint suivant.
+1. **Planification de Sprint** : l'équipe sélectionne les stories du haut du backlog (sans saturer sa capacité à 100 %) et s'accorde sur l'objectif de sprint.
+2. **Mêlée quotidienne (*Daily Scrum*)** : max 15 minutes, debout devant le tableau visuel. Ce n'est *pas* un reporting au chef, mais une **synchronisation collective** : qu'ai-je fait pour l'objectif ? que vais-je faire ? quels obstacles me bloquent ? (Le PO y assiste au minimum 2 fois/semaine).
+3. **Revue de Sprint** : le dernier jour, le PO statue sur l'objectif atteint ou non, l'équipe fait la **démonstration** de l'incrément réel et recueille le feedback des parties prenantes pour ajuster le backlog.
+4. **Rétrospective de Sprint** : l'équipe seule examine sa manière de travailler et définit des actions concrètes d'amélioration pour le sprint suivant (souvent négligée à tort, elle est le moteur de progression de l'équipe).
+
+#### La courbe d'avancement (*Burndown Chart*)
+Le **Burndown Chart** trace les jours-homme restants jour après jour jusqu'à zéro :
+- Si la courbe **réelle** reste au-dessus de la ligne **idéale**, un retard apparaît dès les premiers jours : l'équipe s'adapte tout de suite avec le PO au lieu d'attendre le dernier jour.
 
 ---
 
-### 4.3.6 Le suivi par la courbe d'avancement (*Burndown Chart*)
+### 4.3.7 Scrum à grande échelle : plusieurs équipes sur un même produit
 
-Le **Burndown Chart** (littéralement *« graphique du travail qui brûle »*) affiche la quantité d'effort restant à accomplir jour après jour :
-- **Ligne idéale** : trajectoire linéaire descendant régulièrement de la charge totale initiale à zéro au dernier jour du sprint.
-- **Ligne réelle** : permet d'anticiper les dérives. Si la courbe réelle reste au-dessus de la ligne idéale, l'équipe négocie immédiatement avec le PO pour retirer une story avant la fin du sprint.
+Quand un produit mobilise plusieurs dizaines de développeurs, on évite de découper par couche technique (équipe IHM vs équipe BDD) au profit d'**équipes « fonctionnalités » (*Feature Teams*)** pluridisciplinaires capables de livrer une fonctionnalité de bout en bout :
 
----
-
-### 4.3.7 Scrum à grande échelle : Plusieurs équipes sur un même produit
-
-Lorsque le projet nécessite plusieurs dizaines de développeurs, on applique les principes du passage à l'échelle :
-
-- **Équipes « fonctionnalités » (*Feature Teams*)** : Chaque équipe Scrum est pluridisciplinaire et développe une fonctionnalité de bout en bout (IHM, logique, base de données).
-- **Synchronisation des sprints** : Toutes les équipes débutent et achèvent leurs sprints le même jour pour fiabiliser l'intégration continue.
-- **Product Manager (PM / PO de PO)** : Un groupe de Product Owners coordonne les priorités, arbitré par le Product Manager.
-- **La Mêlée des Mêlées (*Scrum of Scrums*)** : Réunion tenue tous les 2 à 3 jours par des ambassadeurs de chaque équipe pour synchroniser les interfaces et lever les blocages inter-équipes.
+- **Rôle de PO à l'échelle** : un seul PO peut piloter jusqu'à 3–4 équipes ; au-delà, un groupe de PO (un par domaine ou par équipe) est coordonné et arbitré par un **PO de PO / Product Manager (PM)** ;
+- **Synchronisation des sprints** : toutes les équipes démarrent et clôturent leurs sprints le **même jour** avec la **même DoD** et un **Backlog de fourniture unique** ;
+- **Mêlée des Mêlées (*Scrum of Scrums*)** : tenue tous les 2 à 3 jours avec un ambassadeur de chaque équipe pour lever les dépendances inter-équipes ;
+- **Revue commune et Intégration Continue (CI)** : la démo finale porte sur un incrément unifié intégrant le travail de toutes les équipes (ce qui rend indispensable l'usage rigoureux de **Git** et de l'intégration continue, vus au chapitre 5 !).

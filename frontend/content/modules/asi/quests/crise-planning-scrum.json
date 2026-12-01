@@ -1,0 +1,158 @@
+{
+  "id": "crise-planning-scrum",
+  "order": 4,
+  "title": "Crise de planning : Chemin critique & Scrum",
+  "ticket": "ASI-415",
+  "priority": "Critique",
+  "client": "Campus Numérique Sahel",
+  "minutes": 25,
+  "level": "Avancé",
+  "chapters": [
+    "4-1-gestion-projet-wbs-gantt",
+    "4-2-methodes-predictives-vs-agiles",
+    "4-3-cadre-scrum-approfondi"
+  ],
+  "teaser": "Le projet dérape à 3 semaines de la rentrée. Recalcule le chemin critique et rétablis le cadre Scrum.",
+  "dialogue": [
+    "{user}, alerte rouge au Campus Numérique Sahel. Le projet de portail étudiant dérape et les tensions montent dans l'équipe.",
+    "Le directeur veut ajouter de nouvelles options sans bouger la date de rentrée, le chef de projet s'est proclamé « Scrum Master » pour donner des ordres, et tout le monde dit que les stories sont « presque finies ».",
+    "Tu dois recalculer le chemin critique PERT/Gantt, lire le Burndown Chart du sprint en cours, recadrer les rôles Scrum et rédiger une vraie Définition de Fini (DoD).",
+    "On prend les commandes ?"
+  ],
+  "outro": "Chemin critique maîtrisé, Scrum assaini et DoD gravée dans le marbre. L'équipe sait enfin comment livrer un incrément propre à la date prévue.",
+  "context": [
+    "{user}, tu interviens en audit de crise sur le projet du portail étudiant. L'équipe de 2 développeurs travaille en sprints de 5 jours ouvrés.",
+    "Analyse les tableaux de planification et de suivi, puis corrige les dérives méthodologiques."
+  ],
+  "objectives": [
+    "Calculer la durée minimale, le chemin critique et les marges d'un planning",
+    "Détecter une surcharge de ressources sur un Gantt",
+    "Diagnostiquer un retard via le Burndown Chart",
+    "Séparer les responsabilités Product Owner, Scrum Master et Développeurs",
+    "Rédiger une Définition de Fini (DoD) couvrant fonctionnement, qualité externe et qualité interne"
+  ],
+  "reference": [
+    {
+      "title": "Chemin critique et marge",
+      "sql": "Chemin critique = séquence de tâches dépendantes la plus longue (marge = 0)\nMarge totale = date au plus tard - date au plus tôt"
+    },
+    {
+      "title": "Rôles Scrum",
+      "sql": "Product Owner : priorise le backlog, maximise la valeur, décide la mise en service\nScrum Master : sert l'équipe, lève les obstacles, AUCUNE autorité hiérarchique\nDéveloppeurs : auto-organisés, réalisent l'incrément"
+    },
+    {
+      "title": "3 catégories de la DoD",
+      "sql": "1. Fonctionnement (tests d'acceptation)\n2. Qualité externe (ergonomie, perf, sécurité, non-régression)\n3. Qualité interne (code review, tests unitaires, doc, Git)"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Calculer le chemin critique et les marges",
+      "task": "Examine le tableau des tâches du lot Socle. Calcule la **durée minimale du projet**, le **chemin critique** et la **marge** de la tâche B.",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Ordonnancement des tâches (durées en jours ouvrés)",
+          "columns": ["Tâche", "Libellé", "Dépendances", "Durée"],
+          "rows": [
+            ["A", "Modéliser la base de données", "—", "3 j"],
+            ["B", "Développer le module Statistiques", "A", "4 j"],
+            ["C", "Développer le module Paiements", "A", "7 j"],
+            ["D", "Intégrer et tester la recette globale", "B, C", "2 j"]
+          ]
+        }
+      ],
+      "fields": [
+        { "id": "duree", "label": "Durée minimale totale du projet (en jours)", "answer": 12, "unit": "jours", "placeholder": "Nombre de jours" },
+        { "id": "critique", "label": "Séquence exacte du chemin critique (ex. `A-B-D`)", "answer": "A-C-D", "accept": ["acd", "a -> c -> d", "a, c, d", "a c d"], "placeholder": "ex. A-C-D" },
+        { "id": "marge_b", "label": "Marge totale disponible sur la tâche B (en jours)", "answer": 3, "unit": "jours", "placeholder": "Nombre de jours" }
+      ],
+      "hints": [
+        "Compare les deux chemins possibles entre A et D : A→B→D vs A→C→D.",
+        "La marge de B est l'écart entre la durée de C (7 j) et celle de B (4 j)."
+      ],
+      "solution": "Durée = 12 jours ; Chemin critique = A-C-D (3 + 7 + 2) ; Marge de B = 3 jours",
+      "explain": "Le chemin critique est A-C-D (12 jours). Si C prend 1 jour de retard, tout le projet décale d'un jour ; B peut glisser jusqu'à 3 jours sans impact."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Lire le Burndown Chart du Sprint 2",
+      "task": "Le Sprint 2 dure 5 jours avec une charge initiale de 20 jours-homme (linéaire idéale : −4 j/h par jour). Observe le relevé réel au soir du Jour 3.",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Relevé Burndown — Sprint 2 (charge restante en j/h)",
+          "columns": ["Fin du jour", "J0 (Départ)", "J1", "J2", "J3"],
+          "rows": [
+            ["Idéale (j/h restants)", "20", "16", "12", "8"],
+            ["Réelle (j/h restants)", "20", "18", "15", "13"]
+          ]
+        }
+      ],
+      "fields": [
+        { "id": "ecart", "label": "Au soir de J3, quel est l'écart de retard entre réel et idéal (en j/h) ?", "answer": 5, "unit": "j/h", "placeholder": "Nombre de j/h" },
+        { "id": "rythme", "label": "Combien de j/h par jour faudrait-il brûler sur J4 et J5 pour finir à 0 ?", "answer": 6.5, "accept": ["6,5"], "unit": "j/h par jour", "placeholder": "Nombre" }
+      ],
+      "hints": [
+        "Écart = Réel (13) − Idéal (8).",
+        "Il reste 13 j/h à absorber sur les 2 derniers jours (J4 et J5)."
+      ],
+      "solution": "Écart = 5 j/h ; Rythme requis = 6,5 j/h par jour",
+      "explain": "La courbe réelle est 5 j/h au-dessus de l'idéale dès le jour 3. On ne repousse jamais la fin du sprint : l'équipe doit alerter le PO immédiatement pour déprioriser une story non critique."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Recadrer les rôles Scrum et le Timebox",
+      "task": "Le Scrum Master propose : *« Comme il reste 5 j/h de retard, j'ordonne aux développeurs de prolonger le Sprint 2 de trois jours et j'assigne la story X à Paul. »* Combien de règles Scrum viole-t-il ?",
+      "options": [
+        "Aucune : le Scrum Master est le chef de projet agile",
+        "Deux violations graves : la fin d'un sprint (Timebox) n'est jamais repoussée, et le Scrum Master n'a aucune autorité hiérarchique pour assigner des tâches",
+        "Une seule : il aurait dû prolonger le sprint de 7 jours au lieu de 3"
+      ],
+      "answer": 1,
+      "explain": "En Scrum : 1) La **timebox** du sprint est immuable (on reporte les stories non finies, pas la date) ; 2) L'équipe est **auto-organisée** et le Scrum Master n'est pas un chef hiérarchique."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Distinguer Kanban et Scrum",
+      "task": "Après la mise en service, le campus aura surtout un flux continu de tickets de support et de petites corrections imprévues chaque matin. Quelle méthode adopter pour cette phase *Run* ?",
+      "options": [
+        "Le cycle en cascade",
+        "Kanban avec limitation du WIP (flux continu sans itérations fixes)",
+        "Scrum à 5 équipes"
+      ],
+      "answer": 1,
+      "explain": "**Kanban** est idéal pour la maintenance et les demandes continues : pas de sprint rigide, mais une **limite WIP** stricte pour éviter d'ouvrir 10 tickets sans en fermer aucun."
+    },
+    {
+      "id": "s5",
+      "kind": "config",
+      "title": "Formaliser la Définition de Fini (DoD)",
+      "task": "Rédige la **Définition de Fini (DoD)** officielle de l'équipe en structurant obligatoirement les **3 catégories** : `Fonctionnement` (tests d'acceptation), `Qualite externe` (performance, sécurité, ergonomie) et `Qualite interne` (revue de code / Pull Request, tests unitaires, documentation).",
+      "filename": "DEFINITION_OF_DONE.txt",
+      "template": "Definition of Done (DoD) - Portail Etudiant\n\n1. Fonctionnement\n- ...\n",
+      "hints": [
+        "Écris trois rubriques sans dièse (#) : Fonctionnement, Qualité externe, Qualité interne.",
+        "Cite explicitement : critères d'acceptation, performance/sécurité, revue de code (Pull Request) et tests unitaires."
+      ],
+      "review": [
+        { "label": "Catégorie Fonctionnement + tests des critères d'acceptation", "pattern": "fonctionnement[\\s\\S]*(acceptation|test)" },
+        { "label": "Catégorie Qualité externe + performance/sécurité/ergonomie", "pattern": "qualit[eé]\\s*externe[\\s\\S]*(performance|s[eé]curit[eé]|ergonomie|r[eé]gression)" },
+        { "label": "Catégorie Qualité interne + revue de code / tests unitaires", "pattern": "qualit[eé]\\s*interne[\\s\\S]*(revue|review|pull\\s*request|unitaire|documentation)" }
+      ],
+      "solution": "Definition of Done (DoD) - Portail Etudiant\n\n1. Fonctionnement\n- Tous les tests des criteres d'acceptation sont valides sur l'environnement de demonstration.\n\n2. Qualite externe\n- Temps de reponse < 2s (performance), controles de securite verifies et aucune regression d'ergonomie.\n\n3. Qualite interne\n- Code relu via Pull Request (code review), tests unitaires verts, documentation et schema Git/PlantUML a jour.",
+      "explain": "Une DoD claire et affichée sur les 3 axes (Fonctionnement, Qualité externe, Qualité interne) élimine l'illusion du « presque fini » et protège la dette technique."
+    }
+  ],
+  "debrief": [
+    "Le chemin critique fixe la durée incompressible du projet ; sa marge est nulle.",
+    "Le Burndown Chart alerte dès le milieu du sprint pour adapter le périmètre avec le PO, sans jamais repousser la fin du sprint.",
+    "Le Scrum Master est un leader-serviteur sans autorité hiérarchique ; l'équipe de développeurs s'auto-organise.",
+    "La DoD réunit critères d'acceptation, qualité externe et qualité interne (dont revue de code et tests unitaires)."
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "id": "optimisation-bpmn-clinique",
+  "order": 2,
+  "title": "Crise aux admissions : réingénierie BPMN",
+  "ticket": "ASI-204",
+  "priority": "Haute",
+  "client": "Clinique Saint-Luc",
+  "minutes": 25,
+  "level": "Intermédiaire",
+  "chapters": [
+    "2-2-cartographie-et-bpmn",
+    "2-3-diagnostic-et-optimisation"
+  ],
+  "teaser": "File d'attente de 3 heures à l'accueil d'une clinique. Repère le goulot et corrige le schéma BPMN.",
+  "dialogue": [
+    "Bonjour {user}. À la Clinique Saint-Luc, les patients patientent parfois 3 heures rien que pour être admis en consultation.",
+    "La direction a voulu doubler le nombre d'hôtesses d'accueil le mois dernier... et ça n'a strictement rien changé au temps d'attente !",
+    "On m'a envoyé leur schéma BPMN AS-IS et les cadences de chaque poste. Analyse les chiffres, débusque les fautes de notation BPMN et conçois le TO-BE.",
+    "À toi de jouer, {user}."
+  ],
+  "outro": "Goulot démasqué, erreurs BPMN corrigées et processus TO-BE validé. Le délai d'admission peut être divisé par cinq.",
+  "context": [
+    "Le processus d'admission AS-IS de la Clinique Saint-Luc se déroule en 4 étapes séquentielles : 1. Accueil patient (40 patients/h), 2. Recopie manuelle du dossier dans 2 logiciels séparés par l'agent de saisie (10 patients/h), 3. Encaissement à la caisse (25 patients/h), 4. Envoi papier du dossier vers le médecin (30 patients/h).",
+    "De plus, le schéma BPMN actuel comporte plusieurs non-conformités à corriger avant la validation."
+  ],
+  "objectives": [
+    "Identifier la famille d'un processus dans une cartographie",
+    "Calculer le débit maximal imposé par un goulot d'étranglement",
+    "Détecter les erreurs de syntaxe BPMN 2.0",
+    "Appliquer les 4 leviers d'optimisation dans l'ordre strict"
+  ],
+  "reference": [
+    {
+      "title": "3 familles de processus",
+      "sql": "Management : piloter, stratégie, budgets\nRéalisation : cœur de métier (valeur directe pour le client/patient)\nSupport : moyens (RH, comptabilité, maintenance, IT)"
+    },
+    {
+      "title": "BPMN 2.0",
+      "sql": "Activité : verbe à l'infinitif\nPasserelle (X) : choix exclusif (sorties nommées)\nPasserelle (+) : branches parallèles (refermée par un 2e +)\nEntre 2 pools : flux de messages en pointillés uniquement"
+    },
+    {
+      "title": "4 leviers (ordre strict)",
+      "sql": "1. Supprimer → 2. Simplifier → 3. Paralléliser → 4. Automatiser"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Cartographie et calcul du goulot d'étranglement",
+      "task": "Analyse les données de l'AS-IS de la clinique pour diagnostiquer le goulot et la famille du processus.",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Cadences mesurées à l'admission (séquentiel)",
+          "columns": ["Étape", "Acteur", "Capacité mesurée"],
+          "rows": [
+            ["1. Accueil du patient", "Hôtesse", "40 patients / heure"],
+            ["2. Double saisie du dossier", "Agent de saisie", "10 patients / heure"],
+            ["3. Encaissement caisse", "Caissière", "25 patients / heure"],
+            ["4. Transmission papier", "Coursier", "30 patients / heure"]
+          ]
+        }
+      ],
+      "fields": [
+        { "id": "fam", "label": "Famille du processus « Admettre un patient » (`management`, `realisation` ou `support`)", "answer": "realisation", "accept": ["réalisation", "processus de réalisation"], "placeholder": "management / realisation / support" },
+        { "id": "goulot", "label": "Numéro de l'étape qui constitue le goulot d'étranglement (1 à 4)", "answer": 2, "placeholder": "1, 2, 3 ou 4" },
+        { "id": "debit", "label": "Débit réel maximal du processus (en patients/heure)", "answer": 10, "unit": "patients/h", "placeholder": "Nombre" }
+      ],
+      "hints": [
+        "L'admission sert directement le patient (cœur de métier de la clinique).",
+        "Le débit d'une chaîne séquentielle est égal à la plus petite capacité."
+      ],
+      "solution": "Famille = réalisation, Goulot = étape 2, Débit max = 10 patients/h",
+      "explain": "Doubler les hôtesses (étape 1 : 40 → 80 patients/h) ne servait à rien car tout restait bloqué à l'étape 2 (10 patients/h) !"
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Corriger une faute critique en BPMN 2.0",
+      "task": "Sur le schéma BPMN, le modélisateur a tracé une **flèche pleine continue (flux de séquence)** reliant la tâche « Remplir fiche » du pool `Patient` à la tâche « Vérifier dossier » du pool `Clinique`. Quelle correction est exigée ?",
+      "options": [
+        "Remplacer la flèche pleine par un flux de messages en pointillés entre les deux pools",
+        "Remplacer la flèche par une passerelle parallèle (+)",
+        "Ne rien changer, un flux de séquence traverse toujours les pools"
+      ],
+      "answer": 0,
+      "explain": "Règle BPMN 2.0 : entre deux **pools** distincts (deux organisations/entités indépendantes), seul un **flux de messages (pointillés)** peut franchir la frontière."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Vérifier les règles de nommage et passerelles BPMN",
+      "task": "Le schéma contient deux autres défauts fréquents. Corrige-les.",
+      "artifact": [
+        {
+          "kind": "text",
+          "title": "Extrait du diagramme BPMN reçu",
+          "text": "[Événement début] --> [ Admission ] --> < X > --(sans label)--> [ Encaisser ]\n                                         |\n                                         +--(sans label)--> [ Demander carte mutuelle ]\n\nPlus loin : [ Valider paiement ] --> < + > --> [ Imprimer bracelet ]\n                                       | \n                                       +-----> [ Notifier médecin ] --> [ Fin ]"
+        }
+      ],
+      "fields": [
+        { "id": "verbe", "label": "Comment doit être renommée la tâche `Admission` (verbe à l'infinitif + COD) ?", "answer": "Admettre le patient", "accept": ["admettre un patient", "admettre patient"], "placeholder": "Verbe infinitif + complément" },
+        { "id": "sync", "label": "Quel symbole BPMN manque avant [Fin] pour refermer et synchroniser les 2 branches de `< + >` ?", "answer": "+", "accept": ["passerelle parallele", "passerelle parallèle", "(+)", "<+>"], "placeholder": "+ ou X" }
+      ],
+      "hints": [
+        "Une tâche BPMN commence toujours par un verbe à l'infinitif.",
+        "Une passerelle parallèle (+) ouverte doit être refermée par un second (+) avant de poursuivre ou conclure."
+      ],
+      "solution": "Admettre le patient ; refermer avec une passerelle (+)",
+      "explain": "Une tâche se nomme toujours à l'infinitif, chaque sortie de passerelle `(X)` doit être étiquetée, et une passerelle parallèle `(+)` s'ouvre et se referme par un second `(+)`."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Concevoir le TO-BE avec les 4 leviers",
+      "task": "Un prestataire propose d'acheter immédiatement un robot logiciel (RPA) pour recopier plus vite les données entre les deux logiciels de l'étape 2. Que recommandes-tu selon les 4 leviers ?",
+      "options": [
+        "Accepter le robot tout de suite : l'automatisation est toujours le levier n° 1",
+        "Appliquer d'abord Supprimer et Simplifier : unifier la base pour supprimer la double saisie, puis paralléliser et enfin automatiser",
+        "Garder la double saisie manuelle et embaucher 3 agents de plus"
+      ],
+      "answer": 1,
+      "explain": "On applique les 4 leviers dans l'ordre : **Supprimer** (la recopie inutile), **Simplifier** (une seule saisie), **Paralléliser** (reçu + notification médecin en `+`), et **Automatiser** en dernier !"
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "Amélioration continue ou Réingénierie ?",
+      "task": "La clinique cumule double saisie, dossiers papier perdus, absence de contrôle mutuelle avant paiement et 3 h d'attente. Quelle stratégie choisir ?",
+      "options": [
+        "Amélioration continue : ajouter simplement deux cases sur le formulaire papier",
+        "Réingénierie (BPR) : repenser le processus de bout en bout autour d'un dossier patient unique numérique",
+        "Ne rien faire et allonger les horaires d'ouverture"
+      ],
+      "answer": 1,
+      "explain": "Face à des dysfonctionnements structurels multiples, seule une **réingénierie (BPR)** repartant de l'objectif patient apporte les gains attendus."
+    }
+  ],
+  "debrief": [
+    "Accélérer une étape hors goulot d'étranglement ne augmente jamais le débit global d'un processus.",
+    "En BPMN 2.0 : verbe à l'infinitif pour les tâches, flux de messages (pointillés) entre pools, sorties nommées sur `(X)` et fermeture systématique des parallèles `(+)`.",
+    "Les 4 leviers d'optimisation s'appliquent dans l'ordre : Supprimer → Simplifier → Paralléliser → Automatiser."
+  ]
+}

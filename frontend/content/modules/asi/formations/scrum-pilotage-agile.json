@@ -1,0 +1,175 @@
+{
+  "id": "scrum-pilotage-agile",
+  "order": 4,
+  "title": "Piloter un projet avec WBS, Gantt et Scrum",
+  "tagline": "Triangle qualité, WBS, chemin critique PERT/Gantt, Kanban (WIP), rôles Scrum, Définition de Fini (DoD) et Burndown.",
+  "emoji": "🏃",
+  "color": "#059669",
+  "level": "Intermédiaire",
+  "minutes": 45,
+  "publishedAt": "2026-12-01",
+  "pitch": [
+    "Salut ! Je te présente **« Piloter un projet avec WBS, Gantt et Scrum »** 🏃.",
+    "Un bon cahier des charges ne suffit pas : il faut découper le travail, estimer sans tomber dans le piège de la surcharge, calculer le chemin critique et choisir entre méthode prédictive et agilité.",
+    "Au programme : WBS, calcul exact de chemin critique et marges, limite WIP Kanban, pièges du Product Owner vs Scrum Master, et Définition de Fini (DoD) à 4 niveaux !"
+  ],
+  "benefits": [
+    "Calculer le chemin critique et les marges sur un planning Gantt/PERT",
+    "Arbitrer avec le triangle Périmètre – Délai – Coût – Qualité",
+    "Distinguer exactement les responsabilités PO, Scrum Master et Développeurs",
+    "Construire une Définition de Fini (DoD) et lire un Burndown Chart"
+  ],
+  "lessons": [
+    {
+      "id": "wbs-triangle",
+      "title": "Périmètre, WBS et estimations",
+      "emoji": "🧱",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un projet est temporaire (début + fin + objectif unique), contrairement au *Run* (activité continue). Et il obéit toujours au **triangle Périmètre – Délai – Coût** avec la **Qualité** au centre."
+        },
+        {
+          "type": "choice",
+          "q": "À mi-projet, la direction exige d'ajouter un module d'absences non prévu, mais refuse d'augmenter le délai et le budget. Quelle grandeur risque d'être sacrifiée ?",
+          "options": [
+            "La qualité du système (bugs, absence de tests, dette technique)",
+            "Le nombre de jours dans une semaine",
+            "L'organigramme de l'entreprise"
+          ],
+          "answer": 0,
+          "explain": "Si Périmètre augmente sans hausse de Délai ni de Coût, la pression se reporte mécaniquement sur la **Qualité** (ou impose de retirer une autre fonctionnalité *Could*)."
+        },
+        {
+          "type": "exercise",
+          "q": "Selon la formule PERT à 3 points `E = (O + 4M + P) / 6`, quelle est la charge estimée (en j/h) d'une tâche dont Optimiste = `2`, Probable = `5`, Pessimiste = `14` ?",
+          "hints": [
+            "Calcule (2 + 4*5 + 14) / 6."
+          ],
+          "accept": ["6 j/h", "6 jours-homme"],
+          "solution": "6",
+          "explain": "$(2 + 20 + 14) / 6 = 36 / 6 = 6$ jours-homme."
+        }
+      ]
+    },
+    {
+      "id": "gantt-chemin-critique",
+      "title": "Gantt, Chemin critique et Ressources",
+      "emoji": "📊",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Sur un diagramme de Gantt, le **chemin critique** est la chaîne de tâches dépendantes la plus longue : sa marge totale vaut **zéro**."
+        },
+        {
+          "type": "code",
+          "lang": "Planning",
+          "title": "Exemple de dépendances",
+          "sql": "Tâche A (Maquette)    : 2 jours (début J1)\nTâche B (Inscription) : 4 jours (dépend de A)\nTâche C (Paiements)   : 6 jours (dépend de A)\nTâche D (Tests)       : 2 jours (dépend de B et C)"
+        },
+        {
+          "type": "exercise",
+          "q": "D'après le planning ci-dessus, quelle est la **durée minimale totale** du projet (en jours) ?",
+          "hints": [
+            "Additionne le chemin le plus long : A + max(B, C) + D."
+          ],
+          "accept": ["10 jours", "10 j"],
+          "solution": "10",
+          "explain": "Le chemin critique est $A \\to C \\to D = 2 + 6 + 2 = 10$ jours. La tâche B (4 jours) dispose d'une marge de 2 jours."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est la **marge totale** (en jours) de la tâche B (*Inscription*) ?",
+          "hints": [
+            "B dure 4 jours en parallèle de C qui en dure 6."
+          ],
+          "accept": ["2 jours", "2 j"],
+          "solution": "2",
+          "explain": "B peut prendre jusqu'à **2 jours** de retard sans décaler le démarrage de D ni la fin du projet."
+        }
+      ]
+    },
+    {
+      "id": "agile-kanban",
+      "title": "Cycle en V, Manifeste Agile et Kanban",
+      "emoji": "🗂️",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "En Cascade / Cycle en V, une erreur découverte aux tests finaux coûte très cher. L'agilité préfère des itérations courtes mêlant **S**pécification, **A**rchitecture, **C**odage et **T**ests (**SACT**) à chaque cycle."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle règle définit le cœur de la méthode **Kanban** ?",
+          "options": [
+            "Organiser obligatoirement des sprints de 2 semaines",
+            "Limiter le travail en cours (WIP) dans chaque colonne pour terminer ce qui est commencé",
+            "Nommer un Scrum Master avec autorité hiérarchique"
+          ],
+          "answer": 1,
+          "explain": "Kanban fonctionne en flux continu sans sprints fixes et repose sur la **limitation du WIP** : *« Arrêter de commencer, commencer par finir »*."
+        }
+      ]
+    },
+    {
+      "id": "scrum-roles-backlog",
+      "title": "Scrum : Rôles, Backlog et Timebox",
+      "emoji": "🏉",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Dans Scrum, le rôle de **chef de projet** n'existe pas ! Le **Product Owner** pilote la valeur et le backlog ; le **Scrum Master** sert l'équipe sans autorité hiérarchique ; les **Développeurs** s'auto-organisent."
+        },
+        {
+          "type": "choice",
+          "q": "Une *Story épique* (*Epic*) est dans le Backlog Produit. Que lui arrive-t-il après avoir été suffisamment affinée et découpée en *User Stories* ?",
+          "options": [
+            "Elle reste en double dans le backlog pour toujours",
+            "Une fois décomposée en stories prêtes pour un sprint, l'epic disparaît",
+            "Elle est transformée en bug bloquant"
+          ],
+          "answer": 1,
+          "explain": "Une epic est une grosse story pas encore prête pour un sprint. Une fois découpée en stories unitaires, elle disparaît du backlog actif."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle est la différence entre **Déploiement** et **Mise en service** en Scrum ?",
+          "options": [
+            "Le déploiement installe une version pour apprendre/tester ; la mise en service la livre aux utilisateurs finaux pour créer de la valeur métier",
+            "Ce sont deux synonymes stricts",
+            "La mise en service a toujours lieu avant le codage"
+          ],
+          "answer": 0,
+          "explain": "On peut déployer en préproduction en fin de sprint pour collecter du feedback sans obligatoirement mettre en service en production."
+        }
+      ]
+    },
+    {
+      "id": "dod-burndown-scale",
+      "title": "Définition de Fini (DoD), Burndown et Échelle",
+      "emoji": "🎯",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "La **Définition de Fini (DoD)** couvre 3 catégories : **Fonctionnement** (tests d'acceptation), **Qualité externe** (ergonomie, perf, sécurité) et **Qualité interne** (revue de code, tests unitaires, doc)."
+        },
+        {
+          "type": "choice",
+          "q": "Au jour 3 d'un sprint de 5 jours, la courbe réelle du **Burndown Chart** se situe nettement **au-dessus** de la ligne idéale. Que cela signifie-t-il ?",
+          "options": [
+            "L'équipe a pris de l'avance et peut ajouter des stories",
+            "Il reste plus de travail à faire que prévu : l'équipe est en retard et doit s'adapter tout de suite avec le PO",
+            "Le sprint doit être automatiquement rallongé de 3 jours"
+          ],
+          "answer": 1,
+          "explain": "Le Burndown trace le travail **restant**. Être au-dessus de l'idéale indique un retard détecté tôt, permettant d'ajuster le périmètre avec le PO sans jamais repousser la fin du sprint."
+        }
+      ]
+    }
+  ]
+}

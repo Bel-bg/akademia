@@ -35,6 +35,7 @@ import { WeeklyBattleWinnerModal } from './WeeklyBattleWinnerModal';
 import InstallPwaModal from './InstallPwaModal';
 import UpdateBanner from './UpdateBanner';
 import ModeToggle from './ModeToggle';
+import { useMode } from '@/lib/mode';
 import NewPasswordModal from './NewPasswordModal';
 import VersionBadge from './VersionBadge';
 import PushPrompt from './PushPrompt';
@@ -50,8 +51,17 @@ const MOBILE_NAV = [
   { to: '/modules', label: 'Cours', icon: Folder },
   { to: '/formations', label: 'Formations', icon: GraduationHat },
   { to: '/classement', label: 'Classement', icon: Crown },
-  { to: '/profil', label: 'Profil', icon: User },
 ];
+
+function MoreDotsIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <circle cx="12" cy="5" r="2" />
+      <circle cx="12" cy="12" r="2" />
+      <circle cx="12" cy="19" r="2" />
+    </svg>
+  );
+}
 
 const DESKTOP_NAV_GROUPS = [
   {
@@ -215,6 +225,31 @@ export default function Layout() {
 
   // Petit clic sonore sur tout bouton de l'interface (délégation : un seul écouteur pour toute l'appli).
   const [soundMuted, setSoundMuted] = useState(isMuted());
+  const { mode, toggle: toggleMode } = useMode();
+  const [topMenuOpen, setTopMenuOpen] = useState(false);
+  const [tabMoreOpen, setTabMoreOpen] = useState(false);
+  const topMenuRef = useRef<HTMLDivElement>(null);
+  const tabMoreRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setTopMenuOpen(false);
+    setTabMoreOpen(false);
+  }, [loc.pathname]);
+
+  useEffect(() => {
+    if (!topMenuOpen && !tabMoreOpen) return;
+    const onDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (topMenuOpen && topMenuRef.current && !topMenuRef.current.contains(target)) setTopMenuOpen(false);
+      if (tabMoreOpen && tabMoreRef.current && !tabMoreRef.current.contains(target)) setTabMoreOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setTopMenuOpen(false); setTabMoreOpen(false); }
+    };
+    document.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey); };
+  }, [topMenuOpen, tabMoreOpen]);
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
@@ -375,9 +410,9 @@ export default function Layout() {
 
       {/* Header Mobile & Desktop */}
       <header className="sticky top-0 z-30 border-b border-line/60 bg-bg/90 backdrop-blur-md">
-        <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-2 px-4 py-2.5">
-          <div className="lg:hidden flex items-center gap-2">
-           {/* <Logo /> */}
+        <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-2.5">
+          <div className="flex min-w-0 items-center gap-2 lg:hidden">
+            <Logo />
           </div>
           <div className="hidden items-center gap-2 text-sm font-extrabold text-muted lg:flex">
             <span>
@@ -385,54 +420,141 @@ export default function Layout() {
               <b className="text-brand">{classe}</b> ?
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <XpChip />
-            <button
-              type="button"
-              onClick={toggleSound}
-              className="flex h-9 w-9 items-center justify-center rounded-2xl border border-line/80 bg-card text-muted hover:text-brand shadow-card transition"
-              aria-label={soundMuted ? 'Activer le son' : 'Couper le son'}
-              aria-pressed={!soundMuted}
-              title={soundMuted ? 'Activer le son' : 'Couper le son'}
-            >
-              {soundMuted ? <VolumeCross size={18} /> : <Volume size={18} />}
-            </button>
-            <ModeToggle />
-            <Link
-              to="/recherche"
-              className="flex h-9 w-9 items-center justify-center rounded-2xl border border-line/80 bg-card text-muted hover:text-brand shadow-card transition"
-              aria-label="Rechercher dans les cours"
-              title="Rechercher dans les cours  ( / )"
-            >
-              <SearchIcon size={18} />
-            </Link>
-            <Link
-              to="/notifications"
-              className="relative flex h-9 w-9 items-center justify-center rounded-2xl border border-line/80 bg-card text-muted hover:text-brand shadow-card transition"
-              aria-label={notifUnread > 0 ? `Notifications : ${notifUnread} non lue${notifUnread > 1 ? 's' : ''}` : 'Notifications'}
-              title="Notifications"
-            >
-              <Bell size={18} />
-              <UnreadBadge count={notifUnread} className="absolute -right-1.5 -top-1.5" />
-            </Link>
-            <Link
-              to="/messages"
-              className="relative flex h-9 w-9 items-center justify-center rounded-2xl border border-line/80 bg-card text-muted hover:text-brand shadow-card transition"
-              aria-label={unread > 0 ? `Messagerie : ${unread} message${unread > 1 ? 's' : ''} non lu${unread > 1 ? 's' : ''}` : 'Messagerie'}
-              title={unread > 0 ? `${unread} message${unread > 1 ? 's' : ''} non lu${unread > 1 ? 's' : ''}` : 'Messagerie'}
-            >
-              <TextBubble size={18} />
-              <UnreadBadge count={unread} className="absolute -right-1.5 -top-1.5" />
-            </Link>
-            <Link to="/profil" className="ml-1 flex items-center" aria-label="Voir mon profil">
+
+            {/* Actions complètes sur >= sm */}
+            <div className="hidden items-center gap-2 sm:flex">
+              <button
+                type="button"
+                onClick={toggleSound}
+                className="flex h-9 w-9 items-center justify-center rounded-2xl border border-line/80 bg-card text-muted hover:text-brand shadow-card transition"
+                aria-label={soundMuted ? 'Activer le son' : 'Couper le son'}
+                aria-pressed={!soundMuted}
+                title={soundMuted ? 'Activer le son' : 'Couper le son'}
+              >
+                {soundMuted ? <VolumeCross size={18} /> : <Volume size={18} />}
+              </button>
+              <ModeToggle />
+              <Link
+                to="/recherche"
+                className="flex h-9 w-9 items-center justify-center rounded-2xl border border-line/80 bg-card text-muted hover:text-brand shadow-card transition"
+                aria-label="Rechercher dans les cours"
+                title="Rechercher dans les cours  ( / )"
+              >
+                <SearchIcon size={18} />
+              </Link>
+              <Link
+                to="/notifications"
+                className="relative flex h-9 w-9 items-center justify-center rounded-2xl border border-line/80 bg-card text-muted hover:text-brand shadow-card transition"
+                aria-label={notifUnread > 0 ? `Notifications : ${notifUnread} non lue${notifUnread > 1 ? 's' : ''}` : 'Notifications'}
+                title="Notifications"
+              >
+                <Bell size={18} />
+                <UnreadBadge count={notifUnread} className="absolute -right-1.5 -top-1.5" />
+              </Link>
+              <Link
+                to="/messages"
+                className="relative flex h-9 w-9 items-center justify-center rounded-2xl border border-line/80 bg-card text-muted hover:text-brand shadow-card transition"
+                aria-label={unread > 0 ? `Messagerie : ${unread} message${unread > 1 ? 's' : ''} non lu${unread > 1 ? 's' : ''}` : 'Messagerie'}
+                title={unread > 0 ? `${unread} message${unread > 1 ? 's' : ''} non lu${unread > 1 ? 's' : ''}` : 'Messagerie'}
+              >
+                <TextBubble size={18} />
+                <UnreadBadge count={unread} className="absolute -right-1.5 -top-1.5" />
+              </Link>
+            </div>
+
+            <Link to="/profil" className="flex items-center sm:ml-1" aria-label="Voir mon profil">
               <CustomAvatar name={displayName} filiere={filiere} size={34} showBadge />
             </Link>
+
+            {/* Menu 3 points vertical sur mobile (< sm) */}
+            <div ref={topMenuRef} className="relative sm:hidden">
+              <button
+                type="button"
+                onClick={() => setTopMenuOpen((o) => !o)}
+                aria-expanded={topMenuOpen}
+                aria-haspopup="menu"
+                aria-label="Plus d’options"
+                className="relative flex h-9 w-9 items-center justify-center rounded-2xl border border-line/80 bg-card text-muted shadow-card transition hover:text-brand"
+              >
+                <MoreDotsIcon size={18} />
+                <UnreadBadge count={unread + notifUnread} className="absolute -right-1.5 -top-1.5" />
+              </button>
+
+              {topMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Options rapides"
+                  className="absolute right-0 mt-2 w-60 origin-top-right rounded-3xl border border-line/80 bg-card p-2 shadow-pop animate-pop z-50"
+                >
+                  <Link
+                    to="/recherche"
+                    role="menuitem"
+                    onClick={() => setTopMenuOpen(false)}
+                    className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-extrabold text-ink transition hover:bg-soft"
+                  >
+                    <SearchIcon size={18} className="text-brand" />
+                    <span>Rechercher</span>
+                  </Link>
+                  <Link
+                    to="/notifications"
+                    role="menuitem"
+                    onClick={() => setTopMenuOpen(false)}
+                    className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-extrabold text-ink transition hover:bg-soft"
+                  >
+                    <Bell size={18} className="text-brand" />
+                    <span>Notifications</span>
+                    <UnreadBadge count={notifUnread} className="ml-auto" />
+                  </Link>
+                  <Link
+                    to="/messages"
+                    role="menuitem"
+                    onClick={() => setTopMenuOpen(false)}
+                    className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-extrabold text-ink transition hover:bg-soft"
+                  >
+                    <TextBubble size={18} className="text-brand" />
+                    <span>Messagerie</span>
+                    <UnreadBadge count={unread} className="ml-auto" />
+                  </Link>
+                  <div className="my-1 border-t border-line/60" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => { toggleSound(); setTopMenuOpen(false); }}
+                    className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm font-extrabold text-ink transition hover:bg-soft"
+                  >
+                    {soundMuted ? <VolumeCross size={18} className="text-muted" /> : <Volume size={18} className="text-brand" />}
+                    <span>{soundMuted ? 'Activer le son' : 'Couper le son'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => { toggleMode(); setTopMenuOpen(false); }}
+                    className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm font-extrabold text-ink transition hover:bg-soft"
+                  >
+                    <Sparkles size={18} className="text-brand" />
+                    <span>{mode === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}</span>
+                  </button>
+                  <div className="my-1 border-t border-line/60" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => { setTopMenuOpen(false); void signOut(); }}
+                    className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm font-extrabold text-bad transition hover:bg-bad/10"
+                  >
+                    <Logout size={18} />
+                    <span>Se déconnecter</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </header>
 
       {/* Contenu principal */}
-      <main className={cn('mx-auto px-4 py-5 pb-28 lg:py-7 lg:pb-12', inReader ? 'max-w-6xl' : 'max-w-5xl')}>
+      <main className={cn('mx-auto px-3 py-4 pb-28 sm:px-4 sm:py-5 lg:py-7 lg:pb-12', inReader ? 'max-w-6xl' : 'max-w-5xl')}>
         {!online && (
           <p role="status" className="mb-4 rounded-2xl border border-accent/30 bg-accent/10 px-4 py-3 text-sm font-bold text-accent">
             Hors connexion : les cours disponibles restent lisibles et ta progression sera synchronisée au retour du réseau.
@@ -453,10 +575,10 @@ export default function Layout() {
         </Suspense>
       </main>
 
-      {/* Bottom Navigation Bar Mobile-First (5 onglets : Accueil, Cours, Formations, Classement, Profil) */}
+      {/* Bottom Navigation Bar Mobile-First (4 onglets principaux + menu Plus ⋮) */}
       <nav
         aria-label="Navigation mobile"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line/70 bg-card/95 px-2 pb-[env(safe-area-inset-bottom)] pt-1 shadow-[0_-4px_20px_rgb(0_0_0/0.05)] backdrop-blur-md lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line/70 bg-card/95 px-1.5 pb-[env(safe-area-inset-bottom)] pt-1 shadow-[0_-4px_20px_rgb(0_0_0/0.05)] backdrop-blur-md lg:hidden"
       >
         {MOBILE_NAV.map((n) => (
           <NavLink
@@ -477,20 +599,84 @@ export default function Layout() {
               <>
                 <span
                   className={cn(
-                    'relative flex h-8 w-12 items-center justify-center rounded-full transition-all',
+                    'relative flex h-8 w-11 items-center justify-center rounded-full transition-all',
                     isActive && 'bg-soft scale-105',
                   )}
                 >
-                  <n.icon size={22} />
+                  <n.icon size={21} />
                   {n.to === '/modules' && moduleUpdates > 0 && <UnreadBadge count={moduleUpdates} className="absolute -right-1 -top-1" />}
                   {n.to === '/formations' && formationUpdates > 0 && <UnreadBadge count={formationUpdates} className="absolute -right-1 -top-1" />}
                 </span>
-                <span>{n.label}</span>
+                <span className="truncate max-w-full">{n.label}</span>
               </>
               );
             }}
           </NavLink>
         ))}
+
+        {/* 5e bouton : Plus (3 points verticaux) ouvrant les pages secondaires */}
+        <div ref={tabMoreRef} className="relative flex items-center justify-center">
+          <button
+            type="button"
+            onClick={() => setTabMoreOpen((o) => !o)}
+            aria-expanded={tabMoreOpen}
+            aria-haspopup="menu"
+            aria-label="Plus de rubriques"
+            className={cn(
+              'flex w-full flex-col items-center justify-center gap-0.5 rounded-2xl py-2 text-[11px] font-extrabold transition',
+              tabMoreOpen || ['/profil', '/actu', '/messages', '/notifications', '/resultats', '/succes', '/recherche', '/explorer'].some((p) => loc.pathname.startsWith(p))
+                ? 'text-brand'
+                : 'text-muted hover:text-ink',
+            )}
+          >
+            <span
+              className={cn(
+                'relative flex h-8 w-11 items-center justify-center rounded-full transition-all',
+                tabMoreOpen && 'bg-soft scale-105',
+              )}
+            >
+              <MoreDotsIcon size={21} />
+              <UnreadBadge count={unread + notifUnread} className="absolute -right-1 -top-1" />
+            </span>
+            <span>Plus</span>
+          </button>
+
+          {tabMoreOpen && (
+            <div
+              role="menu"
+              aria-label="Autres rubriques"
+              className="absolute bottom-[calc(100%+0.6rem)] right-1 w-64 origin-bottom-right rounded-3xl border border-line/80 bg-card p-2 shadow-pop animate-pop z-50"
+            >
+              {[
+                { to: '/profil', label: 'Mon profil', icon: User },
+                { to: '/actu', label: 'Actualités & Battles', icon: Newspaper },
+                { to: '/messages', label: 'Messages', icon: TextBubble, badge: unread },
+                { to: '/notifications', label: 'Notifications', icon: Bell, badge: notifUnread },
+                { to: '/resultats', label: 'Mes statistiques', icon: Grades },
+                { to: '/succes', label: 'Mes badges', icon: Sparkles },
+                { to: '/recherche', label: 'Rechercher', icon: SearchIcon },
+                { to: '/explorer', label: 'Explorer les filières', icon: Star },
+              ].map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  role="menuitem"
+                  onClick={() => setTabMoreOpen(false)}
+                  className={cn(
+                    'flex items-center gap-3 rounded-2xl px-3 py-2 text-sm font-extrabold transition',
+                    loc.pathname.startsWith(item.to)
+                      ? 'bg-soft text-brand'
+                      : 'text-ink hover:bg-soft/70',
+                  )}
+                >
+                  <item.icon size={18} className="shrink-0 text-brand" />
+                  <span className="truncate">{item.label}</span>
+                  {item.badge ? <UnreadBadge count={item.badge} className="ml-auto" /> : null}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
       </nav>
 
       <NewPasswordModal />

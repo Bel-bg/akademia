@@ -83,7 +83,7 @@ function Md({ text }: { text: string }) {
           return <span {...props} />;
         },
         table: ({ children }) => (
-          <div className="my-5 overflow-x-auto rounded-2xl border border-line bg-card shadow-sm">
+          <div className="my-4 max-w-full overflow-x-auto rounded-2xl border border-line bg-card shadow-sm sm:my-5">
             <table>{children}</table>
           </div>
         ),
@@ -119,12 +119,12 @@ export function Course({ text }: { text: string }) {
         ) : (
           <aside
             key={i}
-            className={`my-6 relative overflow-hidden rounded-3xl border-2 p-5 shadow-sm ${KINDS[s.kind].cls}`}
+            className={`my-5 relative overflow-hidden rounded-2xl border-2 p-3.5 shadow-sm sm:my-6 sm:rounded-3xl sm:p-5 ${KINDS[s.kind].cls}`}
           >
-            <div className="mb-2 flex items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="mb-2 flex items-start justify-between gap-2 sm:items-center sm:gap-3">
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wide shadow-sm ${KINDS[s.kind].badgeCls}`}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide shadow-sm sm:px-3 sm:text-xs ${KINDS[s.kind].badgeCls}`}
                 >
                   {(() => {
                     const I = KINDS[s.kind].icon;
@@ -133,13 +133,13 @@ export function Course({ text }: { text: string }) {
                   {KINDS[s.kind].label}
                 </span>
                 {s.title && (
-                  <span className="font-display text-base font-extrabold text-ink">{renderWithAnimatedEmojis(s.title)}</span>
+                  <span className="font-display text-sm font-extrabold text-ink sm:text-base">{renderWithAnimatedEmojis(s.title)}</span>
                 )}
               </div>
-              <Mascot mood={KINDS[s.kind].mood} size={44} animate={false} className="-my-2 shrink-0" />
+              <Mascot mood={KINDS[s.kind].mood} size={40} animate={false} className="-my-1 hidden shrink-0 sm:block" />
             </div>
 
-            <div className="text-ink [&>*:first-child]:mt-1 [&>*:last-child]:mb-0 [&_p]:my-2 [&_ul]:my-2">
+            <div className="min-w-0 text-ink [&>*:first-child]:mt-1 [&>*:last-child]:mb-0 [&_p]:my-2 [&_ul]:my-2">
               <Md text={s.body} />
             </div>
           </aside>

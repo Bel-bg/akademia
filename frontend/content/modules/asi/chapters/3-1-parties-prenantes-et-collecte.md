@@ -1,75 +1,95 @@
-### 3.1.1 Qui est concerné ? Les parties prenantes
+### 3.1.1 Identifier les parties prenantes et leurs attentes
 
 :::retenir Définition
-Une **partie prenante** (*stakeholder*) est une personne, un groupe ou une institution qui peut influencer le projet informatique ou qui est directement impacté par ses résultats.
+Une **partie prenante** (*stakeholder*) est toute personne, groupe ou institution qui peut influencer le projet informatique ou qui est directement touché par ses résultats.
 :::
 
 On distingue quatre catégories majeures :
 1. **Les utilisateurs métier** : manipulent le système au quotidien (secrétaire, comptable, formateurs).
 2. **Les décideurs** : financent, valident les jalons et arbitrent les priorités (directeur général).
-3. **Les personnes touchées** : subissent les effets du système sans nécessairement être devant l'écran (apprenants, parents d'élèves).
-4. **Les acteurs externes** : imposent des règles légales ou fournissent des prestations (ministère de tutelle, hébergeur cloud, éditeur de logiciel).
+3. **Les personnes touchées** : subissent les effets du système sans toujours l'utiliser directement (apprenants, parents d'élèves).
+4. **Les acteurs externes** : imposent des règles légales ou fournissent des services (autorité de tutelle, hébergeur cloud, éditeur).
+
+:::attention Oublier un acteur externe ou terrain coûte cher
+On pense spontanément aux utilisateurs devant leur clavier, et on oublie souvent l'autorité de tutelle ou les bénéficiaires indirects. Pourtant, une exigence réglementaire imposée par l'État est tout aussi impérative qu'un besoin exprimé par la secrétaire.
+:::
+
+#### Grille des attentes et risques d'oubli (Centre Avenir Formation)
+| Acteur | Attente principale | Risque s'il est oublié lors du recueil |
+|---|---|---|
+| **Secrétaire** | Saisir sans recopier trois fois | Contourne le nouvel outil avec ses fiches |
+| **Comptable** | Voir immédiatement qui a payé sans chercher | Conserve son cahier de caisse parallèle |
+| **Formateur** | Liste fiable et saisie des notes simple | Conserve ses propres fichiers Excel |
+| **Directeur** | Indicateurs fiables et temps réel pour décider | Juge le projet inutile et coupe le budget |
+| **Apprenant** | Suivre l'état de son dossier et ses notes | Reste dans l'incertitude et encombre le secrétariat |
 
 ---
 
 ### 3.1.2 Cartographie des parties prenantes (Influence $\times$ Intérêt)
 
-Toutes les parties prenantes ne nécessitent pas le même temps d'attention. On les positionne sur une matrice à deux dimensions :
+Toutes les parties prenantes n'appellent pas le même investissement en temps de communication. On les classe selon deux critères — leur **influence** (pouvoir d'agir sur le projet) et leur **intérêt** (degré d'implication) :
 
 ```text
 INFLUENCE
   Forte  ^  [ Tenir satisfait ]          [ Collaborer étroitement ]
-         |  Autorité de tutelle           Direction du centre
+         |  Autorité de tutelle           Directeur du centre
          |
   Faible |  [ Surveiller ]               [ Tenir informé / Écouter ]
-         |  Prestataire occasionnel       Secrétaire, Comptable, Apprenants
-         +------------------------------------------------------------>
-           Faible                                                Fort  INTÉRÊT
+         |  Prestataire occasionnel       Secrétaire, Comptable, Formateurs, Apprenants
+         +------------------------------------------------------------------------->
+           Faible                                                           Fort  INTÉRÊT
 ```
 
-- **Collaborer étroitement** : Acteurs à fort pouvoir et fort intérêt. Ils valident les orientations clés.
-- **Tenir informé / Écouter** : Acteurs à forte implication opérationnelle mais faible pouvoir formel. Ils constituent **la source première des besoins réels**. Si on les ignore, ils contourneront l'outil.
+- **Collaborer étroitement** : Décideurs clés. Réunions régulières de validation et d'arbitrage.
+- **Tenir satisfait** : Acteurs influents peu impliqués au quotidien (ex. tutelle, direction financière). Validation aux jalons réglementaires.
+- **Tenir informé / Écouter** : *Attention !* « Tenir informé » ne signifie jamais « ne pas écouter ». Les utilisateurs métier sont la **source première des besoins réels**.
+- **Surveiller** : Acteurs périphériques (veille légère).
 
 ---
 
-### 3.1.3 Les techniques de collecte des besoins
+### 3.1.3 Les 5 techniques de collecte des besoins
 
-Aucune technique ne suffit à elle seule. L'analyste les combine selon le contexte :
+Aucune technique ne suffit seule. L'analyste les combine (au Centre Avenir Formation : d'abord l'observation et les documents, puis les entretiens pour comprendre le *pourquoi* de ce qui a été observé) :
 
-| Technique | Quand l'utiliser | Avantages | Limites |
+| Technique | Objectif principal | Forces | Limites |
 |---|---|---|---|
-| **Entretien individuel** | Pour approfondir le métier d'un acteur clé | Échange direct et compréhensif | Chronophage ; vision subjective |
-| **Observation sur site** | Pour voir la réalité du terrain sans filtre | Révèle les **contournements réels** | Les utilisateurs peuvent modifier leurs habitudes lorsqu'ils sont observés |
-| **Étude documentaire** | Analyse des formulaires, classeurs, fiches | Permet de comprendre les données manipulées | Les formulaires réels sont parfois obsolètes |
-| **Questionnaire** | Pour interroger une large population (ex. 500 étudiants) | Données statistiques quantitatives | Réponses superficielles, pas d'explication des causes |
-| **Atelier (*workshop*)** | Pour confronter des points de vue divergents | Aligne les services autour d'un consensus | Risque de monopolisation par les personnalités fortes |
+| **Entretien individuel** | Approfondir le travail et les difficultés d'un acteur clé | Échange riche, nuance, confiance | Chronophage ; reflète une perception subjective |
+| **Observation sur site** | Voir le travail réel sans filtre (*shadowing*) | Révèle les **contournements inconscients** | Effet d'observation (les gens modifient leurs gestes) |
+| **Étude documentaire** | Inspecter fiches, cahiers, classeurs Excel existants | Montre les données réellement manipulées | Documents parfois périmés ou mal remplis |
+| **Questionnaire** | Sonder un grand nombre d'acteurs (ex. 500 étudiants) | Données quantitatives rapides | Réponses superficielles, impossible de relancer |
+| **Atelier (*Workshop*)** | Confronter des services ayant des visions opposées | Construit un consensus rapide | Lourd à animer ; risque de domination par un acteur |
 
 ---
 
-### 3.1.4 Conduire un entretien : l'art des questions ouvertes
+### 3.1.4 Conduire un entretien et décoder l'observation
 
-Pour faire émerger les vrais besoins, l'analyste évite à tout prix les questions fermées orientées et privilégie les **questions ouvertes** :
+Un entretien professionnel se déroule en **3 temps** : **Avant** (préparer un guide de questions ouvertes), **Pendant** (écouter activement sans suggérer la solution, reformuler), **Après** (rédiger et faire **valider par écrit** le compte rendu par l'interlocuteur).
 
-| Question fermée orientée (À BANNIR) | Question ouverte constructive (À PRIVILÉGIER) |
+| Question fermée / orientée (À ÉVITER) | Question ouverte constructive (À PRÉFÉRER) |
 |---|---|
-| *« Vous voulez un logiciel, n'est-ce pas ? »* (Suggère la réponse) | *« Décrivez-moi comment se déroule une journée type d'inscription. »* |
-| *« Excel vous pose problème ? »* (Réponse par oui ou non) | *« Quelles sont les tâches qui vous prennent le plus de temps aujourd'hui ? »* |
-| *« Un tableau de bord vous intéresse ? »* (Impose une solution) | *« De quels chiffres manquez-vous aujourd'hui pour piloter vos effectifs ? »* |
+| *« Vous voulez un logiciel, n'est-ce pas ? »* (suggère la solution) | *« Décrivez-moi comment se déroule une journée d'inscription. »* |
+| *« Excel vous pose problème ? »* (fermée oui/non) | *« Qu'est-ce qui vous prend le plus de temps dans votre journée ? »* |
+| *« Un tableau de bord serait utile ? »* (oriente la réponse) | *« Quelles décisions avez-vous du mal à prendre faute de chiffres ? »* |
 
-:::retenir Ce que révèle l'observation
-Un **contournement observé** (ex. la secrétaire qui garde un carnet papier à côté de son ordinateur, ou un formateur qui recopie les listes d'un message) est presque toujours le signe d'un **besoin essentiel que les outils existants ne couvrent pas**.
-:::
+#### Ce que l'observation et les documents révèlent
+Les utilisateurs omettent souvent de mentionner les contournements devenus habituels :
+- *La secrétaire garde un carnet à côté de son PC* $\to$ besoin non couvert (ex. : suivre les relances d'impayés) ;
+- *Des colonnes jamais remplies dans Excel* $\to$ données inutiles collectées sans finalité ;
+- *Une rubrique toujours barrée sur la fiche papier* $\to$ information demandée au mauvais moment du processus ;
+- *Le formateur recopie les noms depuis WhatsApp* $\to$ la liste n'arrive pas dans un format exploitable.
 
 ---
 
-### 3.1.5 Besoin, Solution ou Souhait ?
+### 3.1.5 Distinguer Besoin, Solution et Souhait
 
-L'un des plus grands pièges de l'ingénierie des exigences est de prendre une solution technique pour un besoin :
+Devant des phrases brutes comme *« Il faut un logiciel pour tout gérer »* ou *« Faisons comme l'autre centre sur Excel »*, l'analyste sépare rigoureusement trois notions :
 
-- **Le Besoin** : Ce que l'utilisateur doit pouvoir accomplir ou obtenir, **indépendamment de toute technologie** (*« Consulter en temps réel la situation financière d'un apprenant »*).
-- **La Solution** : Un moyen technique particulier parmi d'autres de répondre au besoin (*« Un tableau Excel partagé sur Google Drive »*).
-- **Le Souhait** : Une préférence esthétique ou de confort non indispensable au métier (*« Je veux que le fond d'écran soit violet »*).
+| Notion | Définition | Exemple |
+|---|---|---|
+| **Besoin** | Ce qu'on doit pouvoir accomplir ou obtenir, **sans imposer de technique** | Connaître en temps réel l'état des paiements d'un apprenant |
+| **Solution** | Un moyen technique particulier d'y répondre | Un fichier Excel partagé ou un export PDF |
+| **Souhait** | Un confort esthétique ou accessoire non vital au métier | Que l'interface soit de couleur bleue |
 
-:::retenir L'astuce du « Pour quoi faire ? »
-Face à un utilisateur qui réclame un outil précis (*« Je veux un bouton Excel »*), l'analyste demande : **« Pour quoi faire ? Quel résultat en attendez-vous ? »**. En posant cette question deux à trois fois, on remonte infailliblement au besoin fondamental.
+:::retenir La méthode des « Pour quoi faire ? » (5 Pourquoi)
+Lorsqu'un utilisateur exige une solution (*« Je veux un fichier Excel »*), demandez systématiquement : **« Pour quoi faire ? Quel problème cela résout-il ? »**. En remontant de 2 à 3 niveaux, on retrouve le véritable besoin métier, ce qui laisse l'équipe libre de concevoir la meilleure solution technique.
 :::
