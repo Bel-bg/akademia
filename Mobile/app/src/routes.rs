@@ -2,7 +2,7 @@
 
 use dioxus::prelude::*;
 
-use crate::screens::{ChapterScreen, ModuleDetailScreen, ModulesScreen};
+use crate::screens::{AuthScreen, ChapterScreen, ModuleDetailScreen, ModulesScreen};
 
 /// Écrans navigables. Les URL reprennent celles du web pour que les liens
 /// partagés restent lisibles. Chaque variante porte le nom de son composant,
@@ -12,6 +12,8 @@ pub enum Route {
     /// Liste des modules.
     #[route("/")]
     ModulesScreen {},
+    #[route("/auth")]
+    AuthScreen {},
     /// Détail d'un module et parcours de ses chapitres.
     #[route("/module/:id")]
     ModuleDetailScreen { id: String },

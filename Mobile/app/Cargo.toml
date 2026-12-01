@@ -9,6 +9,9 @@ dioxus = { workspace = true }
 akademia-core = { path = "../crates/akademia-core" }
 akademia-content = { path = "../crates/akademia-content" }
 akademia-ui = { path = "../crates/akademia-ui" }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
 
 # `dx` active la feature de plateforme correspondant à la cible ; ces features
 # permettent aussi un `cargo check` direct par plateforme.
