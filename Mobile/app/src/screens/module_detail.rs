@@ -9,12 +9,15 @@ use dioxus::prelude::*;
 
 use super::{count_label, hours_label, parts_of};
 use crate::routes::Route;
+use crate::state::AppState;
 
 /// Détail d'un module (`/module/:id`).
 #[component]
 pub fn ModuleDetailScreen(id: String) -> Element {
     let mut mode = use_context::<Signal<Mode>>();
+    let app = use_context::<AppState>();
     let is_dark = mode() == Mode::Dark;
+    let read_chapters = app.state().chapters_read;
 
     let Some(module) = akademia_content::module(&id) else {
         return rsx! {
@@ -114,7 +117,15 @@ pub fn ModuleDetailScreen(id: String) -> Element {
                                     div { class: "chapter-title", "{chapter.title}" }
                                     div { class: "chapter-summary", "{chapter.summary}" }
                                 }
-                                span { class: "chapter-minutes", "{chapter.minutes} min" }
+                                if read_chapters
+                                    .get(&id)
+                                    .map(|read| read.iter().any(|read_id| read_id == &chapter.id))
+                                    .unwrap_or(false)
+                                {
+                                    span { class: "chapter-minutes", style: "color: #16a34a;", "✓ lu" }
+                                } else {
+                                    span { class: "chapter-minutes", "{chapter.minutes} min" }
+                                }
                             }
                         }
                     }

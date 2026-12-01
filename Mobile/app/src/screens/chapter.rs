@@ -4,12 +4,73 @@
 //! Markdown rendu lisiblement, puis navigation précédent/suivant et retour au
 //! module. Le contenu vient de `frontend/content` via `akademia-content`.
 
+use akademia_core::types::ModuleMeta;
 use akademia_ui::{Button, ButtonVariant, Card, Mode};
 use dioxus::prelude::*;
 
 use super::{chapter_sequence, ChapterRow};
+use crate::api;
 use crate::markdown::{outline, Markdown, Section};
 use crate::routes::Route;
+use crate::state::AppState;
+
+/// Signale la lecture du chapitre : XP local immédiat puis envoi au backend.
+///
+/// Monté une fois par chapitre grâce à sa `key` : le routeur réutilise l'écran
+/// entre deux chapitres, et un simple `use_effect` ne se rejouerait pas.
+#[component]
+fn ChapterProgress(module_id: String, chapter_id: String) -> Element {
+    let mut app = use_context::<AppState>();
+
+    use_effect(move || {
+        // Attendre la reprise de session : sinon la lecture partirait d'un état
+        // vide et écraserait la progression déjà chargée.
+        if !app.is_ready() {
+            return;
+        }
+        let module_id = module_id.clone();
+        let chapter_id = chapter_id.clone();
+        spawn(async move {
+            (app.last_summary).set(None);
+
+            let today = akademia_core::date::today();
+            let modules_meta: Vec<ModuleMeta> = akademia_content::modules()
+                .iter()
+                .map(|module| module.meta().clone())
+                .collect();
+            let ctx = akademia_core::gamification::Ctx {
+                modules: &modules_meta,
+            };
+            let (new_state, summary) = akademia_core::progress::apply_chapter_read(
+                &app.state(),
+                &ctx,
+                &today,
+                &module_id,
+                &chapter_id,
+            );
+
+            let Some(summary) = summary else {
+                return;
+            };
+            (app.last_summary).set(Some(summary));
+
+            let action = serde_json::json!({
+                "type": "chapter-read",
+                "moduleId": module_id,
+                "chapterId": chapter_id,
+            });
+            let result = api::commit_action(action, &new_state).await;
+            (app.user_state).set(result.state);
+            if let Some(summary) = result.summary {
+                (app.last_summary).set(Some(summary));
+            }
+        });
+    });
+
+    rsx! {
+        div { style: "display: none;" }
+    }
+}
 
 /// Chapitre introuvable (module ou identifiant inconnu).
 fn not_found(message: &str) -> Element {
@@ -31,6 +92,7 @@ fn not_found(message: &str) -> Element {
 #[component]
 pub fn ChapterScreen(id: String, chapter_id: String) -> Element {
     let mut mode = use_context::<Signal<Mode>>();
+    let app = use_context::<AppState>();
     let is_dark = mode() == Mode::Dark;
 
     // Le routeur réutilise cet écran d'un chapitre à l'autre : on revient en
@@ -73,6 +135,11 @@ pub fn ChapterScreen(id: String, chapter_id: String) -> Element {
 
     rsx! {
         div { class: "app-shell",
+            ChapterProgress {
+                key: "{id}:{chapter_id}",
+                module_id: id.clone(),
+                chapter_id: chapter_id.clone(),
+            }
 
             header { class: "row", style: "justify-content: space-between; gap: 10px;",
                 Link {
@@ -103,6 +170,26 @@ pub fn ChapterScreen(id: String, chapter_id: String) -> Element {
                     }
                     p { class: "module-meta", style: "margin: 0;", "{chapter.summary}" }
                     span { class: "reader-count", "{position.unwrap_or(0) + 1} / {total}" }
+                }
+            }
+
+            // Gain de la lecture : XP, badges et éventuel changement de niveau.
+            if let Some(summary) = app.summary() {
+                if summary.xp > 0 {
+                    div {
+                        class: "card",
+                        style: "border-left: 4px solid #6366f1; padding: 12px 14px;",
+                        div { class: "row", style: "justify-content: space-between; align-items: center;",
+                            strong { style: "font-size: 15px;", "+{summary.xp} XP" }
+                            if summary.level_up {
+                                span { class: "chip pill-accent", "Niveau {summary.new_level} !" }
+                            }
+                        }
+                        p {
+                            style: "margin: 4px 0 0; font-size: 12.5px; font-weight: 600; color: rgb(var(--muted));",
+                            "{summary.lines.iter().map(|line| line.label.clone()).collect::<Vec<_>>().join(\" · \")}"
+                        }
+                    }
                 }
             }
 

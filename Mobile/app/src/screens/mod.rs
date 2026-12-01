@@ -1,9 +1,11 @@
 //! Écrans de l'application.
 
+mod auth;
 mod chapter;
 mod module_detail;
 mod modules;
 
+pub use auth::AuthScreen;
 pub use chapter::ChapterScreen;
 pub use module_detail::ModuleDetailScreen;
 pub use modules::ModulesScreen;

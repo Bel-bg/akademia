@@ -1,11 +1,17 @@
 //! Point d'entrée de l'application mobile Akademia.
 
+mod api;
 mod markdown;
 mod routes;
 mod screens;
+mod state;
 
+use akademia_core::types::UserState;
 use akademia_ui::{Mode, Theme};
 use dioxus::prelude::*;
+
+use api::AuthUser;
+use state::AppState;
 
 use routes::Route;
 
@@ -50,10 +56,39 @@ fn main() {
 fn App() -> Element {
     let theme = use_signal(Theme::default);
     let mode = use_signal(Mode::default);
+    let mut auth_user = use_signal(|| None::<AuthUser>);
+    let mut user_state = use_signal(UserState::default);
+    let mut ready = use_signal(|| false);
+    let last_summary = use_signal(|| None::<akademia_core::types::Summary>);
 
     // Les écrans lisent le mode via le contexte : il reste partagé entre
     // routes, comme le thème sur le web.
     use_context_provider(|| mode);
+    use_context_provider(|| AppState {
+        auth_user,
+        user_state,
+        ready,
+        last_summary,
+    });
+
+    // Reprise de session au démarrage : jeton persisté, file d'actions hors
+    // ligne rejouée, puis progression la plus avancée (serveur ou local).
+    use_effect(move || {
+        spawn(async move {
+            match api::restore_session().await {
+                Some((user, state)) => {
+                    auth_user.set(Some(user));
+                    user_state.set(state);
+                }
+                None => {
+                    if let Some(state) = api::load_cached_state().await {
+                        user_state.set(state);
+                    }
+                }
+            }
+            ready.set(true);
+        });
+    });
 
     // Comme sur le web, le thème vit sur <html> : tout le document (body,
     // sélection, color-scheme) suit, pas seulement l'écran courant.

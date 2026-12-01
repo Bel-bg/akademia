@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '@/state/AuthContext';
+import { TextBubble } from '@getpapillon/papicons';
 import { PROGRAMMES } from '@/lib/cursus';
 import { Mascot } from '@/components/Mascot';
 import { GlassesCloud } from '@/components/GlassesCloud';
@@ -146,6 +147,7 @@ export default function LandingPage() {
           </Link>
           <div className="flex items-center gap-2">
             <ModeToggle />
+            <Link to="/contact" className="btn btn-soft max-md:!hidden">Contact</Link>
             <Link to="/connexion?mode=in" className="btn btn-soft max-sm:!hidden">Se connecter</Link>
             <Link to="/connexion?mode=up" className="btn btn-primary whitespace-nowrap">S’inscrire</Link>
           </div>
@@ -524,6 +526,7 @@ export default function LandingPage() {
                 <ul className="space-y-2.5 text-sm font-bold">
                   <li><Link to="/connexion?mode=up" className="text-white/95 transition hover:underline">Créer un compte</Link></li>
                   <li><Link to="/connexion?mode=in" className="text-white/95 transition hover:underline">Se connecter</Link></li>
+                  <li><Link to="/contact" className="text-white/95 transition hover:underline">Contacter l’équipe</Link></li>
                   <li><a href="#filieres" className="text-white/95 transition hover:underline">Programme ENEAM</a></li>
                   <li><a href="#battle" className="text-white/95 transition hover:underline">Règles de Battle</a></li>
                 </ul>
@@ -534,12 +537,6 @@ export default function LandingPage() {
           {/* Barre de séparation + signature */}
           <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/15 py-5 text-xs font-bold text-white/75 sm:flex-row">
             <span>© {new Date().getFullYear()} Akademia · Fait pour les étudiants de l’ENEAM</span>
-            <Link
-              to="/connexion?mode=up"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-black text-[#3c45c9] shadow-sm transition hover:bg-indigo-50"
-            >
-              Commencer maintenant →
-            </Link>
           </div>
         </div>
 
@@ -550,6 +547,20 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
+
+      {/* Bouton de contact permanent (flottant Game UI) */}
+      <Link
+        to="/contact"
+        aria-label="Contacter l’équipe et découvrir l’histoire d’Akademia"
+        className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2.5 rounded-full border-2 border-white/25 bg-brand px-4 py-3 font-display text-sm font-extrabold text-white shadow-[0_6px_0_0_rgb(var(--brand-press)),0_12px_28px_rgba(15,23,66,0.3)] transition hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0.5 sm:bottom-6 sm:right-6 sm:px-5"
+      >
+        <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
+          <TextBubble size={15} />
+          <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-brand bg-good" />
+        </span>
+        <span className="hidden sm:inline">Contacter l’équipe</span>
+        <span className="sm:hidden">Contact</span>
+      </Link>
     </div>
   );
 }
