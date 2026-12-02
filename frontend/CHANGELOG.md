@@ -5,6 +5,11 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.40.0] — 2026-12-02
+
+### Ajouté
+- **7 nouvelles missions pour le module Linux** : L'esprit Unix (philosophie Unix et navigation), Panne de minuit (vim en situation d'urgence), Stockage sous tension (disque plein, LVM, swap), Le réseau est coupé (diagnostic réseau et pare-feu), Audit de sécurité (sudo/PAM, SSH, durcissement), Redémarrage fatal (systemd, démarrage, cron) et Montée en charge (processus, paquets, scripting). Avec les 5 missions déjà existantes, chacun des 19 chapitres du module est désormais couvert par au moins une mission, et plusieurs combinent plusieurs chapitres comme un vrai ticket d'admin système le ferait.
+
 ## [1.39.0] — 2026-12-02
 
 ### Ajouté
