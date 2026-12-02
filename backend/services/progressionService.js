@@ -47,6 +47,51 @@ const XP = {
 };
 const BOX_DAYS = { 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
 
+// Personnages de profil : débloqués par palier d'XP totale (jamais retirée, jamais « dépensée » — voir
+// applySetCharacter). Palier aligné sur levelFromXp (1 + floor(sqrt(xp/40))) pour rester cohérent avec les
+// niveaux affichés ailleurs. Doit rester synchronisé avec frontend/src/lib/characters.ts (même id, même seuil).
+const CHARACTERS = [
+  { id: 'recrue', name: 'Recrue', xpRequired: 0 },
+  { id: 'eclaireur', name: 'Éclaireur', xpRequired: 160 },
+  { id: 'artisan', name: 'Artisan', xpRequired: 640 },
+  { id: 'strategeTech', name: 'Stratège', xpRequired: 1960 },
+  { id: 'ingenieur', name: 'Ingénieur', xpRequired: 4840 },
+  { id: 'architecte', name: 'Architecte', xpRequired: 9000 },
+  { id: 'maitre', name: 'Maître', xpRequired: 14440 },
+  { id: 'legende', name: 'Légende', xpRequired: 23040 },
+];
+
+// Rareté des badges, utilisée uniquement pour calculer le palier cosmétique affiché sur le profil (voir
+// badgeTierFromBadges). Doit rester synchronisé avec le champ `rarity` de BADGES dans
+// frontend/src/lib/gamification.ts.
+const BADGE_RARITY = {
+  'first-step': 'commun', 'reader-1': 'commun', 'reader-5': 'rare', 'reader-all': 'épique',
+  'quiz-5': 'commun', 'quiz-25': 'rare', 'perfect-1': 'rare', 'perfect-5': 'épique',
+  'combo-5': 'commun', 'combo-10': 'rare', 'combo-20': 'légendaire',
+  'blitz-10': 'rare', 'blitz-20': 'épique',
+  'exam-1': 'commun', 'exam-5': 'rare', 'exam-14': 'rare', 'exam-16': 'épique',
+  'cards-50': 'rare', 'streak-3': 'commun', 'streak-7': 'rare', 'streak-30': 'légendaire',
+  'formation-1': 'rare', 'formation-3': 'épique', 'quest-1': 'rare', 'quest-3': 'épique',
+  'level-5': 'commun', 'level-10': 'rare', 'level-20': 'légendaire',
+};
+const BADGE_TIER_RANK = { commun: 1, rare: 2, épique: 3, légendaire: 4 };
+
+// Palier cosmétique maximal (0 = aucun badge, 4 = au moins un badge légendaire) — cumulatif : atteindre un
+// palier supérieur conserve visuellement les symboles des paliers inférieurs (voir CustomAvatar côté front).
+function badgeTierFromBadges(badges) {
+  if (!badges || typeof badges !== 'object') return 0;
+  let max = 0;
+  for (const id of Object.keys(badges)) {
+    const rank = BADGE_TIER_RANK[BADGE_RARITY[id]] || 0;
+    if (rank > max) max = rank;
+  }
+  return max;
+}
+
+function characterIdIsValid(id) {
+  return typeof id === 'string' && CHARACTERS.some((c) => c.id === id);
+}
+
 function todayKey() {
   return new Date().toISOString().slice(0, 10);
 }
@@ -85,6 +130,7 @@ function defaultState() {
     chapterStats: {},
     examBest: {},
     counters: { quizzes: 0, perfectQuizzes: 0, blitzBest: 0, maxCombo: 0, cardsKnown: 0, exams: 0, formations: 0, quests: 0 },
+    characterId: null,
   };
 }
 
@@ -100,6 +146,7 @@ function normalizeState(raw) {
     if (!raw[key] || typeof raw[key] !== 'object') state[key] = base[key];
   }
   if (!Array.isArray(state.attempts)) state.attempts = [];
+  state.characterId = characterIdIsValid(raw.characterId) ? raw.characterId : null;
   return state;
 }
 
@@ -358,11 +405,21 @@ function applySetFiliere(state, filiereInput) {
   return { state: next, summary: null };
 }
 
+// Palier à atteindre, jamais « dépensé » : l'XP du joueur n'est jamais réduite pour débloquer ou équiper un
+// personnage (elle sert déjà au niveau, au classement et au score de la Battle — la diminuer les fausserait).
+function applySetCharacter(state, characterId) {
+  if (!characterIdIsValid(characterId)) throw new Error('Personnage invalide');
+  const def = CHARACTERS.find((c) => c.id === characterId);
+  if (state.xp < def.xpRequired) throw new Error('Ce personnage n’est pas encore débloqué.');
+  return { state: { ...state, characterId }, summary: null };
+}
+
 function applyAction(rawState, input, content) {
   const state = normalizeState(rawState);
   const modules = content.getModules();
   if (!input || typeof input !== 'object') throw new Error('Action invalide');
   if (input.type === 'set-filiere') return applySetFiliere(state, input.filiere);
+  if (input.type === 'set-character') return applySetCharacter(state, input.characterId);
   if (input.type === 'chapter-read') return applyChapterRead(state, modules, input.moduleId, input.chapterId, content);
   if (input.type === 'formation-lesson') return applyFormationLesson(state, modules, input, content);
   if (input.type === 'quest') return applyQuest(state, modules, input, content);
@@ -510,4 +567,6 @@ module.exports = {
   levelFromXp,
   getBattleWeekBounds,
   computeBattleScores,
+  CHARACTERS,
+  badgeTierFromBadges,
 };

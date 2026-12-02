@@ -135,7 +135,7 @@ export default function MessagesPage() {
                 to={`/messages/${profile.id}`}
                 className="flex min-w-0 flex-1 items-center gap-3"
               >
-                <CustomAvatar name={profile.username} size={44} showBadge />
+                <CustomAvatar name={profile.username} size={44} showBadge characterId={profile.character_id} badgeTier={profile.badge_tier} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-3">
                     <b className="truncate font-display text-sm text-ink">{profile.username}</b>

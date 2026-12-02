@@ -8,6 +8,7 @@ import {
   applyFormationLesson,
   applyQuest,
   applyQuiz,
+  applySetCharacter,
   applySetFiliere,
   CardsInput,
   defaultState,
@@ -32,6 +33,7 @@ interface StoreApi {
   events: CelebrationEvent[];
   dismissEvent(): void;
   setUserFiliere(filiere: FiliereId): Promise<void>;
+  setCharacter(characterId: string): Promise<void>;
   chapterRead(moduleId: string, chapterId: string): Promise<Summary | null>;
   finishFormationLesson(f: Formation, lessonId: string): Promise<Summary | null>;
   finishQuest(q: Quest, total: number): Promise<Summary | null>;
@@ -179,6 +181,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await dispatch(
           { type: 'set-filiere', filiere },
           () => applySetFiliere(ref.current, filiere),
+        );
+      },
+      setCharacter: async (characterId) => {
+        await dispatch(
+          { type: 'set-character', characterId },
+          () => applySetCharacter(ref.current, characterId),
         );
       },
       chapterRead: async (moduleId, chapterId) =>

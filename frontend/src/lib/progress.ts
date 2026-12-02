@@ -25,6 +25,7 @@ export function defaultState(): UserState {
     daily: { date: todayKey(), xp: 0 }, dailyGoal: XP.dailyGoal,
     chaptersRead: {}, formations: {}, quests: {}, attempts: [], badges: {}, review: {}, chapterStats: {}, examBest: {},
     counters: { quizzes: 0, perfectQuizzes: 0, blitzBest: 0, maxCombo: 0, cardsKnown: 0, exams: 0, formations: 0, quests: 0 },
+    characterId: null,
   };
 }
 
@@ -41,6 +42,7 @@ export function normalizeState(raw: unknown): UserState {
     counters: { ...d.counters, ...(r.counters ?? {}) },
     chaptersRead: r.chaptersRead ?? {}, formations: r.formations ?? {}, quests: r.quests ?? {}, attempts: r.attempts ?? [], badges: r.badges ?? {},
     review: r.review ?? {}, chapterStats: r.chapterStats ?? {}, examBest: r.examBest ?? {},
+    characterId: r.characterId ?? null,
   };
 }
 
@@ -54,6 +56,11 @@ export function applySetFiliere(s: UserState, filiere: FiliereId): { state: User
     },
     summary: null,
   };
+}
+
+// Palier à atteindre, jamais « dépensé » : équiper un personnage ne retire aucune XP (voir lib/characters.ts).
+export function applySetCharacter(s: UserState, characterId: string): { state: UserState; summary: Summary | null } {
+  return { state: { ...s, characterId }, summary: null };
 }
 
 export function isFresh(s: UserState): boolean {

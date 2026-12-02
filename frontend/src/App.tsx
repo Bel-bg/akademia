@@ -10,6 +10,7 @@ import { useStore } from '@/state/Store';
 const AuthPage = lazy(() => import('@/pages/AuthPage'));
 const BadgesPage = lazy(() => import('@/pages/BadgesPage'));
 const BlitzPage = lazy(() => import('@/pages/BlitzPage'));
+const CharactersPage = lazy(() => import('@/pages/CharactersPage'));
 const ChapterPage = lazy(() => import('@/pages/ChapterPage'));
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
 const ExamPage = lazy(() => import('@/pages/ExamPage'));
@@ -61,6 +62,7 @@ export default function App() {
         <Route path="formations" element={<FormationsListPage />} />
         <Route path="actu" element={<FeedPage />} />
         <Route path="profil" element={<ProfilePage />} />
+        <Route path="personnages" element={<CharactersPage />} />
         <Route path="recherche" element={<SearchPage />} />
         <Route path="modules" element={<ModulesPage />} />
         <Route path="explorer" element={<ExplorePage />} />

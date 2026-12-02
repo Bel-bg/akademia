@@ -180,7 +180,7 @@ export default function ConversationPage() {
           <ArrowLeft size={18} />
         </Link>
         <Link to={`/joueurs/${partner.id}`} className="flex min-w-0 items-center gap-3">
-          <CustomAvatar name={partner.username} size={36} showBadge />
+          <CustomAvatar name={partner.username} size={36} showBadge characterId={partner.character_id} badgeTier={partner.badge_tier} />
           <span className="truncate font-display text-sm font-extrabold text-ink">{partner.username}</span>
         </Link>
       </header>

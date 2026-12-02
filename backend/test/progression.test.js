@@ -382,3 +382,34 @@ test('quest completion is validated against server content and rewarded once', (
   assert.equal(again.state.xp, first.state.xp);
   assert.throws(() => progression.applyAction(first.state, { type: 'quest', moduleId: 'bdd-oracle', questId: 'inexistante' }, content), /Quête invalide/);
 });
+
+test('un personnage de profil se débloque par palier d’XP, jamais en dépensant cette XP', () => {
+  const fresh = progression.defaultState();
+  assert.equal(fresh.characterId, null);
+
+  // Palier non atteint : refusé, et l'XP n'est pas touchée.
+  assert.throws(
+    () => progression.applyAction(fresh, { type: 'set-character', characterId: 'legende' }, content),
+    /pas encore débloqué/,
+  );
+
+  // Identifiant inconnu : refusé.
+  assert.throws(
+    () => progression.applyAction(fresh, { type: 'set-character', characterId: 'inexistant' }, content),
+    /invalide/,
+  );
+
+  // Palier atteint : accepté, et l'XP reste strictement identique (jamais « dépensée »).
+  const rich = { ...fresh, xp: 1000 };
+  const equipped = progression.applyAction(rich, { type: 'set-character', characterId: 'artisan' }, content);
+  assert.equal(equipped.state.characterId, 'artisan');
+  assert.equal(equipped.state.xp, rich.xp);
+  assert.equal(equipped.summary, null);
+});
+
+test('le palier cosmétique de badges reflète la rareté la plus élevée obtenue, de façon cumulative', () => {
+  assert.equal(progression.badgeTierFromBadges({}), 0);
+  assert.equal(progression.badgeTierFromBadges({ 'first-step': '2026-01-01' }), 1); // commun
+  assert.equal(progression.badgeTierFromBadges({ 'first-step': '2026-01-01', 'reader-5': '2026-01-02' }), 2); // + rare
+  assert.equal(progression.badgeTierFromBadges({ 'combo-20': '2026-01-01' }), 4); // légendaire d'emblée
+});

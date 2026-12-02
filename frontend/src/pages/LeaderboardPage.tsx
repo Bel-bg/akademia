@@ -24,6 +24,8 @@ interface CampusEntry {
   level: number;
   streak: number;
   isMe?: boolean;
+  characterId?: string | null;
+  badgeTier?: number;
 }
 
 function fmtK(xp: number): string {
@@ -79,6 +81,8 @@ export default function LeaderboardPage() {
         level: r.level,
         streak: r.streak,
         isMe: r.id === user?.id,
+        characterId: r.characterId,
+        badgeTier: r.badgeTier,
       }))
       .sort((a, b) => b.xp - a.xp);
   }, [period, remoteRows, user]);
@@ -172,7 +176,7 @@ export default function LeaderboardPage() {
               className="flex flex-col items-center group transition transform hover:-translate-y-1"
             >
               <div className="relative -mb-3 z-10 flex flex-col items-center">
-                <CustomAvatar name={top2.username} filiere={top2.filiere} size={54} showBadge />
+                <CustomAvatar name={top2.username} filiere={top2.filiere} size={54} showBadge characterId={top2.characterId} badgeTier={top2.badgeTier} />
               </div>
               <div
                 className={cn(
@@ -197,7 +201,7 @@ export default function LeaderboardPage() {
                   <div className="absolute -top-6 left-1/2 -translate-x-1/2">
                     <Mascot mood="excited" size={48} />
                   </div>
-                  <CustomAvatar name={top1.username} filiere={top1.filiere} size={64} showBadge />
+                  <CustomAvatar name={top1.username} filiere={top1.filiere} size={64} showBadge characterId={top1.characterId} badgeTier={top1.badgeTier} />
                 </div>
               </div>
               <div
@@ -226,7 +230,7 @@ export default function LeaderboardPage() {
               className="flex flex-col items-center group transition transform hover:-translate-y-1"
             >
               <div className="relative -mb-3 z-10 flex flex-col items-center">
-                <CustomAvatar name={top3.username} filiere={top3.filiere} size={52} showBadge />
+                <CustomAvatar name={top3.username} filiere={top3.filiere} size={52} showBadge characterId={top3.characterId} badgeTier={top3.badgeTier} />
               </div>
               <div
                 className={cn(
@@ -285,7 +289,7 @@ export default function LeaderboardPage() {
                   #{rank}
                 </span>
 
-                <CustomAvatar name={row.username} filiere={row.filiere} size={40} showBadge />
+                <CustomAvatar name={row.username} filiere={row.filiere} size={40} showBadge characterId={row.characterId} badgeTier={row.badgeTier} />
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">

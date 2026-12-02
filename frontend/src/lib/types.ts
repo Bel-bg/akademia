@@ -341,6 +341,8 @@ export interface UserState {
     formations: number;
     quests?: number;
   };
+  /** Personnage de profil équipé (débloqué par palier d'XP, jamais « dépensée » — voir lib/characters.ts). */
+  characterId?: string | null;
 }
 
 export interface XpLine {

@@ -17,6 +17,7 @@ const {
   themeForFiliere,
   computeBattleScores,
   getBattleWeekBounds,
+  badgeTierFromBadges,
 } = require('./progressionService');
 const cursus = require('./cursus');
 
@@ -945,6 +946,11 @@ async function saveProgress(accessToken, userId, state) {
         xp: normalized.xp,
         level: levelFromXp(normalized.xp),
         streak: normalized.streak,
+        // Dénormalisé depuis le state privé pour être visible par tout le monde (classement, messages…) :
+        // voir CustomAvatar côté front. `character_id`/`badge_tier` peuvent ne pas encore exister en base
+        // (migration non appliquée) : on retombe alors sur le patch sans ces deux champs.
+        character_id: normalized.characterId ?? null,
+        badge_tier: badgeTierFromBadges(normalized.badges),
         ...(!profile.filiere && normalized.filiere ? { filiere: normalized.filiere } : {}),
         updated_at: now,
       };
@@ -955,12 +961,21 @@ async function saveProgress(accessToken, userId, state) {
           body: JSON.stringify(patchBody),
         });
       } catch {
-        const { filiere: _omit, ...fallbackPatch } = patchBody;
-        await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, accessToken, {
-          method: 'PATCH',
-          headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify(fallbackPatch),
-        });
+        const { character_id: _omitChar, badge_tier: _omitTier, ...withoutCosmetics } = patchBody;
+        try {
+          await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, accessToken, {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: JSON.stringify(withoutCosmetics),
+          });
+        } catch {
+          const { filiere: _omit, ...fallbackPatch } = withoutCosmetics;
+          await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, accessToken, {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: JSON.stringify(fallbackPatch),
+          });
+        }
       }
     } else {
       const authUser = await verifyAccessToken(accessToken);
@@ -1001,6 +1016,8 @@ async function saveProgress(accessToken, userId, state) {
   user.xp = normalized.xp;
   user.level = levelFromXp(normalized.xp);
   user.streak = normalized.streak;
+  user.characterId = normalized.characterId ?? null;
+  user.badgeTier = badgeTierFromBadges(normalized.badges);
   user.updatedAt = new Date().toISOString();
   saveDb(db);
   return normalized;
@@ -1138,6 +1155,10 @@ async function getLeaderboard(accessToken, limit = 50, filter = {}) {
       xp,
       level: r.level ?? levelFromXp(xp),
       streak: r.streak ?? 0,
+      // Personnage et palier de badges équipés : visibles par tout le monde (voir CustomAvatar côté front).
+      // Peuvent être absents si `character_id`/`badge_tier` ne sont pas encore migrés en base.
+      characterId: r.character_id ?? null,
+      badgeTier: r.badge_tier ?? 0,
     };
   };
 
@@ -1147,31 +1168,40 @@ async function getLeaderboard(accessToken, limit = 50, filter = {}) {
     try {
       const where = wanted ? `&programme=eq.${wanted.programme}&annee=eq.${wanted.annee}` : '';
       rows = await supabaseRequest(
-        `/rest/v1/profiles?select=id,username,filiere,programme,annee,xp,level,streak${where}&${order}&limit=${safeLimit}`,
+        `/rest/v1/profiles?select=id,username,filiere,programme,annee,xp,level,streak,character_id,badge_tier${where}&${order}&limit=${safeLimit}`,
         accessToken,
       );
     } catch {
-      // Colonne `programme` pas encore migrée : tout le monde est en IG. Une autre filière renvoie donc une liste vide.
-      if (wanted && wanted.programme !== cursus.DEFAULT_PROGRAMME) return [];
       try {
-        const where = wanted ? `&annee=eq.${wanted.annee}` : '';
+        // Colonnes `character_id`/`badge_tier` pas encore migrées : classement sans les cosmétiques.
+        const where = wanted ? `&programme=eq.${wanted.programme}&annee=eq.${wanted.annee}` : '';
         rows = await supabaseRequest(
-          `/rest/v1/profiles?select=id,username,filiere,annee,xp,level,streak${where}&${order}&limit=${safeLimit}`,
+          `/rest/v1/profiles?select=id,username,filiere,programme,annee,xp,level,streak${where}&${order}&limit=${safeLimit}`,
           accessToken,
         );
       } catch {
-        // Colonne `annee` absente aussi : tout le monde est en IG3.
-        if (wanted && wanted.annee !== 3) return [];
+        // Colonne `programme` pas encore migrée : tout le monde est en IG. Une autre filière renvoie donc une liste vide.
+        if (wanted && wanted.programme !== cursus.DEFAULT_PROGRAMME) return [];
         try {
+          const where = wanted ? `&annee=eq.${wanted.annee}` : '';
           rows = await supabaseRequest(
-            `/rest/v1/profiles?select=id,username,filiere,xp,level,streak&${order}&limit=${safeLimit}`,
+            `/rest/v1/profiles?select=id,username,filiere,annee,xp,level,streak${where}&${order}&limit=${safeLimit}`,
             accessToken,
           );
         } catch {
-          rows = await supabaseRequest(
-            `/rest/v1/profiles?select=id,username,xp,level,streak&${order}&limit=${safeLimit}`,
-            accessToken,
-          );
+          // Colonne `annee` absente aussi : tout le monde est en IG3.
+          if (wanted && wanted.annee !== 3) return [];
+          try {
+            rows = await supabaseRequest(
+              `/rest/v1/profiles?select=id,username,filiere,xp,level,streak&${order}&limit=${safeLimit}`,
+              accessToken,
+            );
+          } catch {
+            rows = await supabaseRequest(
+              `/rest/v1/profiles?select=id,username,xp,level,streak&${order}&limit=${safeLimit}`,
+              accessToken,
+            );
+          }
         }
       }
     }
@@ -1189,6 +1219,8 @@ async function getLeaderboard(accessToken, limit = 50, filter = {}) {
         filiere: u.state?.filiere ?? u.filiere,
         xp: u.state?.xp ?? u.xp ?? 0,
         streak: u.state?.streak ?? u.streak ?? 0,
+        character_id: u.characterId ?? null,
+        badge_tier: u.badgeTier ?? 0,
       }),
     )
     .filter((u) => !wanted || (u.programme === wanted.programme && u.annee === wanted.annee))

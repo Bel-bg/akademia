@@ -19,7 +19,7 @@ import {
 } from '@getpapillon/papicons';
 import { isMuted, setGlobalMuted, sfxClick } from '@/lib/sfx';
 import { useAnnee, useMyModules } from '@/state/useAnnee';
-import { levelProgress } from '@/lib/gamification';
+import { badgeTier, levelProgress } from '@/lib/gamification';
 import { cn, fmtNum } from '@/lib/utils';
 import { useAuth } from '@/state/AuthContext';
 import { useStore } from '@/state/Store';
@@ -335,7 +335,7 @@ export default function Layout() {
         {/* Carte de Statut Étudiant & Mascotte */}
         <div className="mt-6 rounded-3xl border border-line/60 bg-soft/60 p-4 shadow-card">
           <div className="flex items-center gap-3">
-            <CustomAvatar name={displayName} filiere={filiere} size={44} showBadge />
+            <CustomAvatar name={displayName} filiere={filiere} size={44} showBadge characterId={state.characterId} badgeTier={badgeTier(state)} />
             <div className="min-w-0 flex-1">
               <div className="truncate font-display text-sm font-extrabold text-ink">{displayName}</div>
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-muted">
@@ -422,7 +422,6 @@ export default function Layout() {
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <XpChip />
-
             {/* Actions complètes sur >= sm */}
             <div className="hidden items-center gap-2 sm:flex">
               <button
@@ -465,7 +464,7 @@ export default function Layout() {
             </div>
 
             <Link to="/profil" className="flex items-center sm:ml-1" aria-label="Voir mon profil">
-              <CustomAvatar name={displayName} filiere={filiere} size={34} showBadge />
+              <CustomAvatar name={displayName} filiere={filiere} size={34} showBadge characterId={state.characterId} badgeTier={badgeTier(state)} />
             </Link>
 
             {/* Menu 3 points vertical sur mobile (< sm) */}
