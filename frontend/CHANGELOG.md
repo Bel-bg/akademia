@@ -5,6 +5,12 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.39.0] — 2026-12-02
+
+### Ajouté
+- **Personnages de profil** : les initiales dans le cercle de profil laissent place à 8 personnages illustrés, style néon, débloqués par palier d'XP totale (jamais retirée ni « dépensée » — atteindre un palier le débloque définitivement). Une nouvelle page « Personnages » (accessible depuis le profil) permet de voir les paliers à venir et d'équiper un personnage débloqué.
+- **Les badges customisent enfin le profil** : selon la rareté du badge le plus rare obtenu, le personnage affiche une étoile (commun), un anneau lumineux (rare), une aura (épique) ou une couronne (légendaire) — de façon cumulative. Ces customisations sont visibles par tout le monde : sur le profil, dans le classement et dans les messages.
+
 ## [1.38.0] — 2026-12-01
 
 ### Changé
