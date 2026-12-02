@@ -1,0 +1,172 @@
+{
+ "id": "tp7-scripts-shell",
+ "moduleId": "linux-admin",
+ "order": 18,
+ "title": "TP7 · Scripts shell",
+ "ticket": "TP-LINUX-07",
+ "priority": "Normale",
+ "client": "Atelier systèmes",
+ "minutes": 14,
+ "level": "Intermédiaire",
+ "chapters": ["5-1-scripts-bash"],
+ "teaser": "Écris un script lisible, rends-le exécutable et vérifie son lancement.",
+ "dialogue": [
+  "{user}, une commande répétée mérite un petit script.",
+  "Prépare le fichier, ajoute une action, puis vérifie qu'il peut être lancé.",
+  "Les questions suivantes couvrent paramètres et boucles."
+ ],
+ "outro": "Ton script est exécutable et tu sais reconnaître les constructions Bash essentielles.",
+ "context": [
+  "Le terminal simule l'exécution de lignes simples dans un script ; les questions portent sur les boucles et les paramètres de Bash."
+ ],
+ "objectives": [
+  "Écrire un shebang et une commande dans un script",
+  "Ajouter des lignes sans écraser le fichier",
+  "Rendre un script exécutable et le lancer",
+  "Comprendre paramètres, boucles et expansion arithmétique"
+ ],
+ "reference": [
+  { "title": "Créer un script exécutable", "sql": "echo '#!/bin/bash' > ex1.sh\necho 'echo \"Script Linux opérationnel\"' >> ex1.sh\nchmod +x ex1.sh\n./ex1.sh" },
+  { "title": "Paramètres d'un script", "sql": "$0 : nom du script\n$1 : premier argument\n$# : nombre d'arguments\n$? : code de retour" },
+  { "title": "Boucle for", "sql": "for i in 1 2 3; do echo $i; done" }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "shell",
+   "title": "Écrire le shebang",
+   "task": "Crée `ex1.sh` avec `#!/bin/bash` comme première ligne.",
+   "hints": ["echo '#!/bin/bash' > ex1.sh"],
+   "checks": [{ "t": "fileContains", "label": "Le script contient le shebang Bash", "path": "ex1.sh", "value": "#!/bin/bash" }],
+   "solution": "echo '#!/bin/bash' > ex1.sh",
+   "explain": "Le shebang indique au système quel interpréteur doit exécuter le fichier."
+  },
+  {
+   "id": "s2",
+   "kind": "shell",
+   "title": "Ajouter une commande",
+   "task": "Ajoute une ligne qui affiche `Script Linux opérationnel` sans effacer le shebang.",
+   "hints": ["echo 'echo \"Script Linux opérationnel\"' >> ex1.sh"],
+   "checks": [{ "t": "fileContains", "label": "La commande d'affichage a été ajoutée", "path": "ex1.sh", "value": "Script Linux opérationnel" }],
+   "solution": "echo 'echo \"Script Linux opérationnel\"' >> ex1.sh",
+   "explain": "`>>` ajoute une ligne au script sans remplacer son contenu."
+  },
+  {
+   "id": "s3",
+   "kind": "shell",
+   "title": "Rendre le script exécutable",
+   "task": "Ajoute les droits d'exécution à `ex1.sh`.",
+   "hints": ["chmod +x ex1.sh"],
+   "checks": [{ "t": "fileMode", "label": "Le script est exécutable", "path": "ex1.sh", "value": "755" }],
+   "solution": "chmod +x ex1.sh",
+   "explain": "Sans le droit `x`, le lancement direct `./ex1.sh` est refusé."
+  },
+  {
+   "id": "s4",
+   "kind": "shell",
+   "title": "Lancer le script",
+   "task": "Exécute le script depuis le répertoire courant.",
+   "hints": ["./ex1.sh"],
+   "checks": [{ "t": "ran", "label": "ex1.sh a été lancé", "pattern": "^\\./ex1\\.sh$" }],
+   "solution": "./ex1.sh",
+   "explain": "Le préfixe `./` indique explicitement que le fichier se trouve dans le répertoire courant."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Compter les paramètres",
+   "task": "Dans un script Bash, quelle variable contient le nombre de paramètres positionnels reçus ?",
+   "options": ["$0", "$#", "$?", "$@"],
+   "answer": 1,
+   "explain": "`$#` contient le nombre d'arguments ; `$0` désigne le script et `$?` le code de retour précédent."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Répéter une action",
+   "task": "Quelle structure parcourt une liste de valeurs et exécute un bloc pour chacune ?",
+   "options": ["for i in 1 2 3; do echo $i; done", "if i in 1 2 3; then echo $i; fi", "while for i", "case do done"],
+   "answer": 0,
+   "explain": "`for ... in ...; do ...; done` exécute le bloc une fois par élément de la liste."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Calculer dans Bash",
+   "task": "Quelle syntaxe réalise une expansion arithmétique Bash, par exemple pour calculer 7 × 3 ?",
+   "options": ["$((7*3))", "$(7*3)", "{7*3}", "[7*3]"],
+   "answer": 0,
+   "explain": "`$((expression))` évalue une expression arithmétique dans Bash."
+  },
+  {
+   "id": "s8",
+   "kind": "choice",
+   "title": "Vérifier le nombre d'arguments",
+   "task": "Quelle condition vérifie qu'un script a reçu exactement un argument ?",
+   "options": ["[ $# -eq 1 ]", "[ $0 = 1 ]", "[ $? -eq 1 ]", "[ $@ -eq 1 ]"],
+   "answer": 0,
+   "explain": "`$#` est le nombre de paramètres ; `-eq` compare deux valeurs numériques."
+  },
+  {
+   "id": "s9",
+   "kind": "choice",
+   "title": "Créer un dossier seulement s'il manque",
+   "task": "Quelle ligne Bash crée `Ex2` uniquement si ce répertoire n'existe pas déjà ?",
+   "options": [
+    "[ -d Ex2 ] || mkdir Ex2",
+    "[ -d Ex2 ] && rm -r Ex2",
+    "mkdir Ex2 || [ -d Ex2 ]",
+    "touch Ex2"
+   ],
+   "answer": 0,
+   "explain": "`[ -d Ex2 ]` teste l'existence d'un répertoire ; `||` exécute `mkdir` seulement si le test échoue."
+  },
+  {
+   "id": "s10",
+   "kind": "choice",
+   "title": "Construire un fichier agrégé",
+   "task": "Dans l'exercice de copie datée, quelle commande concatène tous les fichiers de `Ex2` dans `Gros_fichier.$$` ?",
+   "options": [
+    "cat Ex2/* > Gros_fichier.$$",
+    "cp Gros_fichier.$$ Ex2/*",
+    "rm Ex2/* > Gros_fichier.$$",
+    "grep Ex2/* >> Ex2"
+   ],
+   "answer": 0,
+   "explain": "`cat` concatène les fichiers ; `>` écrit le flux dans le nouveau fichier et `$$` représente le PID du shell."
+  },
+  {
+   "id": "s11",
+   "kind": "choice",
+   "title": "Filtrer les fichiers lisibles",
+   "task": "Dans l'exercice sur `ls -l`, quelle commande garde les fichiers ordinaires dont le propriétaire possède le droit de lecture ?",
+   "options": [
+    "ls -l | grep \"^-r\"",
+    "ls -l | grep \"^-.w\"",
+    "ls -l | wc -l",
+    "ls -l | sort"
+   ],
+   "answer": 0,
+   "explain": "Dans les permissions symboliques, `-` désigne un fichier ordinaire et le caractère suivant `r` indique la lecture du propriétaire."
+  },
+  {
+   "id": "s12",
+   "kind": "choice",
+   "title": "Générer une table de multiplication",
+   "task": "Quelle structure Bash affiche la table de multiplication du premier argument `$1` pour `i` de 1 à 10 ?",
+   "options": [
+    "for i in 1 2 3 4 5 6 7 8 9 10; do echo \"$1 x $i = $(($1*$i))\"; done",
+    "if i in 1..10; then echo $1; fi",
+    "while $1; do echo i; for",
+    "case $1 in for)"
+   ],
+   "answer": 0,
+   "explain": "La boucle `for` parcourt les dix valeurs, `$1` récupère l'argument et `$(( ))` calcule le produit."
+  }
+ ],
+ "debrief": [
+  "Un script commence par un shebang qui sélectionne l'interpréteur.",
+  "Utilise `>>` pour ajouter des lignes, puis `chmod +x` avant un lancement direct.",
+  "`$#` compte les arguments ; `for` et `$(( ))` permettent respectivement de répéter et calculer."
+ ]
+}

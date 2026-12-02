@@ -73,6 +73,20 @@
    "explain": "`find -type f` liste uniquement les fichiers (pas les dossiers) — pratique pour repérer rapidement ce qu'il y a à nettoyer ou archiver."
   },
   {
+   "id": "s4b",
+   "kind": "choice",
+   "title": "Libérer un journal encore ouvert",
+   "task": "Un service écrit encore dans `debug.log`. Tu veux libérer l'espace sans supprimer le fichier que le processus garde ouvert. Quelle action convient ?",
+   "options": [
+    "Vider le fichier avec `truncate -s 0 debug.log`",
+    "Supprimer le fichier avec `rm debug.log`",
+    "Renommer le répertoire `/var/log`",
+    "Arrêter tous les processus sans vérifier"
+   ],
+   "answer": 0,
+   "explain": "Un processus peut conserver un descripteur ouvert après la suppression du nom du fichier ; l'espace n'est alors pas forcément libéré. `truncate` vide le fichier tout en le laissant en place."
+  },
+  {
    "id": "s5",
    "kind": "shell",
    "title": "Gagner de la place immédiatement",

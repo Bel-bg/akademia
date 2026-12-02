@@ -1,0 +1,156 @@
+{
+ "id": "tp2-fichiers-vim",
+ "moduleId": "linux-admin",
+ "order": 14,
+ "title": "TP2 · Fichiers, répertoires et vi",
+ "ticket": "TP-LINUX-02",
+ "priority": "Normale",
+ "client": "Atelier systèmes",
+ "minutes": 12,
+ "level": "Débutant",
+ "chapters": ["1-2-shell-arborescence", "1-3-fichiers", "1-5-vim"],
+ "teaser": "Organise les fichiers d'un dossier de travail et révise les gestes essentiels de vi.",
+ "dialogue": [
+  "{user}, prépare un espace de travail propre pour l'équipe.",
+  "Crée les fichiers, range une copie et vérifie les bases des liens et de vi.",
+  "On y va ?"
+ ],
+ "outro": "Les fichiers sont rangés et les commandes de base de vi sont claires.",
+ "context": [
+  "Les chemins absolus partent de `/`; les chemins relatifs dépendent du répertoire courant. `cp` copie, `mv` déplace ou renomme et `mkdir -p` crée une arborescence.",
+  "Le terminal simulé ne lance pas l'éditeur vi : les gestes d'édition et les liens sont vérifiés par des questions."
+ ],
+ "objectives": [
+  "Créer et rejoindre un répertoire de travail",
+  "Créer et déplacer des fichiers avec le shell",
+  "Distinguer liens physiques et symboliques",
+  "Utiliser les commandes essentielles de vi"
+ ],
+ "reference": [
+  { "title": "Créer et rejoindre un dossier", "sql": "mkdir TP2\ncd TP2" },
+  { "title": "Copier puis déplacer", "sql": "cp Mon_fichier Mon_fichier.old\nmkdir Old\nmv Mon_fichier.old Old/" },
+  { "title": "Raccourcis vi", "sql": "i  (insérer)\nÉchap  (mode commande)\n:wq  (sauver et quitter)\n:q!  (quitter sans sauver)" }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "shell",
+   "title": "Créer l'espace de travail",
+   "task": "Crée un dossier `TP2` dans ton répertoire personnel, puis place-toi dedans.",
+   "hints": ["mkdir TP2", "cd TP2"],
+   "checks": [{ "t": "cwd", "label": "Le répertoire courant est ~/TP2", "path": "~/TP2" }],
+   "solution": "mkdir TP2\ncd TP2",
+   "explain": "Un répertoire dédié évite de mélanger les fichiers d'exercice avec les autres documents."
+  },
+  {
+   "id": "s2",
+   "kind": "shell",
+   "title": "Créer le fichier de travail",
+   "task": "Écris le texte `Notes Linux` dans un fichier nommé `Mon_fichier`.",
+   "hints": ["echo \"Notes Linux\" > Mon_fichier"],
+   "checks": [{ "t": "fileContains", "label": "Mon_fichier contient le texte", "path": "Mon_fichier", "value": "Notes Linux" }],
+   "solution": "echo \"Notes Linux\" > Mon_fichier",
+   "explain": "La redirection `>` crée le fichier ou remplace son contenu."
+  },
+  {
+   "id": "s3",
+   "kind": "shell",
+   "title": "Créer les sous-dossiers",
+   "task": "Crée les deux sous-dossiers `Source` et `Data` dans `TP2`.",
+   "hints": ["mkdir Source", "mkdir Data"],
+   "checks": [
+    { "t": "filePresent", "label": "Le dossier Source existe", "path": "Source" },
+    { "t": "filePresent", "label": "Le dossier Data existe", "path": "Data" }
+   ],
+   "solution": "mkdir Source && mkdir Data",
+   "explain": "Les deux dossiers séparent les sources des données ; `&&` lance la seconde commande seulement si la première réussit."
+  },
+  {
+   "id": "s4",
+   "kind": "shell",
+   "title": "Archiver une copie",
+   "task": "Copie `Mon_fichier` sous le nom `Mon_fichier.old`, crée `Old`, puis déplace la copie dans ce dossier.",
+   "hints": ["cp Mon_fichier Mon_fichier.old", "mkdir Old", "mv Mon_fichier.old Old/"],
+   "checks": [
+    { "t": "filePresent", "label": "La copie est dans Old", "path": "Old/Mon_fichier.old" },
+    { "t": "fileAbsent", "label": "La copie n'est plus à la racine de TP2", "path": "Mon_fichier.old" }
+   ],
+   "solution": "cp Mon_fichier Mon_fichier.old\nmkdir Old\nmv Mon_fichier.old Old/",
+   "explain": "`cp` laisse l'original en place ; `mv` déplace ensuite la copie dans le dossier d'archive."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Créer un lien physique",
+   "task": "Quelle commande crée un lien physique `Mon_lien` vers `Mon_fichier` ?",
+   "options": [
+    "ln Mon_fichier Mon_lien",
+    "ln -s Mon_lien Mon_fichier",
+    "cp -s Mon_fichier Mon_lien",
+    "mv Mon_fichier Mon_lien"
+   ],
+   "answer": 0,
+   "explain": "Sans `-s`, `ln` crée un autre nom pour le même inode, sur le même système de fichiers."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Créer un lien symbolique",
+   "task": "Quelle commande crée un lien symbolique `Mon_nouveau_lien` qui pointe vers `Mon_fichier` ?",
+   "options": [
+    "ln Mon_nouveau_lien Mon_fichier",
+    "ln -s Mon_fichier Mon_nouveau_lien",
+    "cp Mon_fichier Mon_nouveau_lien",
+    "mv -s Mon_fichier Mon_nouveau_lien"
+   ],
+   "answer": 1,
+   "explain": "L'option `-s` crée un lien symbolique qui contient une cible sous forme de chemin. Si cette cible disparaît, le lien devient cassé."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Éditer avec vi",
+   "task": "Dans vi, quelle touche ramène du mode Insertion au mode commande ?",
+   "options": ["Entrée", "Échap", "Tab", "Ctrl+Z"],
+   "answer": 1,
+   "explain": "Échap quitte le mode Insertion et ramène au mode commande."
+  },
+  {
+   "id": "s8",
+   "kind": "choice",
+   "title": "Sauvegarder et quitter",
+   "task": "Quelle commande enregistre les modifications puis quitte vi ?",
+   "options": [":q!", ":wq", "/wq", ":u"],
+   "answer": 1,
+   "explain": "`w` signifie write et `q` quit. `:q!` quitte au contraire sans sauvegarder."
+  },
+  {
+   "id": "s9",
+   "kind": "choice",
+   "title": "Comprendre les jokers",
+   "task": "Dans `ls [abc]*`, que signifie `[abc]` ?",
+   "options": [
+    "Un premier caractère parmi a, b ou c",
+    "La chaîne littérale « abc »",
+    "N'importe quel caractère sauf a, b et c",
+    "Exactement trois caractères"
+   ],
+   "answer": 0,
+   "explain": "Les crochets sélectionnent un caractère parmi ceux qui y sont indiqués ; `*` représente ensuite zéro ou plusieurs caractères."
+  },
+  {
+   "id": "s10",
+   "kind": "choice",
+   "title": "Utiliser le joker ?",
+   "task": "Quel motif sélectionne un nom composé exactement de trois caractères ?",
+   "options": ["*", "???", "[3]*", "3*"],
+   "answer": 1,
+   "explain": "Chaque `?` représente exactement un caractère."
+  }
+ ],
+ "debrief": [
+  "`cp` duplique un fichier ; `mv` le déplace ou le renomme.",
+  "Un lien physique partage l'inode ; un lien symbolique pointe vers un chemin et peut être cassé.",
+  "Dans vi, Échap revient au mode commande, `:wq` sauvegarde et quitte, et `:q!` abandonne les changements."
+ ]
+}

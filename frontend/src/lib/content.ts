@@ -205,10 +205,14 @@ async function readLocalQuests(moduleId: string): Promise<Quest[]> {
 export const loadQuests = (moduleId: string) =>
   memo(`quests:${moduleId}`, async () => {
     let list: Quest[];
-    try {
-      list = await apiGet<Quest[]>(`/modules/${encodeURIComponent(moduleId)}/quests`);
-    } catch {
+    if (import.meta.env.DEV) {
       list = await readLocalQuests(moduleId);
+    } else {
+      try {
+        list = await apiGet<Quest[]>(`/modules/${encodeURIComponent(moduleId)}/quests`);
+      } catch {
+        list = await readLocalQuests(moduleId);
+      }
     }
     return list.map((q) => ({ ...q, moduleId }));
   });
