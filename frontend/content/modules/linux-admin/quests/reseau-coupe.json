@@ -1,0 +1,121 @@
+{
+ "id": "reseau-coupe",
+ "order": 9,
+ "title": "Le réseau est coupé",
+ "ticket": "OPS-1273",
+ "priority": "Critique",
+ "client": "Astreinte réseau",
+ "minutes": 14,
+ "level": "Avancé",
+ "chapters": [
+  "4-3-reseau",
+  "4-4-ssh-pare-feu"
+ ],
+ "teaser": "Depuis ce matin, impossible de se connecter en SSH à l'un des serveurs. Le ticket est classé « critique » : il héberge la base de données de production.",
+ "dialogue": [
+  "{user}, l'équipe ne peut plus se connecter en SSH au serveur `db-02` depuis ce matin 8h. Personne n'a touché à rien — en théorie.",
+  "On va reprendre le diagnostic réseau depuis le début, sans sauter d'étape : c'est souvent une toute petite cause, jamais celle qu'on imagine en premier.",
+  "Chaque hypothèse écartée te rapproche de la bonne."
+ ],
+ "outro": "Connexion rétablie. Le coupable : une règle de pare-feu oubliée après une mise à jour de sécurité. Direction la documentation pour que ça ne se reproduise plus.",
+ "context": [
+  "{user}, ce terminal simulé ne modélise pas une vraie pile réseau (pas de carte réseau, pas de vrai pare-feu) : les questions de diagnostic sont à répondre comme devant un vrai incident réseau, puis tu consignes le correctif dans un fichier."
+ ],
+ "objectives": [
+  "Suivre une méthode de diagnostic réseau du bas vers le haut (IP, passerelle, DNS, ports, service, pare-feu)",
+  "Distinguer un problème de couche réseau d'un problème de résolution de noms",
+  "Savoir lister les ports en écoute et vérifier l'état d'un service",
+  "Identifier le rôle d'un pare-feu dans un blocage de connexion"
+ ],
+ "reference": [
+  { "title": "Diagnostiquer la couche réseau", "sql": "ip addr show\nping -c 4 192.168.1.1" },
+  { "title": "Vérifier un service et ses ports", "sql": "systemctl status ssh\nss -tulpn" },
+  { "title": "Consulter les règles de pare-feu", "sql": "ufw status" }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Premier réflexe",
+   "task": "Avant toute chose, tu veux vérifier que le serveur a bien une adresse IP valide sur son interface réseau. Quelle commande utiliser ?",
+   "options": ["ip addr show", "cd /etc/network", "passwd", "crontab -l"],
+   "answer": 0,
+   "explain": "`ip addr show` (ou l'historique `ifconfig`) affiche les interfaces réseau et leurs adresses IP — la toute première chose à vérifier, avant même de soupçonner un service ou un pare-feu."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Tester la connectivité de base",
+   "task": "L'adresse IP est bien configurée. Tu veux maintenant savoir si la passerelle répond, avant d'aller plus loin.",
+   "options": ["ping -c 4 192.168.1.1", "grep passerelle /etc/hosts", "useradd passerelle", "ls /dev/passerelle"],
+   "answer": 0,
+   "explain": "`ping` vers la passerelle confirme que la machine peut au moins parler au reste du réseau local — si ça échoue, le problème est plus bas (câble, carte réseau, VLAN) que n'importe quel service."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Un symptôme trompeur",
+   "task": "`ping` fonctionne vers l'adresse IP de la passerelle, mais pas vers un nom de domaine comme `github.com`. Le problème vient probablement de :",
+   "options": ["la résolution DNS (fichier /etc/resolv.conf)", "le clavier de la machine", "le mot de passe root", "la quantité de mémoire RAM"],
+   "answer": 0,
+   "explain": "Si les adresses IP répondent mais pas les noms de domaine, la résolution DNS (`/etc/resolv.conf`, ou le serveur DNS configuré) est le suspect numéro un — le réseau fonctionne, seule la « traduction » nom → IP est en panne."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Vérifier les ports en écoute",
+   "task": "Le DNS n'est pas en cause ici : le vrai souci reste l'accès SSH. Quelle commande liste les ports actuellement en écoute sur la machine ?",
+   "options": ["ss -tulpn", "rm -rf /etc/ssh", "chmod 777 /", "ps aux | grep port"],
+   "answer": 0,
+   "explain": "`ss -tulpn` (ou l'ancien `netstat -tulpn`) liste les ports TCP/UDP en écoute et le programme associé — si le port 22 (SSH) n'apparaît pas, le service n'écoute tout simplement pas."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Le port 22 est absent",
+   "task": "Le port 22 n'apparaît nulle part dans la liste. Le service SSH est probablement :",
+   "options": [
+    "arrêté ou jamais démarré — à vérifier avec `systemctl status ssh`",
+    "définitivement corrompu, il faut réinstaller tout le système",
+    "bloqué par un virus impossible à identifier",
+    "en fait très bien démarré, le port 22 ne sert à rien"
+   ],
+   "answer": 0,
+   "explain": "`systemctl status ssh` confirme en une commande si le service tourne, s'il a planté, ou s'il n'a jamais été démarré — la cause la plus fréquente d'un port absent de la liste d'écoute."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Le service tourne pourtant",
+   "task": "`systemctl status ssh` confirme que le service tourne bien et écoute. Le blocage vient donc d'ailleurs : du pare-feu. Quelle commande affiche les règles actives sur Ubuntu/Debian ?",
+   "options": ["ufw status", "apt list --installed", "crontab -l", "find / -name firewall"],
+   "answer": 0,
+   "explain": "`ufw status` (ou `iptables -L` en plus bas niveau) montre si une règle bloque explicitement le port 22 — une mise à jour de sécurité a souvent la fâcheuse manie d'ajouter une règle restrictive sans prévenir personne."
+  },
+  {
+   "id": "s7",
+   "kind": "shell",
+   "title": "Documenter le diagnostic",
+   "task": "La cause est identifiée : le port 22 est bloqué par le pare-feu. Note-le dans un fichier `diagnostic-reseau.txt`.",
+   "hints": ["touch diagnostic-reseau.txt"],
+   "checks": [{ "t": "filePresent", "label": "Le fichier diagnostic-reseau.txt existe", "path": "diagnostic-reseau.txt" }],
+   "solution": "touch diagnostic-reseau.txt",
+   "explain": "On documente toujours la CAUSE racine, pas juste le symptôme — ici, la connexion SSH perdue n'était qu'un symptôme d'une règle de pare-feu mal configurée."
+  },
+  {
+   "id": "s8",
+   "kind": "shell",
+   "title": "Écrire la conclusion de l'incident",
+   "task": "Écris exactement `Port 22 bloque par ufw, regle ajoutee` dans `diagnostic-reseau.txt`.",
+   "hints": ["echo \"Port 22 bloque par ufw, regle ajoutee\" > diagnostic-reseau.txt"],
+   "checks": [{ "t": "fileEquals", "label": "diagnostic-reseau.txt contient la bonne conclusion", "path": "diagnostic-reseau.txt", "value": "Port 22 bloque par ufw, regle ajoutee" }],
+   "solution": "echo \"Port 22 bloque par ufw, regle ajoutee\" > diagnostic-reseau.txt",
+   "explain": "Une conclusion écrite noir sur blanc, c'est ce qui permet à n'importe quel collègue de résoudre l'incident identique en deux minutes la prochaine fois, au lieu de repartir de zéro."
+  }
+ ],
+ "debrief": [
+  "Un diagnostic réseau se mène toujours du bas vers le haut : d'abord l'interface et l'adresse IP, puis la passerelle, puis le DNS, puis le service, puis enfin le pare-feu — sauter une étape fait perdre du temps, pas en gagner.",
+  "Un `ping` qui marche vers une IP mais pas vers un nom de domaine isole immédiatement le problème côté DNS, sans toucher au reste de la configuration réseau.",
+  "Un service qui tourne et un pare-feu qui bloque produisent exactement le même symptôme côté utilisateur (« ça ne se connecte pas ») — seul un diagnostic méthodique les distingue."
+ ]
+}

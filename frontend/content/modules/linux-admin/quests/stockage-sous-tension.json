@@ -1,0 +1,133 @@
+{
+ "id": "stockage-sous-tension",
+ "order": 8,
+ "title": "Stockage sous tension",
+ "ticket": "OPS-1140",
+ "priority": "Critique",
+ "client": "Monitoring automatique",
+ "minutes": 16,
+ "level": "Avancé",
+ "chapters": [
+  "4-1-disques-fs",
+  "4-2-lvm-raid-swap",
+  "3-4-paquets"
+ ],
+ "teaser": "Alerte automatique : /var est à 97% de remplissage. Dans deux heures, plus personne ne pourra se connecter au serveur.",
+ "dialogue": [
+  "{user}, l'alerte de supervision vient de tomber : `/var` est presque plein. Si ça déborde complètement, plus aucun service ne pourra écrire le moindre journal ni la moindre session — c'est la panne garantie.",
+  "On va d'abord gagner de la place dans l'urgence, puis régler le problème de fond en étendant le volume.",
+  "Pas de panique, on prend les choses dans l'ordre."
+ ],
+ "outro": "Volume étendu, espace regagné, swap en place pour la prochaine alerte mémoire. Le monitoring peut se rendormir.",
+ "context": [
+  "{user}, ce terminal simulé ne modélise pas réellement les disques physiques ni LVM — les questions de diagnostic et de résolution sont à répondre comme sur un vrai serveur ; les actions de nettoyage, elles, s'exécutent pour de vrai."
+ ],
+ "objectives": [
+  "Diagnostiquer un remplissage disque avec df et du",
+  "Reprendre de l'espace en purgeant un paquet inutile et à risque",
+  "Comprendre les étapes d'extension d'un volume LVM (lvextend, resize2fs)",
+  "Comprendre l'ordre de mise en place d'un fichier d'échange (swap)"
+ ],
+ "reference": [
+  { "title": "Diagnostiquer l'espace disque", "sql": "df -h\ndu -sh /var/log/*" },
+  { "title": "Étendre un volume LVM existant", "sql": "lvextend -L +5G /dev/vg_data/lv_var\nresize2fs /dev/vg_data/lv_var" },
+  { "title": "Mettre en place un fichier d'échange", "sql": "fallocate -l 2G /swapfile\nmkswap /swapfile\nswapon /swapfile" }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Premier diagnostic",
+   "task": "Quelle commande affiche, pour chaque système de fichiers monté, l'espace utilisé et disponible ?",
+   "options": ["df -h", "cat /var", "ls -R /", "ps aux"],
+   "answer": 0,
+   "explain": "`df -h` (disk free, human-readable) donne une vue d'ensemble par partition — le tout premier réflexe face à une alerte de remplissage."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Trouver le coupable",
+   "task": "`df` confirme que `/var` est plein. Pour savoir PRÉCISÉMENT quel sous-dossier pèse le plus lourd :",
+   "options": ["du -sh /var/log/*", "df -h /var/log", "free -h", "top"],
+   "answer": 0,
+   "explain": "`du -sh` (disk usage, résumé, lisible) détaille la taille dossier par dossier — c'est souvent `/var/log` qui déborde, gonflé par des journaux jamais purgés."
+  },
+  {
+   "id": "s3",
+   "kind": "shell",
+   "title": "Aller inspecter les journaux",
+   "task": "Rends-toi dans `/var/log`.",
+   "hints": ["cd /var/log"],
+   "checks": [{ "t": "cwd", "label": "Le dossier courant est /var/log", "path": "/var/log" }],
+   "solution": "cd /var/log",
+   "explain": "C'est le suspect numéro un sur une machine où l'espace fond sans raison apparente."
+  },
+  {
+   "id": "s4",
+   "kind": "shell",
+   "title": "Lister tous les fichiers de journal",
+   "task": "Liste tous les fichiers présents ici, pour repérer les plus volumineux.",
+   "hints": ["find . -type f"],
+   "checks": [{ "t": "ran", "label": "La recherche find . -type f a été lancée", "pattern": "^find +\\. +-type +f$" }],
+   "solution": "find . -type f",
+   "explain": "`find -type f` liste uniquement les fichiers (pas les dossiers) — pratique pour repérer rapidement ce qu'il y a à nettoyer ou archiver."
+  },
+  {
+   "id": "s5",
+   "kind": "shell",
+   "title": "Gagner de la place immédiatement",
+   "task": "En creusant, tu découvres que `telnet` traîne encore sur ce serveur — un vieux protocole non chiffré, inutile et dangereux. Purge-le : ça libère de la place ET une faille de sécurité en même temps.",
+   "hints": ["apt-get purge telnet"],
+   "checks": [{ "t": "packageAbsent", "label": "telnet n'est plus installé", "name": "telnet" }],
+   "solution": "apt-get purge telnet",
+   "explain": "`purge` (contrairement à `remove`) supprime aussi les fichiers de configuration résiduels — un geste de nettoyage ET de sécurité, deux oiseaux avec une pierre."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Traiter le problème de fond",
+   "task": "Le nettoyage ne fait gagner que quelques pourcents. Le volume logique `/var` doit être agrandi pour de bon. Quelle commande étend un volume LVM existant de 5 Go ?",
+   "options": ["lvextend -L +5G /dev/vg_data/lv_var", "fdisk /dev/sda", "mkfs.ext4 /dev/sda1", "df -h"],
+   "answer": 0,
+   "explain": "`lvextend -L +5G` agrandit un volume logique (LV) existant de 5 Go, à condition que le groupe de volumes (VG) ait de l'espace libre disponible."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Appliquer le nouvel espace",
+   "task": "Après `lvextend`, le volume logique est plus grand — mais le système de fichiers qui vit dessus ne le sait pas encore. Quelle commande le lui fait savoir ?",
+   "options": ["resize2fs /dev/vg_data/lv_var", "reboot", "mount -a", "passwd"],
+   "answer": 0,
+   "explain": "`resize2fs` étend le système de fichiers (ext4, typiquement) pour qu'il occupe tout l'espace désormais disponible sur le volume logique — sans cette étape, l'espace ajouté reste invisible."
+  },
+  {
+   "id": "s8",
+   "kind": "choice",
+   "title": "Prévenir la prochaine alerte",
+   "task": "Pour absorber les prochains pics de charge mémoire sans tomber en panne, on ajoute un fichier d'échange (swap). Dans quel ordre agit-on ?",
+   "options": [
+    "On crée le fichier (fallocate), on le formate en zone d'échange (mkswap), puis on l'active (swapon)",
+    "On l'active (swapon) avant même de l'avoir créé",
+    "mkswap seul suffit, pas besoin d'activer quoi que ce soit",
+    "On redémarre directement le serveur, le swap se crée tout seul"
+   ],
+   "answer": 0,
+   "explain": "Trois étapes dans l'ordre : créer le fichier de la bonne taille (`fallocate`), le préparer comme zone d'échange (`mkswap`), puis l'activer (`swapon`). Oublier l'une d'elles et le swap reste inutilisé."
+  },
+  {
+   "id": "s9",
+   "kind": "shell",
+   "title": "Clôturer l'incident",
+   "task": "Reviens dans ton dossier personnel et consigne les actions menées, pour le rapport d'incident : crée `incident-disque.log`.",
+   "hints": ["cd ~\ntouch incident-disque.log"],
+   "checks": [{ "t": "filePresent", "label": "Le fichier incident-disque.log existe", "path": "~/incident-disque.log" }],
+   "solution": "cd ~\ntouch incident-disque.log",
+   "explain": "Un incident de production sans rapport, c'est un incident qui se reproduira — et qu'on redécouvrira de zéro la prochaine fois."
+  }
+ ],
+ "debrief": [
+  "`df -h` pour voir QUELLE partition déborde, `du -sh` pour voir QUEL dossier en est responsable : les deux outils sont complémentaires, jamais l'un sans l'autre.",
+  "Étendre un volume LVM se fait toujours en deux temps : `lvextend` agrandit le volume logique, `resize2fs` (ou `xfs_growfs`) agrandit le système de fichiers qui vit dessus.",
+  "Un fichier d'échange ne remplace jamais de la vraie RAM manquante — c'est un filet de sécurité pour absorber un pic ponctuel, pas une solution de capacité durable."
+ ]
+}

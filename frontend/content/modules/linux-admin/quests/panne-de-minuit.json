@@ -1,0 +1,118 @@
+{
+ "id": "panne-de-minuit",
+ "order": 7,
+ "title": "Panne de minuit",
+ "ticket": "OPS-0892",
+ "priority": "Haute",
+ "client": "Astreinte de nuit",
+ "minutes": 12,
+ "level": "Intermédiaire",
+ "chapters": [
+  "1-5-vim",
+  "1-4-texte-redirections"
+ ],
+ "teaser": "3h12 du matin. Un fichier de configuration en production a une ligne fautive. Pas d'interface graphique, juste toi, un SSH et vim.",
+ "dialogue": [
+  "{user}, désolé de te réveiller. Un déploiement a laissé une ligne de configuration foireuse sur le serveur de prod, et personne d'autre n'est joignable.",
+  "Tu n'as qu'un accès SSH en texte pur : pas de souris, pas d'explorateur de fichiers. Juste `vim`.",
+  "Je sais, à 3h du matin, les raccourcis clavier semblent toujours plus loin que d'habitude. On les révise ensemble, puis tu notes le correctif pour qu'on puisse le rejouer calmement demain."
+ ],
+ "outro": "Ligne corrigée, service relancé. Et toi qui pensais ne jamais retenir les commandes vim un jour d'astreinte.",
+ "context": [
+  "{user}, vim ne fonctionne pas comme un éditeur de texte classique : il a plusieurs modes (Normal, Insertion…), et chaque commande compte.",
+  "Ce terminal simulé ne lance pas vraiment vim, mais chaque question doit être résolue comme si tu étais devant l'éditeur réel — puis tu consignes le correctif dans un fichier, pour la postérité."
+ ],
+ "objectives": [
+  "Distinguer le mode Normal et le mode Insertion dans vim",
+  "Sauvegarder, quitter, ou abandonner les modifications sans se tromper",
+  "Rechercher du texte dans un fichier ouvert",
+  "Documenter le correctif appliqué dans un fichier texte, pour archive"
+ ],
+ "reference": [
+  { "title": "Entrer en édition, puis revenir en Normal", "sql": "i   (insertion)\nEchap   (retour en Normal)" },
+  { "title": "Sauvegarder et quitter / abandonner", "sql": ":wq   (sauvegarder et quitter)\n:q!   (quitter sans sauvegarder)" },
+  { "title": "Chercher un mot", "sql": "/timeout" }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Entrer en édition",
+   "task": "Tu ouvres le fichier avec `vim config.conf`. Tu es en mode Normal, et tu dois taper du texte pour corriger la ligne. Quelle touche faut-il presser pour passer en mode Insertion ?",
+   "options": ["i", "Entrée", "Tab", "Ctrl+C"],
+   "answer": 0,
+   "explain": "`i` (insert) passe en mode Insertion juste avant le curseur — c'est le point de départ de toute édition dans vim."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Revenir en mode Normal",
+   "task": "Tu viens de corriger la ligne. Avant de pouvoir sauvegarder, il faut revenir en mode Normal. Quelle touche presser ?",
+   "options": ["Echap (Esc)", "Ctrl+Z", "q", "Suppr"],
+   "answer": 0,
+   "explain": "`Echap` ramène toujours en mode Normal, depuis n'importe quel autre mode — le réflexe le plus utilisé de tout vim."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Sauvegarder et quitter",
+   "task": "La ligne est corrigée, tu es revenu·e en mode Normal. Quelle commande sauvegarde le fichier ET quitte vim en une seule fois ?",
+   "options": [":wq", ":q!", ":w", ":qa!"],
+   "answer": 0,
+   "explain": "`:wq` (write + quit) enregistre les modifications puis ferme l'éditeur. `:w` sauvegarde sans quitter, `:q!` quitte sans sauvegarder."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Faire marche arrière",
+   "task": "Tu réalises que tu as ouvert le mauvais fichier et modifié des lignes par erreur. Quelle commande quitte sans rien sauvegarder ?",
+   "options": [":q!", ":wq", ":x", ":e!"],
+   "answer": 0,
+   "explain": "`:q!` force la fermeture sans enregistrer — indispensable dès qu'on s'est trompé de fichier ou de modification."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Chercher dans le fichier",
+   "task": "Le fichier fait 400 lignes. Pour sauter directement au mot `timeout` sans faire défiler à la main, tu tapes (en mode Normal) :",
+   "options": ["/timeout", "grep timeout", "find timeout", "Ctrl+F"],
+   "answer": 0,
+   "explain": "`/motif` lance une recherche vers l'avant dans le fichier ouvert ; `n` saute à l'occurrence suivante. `grep` et `find` sont des commandes shell, pas des commandes vim."
+  },
+  {
+   "id": "s6",
+   "kind": "shell",
+   "title": "Consigner le correctif",
+   "task": "Crée un fichier `correctif.conf` pour noter la ligne corrigée, à rejouer demain en revue d'équipe.",
+   "hints": ["touch correctif.conf"],
+   "checks": [{ "t": "filePresent", "label": "Le fichier correctif.conf existe", "path": "correctif.conf" }],
+   "solution": "touch correctif.conf",
+   "explain": "Même en pleine nuit, on documente un correctif — ta mémoire de 3h du matin ne sera plus fiable demain."
+  },
+  {
+   "id": "s7",
+   "kind": "shell",
+   "title": "Écrire la ligne corrigée",
+   "task": "La ligne fautive avait un délai à 3 secondes, bien trop court. Écris `timeout 30` dans `correctif.conf`.",
+   "hints": ["echo \"timeout 30\" > correctif.conf"],
+   "checks": [{ "t": "fileEquals", "label": "correctif.conf contient « timeout 30 »", "path": "correctif.conf", "value": "timeout 30" }],
+   "solution": "echo \"timeout 30\" > correctif.conf",
+   "explain": "Un `timeout` trop court (souvent une faute de frappe) coupe des connexions légitimes en pleine charge — un classique des incidents de production."
+  },
+  {
+   "id": "s8",
+   "kind": "shell",
+   "title": "Vérifier avant de refermer l'incident",
+   "task": "Dernier réflexe avant de te recoucher : confirme que `timeout` est bien présent dans le fichier.",
+   "hints": ["grep timeout correctif.conf"],
+   "checks": [{ "t": "ran", "label": "La recherche grep timeout a été lancée", "pattern": "^grep +timeout +correctif\\.conf$" }],
+   "solution": "grep timeout correctif.conf",
+   "explain": "On ne referme jamais un incident sans vérifier le résultat — même (surtout) à 3h du matin, quand la fatigue fait sauter les étapes."
+  }
+ ],
+ "debrief": [
+  "`i` pour éditer, `Echap` pour revenir en Normal, `:wq` pour sauvegarder et quitter, `:q!` pour tout abandonner : ces quatre réflexes suffisent à survivre à 90% des éditions d'urgence sous vim.",
+  "Pas de souris, pas de double-clic : vim est pensé pour être piloté entièrement au clavier, ce qui le rend disponible sur n'importe quelle connexion SSH, même la plus basique.",
+  "Documenter un correctif pendant l'incident (pas après) évite de perdre l'information — et permet à l'équipe de rejouer l'incident calmement le lendemain."
+ ]
+}

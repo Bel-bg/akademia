@@ -1,0 +1,135 @@
+{
+ "id": "esprit-unix",
+ "order": 6,
+ "title": "L'esprit Unix",
+ "ticket": "OPS-0001",
+ "priority": "Normale",
+ "client": "Toi-même, jour 1",
+ "minutes": 10,
+ "level": "Débutant",
+ "chapters": [
+  "1-1-unix-linux",
+  "1-2-shell-arborescence"
+ ],
+ "teaser": "Premier jour, premier terminal. Avant d'apprendre les commandes, comprenons pourquoi elles existent.",
+ "dialogue": [
+  "Bienvenue sur ton premier poste, {user}. Avant de te lâcher sur de vrais serveurs, on va comprendre pourquoi presque tout ce qui fait tourner Internet — serveurs web, bases de données, routeurs — tourne sous Linux plutôt que sous un système avec des fenêtres partout.",
+  "Ce n'est pas un hasard : Unix (l'ancêtre de Linux) a été pensé dès le départ autour de quelques idées simples, et redoutablement efficaces.",
+  "On va les voir en pratique, directement dans ce terminal. Prêt·e ?"
+ ],
+ "outro": "Et voilà : ta première session dans un vrai terminal, et déjà les bons réflexes. La suite n'est qu'une question d'habitude.",
+ "context": [
+  "{user}, ce terminal simulé se comporte comme un vrai shell Linux : chaque commande que tu tapes modifie réellement l'état du système (fichiers, dossiers, position courante).",
+  "Pas d'interface graphique ici — et c'est précisément le sujet du jour."
+ ],
+ "objectives": [
+  "Comprendre pourquoi Linux domine les serveurs (stabilité, gratuité, scriptabilité)",
+  "Découvrir la philosophie Unix : des petits programmes, qui font une seule chose, et qui coopèrent",
+  "Comprendre le principe « tout est fichier »",
+  "Naviguer dans l'arborescence avec cd et confirmer sa position avec pwd"
+ ],
+ "reference": [
+  { "title": "Se déplacer et vérifier où l'on est", "sql": "cd /etc\npwd" },
+  { "title": "Revenir dans son dossier personnel", "sql": "cd ~" },
+  { "title": "Lire un fichier texte", "sql": "cat hostname" }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Pourquoi Linux ?",
+   "task": "La quasi-totalité des serveurs web, des superordinateurs et des objets connectés tournent sous Linux. Quelle est la raison la plus souvent citée ?",
+   "options": [
+    "C'est un système libre et gratuit, stable, et entièrement pilotable par des scripts — parfait pour automatiser des milliers de machines",
+    "Il a une interface graphique plus jolie que les autres systèmes",
+    "C'est le seul système compatible avec Internet",
+    "Il est obligatoire pour installer un navigateur web"
+   ],
+   "answer": 0,
+   "explain": "Linux est libre (on peut l'inspecter, le modifier, le redistribuer), gratuit, très stable sur de longues durées, et surtout entièrement scriptable en ligne de commande — essentiel quand on administre des centaines ou des milliers de serveurs à la fois."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "La philosophie Unix",
+   "task": "Unix a popularisé une règle de conception encore centrale aujourd'hui. Laquelle ?",
+   "options": [
+    "Chaque programme doit faire une seule chose, la faire bien, et pouvoir se combiner avec d'autres (via des tubes, par exemple)",
+    "Chaque programme doit tout faire lui-même, sans dépendre d'aucun autre outil",
+    "Chaque programme doit avoir sa propre interface graphique",
+    "Chaque programme doit demander un mot de passe avant de s'exécuter"
+   ],
+   "answer": 0,
+   "explain": "« Faire une seule chose, mais la faire bien » : `grep` cherche du texte, `wc` compte, `sort` trie — et on les combine avec `|` pour construire des traitements complexes à partir de briques simples et fiables."
+  },
+  {
+   "id": "s3",
+   "kind": "shell",
+   "title": "Se déplacer vers /etc",
+   "task": "`/etc` est le dossier où vivent la plupart des fichiers de configuration du système. Rends-t'y.",
+   "hints": ["cd /etc"],
+   "checks": [{ "t": "cwd", "label": "Le dossier courant est /etc", "path": "/etc" }],
+   "solution": "cd /etc",
+   "explain": "`/etc` (« et cetera », historiquement) regroupe la configuration du système : réseau, utilisateurs, services…"
+  },
+  {
+   "id": "s4",
+   "kind": "shell",
+   "title": "Lire le nom d'hôte",
+   "task": "Le nom de cette machine est enregistré dans un fichier texte tout simple : `hostname`. Affiche son contenu.",
+   "hints": ["cat hostname"],
+   "checks": [{ "t": "ran", "label": "Le fichier hostname a été affiché", "pattern": "^cat +hostname$" }],
+   "solution": "cat hostname",
+   "explain": "Même une information aussi centrale que le nom de la machine n'est qu'un fichier texte ordinaire, lisible avec `cat`."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Tout est fichier",
+   "task": "Une des idées les plus marquantes d'Unix : « tout est fichier ». Concrètement, qu'est-ce que ça veut dire ?",
+   "options": [
+    "Les disques, les processus en cours, les périphériques (imprimante, clavier…) et même les flux réseau sont représentés et manipulables comme des fichiers",
+    "Il est interdit de créer des dossiers, uniquement des fichiers",
+    "Chaque fichier doit obligatoirement contenir du texte",
+    "Un disque dur ne peut contenir qu'un seul fichier à la fois"
+   ],
+   "answer": 0,
+   "explain": "Un disque (`/dev/sda`), un processus (`/proc/1234`), une entrée clavier : tout est exposé comme un fichier qu'on peut lire, écrire ou lister avec les mêmes outils (`cat`, `ls`…). C'est ce qui rend Unix aussi cohérent et scriptable."
+  },
+  {
+   "id": "s6",
+   "kind": "shell",
+   "title": "Retour à la maison",
+   "task": "Reviens dans ton dossier personnel.",
+   "hints": ["cd ~"],
+   "checks": [{ "t": "cwd", "label": "Le dossier courant est le dossier personnel", "path": "~" }],
+   "solution": "cd ~",
+   "explain": "`~` est un raccourci universel vers le dossier personnel de l'utilisateur courant — `cd` seul, sans argument, fait exactement la même chose."
+  },
+  {
+   "id": "s7",
+   "kind": "shell",
+   "title": "Premier fichier",
+   "task": "Pour marquer le coup, crée un fichier vide `bienvenue.txt`.",
+   "hints": ["touch bienvenue.txt"],
+   "checks": [{ "t": "filePresent", "label": "Le fichier bienvenue.txt existe", "path": "bienvenue.txt" }],
+   "solution": "touch bienvenue.txt",
+   "explain": "`touch` crée un fichier vide (ou met à jour sa date si il existe déjà) — le premier réflexe avant de le remplir."
+  },
+  {
+   "id": "s8",
+   "kind": "shell",
+   "title": "Une note pour plus tard",
+   "task": "Écris dans ce fichier : `Jour 1 : ici, tout est fichier.`",
+   "hints": ["echo \"Jour 1 : ici, tout est fichier.\" > bienvenue.txt"],
+   "checks": [{ "t": "fileEquals", "label": "bienvenue.txt contient la bonne phrase", "path": "bienvenue.txt", "value": "Jour 1 : ici, tout est fichier." }],
+   "solution": "echo \"Jour 1 : ici, tout est fichier.\" > bienvenue.txt",
+   "explain": "Une phrase simple, mais qui résume tout : en maîtrisant la manipulation de fichiers, tu maîtrises déjà l'essentiel du système."
+  }
+ ],
+ "debrief": [
+  "Linux domine les serveurs parce qu'il est libre, stable et entièrement scriptable — l'opposé d'un système pensé pour être cliqué à la souris.",
+  "La philosophie Unix (petits outils, qui font une seule chose, combinables) est la raison pour laquelle une poignée de commandes (`grep`, `sort`, `wc`…) suffisent à résoudre une quantité impressionnante de problèmes.",
+  "« Tout est fichier » n'est pas qu'un slogan : c'est ce qui permet aux mêmes commandes (`cat`, `ls`, `>`) de manipuler aussi bien un document texte qu'un périphérique ou un processus."
+ ]
+}

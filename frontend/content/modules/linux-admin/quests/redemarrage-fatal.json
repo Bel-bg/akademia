@@ -1,0 +1,134 @@
+{
+ "id": "redemarrage-fatal",
+ "order": 11,
+ "title": "Redémarrage fatal",
+ "ticket": "OPS-1522",
+ "priority": "Critique",
+ "client": "Astreinte système",
+ "minutes": 15,
+ "level": "Avancé",
+ "chapters": [
+  "3-2-systemd-boot",
+  "3-3-planification-journaux",
+  "5-3-depannage"
+ ],
+ "teaser": "Une mise à jour nocturne a redémarré le serveur. Il n'est jamais revenu proprement : services en échec, montage de disque cassé.",
+ "dialogue": [
+  "{user}, une mise à jour planifiée a redémarré le serveur cette nuit — et il n'est jamais revenu dans un état normal. Plusieurs services sont en échec.",
+  "On va d'abord identifier ce qui a planté au démarrage, remonter jusqu'à la cause, puis corriger et sécuriser pour que ça ne se reproduise plus.",
+  "Un redémarrage qui tourne mal est un des pires cauchemars d'un admin système — méthodiquement, ça se résout toujours."
+ ],
+ "outro": "Service relancé, démarrage automatique réactivé, cause racine identifiée et documentée. Le prochain redémarrage se passera sans accroc.",
+ "context": [
+  "{user}, ce terminal simulé ne modélise pas réellement systemd ni le processus de démarrage — les questions de diagnostic sont à traiter comme sur un vrai serveur ; les actions sur cron et sur les fichiers s'exécutent, elles, pour de vrai."
+ ],
+ "objectives": [
+  "Lister les services qui ont échoué au démarrage avec systemctl",
+  "Consulter les journaux d'un service en échec avec journalctl",
+  "Comprendre le rôle de /etc/fstab dans un échec de montage au démarrage",
+  "Activer le démarrage automatique d'un service corrigé",
+  "Vérifier une tâche planifiée suspecte et documenter la cause racine d'un incident"
+ ],
+ "reference": [
+  { "title": "Services en échec et leurs journaux", "sql": "systemctl --failed\njournalctl -u nginx -xe" },
+  { "title": "Tester un fichier fstab sans redémarrer", "sql": "mount -a" },
+  { "title": "Activer un service au démarrage", "sql": "systemctl enable nginx" }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Lister les dégâts",
+   "task": "Juste après un redémarrage raté, quelle commande liste tous les services qui ont échoué à démarrer ?",
+   "options": ["systemctl --failed", "ls /boot", "crontab -l", "passwd -S"],
+   "answer": 0,
+   "explain": "`systemctl --failed` donne en une commande la liste complète des unités systemd en échec — le point de départ obligatoire après un démarrage qui s'est mal passé."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Comprendre pourquoi ça a échoué",
+   "task": "`nginx` fait partie des services en échec. Quelle commande affiche ses derniers messages d'erreur ?",
+   "options": ["journalctl -u nginx -xe", "cat /etc/nginx.conf", "ps aux | grep erreur", "rm -rf /var/log"],
+   "answer": 0,
+   "explain": "`journalctl -u <service> -xe` affiche les journaux d'un service précis, avec les messages les plus récents et les explications détaillées (`-x`) — indispensable pour comprendre une panne de démarrage."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "La cause apparaît",
+   "task": "Le journal pointe vers une erreur de montage d'un disque listé dans `/etc/fstab`. Quelle commande permet de tester ce fichier sans redémarrer la machine ?",
+   "options": ["mount -a", "fdisk -l", "df -h", "useradd fstab"],
+   "answer": 0,
+   "explain": "`mount -a` monte toutes les entrées de `/etc/fstab` qui ne le sont pas déjà, et affiche immédiatement toute ligne invalide — bien plus rapide (et moins risqué) qu'un redémarrage pour valider une correction."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Pérenniser la correction",
+   "task": "Le disque est maintenant monté et `nginx` redémarré manuellement. Pour qu'il redémarre AUSSI tout seul au prochain reboot, il faut :",
+   "options": ["systemctl enable nginx", "systemctl status nginx", "crontab -e", "apt install nginx"],
+   "answer": 0,
+   "explain": "`systemctl start` démarre un service maintenant ; `systemctl enable` l'inscrit pour qu'il démarre automatiquement à chaque redémarrage futur. Les deux sont nécessaires, et souvent combinés : `systemctl enable --now nginx`."
+  },
+  {
+   "id": "s5",
+   "kind": "shell",
+   "title": "Vérifier le déclencheur",
+   "task": "La mise à jour qui a provoqué le redémarrage venait d'une tâche planifiée. Vérifie la crontab actuelle.",
+   "hints": ["crontab -l"],
+   "checks": [{ "t": "ran", "label": "La crontab a été consultée", "pattern": "^crontab +-l$" }],
+   "solution": "crontab -l",
+   "explain": "Avant de blâmer « la mise à jour » en général, on vérifie précisément QUELLE tâche planifiée l'a déclenchée — souvent une tâche de maintenance mal placée, en pleine nuit sans supervision humaine."
+  },
+  {
+   "id": "s6",
+   "kind": "shell",
+   "title": "Planifier une vérification préventive",
+   "task": "Pour détecter un prochain problème de disque avant qu'il ne cause un échec de démarrage, ajoute une tâche qui vérifie l'espace chaque nuit à 2h.",
+   "hints": ["echo \"0 2 * * * df -h\" | crontab -"],
+   "checks": [{ "t": "cronContains", "label": "La tâche de vérification à 2h est planifiée", "pattern": "0 2 \\* \\* \\* df -h" }],
+   "solution": "echo \"0 2 * * * df -h\" | crontab -",
+   "explain": "Une vérification automatique régulière transforme un futur incident de production en simple ligne dans un journal de surveillance — bien moins stressant à 2h du matin."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Ce qu'il faut retenir du symptôme",
+   "task": "Quand une ligne invalide de `/etc/fstab` empêche un montage obligatoire au démarrage, le système Linux bascule généralement en :",
+   "options": [
+    "un mode de secours (emergency / rescue mode), avec un accès shell minimal pour réparer",
+    "un mode graphique dégradé",
+    "un mode veille prolongée",
+    "un mode « invité » sans accès administrateur"
+   ],
+   "answer": 0,
+   "explain": "Un montage marqué obligatoire dans `/etc/fstab` qui échoue fait basculer systemd dans un mode de secours : juste assez de shell pour diagnostiquer et corriger, sans lancer le reste des services."
+  },
+  {
+   "id": "s8",
+   "kind": "shell",
+   "title": "Documenter la cause racine",
+   "task": "Consigne enfin la cause exacte de l'incident, pour le rapport de post-mortem : crée `postmortem.txt`.",
+   "hints": ["touch postmortem.txt"],
+   "checks": [{ "t": "filePresent", "label": "Le fichier postmortem.txt existe", "path": "postmortem.txt" }],
+   "solution": "touch postmortem.txt",
+   "explain": "Un post-mortem d'incident n'accuse personne : il décrit factuellement la chaîne de causes, pour que l'équipe entière apprenne de l'incident."
+  },
+  {
+   "id": "s9",
+   "kind": "shell",
+   "title": "Clore le rapport",
+   "task": "Écris exactement `Cause: ligne fstab invalide ajoutee par la mise a jour` dans `postmortem.txt`.",
+   "hints": ["echo \"Cause: ligne fstab invalide ajoutee par la mise a jour\" > postmortem.txt"],
+   "checks": [{ "t": "fileEquals", "label": "postmortem.txt contient la cause racine", "path": "postmortem.txt", "value": "Cause: ligne fstab invalide ajoutee par la mise a jour" }],
+   "solution": "echo \"Cause: ligne fstab invalide ajoutee par la mise a jour\" > postmortem.txt",
+   "explain": "Un incident sans cause racine écrite se répète presque toujours — l'écrire, c'est ce qui permet à l'équipe de corriger le PROCESSUS (relire les fichiers critiques avant une mise à jour), pas seulement le symptôme du jour."
+  }
+ ],
+ "debrief": [
+  "`systemctl --failed` puis `journalctl -u <service> -xe` : ce duo résout la majorité des pannes de démarrage en quelques minutes, en remontant du symptôme général à l'erreur précise.",
+  "Une ligne invalide dans `/etc/fstab` est une des causes les plus fréquentes et les plus sournoises d'un démarrage qui échoue — elle se teste sans danger avec `mount -a`, jamais en redémarrant « pour voir ».",
+  "`systemctl enable` (démarrage automatique) et `systemctl start` (démarrage immédiat) sont deux actions distinctes : oublier l'une des deux après un dépannage, c'est garantir le même incident au prochain redémarrage."
+ ]
+}

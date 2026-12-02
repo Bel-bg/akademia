@@ -1,0 +1,135 @@
+{
+ "id": "montee-en-charge",
+ "order": 12,
+ "title": "Montée en charge",
+ "ticket": "OPS-1688",
+ "priority": "Critique",
+ "client": "Équipe produit (pic de trafic)",
+ "minutes": 14,
+ "level": "Avancé",
+ "chapters": [
+  "3-1-processus",
+  "3-4-paquets",
+  "5-1-scripts-bash"
+ ],
+ "teaser": "Le site rame en plein pic de commandes. Un vieux processus oublié dévore le CPU au pire moment possible.",
+ "dialogue": [
+  "{user}, c'est le pic de trafic de la journée, et le site rame terriblement. Il faut identifier ce qui consomme le CPU, et vite.",
+  "On va diagnostiquer, agir sans brutaliser le système inutilement, puis repartir avec un outil pour détecter ça plus tôt la prochaine fois.",
+  "Chaque seconde compte, mais la méthode compte encore plus."
+ ],
+ "outro": "CPU libéré, outil de surveillance en place. La page de commande répond de nouveau normalement — et la prochaine alerte sera bien plus rapide à traiter.",
+ "context": [
+  "{user}, ce terminal simulé liste toujours les mêmes processus de démonstration — dans la réalité, `ps` ou `top` montreraient l'état réel et changeant de la machine."
+ ],
+ "objectives": [
+  "Lister les processus en cours avec ps",
+  "Arrêter un processus proprement (SIGTERM) avant de forcer (SIGKILL)",
+  "Installer un outil de supervision en direct de la charge",
+  "Écrire un petit script shell réutilisable pour surveiller le CPU"
+ ],
+ "reference": [
+  { "title": "Lister puis arrêter un processus", "sql": "ps\nkill -15 4821\nkill -9 4821" },
+  { "title": "Trier les processus par consommation CPU", "sql": "ps aux --sort=-%cpu | head -5" }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "shell",
+   "title": "Identifier les processus actifs",
+   "task": "Premier réflexe en plein pic : regarde ce qui tourne actuellement sur la machine.",
+   "hints": ["ps"],
+   "checks": [{ "t": "ran", "label": "La commande ps a été exécutée", "pattern": "^ps$" }],
+   "solution": "ps",
+   "explain": "`ps` liste les processus en cours avec leur PID et leur temps CPU cumulé — la première chose à regarder avant d'accuser qui que ce soit."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Un coupable identifié",
+   "task": "`backup_old.sh` (PID 4821) tourne depuis plus de 14 minutes et sature le CPU, en plein pic de trafic. Avant de le tuer, la bonne pratique est de :",
+   "options": [
+    "Envoyer d'abord un signal doux (SIGTERM, kill -15) pour lui laisser une chance de s'arrêter proprement",
+    "Le tuer directement avec kill -9, sans réfléchir davantage",
+    "Redémarrer tout le serveur immédiatement",
+    "Ne rien faire et attendre qu'il se termine tout seul"
+   ],
+   "answer": 0,
+   "explain": "SIGTERM (15) demande poliment au processus de s'arrêter — il peut alors fermer proprement ses fichiers et connexions. SIGKILL (9) l'arrête brutalement, sans aucune chance de nettoyage, et doit rester le dernier recours."
+  },
+  {
+   "id": "s3",
+   "kind": "shell",
+   "title": "Demander l'arrêt proprement",
+   "task": "Envoie un signal SIGTERM au processus 4821.",
+   "hints": ["kill -15 4821"],
+   "checks": [{ "t": "ran", "label": "Le signal SIGTERM a été envoyé", "pattern": "^kill +-15 +4821$" }],
+   "solution": "kill -15 4821",
+   "explain": "`-15` est en fait la valeur par défaut de `kill` (`kill 4821` suffirait) — l'écrire explicitement rappelle qu'il s'agit bien d'une demande d'arrêt propre, pas d'une destruction forcée."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Le processus ignore la demande",
+   "task": "Quelques secondes plus tard, `backup_old.sh` tourne toujours : il ignore le SIGTERM. L'option de dernier recours est :",
+   "options": ["kill -9 4821 (SIGKILL, ne peut pas être ignoré)", "kill -1 4821", "useradd 4821", "rm 4821"],
+   "answer": 0,
+   "explain": "SIGKILL (9) est traité directement par le noyau, pas par le processus lui-même — il ne peut donc ni l'ignorer, ni l'intercepter. C'est l'arme de dernier recours quand SIGTERM reste sans effet."
+  },
+  {
+   "id": "s5",
+   "kind": "shell",
+   "title": "Forcer l'arrêt",
+   "task": "Le processus n'a pas réagi au SIGTERM. Force son arrêt avec SIGKILL.",
+   "hints": ["kill -9 4821"],
+   "checks": [{ "t": "ran", "label": "Le signal SIGKILL a été envoyé", "pattern": "^kill +-9 +4821$" }],
+   "solution": "kill -9 4821",
+   "explain": "Le CPU est maintenant libéré immédiatement — mais un processus tué au SIGKILL n'a pas pu fermer proprement ses fichiers, d'où l'importance de toujours essayer SIGTERM en premier quand c'est possible."
+  },
+  {
+   "id": "s6",
+   "kind": "shell",
+   "title": "S'équiper pour la suite",
+   "task": "Pendant l'incident, tu réalises qu'aucun outil de supervision en direct n'est installé. Installe `htop`.",
+   "hints": ["apt-get install htop"],
+   "checks": [{ "t": "packageInstalled", "label": "htop est installé", "name": "htop" }],
+   "solution": "apt-get install htop",
+   "explain": "`htop` affiche en direct et de façon lisible la consommation CPU et mémoire de chaque processus — bien plus confortable que de relancer `ps` toutes les deux secondes en plein incident."
+  },
+  {
+   "id": "s7",
+   "kind": "shell",
+   "title": "Préparer un outil réutilisable",
+   "task": "Pour détecter ce genre de problème plus tôt la prochaine fois, crée un petit script `surveille-cpu.sh`.",
+   "hints": ["touch surveille-cpu.sh"],
+   "checks": [{ "t": "filePresent", "label": "Le fichier surveille-cpu.sh existe", "path": "surveille-cpu.sh" }],
+   "solution": "touch surveille-cpu.sh",
+   "explain": "Un bon réflexe d'admin système : transformer chaque incident en outil réutilisable, pour ne pas avoir à retaper la même commande de diagnostic à la main la prochaine fois."
+  },
+  {
+   "id": "s8",
+   "kind": "shell",
+   "title": "Écrire la commande de surveillance",
+   "task": "Écris dans ce script la commande qui trie tous les processus par consommation CPU décroissante : `ps aux --sort=-%cpu`.",
+   "hints": ["echo \"ps aux --sort=-%cpu\" > surveille-cpu.sh"],
+   "checks": [{ "t": "fileEquals", "label": "surveille-cpu.sh contient la bonne commande", "path": "surveille-cpu.sh", "value": "ps aux --sort=-%cpu" }],
+   "solution": "echo \"ps aux --sort=-%cpu\" > surveille-cpu.sh",
+   "explain": "`ps aux --sort=-%cpu` trie tous les processus par consommation CPU décroissante — en combinant ça avec `head -5` en vrai terminal, on ne garde que les cinq plus gourmands. Un diagnostic de charge prêt à être rejoué instantanément."
+  },
+  {
+   "id": "s9",
+   "kind": "shell",
+   "title": "Rendre le script exécutable",
+   "task": "Pour pouvoir le lancer directement, rends `surveille-cpu.sh` exécutable.",
+   "hints": ["chmod 755 surveille-cpu.sh"],
+   "checks": [{ "t": "fileMode", "label": "surveille-cpu.sh est exécutable (755)", "path": "surveille-cpu.sh", "value": "755" }],
+   "solution": "chmod 755 surveille-cpu.sh",
+   "explain": "Sans droit d'exécution, même un script parfaitement écrit refuse de se lancer directement (`./surveille-cpu.sh : permission denied`) — un oubli fréquent, et toujours frustrant en plein incident."
+  }
+ ],
+ "debrief": [
+  "SIGTERM avant SIGKILL : demander poliment avant de forcer reste la règle, même en pleine urgence — un processus tué proprement laisse toujours moins de dégâts derrière lui.",
+  "Un incident de charge résolu « à la main » ne vaut pas grand-chose s'il ne laisse aucun outil derrière lui : un script de diagnostic de deux lignes, rendu exécutable, fait gagner un temps précieux la prochaine fois.",
+  "Superviser (htop, ps aux --sort=-%cpu) n'est utile que si l'outil est installé et prêt AVANT l'incident — l'installer en pleine panique est toujours une minute de retard sur le problème."
+ ]
+}
