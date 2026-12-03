@@ -245,3 +245,42 @@ button.qx-pill { cursor: pointer; }
 .qx-field.ok input { border-color: var(--lime); }
 .qx-field.ko input { border-color: var(--pink); }
 .qx-field em { font-style: normal; color: var(--mut); font-size: 13px; }
+
+@media (max-width: 640px) {
+  .qx-root { font-size: 16px; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+  .qx-root, .qx-root * { box-sizing: border-box; }
+  .qx-wrap { width: 100%; max-width: 100%; padding: 12px 12px 24px; }
+  .qx-hud { align-items: flex-start; }
+  .qx-hud > span { width: 100%; }
+  .qx-title { font-size: clamp(20px, 5.5vw, 24px); }
+  .qx-pill { min-height: 40px; padding: 6px 10px; font-size: 14px; }
+  .qx-stage { align-items: flex-start; gap: 8px; }
+  .qx-stage .qx-fig { width: 72px !important; height: 90px !important; }
+  .qx-stage .qx-bub { min-width: 0; padding: 10px 12px; font-size: 15px; overflow-wrap: anywhere; }
+  .qx-card { min-width: 0; padding: 10px 12px; margin: 10px 0; }
+  .qx-card h2 { font-size: 18px; overflow-wrap: anywhere; }
+  .qx-tools { float: none; display: flex; justify-content: flex-end; flex-wrap: wrap; margin-bottom: 8px; }
+  .qx-tools .qx-b { min-height: 40px; }
+  .qx-nav { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .qx-nav > .qx-b { width: 100%; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
+  .qx-opt { min-height: 48px; }
+  .qx-pips { overflow-x: auto; padding: 4px 2px 8px; }
+  .qx-node { width: 100%; min-width: 0; box-sizing: border-box; gap: 10px; padding: 12px; }
+  .qx-node:nth-child(even) { align-self: stretch; }
+  .qx-node > span:nth-child(2) { min-width: 0; }
+  .qx-node .n { min-width: 34px; font-size: 22px; }
+  .qx-node .qx-tag { white-space: normal; }
+  .qx-term { width: 100%; min-width: 0; padding: 10px; font-size: 14px; }
+  .qx-term .tb { margin-right: -10px; margin-left: -10px; padding-right: 10px; padding-left: 10px; }
+  .qx-term .o { height: min(250px, 34vh); min-height: 150px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .qx-term .o .in { min-height: 44px; }
+  .qx-term .bar { flex-wrap: wrap; margin-right: -10px; margin-left: -10px; padding-right: 10px; padding-left: 10px; }
+  .qx-term .bar button { flex: 1 1 120px; min-height: 44px; white-space: normal; }
+  .qx-term textarea, .qx-term .o textarea.cmdline, .qx-ed { font-size: 16px; }
+  .qx-line { align-items: stretch; flex-wrap: wrap; }
+  .qx-line .pr { width: 100%; overflow-x: auto; }
+  .qx-line input { min-height: 44px; font-size: 16px; }
+  .qx-line .qx-b { width: 100%; min-height: 44px; }
+  .qx-fields { grid-template-columns: minmax(0, 1fr); }
+  .qx-field input { min-height: 44px; font-size: 16px; }
+}
