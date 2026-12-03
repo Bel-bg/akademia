@@ -1,0 +1,92 @@
+{
+ "id": "paquets-securite",
+ "moduleId": "linux-admin",
+ "order": 32,
+ "title": "Défis · Paquets et mises à jour sûres",
+ "ticket": "LQ-PKG-10",
+ "priority": "Normale",
+ "client": "Équipe poste de travail",
+ "minutes": 12,
+ "level": "Intermédiaire",
+ "chapters": ["3-4-paquets"],
+ "teaser": "Prépare une mise à jour sans confondre l'index, les versions installées et les signatures.",
+ "dialogue": ["Les paquets doivent venir de dépôts fiables et les mises à jour doivent être maîtrisées.", "Vérifie les commandes avant de modifier le parc."],
+ "outro": "Les paquets sont gérés depuis des sources vérifiées et les mises à jour sont contrôlées.",
+ "context": ["Cette mission reprend les activités Packages et Sécurité des paquets du HTML."],
+ "objectives": ["Distinguer index et mises à jour installées", "Identifier le paquet propriétaire d'un fichier", "Comprendre signatures, blocage et nettoyage"],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Rafraîchir l'index",
+   "task": "Quelle commande Debian rafraîchit la liste des paquets disponibles sans les mettre à niveau ?",
+   "options": ["`apt update`", "`apt upgrade`", "`dpkg -l`", "`apt purge`"],
+   "answer": 0,
+   "explain": "`apt update` met à jour l'index ; `apt upgrade` met à niveau les paquets installés."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Retirer la configuration",
+   "task": "Quelle différence existe entre `apt remove` et `apt purge` ?",
+   "options": ["`purge` retire aussi les fichiers de configuration du paquet", "`remove` met à jour l'index", "`purge` ne fonctionne que sur RPM", "Aucune"],
+   "answer": 0,
+   "explain": "`remove` conserve généralement la configuration ; `purge` la supprime également."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Identifier le propriétaire d'un fichier",
+   "task": "Quelle commande Debian indique à quel paquet appartient `/usr/bin/htop` ?",
+   "options": ["`dpkg -S /usr/bin/htop`", "`dpkg -L /usr/bin/htop`", "`apt hold htop`", "`dpkg -i /usr/bin/htop`"],
+   "answer": 0,
+   "explain": "`dpkg -S` recherche le paquet propriétaire d'un chemin."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Vérifier une signature",
+   "task": "Pourquoi apt vérifie-t-il les signatures GPG des dépôts ?",
+   "options": ["Pour authentifier l'origine et l'intégrité des métadonnées et paquets", "Pour compresser les paquets", "Pour choisir le noyau", "Pour accélérer le réseau"],
+   "answer": 0,
+   "explain": "Une signature valide permet de vérifier que le contenu provient d'une source de confiance."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Geler une version",
+   "task": "Que fait `apt-mark hold paquet` ?",
+   "options": ["Empêche la mise à niveau automatique de ce paquet", "Désinstalle le paquet", "Installe ses dépendances", "Vérifie son propriétaire"],
+   "answer": 0,
+   "explain": "`hold` met le paquet en attente pour éviter qu'il soit mis à niveau automatiquement."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Nettoyer les dépendances orphelines",
+   "task": "Quelle commande retire les dépendances installées qui ne sont plus nécessaires ?",
+   "options": ["`apt autoremove`", "`apt update`", "`dpkg -S`", "`apt-mark hold`"],
+   "answer": 0,
+   "explain": "`autoremove` propose de retirer les dépendances devenues inutiles."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Comprendre les mises à jour automatiques",
+   "task": "À quoi sert généralement `unattended-upgrades` ?",
+   "options": ["Appliquer automatiquement certaines mises à jour configurées, notamment de sécurité", "Créer un compte root", "Compiler les paquets", "Sauvegarder `/etc`"],
+   "answer": 0,
+   "explain": "Le service applique les mises à jour selon sa configuration et les dépôts autorisés."
+  },
+  {
+   "id": "s8",
+   "kind": "choice",
+   "title": "Choisir l'outil de dépendances",
+   "task": "Quel outil de haut niveau résout normalement les dépendances sur Debian ou Fedora ?",
+   "options": ["`apt` ou `dnf`", "`dpkg -i` seul", "`rpm -i` seul", "`tar`"],
+   "answer": 0,
+   "explain": "Les gestionnaires de haut niveau résolvent les dépendances depuis les dépôts ; les outils bas niveau seuls ne le font pas toujours."
+  }
+ ],
+ "debrief": ["Rafraîchir l'index n'est pas installer des mises à jour.", "Vérifie la provenance et les signatures des paquets.", "Utilise `hold`, `purge` et `autoremove` en comprenant leurs effets."]
+}

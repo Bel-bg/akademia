@@ -1,0 +1,93 @@
+{
+ "id": "labo-droits-comptes",
+ "moduleId": "linux-admin",
+ "order": 25,
+ "title": "Labo · Droits et sécurité des comptes",
+ "ticket": "LQ-PERM-03",
+ "priority": "Haute",
+ "client": "Laboratoire des accès",
+ "minutes": 15,
+ "level": "Intermédiaire",
+ "chapters": ["2-1-utilisateurs", "2-2-permissions", "2-3-sudo-pam"],
+ "teaser": "Les fichiers du laboratoire sont trop ouverts. Corrige les droits et sécurise les comptes.",
+ "dialogue": ["Un mauvais mode peut exposer des données ou empêcher un service de fonctionner.", "Ajuste les permissions, puis vérifie la politique de sécurité."],
+ "outro": "Les accès sont limités au strict nécessaire et les comptes sont mieux protégés.",
+ "context": ["Cette mission reprend le Labo des Droits et les défis de sécurité des comptes du HTML."],
+ "objectives": ["Appliquer des modes octaux et symboliques", "Interpréter umask et sticky bit", "Choisir des pratiques sûres de gestion des comptes"],
+ "setupShell": ["touch ~/notes.txt ~/lab.sh"],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "shell",
+   "title": "Rendre une note privée",
+   "task": "Limite `~/notes.txt` à la lecture et l'écriture de son propriétaire uniquement.",
+   "checks": [{"t": "fileMode", "label": "Le mode est privé", "path": "/home/agent/notes.txt", "value": "600"}],
+   "solution": "chmod 600 ~/notes.txt",
+   "explain": "`600` correspond à `rw-------`."
+  },
+  {
+   "id": "s2",
+   "kind": "shell",
+   "title": "Rendre le script exécutable",
+   "task": "Ajoute le droit d'exécution uniquement au propriétaire de `~/lab.sh`, sans toucher aux autres droits.",
+   "checks": [{"t": "fileMode", "label": "Le propriétaire peut exécuter le script", "path": "/home/agent/lab.sh", "value": "744"}],
+   "solution": "chmod u+x ~/lab.sh",
+   "explain": "Le mode symbolique ajoute `x` à `u` sans modifier le groupe ni les autres."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Lire le mode 640",
+   "task": "Quels droits décrit `chmod 640 fichier` ?",
+   "options": ["`rw-r-----`", "`rwxr-x---`", "`rw-rw----`", "`r--r--r--`"],
+   "answer": 0,
+   "explain": "`6 = rw-`, `4 = r--` et `0 = ---`."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Comprendre umask",
+   "task": "Avec `umask 022`, quels droits reçoit normalement un nouveau fichier ordinaire ?",
+   "options": ["`644`", "`755`", "`600`", "`666`"],
+   "answer": 0,
+   "explain": "Les fichiers partent généralement de `666` : le masque retire l'écriture au groupe et aux autres."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Sécuriser un dossier partagé",
+   "task": "À quoi sert le sticky bit sur `/tmp` ?",
+   "options": ["Seul le propriétaire peut supprimer son fichier", "Tout le monde peut lire les mots de passe", "Le dossier devient invisible", "Le système interdit toute écriture"],
+   "answer": 0,
+   "explain": "Dans un dossier partagé inscriptible, le sticky bit limite la suppression au propriétaire du fichier ou à l'administrateur."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Ajouter un groupe secondaire",
+   "task": "Quelle commande ajoute `bella` au groupe `audit` sans remplacer ses groupes existants ?",
+   "options": ["`usermod -aG audit bella`", "`usermod -G audit bella`", "`usermod -g audit bella`", "`groupadd bella audit`"],
+   "answer": 0,
+   "explain": "L'option `-a` avec `-G` ajoute le groupe à la liste existante."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Verrouiller un compte",
+   "task": "Quel shell empêche une connexion interactive pour un compte de service ?",
+   "options": ["`/bin/bash`", "`/sbin/nologin`", "`/bin/sh`", "`/usr/bin/vi`"],
+   "answer": 1,
+   "explain": "`nologin` refuse l'ouverture d'une session interactive."
+  },
+  {
+   "id": "s8",
+   "kind": "choice",
+   "title": "Reconnaître SUID",
+   "task": "Quel est l'effet du bit SUID sur un exécutable ?",
+   "options": ["Le programme s'exécute avec les droits effectifs de son propriétaire", "Le fichier devient caché", "Tous les utilisateurs peuvent le modifier", "Il est exécuté au démarrage"],
+   "answer": 0,
+   "explain": "SUID modifie l'identité effective du programme pendant son exécution ; il faut l'utiliser avec prudence."
+  }
+ ],
+ "debrief": ["Les chiffres octaux sont calculés séparément pour propriétaire, groupe et autres.", "`umask` retire des droits par défaut ; le sticky bit protège les fichiers dans les dossiers partagés.", "Privilégie `sudo` ponctuel et le moindre privilège."]
+}

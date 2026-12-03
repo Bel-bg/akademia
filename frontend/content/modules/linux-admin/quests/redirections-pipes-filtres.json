@@ -1,0 +1,111 @@
+{
+ "id": "redirections-pipes-filtres",
+ "moduleId": "linux-admin",
+ "order": 23,
+ "title": "Défis · Redirections, pipes et filtres",
+ "ticket": "LQ-IO-01",
+ "priority": "Normale",
+ "client": "Laboratoire du shell",
+ "minutes": 16,
+ "level": "Intermédiaire",
+ "chapters": ["1-3-fichiers", "1-4-texte-redirections"],
+ "teaser": "Les flux se croisent et les erreurs se perdent : reprends le contrôle du terminal.",
+ "dialogue": ["Le laboratoire Linux Quest contient plusieurs épreuves de flux.", "Tu vas manipuler les redirections, les tubes et les filtres sans écraser les données par accident."],
+ "outro": "Les flux sont maîtrisés : la sortie, l'entrée et les erreurs arrivent à la bonne destination.",
+ "context": ["Ces défis reprennent les exercices interactifs Redirections E/S et Pipes et filtres du HTML fourni."],
+ "objectives": ["Copier et compléter un fichier par redirection", "Différencier STDIN, STDOUT et STDERR", "Choisir les filtres adaptés à une chaîne de commandes"],
+ "setupShell": ["echo root:x:0:0:root:/root:/bin/bash > /etc/passwd"],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "shell",
+   "title": "Copier par redirection",
+   "task": "Copie le contenu de `/etc/passwd` dans `/tmp/users.txt` en utilisant `cat` et une redirection, pas `cp`.",
+   "checks": [{"t": "fileContains", "label": "Le fichier contient les comptes", "path": "/tmp/users.txt", "value": "root:"}],
+   "solution": "cat /etc/passwd > /tmp/users.txt",
+   "explain": "La sortie standard de `cat` est envoyée vers le fichier par `>`."
+  },
+  {
+   "id": "s2",
+   "kind": "shell",
+   "title": "Ajouter sans écraser",
+   "task": "Ajoute le mot `linus` à la fin de `/tmp/users.txt` sans effacer son contenu.",
+   "checks": [{"t": "fileContains", "label": "Le nouveau texte est présent", "path": "/tmp/users.txt", "value": "linus"}],
+   "solution": "echo linus >> /tmp/users.txt",
+   "explain": "`>>` ajoute à la fin ; `>` aurait remplacé le contenu existant."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Choisir la bonne redirection",
+   "task": "Quelle commande vide un fichier existant sans supprimer son nom ?",
+   "options": ["`> fichier`", "`>> fichier`", "`cat fichier`", "`rm fichier`"],
+   "answer": 0,
+   "explain": "Une redirection de sortie sans commande écrit une sortie vide et tronque le fichier."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Brancher l'entrée standard",
+   "task": "Quelle commande fournit `/etc/hostname` à `cat` par son entrée standard ?",
+   "options": ["`cat < /etc/hostname`", "`cat > /etc/hostname`", "`cat >> /etc/hostname`", "`cat 2> /etc/hostname`"],
+   "answer": 0,
+   "explain": "`<` branche le contenu du fichier sur STDIN."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Isoler les erreurs",
+   "task": "Quel descripteur redirige uniquement les messages d'erreur ?",
+   "options": ["`0>`", "`1>`", "`2>`", "`>>`"],
+   "answer": 2,
+   "explain": "STDERR est le descripteur 2 ; `2>` le sépare de la sortie normale."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Fusionner les flux",
+   "task": "Que fait `commande 2>&1 | grep erreur` ?",
+   "options": ["Envoie STDERR dans le tube avec STDOUT", "Ignore les erreurs", "Écrit toutes les sorties dans `erreur`", "Lance grep avant la commande"],
+   "answer": 0,
+   "explain": "`2>&1` fusionne les erreurs avec la sortie standard avant de les envoyer au tube."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Utiliser tee",
+   "task": "Que fait `tee resultat.txt` au milieu d'un pipeline ?",
+   "options": ["Écrit le flux dans le fichier et le transmet", "Supprime le flux", "Ne garde que STDERR", "Compte les lignes"],
+   "answer": 0,
+   "explain": "`tee` duplique le flux vers le fichier et vers la commande suivante."
+  },
+  {
+   "id": "s8",
+   "kind": "choice",
+   "title": "Trier avant uniq",
+   "task": "Pourquoi exécuter souvent `sort` avant `uniq` ?",
+   "options": ["`uniq` ne détecte que les doublons adjacents", "`sort` active les expressions régulières", "`uniq` ne lit pas STDIN", "Pour compresser le résultat"],
+   "answer": 0,
+   "explain": "Le tri rapproche les lignes identiques afin que `uniq` puisse les compter ou les retirer."
+  },
+  {
+   "id": "s9",
+   "kind": "choice",
+   "title": "Lire une plage avec sed",
+   "task": "Que fait `sed -n '5,10p' fichier` ?",
+   "options": ["Affiche les lignes 5 à 10", "Supprime les lignes 5 à 10", "Remplace 5 par 10", "Affiche seulement la ligne 5"],
+   "answer": 0,
+   "explain": "`-n` désactive l'affichage automatique et `p` affiche la plage demandée."
+  },
+  {
+   "id": "s10",
+   "kind": "choice",
+   "title": "Extraire des champs avec awk",
+   "task": "Quelle commande affiche les champs login et UID de `/etc/passwd` ?",
+   "options": ["`awk -F: '{print $1,$3}' /etc/passwd`", "`awk -F/ '{print $2}' /etc/passwd`", "`sed -n '/UID/p' /etc/passwd`", "`uniq -c /etc/passwd`"],
+   "answer": 0,
+   "explain": "`-F:` définit le séparateur et `$1`/`$3` sélectionnent les champs login et UID."
+  }
+ ],
+ "debrief": ["`>` remplace, `>>` ajoute et `<` fournit l'entrée.", "Les descripteurs 1 et 2 distinguent STDOUT et STDERR.", "Les filtres se combinent avec `|` ; `sort` précède souvent `uniq`."]
+}

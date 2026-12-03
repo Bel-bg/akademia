@@ -1,0 +1,92 @@
+{
+ "id": "processus-systemd-diagnostic",
+ "moduleId": "linux-admin",
+ "order": 31,
+ "title": "Défis · Processus et diagnostic système",
+ "ticket": "LQ-PROC-09",
+ "priority": "Haute",
+ "client": "Centre de supervision",
+ "minutes": 15,
+ "level": "Avancé",
+ "chapters": ["3-1-processus", "3-2-systemd-boot", "5-3-depannage"],
+ "teaser": "Une charge élevée et un service défaillant demandent un diagnostic méthodique.",
+ "dialogue": ["Observe les processus avant de les arrêter.", "Pour un service en échec, corrèle son état, ses journaux et les ressources qu'il utilise."],
+ "outro": "Les processus sont contrôlés proprement et les outils de diagnostic sont identifiés.",
+ "context": ["Cette mission rassemble les activités Processus et supervision ainsi que les défis experts systemd du HTML."],
+ "objectives": ["Choisir un signal adapté", "Diagnostiquer un service et un port occupé", "Comprendre nohup et les outils de trace"],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Identifier PID 1",
+   "task": "Quel est généralement le processus d'initialisation portant le PID 1 ?",
+   "options": ["`init` ou `systemd`", "`cron`", "`sshd`", "Le dernier shell lancé"],
+   "answer": 0,
+   "explain": "Le processus 1 est l'ancêtre de nombreux services et adopte les processus orphelins."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Demander un arrêt propre",
+   "task": "Quel signal envoie `kill PID` par défaut ?",
+   "options": ["SIGTERM (15)", "SIGKILL (9)", "SIGHUP (1)", "SIGSTOP (19)"],
+   "answer": 0,
+   "explain": "SIGTERM demande au processus de s'arrêter proprement."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Choisir le dernier recours",
+   "task": "Quel signal ne peut pas être intercepté par le processus ?",
+   "options": ["SIGTERM (15)", "SIGKILL (9)", "SIGHUP (1)", "SIGINT (2)"],
+   "answer": 1,
+   "explain": "SIGKILL est imposé par le noyau ; préfère d'abord une demande d'arrêt plus douce."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Trouver le détenteur d'un port",
+   "task": "Quel outil peut identifier le processus qui écoute sur le port 80 ?",
+   "options": ["`lsof -i :80`", "`ps -80`", "`kill 80`", "`free -h`"],
+   "answer": 0,
+   "explain": "`lsof` liste les fichiers et sockets ouverts par les processus."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Lire les journaux d'un service",
+   "task": "Quelle commande affiche les journaux de l'unité nginx ?",
+   "options": ["`journalctl -u nginx`", "`ps -u nginx`", "`cat /etc/nginx`", "`apt list nginx`"],
+   "answer": 0,
+   "explain": "`journalctl -u` filtre les journaux par unité systemd."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Suivre les journaux",
+   "task": "Quelle commande suit en continu les nouveaux messages d'une unité ?",
+   "options": ["`journalctl -u nginx -f`", "`journalctl -b -p err`", "`systemctl enable nginx`", "`tail -n 1 nginx`"],
+   "answer": 0,
+   "explain": "L'option `-f` suit les nouvelles lignes au fil de leur arrivée."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Survivre à la déconnexion",
+   "task": "À quoi sert `nohup commande &` ?",
+   "options": ["À laisser le travail continuer après la fermeture du terminal", "À augmenter sa priorité", "À envoyer SIGKILL", "À afficher son journal systemd"],
+   "answer": 0,
+   "explain": "`nohup` ignore notamment le signal de déconnexion HUP."
+  },
+  {
+   "id": "s8",
+   "kind": "choice",
+   "title": "Tracer les appels système",
+   "task": "Quel outil peut attacher une trace aux appels système d'un processus ?",
+   "options": ["`strace -p PID`", "`top -p PID`", "`free -p PID`", "`uptime PID`"],
+   "answer": 0,
+   "explain": "`strace` observe les appels système et peut aider à diagnostiquer un processus bloqué."
+  }
+ ],
+ "debrief": ["Observe les processus avant d'envoyer un signal.", "En cas d'échec systemd, consulte l'état et les journaux avant de corriger.", "`lsof`, `strace`, `nohup` et `journalctl` répondent à des besoins différents."]
+}

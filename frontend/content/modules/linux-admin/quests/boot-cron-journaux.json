@@ -1,0 +1,92 @@
+{
+ "id": "boot-cron-journaux",
+ "moduleId": "linux-admin",
+ "order": 33,
+ "title": "Défis · Démarrage, cron et journaux",
+ "ticket": "LQ-BOOT-11",
+ "priority": "Haute",
+ "client": "Astreinte système",
+ "minutes": 14,
+ "level": "Avancé",
+ "chapters": ["3-2-systemd-boot", "3-3-planification-journaux"],
+ "teaser": "Un service ne démarre pas et une tâche périodique manque à l'appel.",
+ "dialogue": ["Suis le démarrage du firmware jusqu'aux services.", "Vérifie les timers, les journaux et les changements GRUB avec méthode."],
+ "outro": "Le démarrage est compris et la planification comme les journaux sont mieux contrôlés.",
+ "context": ["Cette activité adapte les défis Boot, cron et logs ainsi que systemd et GRUB du HTML."],
+ "objectives": ["Ordonner les étapes du démarrage", "Écrire une expression cron", "Consulter les journaux utiles au diagnostic"],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Reconstituer le démarrage",
+   "task": "Quel ordre décrit correctement un démarrage Linux classique ?",
+   "options": ["BIOS/UEFI, chargeur GRUB, noyau, init/systemd, services", "Services, noyau, BIOS, GRUB, init", "GRUB, services, BIOS, init, noyau", "Noyau, BIOS, services, chargeur"],
+   "answer": 0,
+   "explain": "Le firmware lance le chargeur, qui charge le noyau ; PID 1 démarre ensuite les services."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Recharger les unités",
+   "task": "Après avoir modifié un fichier `.service`, quelle commande demande à systemd de relire ses définitions ?",
+   "options": ["`systemctl daemon-reload`", "`apt update`", "`journalctl -f`", "`chmod +x`"],
+   "answer": 0,
+   "explain": "`daemon-reload` recharge les fichiers d'unité ; il ne redémarre pas automatiquement le service."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Régénérer GRUB",
+   "task": "Que fait `update-grub` sur Debian/Ubuntu ?",
+   "options": ["Régénère la configuration de GRUB à partir des paramètres et systèmes détectés", "Met à jour les paquets", "Formate `/boot`", "Redémarre immédiatement le serveur"],
+   "answer": 0,
+   "explain": "La commande reconstruit la configuration de démarrage ; vérifie les changements avant de redémarrer."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Programmer une sauvegarde",
+   "task": "Quelle expression cron lance `/usr/bin/backup.sh` tous les jours à 03:30 ?",
+   "options": ["`30 3 * * * /usr/bin/backup.sh`", "`3 30 * * * /usr/bin/backup.sh`", "`30 * 3 * * /usr/bin/backup.sh`", "`* 3 30 * * /usr/bin/backup.sh`"],
+   "answer": 0,
+   "explain": "Les champs sont minute, heure, jour du mois, mois et jour de la semaine."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Distinguer at et cron",
+   "task": "Quelle affirmation est exacte ?",
+   "options": ["`at` programme une exécution ponctuelle ; cron définit des répétitions", "`at` est périodique ; cron est ponctuel", "Les deux servent uniquement au démarrage", "Aucun ne lance de commande"],
+   "answer": 0,
+   "explain": "`at` planifie une exécution unique à une date donnée ; cron exécute des tâches récurrentes."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Examiner les erreurs du démarrage",
+   "task": "Quelle commande affiche les erreurs du démarrage courant dans le journal systemd ?",
+   "options": ["`journalctl -b -p err`", "`journalctl -u cron -f`", "`systemctl enable`", "`tail -f /etc/fstab`"],
+   "answer": 0,
+   "explain": "`-b` sélectionne le démarrage courant et `-p err` filtre les priorités d'erreur."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Éviter les journaux sans limite",
+   "task": "Quel outil fait tourner, archive et limite la taille des journaux selon une politique ?",
+   "options": ["`logrotate`", "`chmod`", "`crontab -r`", "`mkfs`"],
+   "answer": 0,
+   "explain": "`logrotate` applique des règles de rotation et de rétention aux fichiers de journal."
+  },
+  {
+   "id": "s8",
+   "kind": "choice",
+   "title": "Suivre un journal",
+   "task": "Quelle commande affiche les nouvelles lignes de `/var/log/syslog` au fur et à mesure ?",
+   "options": ["`tail -f /var/log/syslog`", "`head -f /var/log/syslog`", "`sort /var/log/syslog`", "`chmod -f /var/log/syslog`"],
+   "answer": 0,
+   "explain": "`tail -f` reste actif et affiche les nouvelles lignes ajoutées au fichier."
+  }
+ ],
+ "debrief": ["Le démarrage va du firmware aux services.", "Cron est récurrent, `at` est ponctuel.", "Utilise `journalctl` pour investiguer et `logrotate` pour maîtriser la rétention."]
+}

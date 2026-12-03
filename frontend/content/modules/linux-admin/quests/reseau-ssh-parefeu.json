@@ -1,0 +1,92 @@
+{
+ "id": "reseau-ssh-parefeu",
+ "moduleId": "linux-admin",
+ "order": 34,
+ "title": "Défis · Réseau, SSH et pare-feu",
+ "ticket": "LQ-NET-12",
+ "priority": "Critique",
+ "client": "Équipe réseau",
+ "minutes": 15,
+ "level": "Avancé",
+ "chapters": ["4-3-reseau", "4-4-ssh-pare-feu"],
+ "teaser": "Une machine répond par IP mais pas par nom. Vérifie le réseau avant de modifier le pare-feu.",
+ "dialogue": ["Un diagnostic réseau doit isoler chaque couche.", "Protège l'accès distant sans te couper de la machine."],
+ "outro": "Le DNS, le routage, SSH et la politique de filtrage sont distingués.",
+ "context": ["Cette mission adapte les activités Réseau TCP/IP et SSH/pare-feu du HTML."],
+ "objectives": ["Distinguer adressage, routage et DNS", "Choisir les outils de diagnostic", "Protéger l'accès SSH avec une politique restrictive"],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Diagnostiquer un nom non résolu",
+   "task": "Une adresse IP répond au ping mais pas un nom de domaine. Quel service faut-il d'abord vérifier ?",
+   "options": ["DNS", "SSH", "Cron", "RAID"],
+   "answer": 0,
+   "explain": "Si la connectivité IP fonctionne mais que les noms échouent, vérifie la résolution DNS."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Lire la route par défaut",
+   "task": "Quelle commande moderne affiche la table de routage IPv4 ?",
+   "options": ["`ip route`", "`ip addr`", "`dig`", "`ss -l`"],
+   "answer": 0,
+   "explain": "`ip route` affiche les routes et la passerelle par défaut."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Tester le service d'écoute",
+   "task": "Quel outil liste les sockets TCP en écoute avec leurs ports numériques ?",
+   "options": ["`ss -tln`", "`ping -c 3`", "`cut -d:`", "`df -h`"],
+   "answer": 0,
+   "explain": "`ss -tln` liste les sockets TCP en écoute et leurs ports."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Choisir une politique sûre",
+   "task": "Quelle politique par défaut est la plus restrictive pour les connexions entrantes ?",
+   "options": ["DROP, puis autoriser explicitement les services nécessaires", "ACCEPT pour tout", "Désactiver les règles", "Bloquer uniquement le DNS"],
+   "answer": 0,
+   "explain": "Le principe du moindre privilège consiste à refuser par défaut et n'ouvrir que les ports nécessaires."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Garder SSH accessible",
+   "task": "Avant d'appliquer une politique INPUT DROP sur un serveur distant administré en SSH, que faut-il faire ?",
+   "options": ["Ajouter et vérifier une règle autorisant le port SSH requis", "Fermer le port SSH", "Arrêter le service réseau", "Supprimer la route par défaut"],
+   "answer": 0,
+   "explain": "Une règle autorisant l'accès d'administration doit être en place avant le filtrage restrictif."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Protéger les clés SSH",
+   "task": "Quelle clé doit être placée dans `authorized_keys` sur le serveur ?",
+   "options": ["La clé publique", "La clé privée", "Les deux clés", "Aucune clé"],
+   "answer": 0,
+   "explain": "La clé privée reste secrète sur le poste client ; seule la clé publique est copiée sur le serveur."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Interdire la connexion root",
+   "task": "Que fait `PermitRootLogin no` dans la configuration SSH ?",
+   "options": ["Interdit la connexion SSH directe en root", "Supprime le compte root", "Désactive sudo", "Ferme tous les ports"],
+   "answer": 0,
+   "explain": "L'administration distante se fait avec un compte normal puis une élévation de privilèges contrôlée."
+  },
+  {
+   "id": "s8",
+   "kind": "choice",
+   "title": "Suivre les sauts réseau",
+   "task": "Quel outil aide à voir les routeurs traversés par les paquets vers un hôte ?",
+   "options": ["`traceroute`", "`chmod`", "`dpkg -L`", "`tail -f`"],
+   "answer": 0,
+   "explain": "`traceroute` révèle le chemin, saut par saut, vers la destination."
+  }
+ ],
+ "debrief": ["Teste d'abord l'adresse IP puis le nom pour isoler DNS.", "Inspecte interfaces, routes et ports avec `ip` et `ss`.", "Une politique restrictive doit préserver l'accès SSH nécessaire et garder la clé privée secrète."]
+}

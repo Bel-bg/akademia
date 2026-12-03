@@ -1,0 +1,83 @@
+{
+ "id": "vi-avance",
+ "moduleId": "linux-admin",
+ "order": 28,
+ "title": "Défis · Vi avancé",
+ "ticket": "LQ-VI-06",
+ "priority": "Normale",
+ "client": "Administrateur de garde",
+ "minutes": 12,
+ "level": "Intermédiaire",
+ "chapters": ["1-5-vim"],
+ "teaser": "Le fichier de configuration est long : édite-le rapidement sans perdre tes changements.",
+ "dialogue": ["Tu connais déjà les modes de vi. Ces raccourcis accélèrent les modifications répétitives.", "Fais le bon geste et garde une sortie sûre."],
+ "outro": "Tu sais répéter, rejouer et intégrer des commandes dans vi.",
+ "context": ["Ces défis reprennent la section vi avancé du HTML, au-delà des commandes élémentaires du TP2."],
+ "objectives": ["Utiliser les compteurs et la répétition", "Insérer le contenu d'un fichier", "Enregistrer et rejouer une macro"],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Supprimer plusieurs lignes",
+   "task": "Que fait `3dd` en mode commande ?",
+   "options": ["Supprime trois lignes à partir de la ligne courante", "Va à la ligne 3", "Copie trois lignes", "Quitte vi"],
+   "answer": 0,
+   "explain": "Un nombre placé devant une commande la répète."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Copier plusieurs lignes",
+   "task": "Quelle séquence copie cinq lignes dans vi ?",
+   "options": ["`5yy`", "`5dd`", "`yy5`", "`5p`"],
+   "answer": 0,
+   "explain": "`yy` copie la ligne ; le préfixe `5` répète l'action cinq fois."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Insérer un autre fichier",
+   "task": "Quelle commande ex insère le contenu de `fichier` à la position du curseur ?",
+   "options": ["`:r fichier`", "`:w fichier`", "`:e fichier`", "`:q fichier`"],
+   "answer": 0,
+   "explain": "`:r` lit le fichier et insère son contenu dans le document courant."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Rejouer une action",
+   "task": "Quelle touche répète la dernière modification dans vi ?",
+   "options": ["`.`", "`u`", "`G`", "`n`"],
+   "answer": 0,
+   "explain": "Le point répète la dernière action de modification."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Enregistrer une macro",
+   "task": "Quelle séquence enregistre une macro dans le registre `a` ?",
+   "options": ["`qa`, commandes, puis `q`", "`@a`, puis `q`", "`q`, commandes, puis `qa`", "`/a` démarre une recherche"],
+   "answer": 0,
+   "explain": "`qa` commence l'enregistrement dans le registre `a` ; `q` l'arrête et `@a` la rejoue."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Annuler puis rétablir",
+   "task": "Après `u`, quelle touche rétablit l'action annulée dans Vim ?",
+   "options": ["`Ctrl+r`", "`Ctrl+c`", "`Esc`", "`Ctrl+z`"],
+   "answer": 0,
+   "explain": "`Ctrl+r` refait une modification annulée."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Garder les réglages",
+   "task": "Où placer les réglages personnels permanents de Vim ?",
+   "options": ["`~/.vimrc`", "`/tmp/vim`", "`/etc/passwd`", "`~/.bash_history`"],
+   "answer": 0,
+   "explain": "Vim lit `~/.vimrc` à son démarrage."
+  }
+ ],
+ "debrief": ["Les compteurs répètent une commande comme `dd` ou `yy`.", "Les macros automatisent une séquence de commandes répétitives.", "`:r`, `.`, `u` et `Ctrl+r` accélèrent l'édition tout en permettant de revenir en arrière."]
+}
