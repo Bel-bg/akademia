@@ -27,6 +27,7 @@ const ConversationPage = lazy(() => import('@/pages/ConversationPage'));
 const ModulePage = lazy(() => import('@/pages/ModulePage'));
 const SearchPage = lazy(() => import('@/pages/SearchPage'));
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'));
+const StudySprintPage = lazy(() => import('@/pages/StudySprintPage'));
 const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'));
 const ModulesPage = lazy(() => import('@/pages/ModulesPage'));
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
@@ -65,6 +66,7 @@ export default function App() {
         <Route path="personnages" element={<CharactersPage />} />
         <Route path="recherche" element={<SearchPage />} />
         <Route path="modules" element={<ModulesPage />} />
+        <Route path="sprints" element={<StudySprintPage />} />
         <Route path="explorer" element={<ExplorePage />} />
         <Route path="m/:moduleId" element={<ModuleGate />}>
           <Route index element={<ModulePage />} />

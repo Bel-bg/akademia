@@ -39,6 +39,7 @@ import { useMode } from '@/lib/mode';
 import NewPasswordModal from './NewPasswordModal';
 import VersionBadge from './VersionBadge';
 import PushPrompt from './PushPrompt';
+import StudySprintBanner from './StudySprintBanner';
 import { UnreadBadge } from './UnreadBadge';
 import { useUnreadMessages } from '@/state/useUnread';
 import { useNotifications } from '@/state/useNotifications';
@@ -69,6 +70,7 @@ const DESKTOP_NAV_GROUPS = [
     items: [
       { to: '/', label: 'Accueil', icon: Home, end: true },
       { to: '/modules', label: 'Modules de cours', icon: Folder },
+      { to: '/sprints', label: 'Sprint de révision', icon: Sparkles },
       { to: '/formations', label: 'Formations', icon: GraduationHat },
       { to: '/recherche', label: 'Rechercher', icon: SearchIcon },
     ],
@@ -569,6 +571,7 @@ export default function Layout() {
             Synchronisation : {syncError}
           </p>
         )}
+        <StudySprintBanner />
         <Suspense fallback={<Spinner />}>
           <Outlet />
         </Suspense>
@@ -623,7 +626,7 @@ export default function Layout() {
             aria-label="Plus de rubriques"
             className={cn(
               'flex w-full flex-col items-center justify-center gap-0.5 rounded-2xl py-2 text-[11px] font-extrabold transition',
-              tabMoreOpen || ['/profil', '/actu', '/messages', '/notifications', '/resultats', '/succes', '/recherche', '/explorer'].some((p) => loc.pathname.startsWith(p))
+              tabMoreOpen || ['/profil', '/actu', '/messages', '/notifications', '/resultats', '/succes', '/recherche', '/explorer', '/sprints'].some((p) => loc.pathname.startsWith(p))
                 ? 'text-brand'
                 : 'text-muted hover:text-ink',
             )}
@@ -651,6 +654,7 @@ export default function Layout() {
                 { to: '/actu', label: 'Actualités & Battles', icon: Newspaper },
                 { to: '/messages', label: 'Messages', icon: TextBubble, badge: unread },
                 { to: '/notifications', label: 'Notifications', icon: Bell, badge: notifUnread },
+                { to: '/sprints', label: 'Sprint de révision', icon: Sparkles },
                 { to: '/resultats', label: 'Mes statistiques', icon: Grades },
                 { to: '/succes', label: 'Mes badges', icon: Sparkles },
                 { to: '/recherche', label: 'Rechercher', icon: SearchIcon },

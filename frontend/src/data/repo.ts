@@ -431,6 +431,9 @@ function retryable(error: unknown) {
 export type ProgressAction =
   | { type: 'set-filiere'; filiere: FiliereId }
   | { type: 'set-character'; characterId: string }
+  | { type: 'start-study-sprint'; moduleId: string; startDate: string; endDate: string; timeZone: string }
+  | { type: 'complete-study-sprint'; moduleId: string }
+  | { type: 'restore-module'; moduleId: string }
   | { type: 'chapter-read'; moduleId: string; chapterId: string }
   | {
       type: 'quiz';

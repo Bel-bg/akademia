@@ -29,7 +29,19 @@ alter table public.reminder_state enable row level security;
 revoke all on public.reminder_state from anon, authenticated;
 grant all on public.reminder_state to service_role;
 
--- 3) Petite mémoire clé/valeur du backend (liste du contenu déjà annoncé)
+-- 3) Clés idempotentes pour les rappels horaires des sprints (un rappel par créneau)
+create table if not exists public.study_sprint_reminders (
+  user_id      uuid not null references auth.users(id) on delete cascade,
+  module_id    text not null,
+  reminder_key text not null,
+  created_at   timestamptz not null default now(),
+  primary key (user_id, module_id, reminder_key)
+);
+alter table public.study_sprint_reminders enable row level security;
+revoke all on public.study_sprint_reminders from anon, authenticated;
+grant all on public.study_sprint_reminders to service_role;
+
+-- 4) Petite mémoire clé/valeur du backend (liste du contenu déjà annoncé)
 create table if not exists public.app_kv (
   key        text primary key,
   value      jsonb not null,

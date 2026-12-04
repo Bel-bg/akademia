@@ -34,7 +34,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-5">
-      <PageTitle title="Notifications" sub="Nouveautés, classement et petits rappels de Nimbo." icon={<Bell size={28} />} />
+      <PageTitle title="Notifications" sub="Nouveautés, classement et rappels de tes sprints de révision." icon={<Bell size={28} />} />
 
       <PushToggle />
 
@@ -48,7 +48,7 @@ export default function NotificationsPage() {
         <div className="card flex flex-col items-center p-8 text-center">
           <Mascot mood="happy" size={110} animate={false} />
           <p className="mt-2 font-display text-lg font-extrabold">Rien pour l’instant</p>
-          <p className="text-sm font-semibold text-muted">Tu seras prévenu des nouveaux cours, des formations et des changements au classement.</p>
+          <p className="text-sm font-semibold text-muted">Tes rappels de sprint, les nouveaux cours et les changements au classement apparaîtront ici.</p>
           <Link to="/" className="btn btn-primary mt-4">Retour à l’accueil</Link>
         </div>
       ) : (

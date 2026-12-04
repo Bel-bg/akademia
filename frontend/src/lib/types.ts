@@ -305,6 +305,18 @@ export interface ReviewItem {
   /** Nombre d'oublis (réponses ratées après un rappel). */
   lapses?: number;
 }
+export interface StudySprint {
+  moduleId: string;
+  startDate: string;
+  endDate: string;
+  timeZone: string;
+  /** Chapters scheduled per local calendar date. */
+  plan: Record<string, string[]>;
+  status: 'active' | 'completed' | 'cancelled';
+  createdAt: string;
+  completedAt?: string;
+  cancelledAt?: string;
+}
 export type FiliereId = 'ARI' | 'AIP';
 /** Année d'études : 1, 2 ou 3. Les comptes et modules sans année sont en 3ᵉ année. */
 export type AnneeId = 1 | 2 | 3;
@@ -326,6 +338,10 @@ export interface UserState {
   formations: Record<string, string[]>;
   /** Quêtes terminées par module : { moduleId: [questId, …] } */
   quests?: Record<string, string[]>;
+  /** Sprint de révision courant par matière, conservé dans la progression synchronisée. */
+  studySprints: Record<string, StudySprint>;
+  /** Modules masqués à la demande après un sprint terminé : moduleId -> date d'archivage. */
+  archivedModules: Record<string, string>;
   attempts: Attempt[];
   badges: Record<string, string>;
   review: Record<string, ReviewItem>;

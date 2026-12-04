@@ -37,6 +37,66 @@ test('chapter completion rewards XP only once', () => {
   assert.equal(second.state.xp, first.state.xp);
 });
 
+test('study sprint schedules unread chapters, archives on completion and supports restore', () => {
+  const module = content.getModule(moduleMeta.id);
+  const initial = progression.applyAction(progression.defaultState(), {
+    type: 'chapter-read', moduleId: module.id, chapterId: module.chapters[0].id,
+  }, content).state;
+  const started = progression.applyAction(initial, {
+    type: 'start-study-sprint',
+    moduleId: module.id,
+    startDate: '2026-12-01',
+    endDate: '2026-12-04',
+    timeZone: 'Africa/Porto-Novo',
+  }, content);
+  const sprint = started.state.studySprints[module.id];
+  const scheduled = Object.values(sprint.plan).flat();
+
+  assert.equal(sprint.status, 'active');
+  assert.equal(sprint.timeZone, 'Africa/Porto-Novo');
+  assert.equal(scheduled.length, module.chapters.length - 1);
+  assert.equal(scheduled.includes(module.chapters[0].id), false);
+  assert.equal(new Set(scheduled).size, scheduled.length);
+  const secondModule = content.getModules().find((item) => item.id !== module.id);
+  const replaced = progression.applyAction(started.state, {
+    type: 'start-study-sprint',
+    moduleId: secondModule.id,
+    startDate: '2026-12-01',
+    endDate: '2026-12-04',
+    timeZone: 'Africa/Porto-Novo',
+  }, content);
+  assert.equal(replaced.state.studySprints[module.id].status, 'cancelled');
+  assert.equal(replaced.state.studySprints[secondModule.id].status, 'active');
+
+  const completed = progression.applyAction(started.state, {
+    type: 'complete-study-sprint', moduleId: module.id,
+  }, content);
+  assert.equal(completed.state.studySprints[module.id].status, 'completed');
+  assert.ok(completed.state.archivedModules[module.id]);
+
+  const restored = progression.applyAction(completed.state, {
+    type: 'restore-module', moduleId: module.id,
+  }, content);
+  assert.equal(restored.state.archivedModules[module.id], undefined);
+  assert.equal(restored.state.studySprints[module.id].status, 'completed');
+});
+
+test('study sprint rejects invalid dates and time zones', () => {
+  const action = {
+    type: 'start-study-sprint',
+    moduleId: moduleMeta.id,
+    startDate: '2026-02-29',
+    endDate: '2026-03-01',
+    timeZone: 'Africa/Porto-Novo',
+  };
+  assert.throws(() => progression.applyAction(progression.defaultState(), action, content), /date de fin/);
+  assert.throws(() => progression.applyAction(progression.defaultState(), {
+    ...action,
+    startDate: '2026-02-28',
+    timeZone: 'Not/A_Timezone',
+  }, content), /Fuseau horaire/);
+});
+
 test('exam score cannot exceed the published maximum', () => {
   const exam = content.getExam(moduleMeta.id, 1);
   if (!exam) return;

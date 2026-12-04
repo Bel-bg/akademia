@@ -13,7 +13,9 @@ export default function ModulesPage() {
   const { state } = useStore();
   const identity = useIdentity();
   const classe = classLabel(identity.programme, identity.annee, identity.filiere);
-  const modules = useMyModules();
+  const allModules = useMyModules();
+  const modules = allModules.filter((module) => !state.archivedModules?.[module.id]);
+  const hiddenCount = allModules.length - modules.length;
   return (
     <>
       <PageTitle
@@ -21,6 +23,18 @@ export default function ModulesPage() {
         sub={`Programme de ${classe} : lis le cours, lance un QCM, un défi éclair ou une épreuve.`}
         icon={<Folder size={30} />}
       />
+      <Link to="/sprints" className="card mb-5 flex items-center justify-between gap-3 border-brand/20 p-4 transition hover:border-brand/40">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-soft text-brand"><Clock size={19} /></span>
+          <span className="min-w-0">
+            <span className="block font-display text-sm font-extrabold">Créer un sprint de révision</span>
+            <span className="block text-xs font-semibold text-muted">
+              {hiddenCount ? `${hiddenCount} matière(s) masquée(s) · gérer le programme et les rappels` : 'Planifie une matière jusqu’à la date de ton examen'}
+            </span>
+          </span>
+        </div>
+        <ArrowRight size={18} className="shrink-0 text-brand" />
+      </Link>
       <div className="grid gap-5 sm:grid-cols-2">
         {modules.map((m) => {
           const ratio = moduleRatio(state, m);
@@ -77,7 +91,9 @@ export default function ModulesPage() {
         })}
         {modules.length === 0 && (
           <p className="card p-6 text-sm font-semibold text-muted sm:col-span-2">
-            Les modules de {classe} arrivent bientôt. Tu seras prévenu dès qu’ils sont publiés ; en attendant, suis le classement de ta classe ou explore les autres filières.
+            {hiddenCount
+              ? `Toutes les matières de ${classe} sont masquées. Tu peux les restaurer depuis ton sprint de révision.`
+              : `Les modules de ${classe} arrivent bientôt. Tu seras prévenu dès qu’ils sont publiés ; en attendant, suis le classement de ta classe ou explore les autres filières.`}
           </p>
         )}
       </div>

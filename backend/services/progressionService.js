@@ -124,6 +124,8 @@ function defaultState() {
     chaptersRead: {},
     formations: {},
     quests: {},
+    studySprints: {},
+    archivedModules: {},
     attempts: [],
     badges: {},
     review: {},
@@ -142,9 +144,11 @@ function normalizeState(raw) {
   state.theme = themeForFiliere(state.filiere);
   state.daily = { ...base.daily, ...(raw.daily || {}) };
   state.counters = { ...base.counters, ...(raw.counters || {}) };
-  for (const key of ['chaptersRead', 'formations', 'quests', 'attempts', 'badges', 'review', 'chapterStats', 'examBest']) {
+  for (const key of ['chaptersRead', 'formations', 'quests', 'studySprints', 'archivedModules', 'attempts', 'badges', 'review', 'chapterStats', 'examBest']) {
     if (!raw[key] || typeof raw[key] !== 'object') state[key] = base[key];
   }
+  if (Array.isArray(state.studySprints)) state.studySprints = base.studySprints;
+  if (Array.isArray(state.archivedModules)) state.archivedModules = base.archivedModules;
   if (!Array.isArray(state.attempts)) state.attempts = [];
   state.characterId = characterIdIsValid(raw.characterId) ? raw.characterId : null;
   return state;
@@ -414,12 +418,90 @@ function applySetCharacter(state, characterId) {
   return { state: { ...state, characterId }, summary: null };
 }
 
+function validDateKey(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function applyStartStudySprint(state, input, content) {
+  const module = requireModule(input.moduleId, content);
+  const { startDate, endDate, timeZone } = input;
+  if (state.archivedModules[input.moduleId]) throw new Error('Restaure ce module avant de créer un sprint.');
+  if (!validDateKey(startDate) || !validDateKey(endDate) || endDate < startDate) {
+    throw new Error('La date de fin doit être aujourd’hui ou ultérieure.');
+  }
+  const days = (Date.parse(`${endDate}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) / 86400000;
+  if (days > 365) throw new Error('Un sprint ne peut pas dépasser un an.');
+  if (typeof timeZone !== 'string' || timeZone.length > 100) throw new Error('Fuseau horaire invalide.');
+  try {
+    new Intl.DateTimeFormat('fr-FR', { timeZone });
+  } catch {
+    throw new Error('Fuseau horaire invalide.');
+  }
+  const otherActive = Object.values(state.studySprints).find((sprint) =>
+    sprint?.status === 'active' && sprint.moduleId !== input.moduleId,
+  );
+
+  const read = new Set(state.chaptersRead[input.moduleId] || []);
+  const remaining = module.chapters.filter((chapter) => !read.has(chapter.id));
+  const dateCount = days + 1;
+  const plan = {};
+  let offset = 0;
+  for (let day = 0; day < dateCount && offset < remaining.length; day += 1) {
+    const count = Math.ceil((remaining.length - offset) / (dateCount - day));
+    const date = new Date(`${startDate}T00:00:00.000Z`);
+    date.setUTCDate(date.getUTCDate() + day);
+    plan[date.toISOString().slice(0, 10)] = remaining.slice(offset, offset + count).map((chapter) => chapter.id);
+    offset += count;
+  }
+  const now = new Date().toISOString();
+  const studySprints = { ...state.studySprints };
+  if (otherActive) {
+    studySprints[otherActive.moduleId] = { ...otherActive, status: 'cancelled', cancelledAt: now };
+  }
+  const sprint = {
+    moduleId: input.moduleId,
+    startDate,
+    endDate,
+    timeZone,
+    plan,
+    status: 'active',
+    createdAt: now,
+  };
+  return { state: { ...state, studySprints: { ...studySprints, [input.moduleId]: sprint } }, summary: null };
+}
+
+function applyCompleteStudySprint(state, moduleId) {
+  const sprint = state.studySprints[moduleId];
+  if (!sprint || sprint.status !== 'active') throw new Error('Aucun sprint actif pour ce module.');
+  const now = new Date().toISOString();
+  return {
+    state: {
+      ...state,
+      studySprints: { ...state.studySprints, [moduleId]: { ...sprint, status: 'completed', completedAt: now } },
+      archivedModules: { ...state.archivedModules, [moduleId]: now },
+    },
+    summary: null,
+  };
+}
+
+function applyRestoreModule(state, moduleId, content) {
+  requireModule(moduleId, content);
+  const archivedModules = { ...state.archivedModules };
+  delete archivedModules[moduleId];
+  return { state: { ...state, archivedModules }, summary: null };
+}
+
 function applyAction(rawState, input, content) {
   const state = normalizeState(rawState);
   const modules = content.getModules();
   if (!input || typeof input !== 'object') throw new Error('Action invalide');
   if (input.type === 'set-filiere') return applySetFiliere(state, input.filiere);
   if (input.type === 'set-character') return applySetCharacter(state, input.characterId);
+  if (input.type === 'start-study-sprint') return applyStartStudySprint(state, input, content);
+  if (input.type === 'complete-study-sprint') return applyCompleteStudySprint(state, input.moduleId);
+  if (input.type === 'restore-module') return applyRestoreModule(state, input.moduleId, content);
   if (input.type === 'chapter-read') return applyChapterRead(state, modules, input.moduleId, input.chapterId, content);
   if (input.type === 'formation-lesson') return applyFormationLesson(state, modules, input, content);
   if (input.type === 'quest') return applyQuest(state, modules, input, content);
