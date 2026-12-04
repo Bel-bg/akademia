@@ -5,6 +5,11 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.42.0] — 2026-12-04
+
+### Changé
+- **Sprint de révision — nouveau graphique et design retravaillé.** Le sprint en cours affiche maintenant un anneau de progression, des tuiles « chapitres restants » / « jours restants », et une frise jour par jour (une pastille par jour : vert = terminé, rouge = en retard, bleu = aujourd'hui) à la place de la simple barre de progression. Côté création, des raccourcis « 3 jours / 1 semaine / 2 semaines » évitent d'ouvrir le sélecteur de date à chaque fois, avec une estimation du rythme (« ~2 chapitres/jour »). Les matières masquées affichent aussi leur anneau de progression. L'ensemble a été revu pour rester lisible et confortable au doigt sur mobile.
+
 ## [1.41.1] — 2026-12-04
 
 ### Corrigé
