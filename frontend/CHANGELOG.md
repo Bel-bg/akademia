@@ -5,6 +5,11 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.41.0] — 2026-12-04
+
+### Ajouté
+- **3 nouvelles formations pour le module Linux** : « Planifier des tâches et lire les journaux » (cron, crontab, journaux système), « Réseau et accès distant » (méthode de diagnostic réseau, SSH par clé, pare-feu) et « La méthode de dépannage d'un admin » (démarche en 5 étapes, appliquée à un vrai mini-incident dans le terminal). Avec les 10 formations déjà existantes, les chapitres planification/journaux, réseau/SSH/pare-feu et dépannage du module sont désormais couverts par une formation guidée, pas seulement par des QCM ou des missions.
+
 ## [1.40.0] — 2026-12-02
 
 ### Ajouté
