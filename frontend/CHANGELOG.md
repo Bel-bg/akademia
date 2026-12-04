@@ -5,6 +5,11 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.41.1] — 2026-12-04
+
+### Corrigé
+- **Bouton « Installer Akademia sur mon téléphone » (réglages) qui ne faisait rien.** Ce bouton dépend d'un signal du navigateur qui n'est pas toujours disponible (il ne se déclenche qu'une fois, ou jamais selon le navigateur) : la modale se refermait alors en silence, sans rien dire à l'élève. Elle affiche désormais un guide pas à pas (« Ouvre le menu ⋮ → Installer l'application / Ajouter à l'écran d'accueil ») dans ce cas, comme c'était déjà le cas sur iPhone.
+
 ## [1.41.0] — 2026-12-04
 
 ### Ajouté
