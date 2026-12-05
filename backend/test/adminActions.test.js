@@ -71,12 +71,13 @@ test('comptes : recherche, fiche en lecture seule et suspension (durées validé
     const fiche = await adminUsers.getUser(ID);
     assert.equal(fiche.badges, 1);
     assert.equal(fiche.chaptersRead, 2);
-    await adminUsers.suspend(ID, 7);
+    await adminUsers.suspend(ID, 7, { reason: 'Spam répété' });
     assert.deepEqual(m.saved.ban, { id: ID, hours: 168 });
     await adminUsers.suspend(ID, 0);
     assert.equal(m.saved.ban.hours, 0);
-    await assert.rejects(adminUsers.suspend(ID, 3), { status: 400 });
-    await assert.rejects(adminUsers.suspend('pas-un-uuid', 7), { status: 400 });
+    await assert.rejects(adminUsers.suspend(ID, 3, { reason: 'x1x' }), { status: 400 });
+    await assert.rejects(adminUsers.suspend(ID, 7), { status: 400 });
+    await assert.rejects(adminUsers.suspend('pas-un-uuid', 7, { reason: 'abc' }), { status: 400 });
     await assert.rejects(adminUsers.getUser('3f1c2a54-9b1e-4c7d-8a21-000000000000'), { status: 404 });
   } finally { m.restore(); }
 });
