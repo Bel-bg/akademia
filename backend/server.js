@@ -140,7 +140,7 @@ app.patch('/api/admin/controls', adminLimiter, requireAdmin, (req, res, next) =>
 app.post('/api/admin/broadcast', adminLimiter, requireAdmin, async (req, res, next) => {
   const title = typeof req.body?.title === 'string' ? req.body.title.trim().slice(0, 80) : '';
   const body = typeof req.body?.body === 'string' ? req.body.body.trim().slice(0, 240) : '';
-  const url = typeof req.body?.url === 'string' && /^\/[\w\-/?=&%.#]*$/.test(req.body.url) ? req.body.url : '/';
+  const url = typeof req.body?.url === 'string' && /^\/(?!\/)[\w\-/?=&%.#]*$/.test(req.body.url) ? req.body.url : '/';
   if (!title || !body) return res.status(400).json({ error: 'Un titre et un message sont requis.' });
   try {
     const users = await progressService.listUsersForAdmin();
@@ -162,9 +162,24 @@ const adminRoute = (handler) => async (req, res, next) => {
     return next(error);
   }
 };
-app.get('/api/admin/users', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.listUsers(req.query.q, req.query.limit).then((users) => ({ users }))));
+app.get('/api/admin/users', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.queryUsers(req.query)));
+app.get('/api/admin/users/export.csv', adminLimiter, requireAdmin, async (_req, res, next) => {
+  try {
+    const csv = await adminUserService.exportCsv();
+    res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="akademia-comptes.csv"', 'Cache-Control': 'no-store' }).send(csv);
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
+    return next(error);
+  }
+});
+app.post('/api/admin/users/bulk', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.bulk(req.body?.ids, req.body?.action, req.body?.params || {})));
 app.get('/api/admin/users/:id', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.getUser(req.params.id)));
 app.post('/api/admin/users/:id/suspend', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.suspend(req.params.id, req.body?.days)));
+app.patch('/api/admin/users/:id', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.updateProfile(req.params.id, req.body || {})));
+app.post('/api/admin/users/:id/reset-progress', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.resetProgress(req.params.id)));
+app.post('/api/admin/users/:id/password-reset', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.sendPasswordReset(req.params.id)));
+app.post('/api/admin/users/:id/notify', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.notifyUser(req.params.id, req.body || {})));
+app.delete('/api/admin/users/:id', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.deleteUser(req.params.id, req.body?.confirm)));
 app.post('/api/admin/users/:id/xp', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.grantXp(req.params.id, req.body?.amount)));
 
 app.get('/admin', adminLimiter, requireAdmin, async (_req, res, next) => {

@@ -1591,9 +1591,21 @@ async function setUserBan(userId, hours) {
   });
 }
 
+// E-mail de réinitialisation de mot de passe envoyé par Supabase (l'administrateur ne voit ni ne choisit jamais de mot de passe).
+async function requestPasswordReset(email) {
+  return supabaseRequest('/auth/v1/recover', null, { method: 'POST', body: JSON.stringify({ email }) });
+}
+
+// Suppression définitive : les tables liées (profil, progression, messages, notifications) tombent en cascade.
+async function deleteAuthUser(userId) {
+  return supabaseRequest(`/auth/v1/admin/users/${encodeURIComponent(userId)}`, null, { method: 'DELETE' });
+}
+
 module.exports = {
   listUsersForAdmin,
   setUserBan,
+  requestPasswordReset,
+  deleteAuthUser,
   addPostComment,
   deleteConversationForParticipants,
   deleteMessageForParticipants,

@@ -1,0 +1,130 @@
+process.env.ADMIN_PASSWORD = 'secret-de-test';
+process.env.CONTROLS_FILE = require('path').join(require('os').tmpdir(), `akademia-accounts-${process.pid}.json`);
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const app = require('../server');
+const progressService = require('../services/progressService');
+const progression = require('../services/progressionService');
+const notificationService = require('../services/notificationService');
+const adminUsers = require('../services/adminUserService');
+
+const id = (n) => `3f1c2a54-9b1e-4c7d-8a21-${String(n).padStart(12, '0')}`;
+const AUTH = { Authorization: 'Bearer secret-de-test', 'Content-Type': 'application/json' };
+const future = new Date(Date.now() + 86_400_000).toISOString();
+const USERS = [
+  { id: id(1), username: 'awa', email: 'awa@x.bj', programme: 'IG', annee: 3, xp: 500, level: 5, streak: 4, createdAt: '2026-01-02T00:00:00Z', bannedUntil: null, state: {} },
+  { id: id(2), username: 'koffi', email: 'koffi@x.bj', programme: 'GRH', annee: 2, xp: 900, level: 8, streak: 1, createdAt: '2026-03-02T00:00:00Z', bannedUntil: future, state: {} },
+  { id: id(3), username: '=cmd', email: 'evil@x.bj', programme: 'IG', annee: 3, xp: 50, level: 1, streak: 0, createdAt: '2026-02-02T00:00:00Z', bannedUntil: null, state: {} },
+];
+
+function mock(extra = {}) {
+  const calls = {};
+  const originals = {};
+  const fakes = {
+    listUsersForAdmin: async () => USERS,
+    setUserBan: async (uid, hours) => { (calls.bans ||= []).push([uid, hours]); },
+    updateProfile: async (_t, uid, patch) => { calls.profile = [uid, patch]; },
+    requestPasswordReset: async (email) => { calls.reset = email; },
+    deleteAuthUser: async (uid) => { calls.deleted = uid; },
+    loadProgress: async () => ({ ...progression.defaultState(), xp: 300 }),
+    saveProgress: async (_t, uid, state) => { (calls.saved ||= []).push([uid, state]); return state; },
+    ...extra,
+  };
+  for (const [k, v] of Object.entries(fakes)) { originals[k] = progressService[k]; progressService[k] = v; }
+  const notif = notificationService.notifyUsers;
+  notificationService.notifyUsers = async (ids, msg) => { calls.notified = [ids, msg]; return { inbox: ids.length, push: 0 }; };
+  return { calls, restore: () => { Object.assign(progressService, originals); notificationService.notifyUsers = notif; } };
+}
+
+test('liste complète : filtres, tri, pagination et compteurs', async () => {
+  const m = mock();
+  try {
+    const all = await adminUsers.queryUsers({});
+    assert.equal(all.total, 3);
+    assert.deepEqual(all.users.map((u) => u.username), ['koffi', 'awa', '=cmd']);
+    assert.deepEqual(all.counts, { all: 3, suspended: 1 });
+    assert.ok(all.programmes.length >= 2);
+    assert.equal((await adminUsers.queryUsers({ status: 'suspended' })).users[0].username, 'koffi');
+    assert.equal((await adminUsers.queryUsers({ status: 'active' })).total, 2);
+    assert.equal((await adminUsers.queryUsers({ programme: 'GRH' })).total, 1);
+    assert.equal((await adminUsers.queryUsers({ annee: 3 })).total, 2);
+    assert.deepEqual((await adminUsers.queryUsers({ sort: 'username', order: 'asc' })).users.map((u) => u.username), ['=cmd', 'awa', 'koffi']);
+    const page = await adminUsers.queryUsers({ pageSize: 5, page: 99 });
+    assert.equal(page.page, 1);
+  } finally { m.restore(); }
+});
+
+test('profil : validation du programme et de l’année, puis mise à jour', async () => {
+  const m = mock();
+  try {
+    await assert.rejects(adminUsers.updateProfile(id(1), { programme: 'XXX' }), { status: 400 });
+    await assert.rejects(adminUsers.updateProfile(id(1), { annee: 9 }), { status: 400 });
+    await assert.rejects(adminUsers.updateProfile(id(1), {}), { status: 400 });
+    await adminUsers.updateProfile(id(1), { username: ' awa2 ', programme: 'GRH' });
+    assert.deepEqual(m.calls.profile, [id(1), { username: 'awa2', programme: 'GRH' }]);
+  } finally { m.restore(); }
+});
+
+test('réinitialisation de progression, e-mail de mot de passe et message individuel', async () => {
+  const m = mock();
+  try {
+    const r = await adminUsers.resetProgress(id(1));
+    assert.equal(r.xp, 0);
+    assert.equal(m.calls.saved[0][1].xp, 0);
+    await adminUsers.sendPasswordReset(id(1));
+    assert.equal(m.calls.reset, 'awa@x.bj');
+    await adminUsers.notifyUser(id(1), { title: 'Salut', body: 'Bienvenue', url: '//evil.com' });
+    assert.equal(m.calls.notified[1].url, '/');
+    await assert.rejects(adminUsers.notifyUser(id(1), { title: 'Seul' }), { status: 400 });
+  } finally { m.restore(); }
+});
+
+test('suppression : le pseudo exact est exigé', async () => {
+  const m = mock();
+  try {
+    await assert.rejects(adminUsers.deleteUser(id(1), 'autre'), { status: 400 });
+    assert.equal(m.calls.deleted, undefined);
+    await adminUsers.deleteUser(id(1), 'awa');
+    assert.equal(m.calls.deleted, id(1));
+    await assert.rejects(adminUsers.deleteUser('3f1c2a54-9b1e-4c7d-8a21-0000000000ff', 'x'), { status: 404 });
+  } finally { m.restore(); }
+});
+
+test('actions groupées : bornées, validées et tolérantes aux échecs', async () => {
+  const m = mock({ setUserBan: async (uid) => { if (uid === id(3)) throw new Error('boom'); } });
+  try {
+    const res = await adminUsers.bulk([id(1), id(2), id(3), id(1)], 'suspend', { days: 7 });
+    assert.deepEqual({ requested: res.requested, done: res.done, failed: res.failed.length }, { requested: 3, done: 2, failed: 1 });
+    await assert.rejects(adminUsers.bulk([], 'suspend', { days: 7 }), { status: 400 });
+    await assert.rejects(adminUsers.bulk([id(1)], 'delete', {}), { status: 400 });
+    await assert.rejects(adminUsers.bulk(['pas-un-uuid'], 'unsuspend', {}), { status: 400 });
+    await assert.rejects(adminUsers.bulk([id(1)], 'xp', { amount: 0 }), { status: 400 });
+    await assert.rejects(adminUsers.bulk(Array.from({ length: 51 }, (_, i) => id(i + 1)), 'unsuspend', {}), { status: 400 });
+    const xp = await adminUsers.bulk([id(1), id(2)], 'xp', { amount: 50 });
+    assert.equal(xp.done, 2);
+  } finally { m.restore(); }
+});
+
+test('export CSV : neutralise les formules et échappe les guillemets', async () => {
+  assert.equal(adminUsers.csvCell('=1+1'), "'=1+1");
+  assert.equal(adminUsers.csvCell('a"b'), '"a""b"');
+  assert.equal(adminUsers.csvCell(null), '');
+  const m = mock();
+  try {
+    const csv = await adminUsers.exportCsv();
+    assert.ok(csv.startsWith('\ufeffid,pseudo'));
+    assert.ok(csv.includes("'=cmd"));
+    assert.equal(csv.trim().split('\n').length, 4);
+  } finally { m.restore(); }
+});
+
+test('routes de gestion des comptes : authentification obligatoire', async () => {
+  const server = app.listen(0);
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    for (const [method, path] of [['GET', '/users/export.csv'], ['POST', '/users/bulk'], ['PATCH', `/users/${id(1)}`], ['DELETE', `/users/${id(1)}`], ['POST', `/users/${id(1)}/reset-progress`], ['POST', `/users/${id(1)}/password-reset`], ['POST', `/users/${id(1)}/notify`]]) {
+      assert.equal((await fetch(`${base}/api/admin${path}`, { method })).status, 401, `${method} ${path}`);
+    }
+    assert.equal((await fetch(`${base}/api/admin/users/export.csv`, { headers: AUTH })).status, 503);
+  } finally { server.close(); }
+});

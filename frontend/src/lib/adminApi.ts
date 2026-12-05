@@ -10,6 +10,15 @@ export type AdminUser = {
   id: string; username: string; email: string | null; programme?: string; annee?: number;
   xp: number; level: number; streak: number; createdAt: string | null; suspended: boolean; bannedUntil: string | null;
 };
+export type UserQuery = {
+  q?: string; status?: 'all' | 'active' | 'suspended'; programme?: string; annee?: string;
+  sort?: 'xp' | 'level' | 'streak' | 'created' | 'username'; order?: 'asc' | 'desc'; page?: number;
+};
+export type UsersPage = {
+  users: AdminUser[]; total: number; page: number; pages: number; pageSize: number;
+  counts: { all: number; suspended: number }; programmes: { id: string; label: string; annees: number[] }[];
+};
+export type BulkResult = { requested: number; done: number; failed: { id: string; error: string }[] };
 export type AdminUserDetail = AdminUser & {
   bestStreak: number; lastActive: string | null; characterId: string | null; badges: number; chaptersRead: number; counters: Record<string, number>;
 };
@@ -52,12 +61,26 @@ export const adminApi = {
   controls: (pw: string) => call<{ controls: Controls; audit: AuditEntry[] }>('/admin/controls', pw),
   patchControls: (pw: string, patch: ControlsPatch) =>
     call<{ controls: Controls; audit: AuditEntry[] }>('/admin/controls', pw, { method: 'PATCH', body: JSON.stringify(patch) }),
-  users: (pw: string, q: string) => call<{ users: AdminUser[] }>(`/admin/users?q=${encodeURIComponent(q)}&limit=6`, pw),
+  users: (pw: string, query: UserQuery) => {
+    const params = new URLSearchParams();
+    Object.entries(query).forEach(([k, v]) => { if (v !== undefined && v !== '' && v !== 'all') params.set(k, String(v)); });
+    return call<UsersPage>(`/admin/users?${params.toString()}`, pw);
+  },
   user: (pw: string, id: string) => call<AdminUserDetail>(`/admin/users/${id}`, pw),
   suspend: (pw: string, id: string, days: 0 | 1 | 7 | 30 | 'permanent') =>
     call<{ id: string; suspended: boolean }>(`/admin/users/${id}/suspend`, pw, { method: 'POST', body: JSON.stringify({ days }) }),
   grantXp: (pw: string, id: string, amount: number) =>
     call<{ id: string; xp: number; level: number }>(`/admin/users/${id}/xp`, pw, { method: 'POST', body: JSON.stringify({ amount }) }),
+  updateProfile: (pw: string, id: string, patch: { username?: string; programme?: string; annee?: number }) =>
+    call<{ id: string }>(`/admin/users/${id}`, pw, { method: 'PATCH', body: JSON.stringify(patch) }),
+  resetProgress: (pw: string, id: string) => call<{ id: string }>(`/admin/users/${id}/reset-progress`, pw, { method: 'POST' }),
+  passwordReset: (pw: string, id: string) => call<{ id: string }>(`/admin/users/${id}/password-reset`, pw, { method: 'POST' }),
+  notify: (pw: string, id: string, message: { title: string; body: string }) =>
+    call<{ id: string }>(`/admin/users/${id}/notify`, pw, { method: 'POST', body: JSON.stringify(message) }),
+  deleteUser: (pw: string, id: string, confirm: string) =>
+    call<{ id: string }>(`/admin/users/${id}`, pw, { method: 'DELETE', body: JSON.stringify({ confirm }) }),
+  bulk: (pw: string, ids: string[], action: 'suspend' | 'unsuspend' | 'xp' | 'notify', params: Record<string, unknown> = {}) =>
+    call<BulkResult>('/admin/users/bulk', pw, { method: 'POST', body: JSON.stringify({ ids, action, params }) }),
   broadcast: (pw: string, payload: { title: string; body: string; url: string }) =>
     call<{ recipients: number; inbox: number; push: number }>('/admin/broadcast', pw, { method: 'POST', body: JSON.stringify(payload) }),
 };
@@ -69,4 +92,13 @@ export async function fetchPublicStatus(): Promise<PublicStatus | null> {
   } catch {
     return null;
   }
+}
+
+export async function downloadAccountsCsv(password: string): Promise<Blob> {
+  const res = await fetch(`${API_BASE}/admin/users/export.csv`, { headers: { Authorization: `Bearer ${password}` } });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(String(data?.error || `Erreur ${res.status}`));
+  }
+  return res.blob();
 }
