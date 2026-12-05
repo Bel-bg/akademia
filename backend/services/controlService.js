@@ -5,18 +5,20 @@ const path = require('path');
 // Persistance « au mieux » dans un fichier JSON : sur un hébergeur à disque éphémère (Render gratuit),
 // l'état revient aux valeurs par défaut au redémarrage, ce qui est le comportement sûr.
 const FILE = process.env.CONTROLS_FILE || path.resolve(__dirname, '../.controls.json');
-const DEFAULTS = Object.freeze({ maintenance: false, readOnly: false, signupsOpen: true, banner: '' });
-const BOOLEANS = ['maintenance', 'readOnly', 'signupsOpen'];
+const DEFAULTS = Object.freeze({ maintenance: false, readOnly: false, signupsOpen: true, banner: '', xpMultiplier: 1, xpBoostUntil: null, leaderboardFrozen: false });
+const BOOLEANS = ['maintenance', 'readOnly', 'signupsOpen', 'leaderboardFrozen'];
+const SETTABLE = [...BOOLEANS, 'banner', 'xpMultiplier', 'xpBoostMinutes'];
 const MAX_AUDIT = 200;
 
 let state = { ...DEFAULTS };
 let audit = [];
+const snapshots = new Map();
 
 function load() {
   try {
     if (!fs.existsSync(FILE)) return;
     const raw = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-    state = { ...DEFAULTS, ...pick(raw.controls) };
+    state = { ...DEFAULTS, ...pick(raw.controls), xpBoostUntil: typeof raw.controls?.xpBoostUntil === 'string' ? raw.controls.xpBoostUntil : null };
     audit = Array.isArray(raw.audit) ? raw.audit.slice(0, MAX_AUDIT) : [];
   } catch {
     /* fichier absent ou corrompu : valeurs par défaut */
@@ -36,6 +38,9 @@ function pick(input) {
   if (!input || typeof input !== 'object') return out;
   for (const key of BOOLEANS) if (typeof input[key] === 'boolean') out[key] = input[key];
   if (typeof input.banner === 'string') out.banner = input.banner.trim().slice(0, 200);
+  if (typeof input.xpMultiplier === 'number' && Number.isFinite(input.xpMultiplier)) {
+    out.xpMultiplier = Math.round(Math.min(5, Math.max(1, input.xpMultiplier)) * 10) / 10;
+  }
   return out;
 }
 
@@ -45,7 +50,22 @@ function log(action, detail) {
   persist();
 }
 
+// Un multiplicateur d'XP est toujours temporaire : on le retire dès que son échéance est passée.
+function expireBoost() {
+  if (state.xpMultiplier > 1 && !(state.xpBoostUntil && Date.parse(state.xpBoostUntil) > Date.now())) {
+    state.xpMultiplier = 1;
+    state.xpBoostUntil = null;
+    log('controle', 'Multiplicateur d’XP expiré');
+  }
+}
+
+function effectiveXpMultiplier() {
+  expireBoost();
+  return state.xpMultiplier;
+}
+
 function get() {
+  expireBoost();
   return { ...state };
 }
 
@@ -55,12 +75,19 @@ function getAudit(limit = 50) {
 
 // Ce que le public (et l'application) a le droit de savoir : jamais de détail d'administration.
 function publicStatus() {
-  return { maintenance: state.maintenance, readOnly: state.readOnly, signupsOpen: state.signupsOpen, banner: state.banner };
+  expireBoost();
+  return {
+    maintenance: state.maintenance,
+    readOnly: state.readOnly,
+    signupsOpen: state.signupsOpen,
+    banner: state.banner,
+    xpBoost: state.xpMultiplier > 1 ? { multiplier: state.xpMultiplier, until: state.xpBoostUntil } : null,
+  };
 }
 
 function update(patch) {
   const clean = pick(patch);
-  const unknown = Object.keys(patch || {}).filter((k) => !(k in DEFAULTS));
+  const unknown = Object.keys(patch || {}).filter((k) => !SETTABLE.includes(k));
   if (unknown.length || !Object.keys(clean).length) {
     const error = new Error(unknown.length ? `Contrôle inconnu : ${unknown.join(', ')}` : 'Aucune modification valide.');
     error.status = 400;
@@ -68,11 +95,29 @@ function update(patch) {
   }
   for (const [key, value] of Object.entries(clean)) {
     if (state[key] === value) continue;
-    log('controle', key === 'banner' ? (value ? `Bannière publiée : « ${value} »` : 'Bannière retirée') : `${key} : ${value ? 'activé' : 'désactivé'}`);
+    if (key === 'xpMultiplier') {
+      const minutes = Math.round(Math.min(1440, Math.max(15, Number(patch.xpBoostMinutes) || 120)));
+      state.xpMultiplier = value;
+      state.xpBoostUntil = value > 1 ? new Date(Date.now() + minutes * 60_000).toISOString() : null;
+      log('controle', value > 1 ? `Multiplicateur d’XP ×${value} pendant ${minutes} min` : 'Multiplicateur d’XP retiré');
+      continue;
+    }
+    if (key === 'leaderboardFrozen') snapshots.clear();
+    log('controle', key === 'banner' ? (value ? `Bannière publiée : « ${value} »` : 'Bannière retirée') : key === 'leaderboardFrozen' ? `Classement ${value ? 'gelé' : 'dégelé'}` : `${key} : ${value ? 'activé' : 'désactivé'}`);
     state[key] = value;
   }
   persist();
   return get();
+}
+
+// Classement gelé : la première lecture après le gel est conservée et resservie telle quelle à tous.
+async function leaderboardSnapshot(key, loader) {
+  if (!state.leaderboardFrozen) return loader();
+  if (snapshots.has(key)) return snapshots.get(key);
+  const value = await loader();
+  if (snapshots.size >= 50) snapshots.clear();
+  snapshots.set(key, value);
+  return value;
 }
 
 // Chemins relatifs à /api qui restent toujours ouverts (supervision, état public, administration, tâches planifiées).
@@ -96,4 +141,4 @@ function gate(req, res, next) {
 
 load();
 
-module.exports = { get, getAudit, publicStatus, update, log, gate, DEFAULTS };
+module.exports = { get, getAudit, publicStatus, update, log, gate, effectiveXpMultiplier, leaderboardSnapshot, DEFAULTS };

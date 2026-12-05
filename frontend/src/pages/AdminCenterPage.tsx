@@ -1,34 +1,40 @@
 import { FormEvent, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import OrbitHub, { HubMode, HubNode } from '@/components/admin/OrbitHub';
-import { AdminAuthError, AdminStats, AuditEntry, Controls, adminApi } from '@/lib/adminApi';
+import { Mascot, MascotMood } from '@/components/Mascot';
+import { AdminAuthError, AdminStats, AdminUser, AdminUserDetail, AuditEntry, Controls, ControlsPatch, adminApi } from '@/lib/adminApi';
 import './adminCenter.css';
 
 const KEY = 'akademia:admin-pw';
 const POLL_MS = 20_000;
+// Les six teintes viennent des thèmes Akademia : Ciel, Émeraude, Ambre, Rose, Violet, Corail.
 const MODULES: HubNode[] = [
-  { id: 'users', label: 'Utilisateurs', color: '#6ea8ff' },
-  { id: 'content', label: 'Contenu', color: '#2dd4bf' },
-  { id: 'xp', label: 'XP & classement', color: '#fbbf24' },
-  { id: 'comms', label: 'Communication', color: '#f472b6' },
-  { id: 'sys', label: 'Système', color: '#a78bfa' },
-  { id: 'audit', label: 'Journal', color: '#fb7185' },
+  { id: 'users', label: 'Comptes', color: '#1D6FFF' },
+  { id: 'content', label: 'Contenu', color: '#0D945C' },
+  { id: 'xp', label: 'XP & classement', color: '#FFB020' },
+  { id: 'comms', label: 'Communication', color: '#DB2777' },
+  { id: 'sys', label: 'Système', color: '#7C3AED' },
+  { id: 'audit', label: 'Journal', color: '#FF574A' },
 ];
-type CardMap = Record<string, { accent: string; front: ReactNode; back: ReactNode }[]>;
+type CardDef = { accent: string; wide?: boolean; front: ReactNode; back: ReactNode };
+type CardMap = Record<string, CardDef[]>;
+type Say = (text: string, err?: boolean) => void;
 const nf = new Intl.NumberFormat('fr-FR');
+const hhmm = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 
 function readPassword(): string {
   try { return sessionStorage.getItem(KEY) || ''; } catch { return ''; }
 }
 
 // Bouton à double clic : le premier clic demande confirmation (2,5 s), le second exécute.
-function ConfirmButton({ label, danger, disabled, onConfirm }: { label: string; danger?: boolean; disabled?: boolean; onConfirm: () => void }) {
+function ConfirmButton({ label, danger, disabled, className = '', onConfirm }: { label: string; danger?: boolean; disabled?: boolean; className?: string; onConfirm: () => void }) {
   const [armed, setArmed] = useState(false);
   const timer = useRef<number>();
   useEffect(() => () => window.clearTimeout(timer.current), []);
+  const tone = danger ? 'ac-danger' : armed ? 'btn-primary' : 'btn-soft';
   return (
     <button
       type="button"
-      className={`ac-act${danger ? ' dg' : ''}`}
+      className={`btn ${tone} ac-act ${className}`}
       disabled={disabled}
       onClick={() => {
         if (!armed) {
@@ -46,10 +52,10 @@ function ConfirmButton({ label, danger, disabled, onConfirm }: { label: string; 
   );
 }
 
-function FlipCard({ accent, index, front, back }: { accent: string; index: number; front: ReactNode; back: ReactNode }) {
+function FlipCard({ accent, wide, index, front, back }: CardDef & { index: number }) {
   const [flip, setFlip] = useState(false);
   return (
-    <div className="ac-cw" style={{ ['--a' as string]: accent, animationDelay: `${index * 70}ms` }}>
+    <div className={`ac-cw${wide ? ' wide' : ''}`} style={{ ['--a' as string]: accent, animationDelay: `${index * 70}ms` }}>
       <div className={`ac-in${flip ? ' flip' : ''}`}>
         <button type="button" className="ac-f" onClick={() => setFlip(true)} aria-label="Retourner la carte pour voir les détails et contrôles">
           {front}
@@ -65,11 +71,113 @@ function FlipCard({ accent, index, front, back }: { accent: string; index: numbe
 }
 
 const Front = ({ title, big, sub }: { title: string; big: string; sub: string }) => (
-  <><h3 className="ac-h">{title}</h3><div className="ac-big">{big}</div><div className="ac-sub">{sub}</div></>
+  <><span className="ac-h">{title}</span><div className="ac-big">{big}</div><div className="ac-sub">{sub}</div></>
 );
 const Row = ({ k, v, cls }: { k: string; v: ReactNode; cls?: string }) => (
   <div className="ac-row"><span>{k}</span><small className={cls}>{v}</small></div>
 );
+
+// Gestion des comptes : recherche, fiche en lecture seule, suspension, octroi d'XP.
+function AccountsPanel({ pw, say, onChanged }: { pw: string; say: Say; onChanged: () => void }) {
+  const [q, setQ] = useState('');
+  const [list, setList] = useState<AdminUser[]>([]);
+  const [problem, setProblem] = useState('');
+  const [sel, setSel] = useState<AdminUserDetail | null>(null);
+  const [days, setDays] = useState<'1' | '7' | '30' | 'permanent'>('7');
+  const [amount, setAmount] = useState(100);
+  const [busy, setBusy] = useState(false);
+
+  const search = useCallback(async () => {
+    try {
+      const r = await adminApi.users(pw, q);
+      setList(r.users);
+      setProblem('');
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : 'Recherche impossible');
+    }
+  }, [pw, q]);
+  useEffect(() => {
+    const t = window.setTimeout(() => void search(), 300);
+    return () => window.clearTimeout(t);
+  }, [search]);
+
+  const open = async (id: string) => {
+    try { setSel(await adminApi.user(pw, id)); } catch (e) { say(e instanceof Error ? e.message : 'Fiche introuvable', true); }
+  };
+  const run = async (job: () => Promise<unknown>, ok: string) => {
+    setBusy(true);
+    try {
+      await job();
+      say(ok);
+      if (sel) setSel(await adminApi.user(pw, sel.id));
+      void search();
+      onChanged();
+    } catch (e) {
+      say(e instanceof Error ? e.message : 'Action refusée', true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (sel) {
+    return (
+      <>
+        <button type="button" className="ac-back" onClick={() => setSel(null)}>← Tous les comptes</button>
+        <Row k={sel.username} v={sel.suspended ? 'suspendu' : 'actif'} cls={sel.suspended ? 'ac-bad' : 'ac-good'} />
+        <Row k="XP · niveau" v={`${nf.format(sel.xp)} · ${sel.level}`} />
+        <Row k="Série · record" v={`${sel.streak} · ${sel.bestStreak}`} />
+        <Row k="Badges · chapitres lus" v={`${sel.badges} · ${sel.chaptersRead}`} />
+        <Row k="Dernière activité" v={sel.lastActive || '—'} />
+        {sel.suspended ? (
+          <ConfirmButton label={`Réactiver le compte${sel.bannedUntil ? ` (suspendu jusqu’au ${new Date(sel.bannedUntil).toLocaleDateString('fr-FR')})` : ''}`} disabled={busy} onConfirm={() => void run(() => adminApi.suspend(pw, sel.id, 0), 'Compte réactivé')} />
+        ) : (
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <select className="ac-in-field" aria-label="Durée de suspension" value={days} onChange={(e) => setDays(e.target.value as typeof days)} style={{ width: 120 }}>
+              <option value="1">1 jour</option><option value="7">7 jours</option><option value="30">30 jours</option><option value="permanent">Définitive</option>
+            </select>
+            <ConfirmButton danger label="Suspendre" disabled={busy} onConfirm={() => void run(() => adminApi.suspend(pw, sel.id, days === 'permanent' ? 'permanent' : (Number(days) as 1 | 7 | 30)), 'Compte suspendu')} />
+          </div>
+        )}
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <input className="ac-in-field" type="number" min={1} max={10000} aria-label="XP à offrir" value={amount} onChange={(e) => setAmount(Math.max(1, Math.min(10000, Number(e.target.value) || 1)))} style={{ width: 90 }} />
+          <ConfirmButton label={`Offrir ${amount} XP`} disabled={busy} onConfirm={() => void run(() => adminApi.grantXp(pw, sel.id, amount), `${amount} XP offerts`)} />
+        </div>
+        <p className="ac-note">La fiche est en lecture seule : aucune connexion à la place de l’élève. Les sessions déjà ouvertes d’un compte suspendu expirent d’elles-mêmes.</p>
+      </>
+    );
+  }
+  return (
+    <>
+      <input className="ac-in-field" aria-label="Rechercher un compte" placeholder="Pseudo ou e-mail" value={q} onChange={(e) => setQ(e.target.value)} />
+      {problem && <p className="ac-note">{problem}</p>}
+      {list.map((u) => (
+        <button type="button" className="ac-pick" key={u.id} data-susp={u.suspended ? '1' : '0'} onClick={() => void open(u.id)}>
+          <span>{u.username}{u.suspended ? ' · suspendu' : ''}</span><small>niv. {u.level} · {nf.format(u.xp)} XP</small>
+        </button>
+      ))}
+      {!problem && !list.length && <p className="ac-note">Aucun compte trouvé.</p>}
+    </>
+  );
+}
+
+// Événement XP : multiplicateur temporaire (toujours borné dans le temps côté serveur).
+function BoostPanel({ controls, busy, onApply }: { controls: Controls; busy: boolean; onApply: (patch: ControlsPatch, ok: string) => void }) {
+  const [mult, setMult] = useState(2);
+  const [minutes, setMinutes] = useState(120);
+  const active = controls.xpMultiplier > 1;
+  return (
+    <>
+      <label className="ac-row" style={{ display: 'block' }}>Multiplicateur : ×{mult}
+        <input type="range" min={1.5} max={5} step={0.5} value={mult} onChange={(e) => setMult(Number(e.target.value))} />
+      </label>
+      <label className="ac-row" style={{ display: 'block' }}>Durée : {minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60 ? `${minutes % 60} min` : ''}` : `${minutes} min`}
+        <input type="range" min={15} max={1440} step={15} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
+      </label>
+      <ConfirmButton label={active ? `Remplacer par ×${mult}` : `Lancer l’événement ×${mult}`} disabled={busy} onConfirm={() => onApply({ xpMultiplier: mult, xpBoostMinutes: minutes }, `Événement XP ×${mult} lancé`)} />
+      {active && <ConfirmButton danger label="Arrêter l’événement maintenant" disabled={busy} onConfirm={() => onApply({ xpMultiplier: 1 }, 'Événement XP arrêté')} />}
+    </>
+  );
+}
 
 export default function AdminCenterPage() {
   const [pw, setPw] = useState(readPassword);
@@ -83,7 +191,7 @@ export default function AdminCenterPage() {
   const [banner, setBanner] = useState('');
   const [bc, setBc] = useState({ title: '', body: '', url: '/' });
 
-  const say = useCallback((text: string, err = false) => {
+  const say = useCallback<Say>((text, err = false) => {
     setToast({ text, err });
     window.setTimeout(() => setToast((t) => (t && t.text === text ? null : t)), 4500);
   }, []);
@@ -117,7 +225,7 @@ export default function AdminCenterPage() {
     return () => window.clearInterval(id);
   }, [pw, load]);
 
-  const patch = async (change: Partial<Controls>, okText: string) => {
+  const patch = useCallback(async (change: ControlsPatch, okText: string) => {
     setBusy(true);
     try {
       const r = await adminApi.patchControls(pw, change);
@@ -130,7 +238,7 @@ export default function AdminCenterPage() {
     } finally {
       setBusy(false);
     }
-  };
+  }, [pw, logout, say]);
 
   const sendBroadcast = async () => {
     setBusy(true);
@@ -162,30 +270,33 @@ export default function AdminCenterPage() {
     }
   };
 
-  const mode: HubMode = controls?.maintenance ? 'maintenance' : controls?.readOnly ? 'readonly' : 'ok';
-  const chip = mode === 'maintenance' ? 'MAINTENANCE' : mode === 'readonly' ? 'LECTURE SEULE' : controls ? 'OPÉRATIONNEL' : 'HORS LIGNE';
+  const locked = Boolean(controls?.maintenance && !controls.signupsOpen);
+  const mode: HubMode = locked ? 'lock' : controls?.maintenance ? 'maintenance' : controls?.readOnly ? 'readonly' : 'ok';
+  const chip = locked ? 'VERROUILLÉ' : mode === 'maintenance' ? 'MAINTENANCE' : mode === 'readonly' ? 'LECTURE SEULE' : controls ? 'OPÉRATIONNEL' : 'HORS LIGNE';
+  const mood: MascotMood = !pw ? 'thinking' : mode === 'ok' ? 'happy' : mode === 'lock' ? 'surprised' : 'sleepy';
 
   const cards = useMemo<CardMap>(() => {
     if (!stats || !controls) return {} as CardMap;
     const u = stats.users;
     const healthy = stats.modules.filter((m) => m.integrity.valid).length;
     const col = (id: string) => MODULES.find((m) => m.id === id)!.color;
-    const toggle = (label: string, on: boolean, key: 'maintenance' | 'readOnly' | 'signupsOpen', onText: string, offText: string, danger: boolean) => (
+    const toggle = (label: string, on: boolean, key: 'maintenance' | 'readOnly' | 'signupsOpen' | 'leaderboardFrozen', onText: string, offText: string, danger: boolean) => (
       <ConfirmButton
         label={`${on ? 'Désactiver' : 'Activer'} : ${label}`}
         danger={danger && !on}
         disabled={busy}
-        onConfirm={() => void patch({ [key]: !on } as Partial<Controls>, on ? offText : onText)}
+        onConfirm={() => void patch({ [key]: !on } as ControlsPatch, on ? offText : onText)}
       />
     );
+    const top = stats.leaderboard[0];
     return {
       users: [{
         accent: col('users'),
-        front: <Front title="Comptes" big={nf.format(u.totalUsers)} sub={`${u.activeStreaks} séries actives · ${u.dailyGoalMetToday} objectifs atteints aujourd’hui`} />,
+        wide: true,
+        front: <Front title="Comptes" big={nf.format(u.totalUsers)} sub={`${u.activeStreaks} séries actives · ${u.dailyGoalMetToday} objectifs atteints aujourd’hui · inscriptions ${controls.signupsOpen ? 'ouvertes' : 'fermées'}`} />,
         back: <>
-          <Row k="ARI" v={nf.format(u.ariCount)} /><Row k="AIP" v={nf.format(u.aipCount)} /><Row k="Autres" v={nf.format(u.otherCount)} />
-          <Row k="Inscriptions" v={controls.signupsOpen ? 'ouvertes' : 'fermées'} cls={controls.signupsOpen ? 'ac-good' : 'ac-bad'} />
-          {toggle('inscriptions fermées', !controls.signupsOpen, 'signupsOpen', 'Inscriptions fermées', 'Inscriptions rouvertes', true)}
+          <AccountsPanel pw={pw} say={say} onChanged={() => void load()} />
+          <div style={{ marginTop: 10 }}>{toggle('inscriptions fermées', !controls.signupsOpen, 'signupsOpen', 'Inscriptions fermées', 'Inscriptions rouvertes', true)}</div>
         </>,
       }],
       content: [
@@ -208,8 +319,17 @@ export default function AdminCenterPage() {
         },
         {
           accent: col('xp'),
-          front: <Front title="Classement" big={stats.leaderboard[0]?.username || '—'} sub={stats.leaderboard[0] ? `${nf.format(stats.leaderboard[0].xp)} XP · niveau ${stats.leaderboard[0].level}` : 'aucun joueur pour l’instant'} />,
-          back: <>{stats.leaderboard.length ? stats.leaderboard.map((p) => <Row key={p.rank} k={`${p.rank}. ${p.username}`} v={`${nf.format(p.xp)} XP`} />) : <p className="ac-note">Aucun joueur classé.</p>}</>,
+          front: <Front title="Événement XP" big={controls.xpMultiplier > 1 ? `×${controls.xpMultiplier}` : 'Aucun'} sub={controls.xpMultiplier > 1 && controls.xpBoostUntil ? `actif jusqu’à ${hhmm(controls.xpBoostUntil)}` : 'XP normale pour tous les élèves'} />,
+          back: <BoostPanel controls={controls} busy={busy} onApply={(c, ok) => void patch(c, ok)} />,
+        },
+        {
+          accent: col('xp'),
+          front: <Front title="Classement" big={top?.username || '—'} sub={controls.leaderboardFrozen ? 'classement gelé' : top ? `${nf.format(top.xp)} XP · niveau ${top.level}` : 'aucun joueur pour l’instant'} />,
+          back: <>
+            {stats.leaderboard.slice(0, 4).map((p) => <Row key={p.rank} k={`${p.rank}. ${p.username}`} v={`${nf.format(p.xp)} XP`} />)}
+            {toggle('gel du classement', controls.leaderboardFrozen, 'leaderboardFrozen', 'Classement gelé', 'Classement dégelé', true)}
+            <p className="ac-note">Gelé : chaque classement affiché reste figé tel qu’il était à sa première lecture, jusqu’au dégel.</p>
+          </>,
         },
       ],
       comms: [
@@ -218,8 +338,8 @@ export default function AdminCenterPage() {
           front: <Front title="Bannière globale" big={controls.banner ? 'Active' : 'Aucune'} sub={controls.banner || 'Affichée en haut de toute l’application'} />,
           back: <>
             <textarea className="ac-in-field" rows={3} maxLength={200} aria-label="Texte de la bannière" value={banner} onChange={(e) => setBanner(e.target.value)} placeholder="Ex. : maintenance prévue ce soir à 22 h" />
-            <button type="button" className="ac-act" disabled={busy || !banner.trim()} onClick={() => void patch({ banner }, 'Bannière publiée')}>Publier la bannière</button>
-            <button type="button" className="ac-act" disabled={busy || !controls.banner} onClick={() => { setBanner(''); void patch({ banner: '' }, 'Bannière retirée'); }}>Retirer la bannière</button>
+            <button type="button" className="btn btn-primary ac-act" disabled={busy || !banner.trim()} onClick={() => void patch({ banner }, 'Bannière publiée')}>Publier la bannière</button>
+            <button type="button" className="btn btn-soft ac-act" disabled={busy || !controls.banner} onClick={() => { setBanner(''); void patch({ banner: '' }, 'Bannière retirée'); }}>Retirer la bannière</button>
           </>,
         },
         {
@@ -235,7 +355,7 @@ export default function AdminCenterPage() {
       sys: [
         {
           accent: col('sys'),
-          front: <Front title="Exploitation" big={controls.maintenance ? 'Maintenance' : controls.readOnly ? 'Lecture seule' : 'Normal'} sub="état appliqué à toute l’API" />,
+          front: <Front title="Exploitation" big={locked ? 'Verrouillé' : controls.maintenance ? 'Maintenance' : controls.readOnly ? 'Lecture seule' : 'Normal'} sub="état appliqué à toute l’API" />,
           back: <>
             {toggle('maintenance', controls.maintenance, 'maintenance', 'Maintenance activée', 'Maintenance levée', true)}
             {toggle('lecture seule', controls.readOnly, 'readOnly', 'Lecture seule activée', 'Lecture seule levée', true)}
@@ -251,39 +371,49 @@ export default function AdminCenterPage() {
       audit: [{
         accent: col('audit'),
         front: <Front title="Journal d’audit" big={String(audit.length)} sub={audit[0] ? `dernier : ${audit[0].detail}` : 'aucune action enregistrée'} />,
-        back: <>{audit.length ? audit.slice(0, 12).map((a, i) => <div className="ac-row" key={`${a.at}-${i}`}><span>{a.detail}</span><small>{new Date(a.at).toLocaleTimeString('fr-FR')}</small></div>) : <p className="ac-note">Rien pour l’instant.</p>}</>,
+        back: <>{audit.length ? audit.slice(0, 12).map((a, i) => <div className="ac-row" key={`${a.at}-${i}`}><span>{a.detail}</span><small>{hhmm(a.at)}</small></div>) : <p className="ac-note">Rien pour l’instant.</p>}</>,
       }],
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stats, controls, audit, busy, banner, bc, pw]);
+  }, [stats, controls, audit, busy, banner, bc, pw, locked]);
 
   const deck = active ? cards[active] || [] : MODULES.map((m) => cards[m.id]?.[0]).filter(Boolean);
 
   return (
-    <div className="ac-root">
+    <div className="ac-root font-sans pattern-dots">
       {pw && <OrbitHub nodes={MODULES} active={active} mode={mode} onSelect={setActive} />}
       <header className="ac-head">
-        <div className="ac-brand"><b>AKADEMIA</b><span>Centre de contrôle</span></div>
+        <div className="ac-brand"><Mascot mood={mood} size={40} /><b>Akademia</b><span>Centre de contrôle</span></div>
         <div className="ac-sp" />
         {pw && <>
-          <span className="ac-chip" data-s={mode}>{chip}</span>
-          {active && <span className="ac-chip">{MODULES.find((m) => m.id === active)?.label}</span>}
-          <button type="button" className="ac-btn" onClick={() => setActive(null)}>Vue d’ensemble</button>
-          <button type="button" className="ac-btn" onClick={() => void load()}>Actualiser</button>
-          <button type="button" className="ac-btn dg" onClick={() => logout()}>Déconnexion</button>
+          <span className="ac-chip" data-s={mode}><span>{chip}</span></span>
+          {active && <span className="ac-chip"><span>{MODULES.find((m) => m.id === active)?.label}</span></span>}
+          <button type="button" className="btn btn-soft ac-sm" onClick={() => setActive(null)}>Vue d’ensemble</button>
+          <button type="button" className="btn btn-soft ac-sm" onClick={() => void load()}>Actualiser</button>
+          {controls && (
+            <ConfirmButton
+              danger
+              className="ac-sm !w-auto !mt-0"
+              label={locked ? 'Lever le verrouillage' : '⚠ Verrouillage total'}
+              disabled={busy}
+              onConfirm={() => void patch(locked ? { maintenance: false, readOnly: false, signupsOpen: true } : { maintenance: true, readOnly: true, signupsOpen: false }, locked ? 'Verrouillage levé' : 'Verrouillage total : API fermée, inscriptions fermées')}
+            />
+          )}
+          <button type="button" className="btn btn-ghost ac-sm" onClick={() => logout()}>Déconnexion</button>
         </>}
       </header>
       {pw && <div className="ac-deck" key={active || 'overview'}>
-        {deck.map((c, i) => c && <FlipCard key={`${active}-${i}`} index={i} accent={c.accent} front={c.front} back={c.back} />)}
+        {deck.map((c, i) => c && <FlipCard key={`${active}-${i}`} index={i} {...c} wide={active ? c.wide : false} />)}
       </div>}
       {toast && <div className={`ac-toast${toast.err ? ' err' : ''}`} role="status">{toast.text}</div>}
       {!pw && (
         <div className="ac-login">
           <form onSubmit={onLogin}>
-            <h1>CENTRE DE CONTRÔLE</h1>
-            <p className="ac-note">Accès réservé à l’administrateur.</p>
+            <div style={{ display: 'grid', placeItems: 'center' }}><Mascot mood={mood} size={110} /></div>
+            <h1>Centre de contrôle</h1>
+            <p className="ac-note">Accès réservé à l’administrateur d’Akademia.</p>
             <input className="ac-in-field" type="password" autoComplete="current-password" aria-label="Mot de passe administrateur" placeholder="Mot de passe administrateur" value={draft} onChange={(e) => setDraft(e.target.value)} />
-            <button type="submit" className="ac-act" disabled={busy || !draft}>Entrer</button>
+            <button type="submit" className="btn btn-primary btn-lg" disabled={busy || !draft}>Entrer</button>
           </form>
         </div>
       )}
