@@ -5,6 +5,11 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.43.0] — 2026-12-05
+
+### Ajouté
+- **Formations et missions pour les modules de 2ᵉ année IG (bases de données et programmation web)**, jusqu'ici bien moins couverts que ceux de 3ᵉ année. Côté « Bases de données » : une nouvelle formation « Merise : du MCD au relationnel » (entités/associations, dépendances fonctionnelles, passage au relationnel, normalisation, algèbre relationnelle) et 4 nouvelles missions — mise en place d'un schéma pour une librairie (DDL, contraintes CHECK), un rapport de ventes (jointures, agrégats, vue), une étude de modélisation pour les inscriptions d'un institut, et un audit de sécurité après une intrusion (injection SQL, requêtes préparées, GRANT/REVOKE, sauvegardes). Côté « Programmation web » : une nouvelle formation « JavaScript : les bases du langage » (variables, fonctions, objets, formulaires, événements) et 3 nouvelles missions qui suivent une même boutique en ligne du contrôle de saisie JavaScript jusqu'à l'enregistrement en base MySQL/PDO, avec un détour par les notions React et Laravel.
+
 ## [1.42.0] — 2026-12-04
 
 ### Changé

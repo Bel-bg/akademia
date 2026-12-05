@@ -1,0 +1,128 @@
+{
+  "id": "securite-pharmacie-plateau",
+  "order": 4,
+  "title": "Audit de sécurité après une intrusion suspecte",
+  "ticket": "BDD2-104",
+  "priority": "Critique",
+  "client": "Pharmacie du Plateau",
+  "minutes": 30,
+  "level": "Intermédiaire",
+  "chapters": [
+    "5-1-injection-sql",
+    "5-2-dcl-securite"
+  ],
+  "context": [
+    "Le site de commande en ligne de la Pharmacie du Plateau a connu une connexion suspecte cette nuit : quelqu'un s'est connecté à un compte client sans en connaître le mot de passe.",
+    "{user}, le développeur qui a écrit la page de connexion a quitté l'entreprise. Le code est encore en place, personne ne l'a revu depuis. On te demande un audit complet : la faille, le code corrigé, et les droits d'accès à la base."
+  ],
+  "objectives": [
+    "Reconnaître une injection SQL par condition toujours vraie",
+    "Corriger une requête vulnérable avec une requête préparée (PDO)",
+    "Accorder des privilèges précis avec GRANT, selon le principe du moindre privilège",
+    "Distinguer REVOKE (retire un droit donné) d'un droit hérité d'un rôle",
+    "Appliquer la règle de sauvegarde 3-2-1"
+  ],
+  "reference": [
+    { "title": "Requête vulnérable", "sql": "$req = \"SELECT * FROM users WHERE login='\" . $login . \"' AND mdp='\" . $mdp . \"'\";" },
+    { "title": "Requête préparée (PDO)", "sql": "$stmt = $pdo->prepare(\"SELECT * FROM users WHERE login = ? AND mdp = ?\");\n$stmt->execute([$login, $mdp]);" },
+    { "title": "GRANT / REVOKE", "sql": "GRANT SELECT, INSERT ON table TO utilisateur;\nREVOKE INSERT ON table FROM utilisateur;" }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "La page de connexion incriminée",
+      "task": "La page construit cette requête : `SELECT * FROM users WHERE login='$login' AND mdp='$mdp'`. Lequel de ces identifiants saisis dans le champ **login** permettrait de se connecter **sans connaître aucun mot de passe** ?",
+      "options": [
+        "' OR '1'='1",
+        "koffi.client",
+        "koffi@mail.bj",
+        "' SELECT * FROM users"
+      ],
+      "answer": 0,
+      "explain": "En l'insérant tel quel dans la requête, la condition devient `login='' OR '1'='1' AND mdp='...'` : `'1'='1'` est toujours vraie, donc la clause WHERE entière l'est aussi (selon la priorité des opérateurs, AND se calcule avant OR). L'attaquant est authentifié sans connaître le moindre mot de passe."
+    },
+    {
+      "id": "s2",
+      "kind": "config",
+      "title": "Corriger le code vulnérable",
+      "task": "Réécris la vérification de connexion avec **PDO** et des **requêtes préparées** : prépare la requête avec deux marqueurs `?` (login puis mot de passe), puis exécute-la en lui passant les deux valeurs.",
+      "filename": "connexion.php",
+      "template": "<?php\n// Ancien code, vulnérable à l'injection SQL :\n// $req = \"SELECT * FROM users WHERE login='\" . $login . \"' AND mdp='\" . $mdp . \"'\";\n\n// TODO : réécris la vérification avec une requête préparée PDO\n",
+      "review": [
+        { "label": "La requête est préparée avec deux marqueurs ?", "pattern": "->prepare\\(\\s*[\"'].*\\?.*\\?.*[\"']\\s*\\)" },
+        { "label": "La requête est exécutée en lui passant les valeurs à part", "pattern": "->execute\\(\\s*\\[\\s*\\$login\\s*,\\s*\\$mdp\\s*\\]\\s*\\)" }
+      ],
+      "solution": "<?php\n$stmt = $pdo->prepare(\"SELECT * FROM users WHERE login = ? AND mdp = ?\");\n$stmt->execute([$login, $mdp]);\n$user = $stmt->fetch();\n",
+      "explain": "Avec une requête préparée, le texte saisi n'est jamais inséré dans la chaîne SQL elle-même : il est transmis séparément, après analyse de la requête par le SGBD. Un `' OR '1'='1` saisi dans ce formulaire reste une simple chaîne de caractères à comparer, jamais du code SQL exécuté."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Des droits mesurés pour la nouvelle employée",
+      "task": "Fatou, nouvelle employée au comptoir, doit pouvoir **consulter** et **enregistrer** des ventes dans la table `ventes`, mais certainement pas la supprimer ni la modifier en masse. Complète les trois éléments de l'ordre d'accès à accorder.",
+      "fields": [
+        { "id": "privileges", "label": "**Privilèges** à accorder (deux, séparés par une virgule)", "answer": "SELECT, INSERT" },
+        { "id": "table", "label": "**Table** concernée", "answer": "ventes" },
+        { "id": "utilisateur", "label": "**Utilisateur** destinataire", "answer": "fatou" }
+      ],
+      "solution": "GRANT SELECT, INSERT ON ventes TO fatou;",
+      "explain": "Le principe du moindre privilège : on n'accorde que ce qui est strictement nécessaire à la fonction (consulter et enregistrer une vente), jamais DELETE ou DROP « au cas où »."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Un départ mal géré",
+      "task": "Un ancien employé avait reçu le rôle `caissier` (qui inclut SELECT et INSERT sur `ventes`). À son départ, l'administrateur exécute `REVOKE SELECT, INSERT ON ventes FROM ancien_employe;` puis ferme le dossier. Que s'est-il réellement passé ?",
+      "options": [
+        "Rien : l'ancien employé garde l'accès via le rôle caissier, REVOKE ne retire que des privilèges accordés directement, pas ceux hérités d'un rôle",
+        "L'ancien employé a perdu tout accès à la base, y compris via le rôle caissier",
+        "REVOKE a supprimé le compte de l'ancien employé",
+        "Le rôle caissier lui-même a été supprimé"
+      ],
+      "answer": 0,
+      "explain": "REVOKE ne retire que ce qui a été donné directement par GRANT. Un privilège hérité d'un rôle (`GRANT caissier TO ancien_employe`) nécessite de retirer le rôle (`REVOKE caissier FROM ancien_employe`) ou de supprimer le compte. Oublier ce détail est une cause fréquente de comptes « fantômes » qui gardent des accès après un départ."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "La règle 3-2-1",
+      "task": "La pharmacie a une sauvegarde sur le serveur de production et une deuxième copie sur un disque externe posé... à côté du serveur, dans la même pièce. Que manque-t-il pour respecter la règle **3-2-1** ?",
+      "options": [
+        "Une troisième copie, hors site (ailleurs que dans les locaux), pour survivre à un incendie, un vol ou une inondation",
+        "Rien, deux copies suffisent toujours",
+        "Il faut une sauvegarde de plus par jour",
+        "Il faut changer de SGBD"
+      ],
+      "answer": 0,
+      "explain": "3 copies, sur 2 supports différents, dont 1 hors site : avoir deux copies dans la même pièce ne protège contre aucun sinistre physique touchant le local (incendie, inondation, vol). La règle impose explicitement qu'au moins une copie soit ailleurs."
+    },
+    {
+      "id": "s6",
+      "kind": "choice",
+      "title": "La bonne mesure pour le bon risque",
+      "task": "Un disque dur externe contenant une sauvegarde de la base est volé dans les locaux. Les données qu'il contient sont lisibles en clair par le voleur. Quelle mesure, parmi les bonnes pratiques du cours, aurait empêché cette lecture ?",
+      "options": [
+        "Le chiffrement des données au repos",
+        "Le contrôle d'accès (moindre privilège)",
+        "La journalisation (audit)",
+        "Les requêtes paramétrées"
+      ],
+      "answer": 0,
+      "explain": "Le chiffrement au repos rend les données illisibles sans la clé, même si le support physique est volé. Le contrôle d'accès et la journalisation protègent l'accès applicatif à la base, pas un support physique dérobé ; les requêtes paramétrées protègent contre l'injection SQL, un risque différent."
+    }
+  ],
+  "debrief": [
+    "Toute donnée saisie par l'utilisateur et concaténée dans une requête SQL est une porte ouverte à l'injection : `OR 1=1`, `--`, `; DROP TABLE` en sont les signatures classiques.",
+    "La requête préparée (marqueurs `?`, valeurs transmises à part) est la protection n°1 ; elle ne remplace pas la validation des entrées ni le moindre privilège.",
+    "GRANT accorde, REVOKE retire un droit donné directement — jamais un droit hérité d'un rôle, qu'il faut retirer séparément.",
+    "La règle 3-2-1 (3 copies, 2 supports, 1 hors site) et le chiffrement au repos protègent contre des risques différents de ceux couverts par le contrôle d'accès ou la journalisation."
+  ],
+  "teaser": "Une connexion suspecte cette nuit, et un code jamais revu depuis le départ du développeur.",
+  "dialogue": [
+    "{user}, on a eu une alerte cette nuit : un compte client a été consulté sans que le mot de passe ait été utilisé normalement.",
+    "Le développeur qui a écrit la page de connexion est parti il y a six mois. Personne n'a revu son code depuis.",
+    "Je veux un audit complet : la faille, le correctif, et une vérification des droits d'accès pendant que tu y es."
+  ],
+  "outro": "Faille corrigée, droits resserrés, sauvegarde mise aux normes. La pharmacie peut rouvrir son site en confiance."
+}

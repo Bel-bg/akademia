@@ -1,0 +1,220 @@
+{
+  "id": "rapport-ventes-librairie",
+  "order": 2,
+  "title": "Rapport de ventes pour la Librairie Centrale",
+  "ticket": "BDD2-102",
+  "priority": "Normale",
+  "client": "Librairie Centrale de Cotonou",
+  "minutes": 35,
+  "level": "Intermédiaire",
+  "chapters": [
+    "4-2-sql-dml-select",
+    "4-3-jointures-sous-requetes",
+    "4-4-sql-avance"
+  ],
+  "context": [
+    "Le schéma est en place (merci, la mission précédente), et trois mois de ventes ont été saisis. Le gérant veut un premier bilan avant de décider quels livres recommander.",
+    "{user}, tu interroges la base de production. Tables disponibles : auteurs, livres, clients, ventes et vente_livres. Chaque requête doit rendre exactement les lignes demandées, pas une de plus."
+  ],
+  "objectives": [
+    "Filtrer et classer un résultat (WHERE, ORDER BY, LIMIT)",
+    "Mettre à jour une table après un événement métier (UPDATE)",
+    "Joindre et agréger : JOIN, GROUP BY, SUM",
+    "Trouver ce qui manque : anti-jointure avec LEFT JOIN … IS NULL",
+    "Comparer à une valeur calculée : sous-requête avec AVG",
+    "Simplifier une requête répétée avec une vue (CREATE VIEW)"
+  ],
+  "setup": [
+    "CREATE TABLE auteurs (id INT PRIMARY KEY, nom VARCHAR(50) NOT NULL UNIQUE)",
+    "CREATE TABLE livres (id INT PRIMARY KEY, titre VARCHAR(80) NOT NULL, prix DECIMAL(10,2) NOT NULL CHECK (prix > 0), stock INT DEFAULT 0 NOT NULL, auteur_id INT REFERENCES auteurs(id))",
+    "CREATE TABLE clients (id INT PRIMARY KEY, nom VARCHAR(60) NOT NULL, ville VARCHAR(40))",
+    "CREATE TABLE ventes (id INT PRIMARY KEY, client_id INT NOT NULL REFERENCES clients(id), date_vente DATE NOT NULL, montant DECIMAL(12,2) NOT NULL)",
+    "CREATE TABLE vente_livres (vente_id INT NOT NULL REFERENCES ventes(id), livre_id INT NOT NULL REFERENCES livres(id), quantite INT NOT NULL, PRIMARY KEY (vente_id, livre_id))",
+    "INSERT INTO auteurs (id, nom) VALUES (1, 'Florent Couao-Zotti')",
+    "INSERT INTO auteurs (id, nom) VALUES (2, 'Olympe Bhêly-Quenum')",
+    "INSERT INTO auteurs (id, nom) VALUES (3, 'Paulin Joachim')",
+    "INSERT INTO livres (id, titre, prix, stock, auteur_id) VALUES (1, 'Si la cour du roi est un marigot', 3500, 12, 1)",
+    "INSERT INTO livres (id, titre, prix, stock, auteur_id) VALUES (2, 'Un piège sans fin', 4200, 6, 2)",
+    "INSERT INTO livres (id, titre, prix, stock, auteur_id) VALUES (3, 'Le maître du jeu', 5000, 9, 1)",
+    "INSERT INTO livres (id, titre, prix, stock, auteur_id) VALUES (4, 'Anthologie des poètes', 2800, 20, 3)",
+    "INSERT INTO livres (id, titre, prix, stock, auteur_id) VALUES (5, 'Edition hors-catalogue', 1500, 4, 3)",
+    "INSERT INTO clients (id, nom, ville) VALUES (1, 'Adjovi Koffi', 'Cotonou')",
+    "INSERT INTO clients (id, nom, ville) VALUES (2, 'Bio Tchané', 'Porto-Novo')",
+    "INSERT INTO clients (id, nom, ville) VALUES (3, 'Carine Houngbo', 'Cotonou')",
+    "INSERT INTO ventes (id, client_id, date_vente, montant) VALUES (1, 1, '2026-09-05', 7000)",
+    "INSERT INTO ventes (id, client_id, date_vente, montant) VALUES (2, 2, '2026-09-20', 4200)",
+    "INSERT INTO ventes (id, client_id, date_vente, montant) VALUES (3, 3, '2026-10-02', 10500)",
+    "INSERT INTO ventes (id, client_id, date_vente, montant) VALUES (4, 1, '2026-10-15', 5000)",
+    "INSERT INTO vente_livres (vente_id, livre_id, quantite) VALUES (1, 1, 2)",
+    "INSERT INTO vente_livres (vente_id, livre_id, quantite) VALUES (2, 2, 1)",
+    "INSERT INTO vente_livres (vente_id, livre_id, quantite) VALUES (3, 1, 1)",
+    "INSERT INTO vente_livres (vente_id, livre_id, quantite) VALUES (3, 3, 1)",
+    "INSERT INTO vente_livres (vente_id, livre_id, quantite) VALUES (4, 3, 1)",
+    "COMMIT"
+  ],
+  "reference": [
+    { "title": "Top-N", "sql": "SELECT ... ORDER BY col DESC LIMIT 3;" },
+    { "title": "Jointure et agrégat", "sql": "SELECT a.nom, SUM(b.val)\nFROM a JOIN b ON b.a_id = a.id\nGROUP BY a.nom;" },
+    { "title": "Anti-jointure", "sql": "SELECT ... FROM a\nLEFT JOIN b ON b.a_id = a.id\nWHERE b.a_id IS NULL;" },
+    { "title": "Sous-requête de comparaison", "sql": "SELECT ... FROM a\nWHERE val > (SELECT AVG(val) FROM a);" },
+    { "title": "Vue", "sql": "CREATE VIEW v AS SELECT ...;" }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "sql",
+      "title": "Les livres les plus chers",
+      "task": "Affiche le **titre** et le **prix** des **3 livres les plus chers**, du plus cher au moins cher.",
+      "hints": [
+        "ORDER BY prix DESC pour classer du plus grand au plus petit.",
+        "Pour ne garder que 3 lignes : LIMIT 3 en fin de requête."
+      ],
+      "checks": [
+        {
+          "t": "result",
+          "label": "Les 3 livres les plus chers, dans l'ordre décroissant de prix",
+          "rows": [["Le maître du jeu", 5000], ["Un piège sans fin", 4200], ["Si la cour du roi est un marigot", 3500]],
+          "ordered": true
+        }
+      ],
+      "solution": "SELECT titre, prix FROM livres ORDER BY prix DESC LIMIT 3;",
+      "explain": "LIMIT (comme TOP sous SQL Server ou FETCH FIRST ... ROWS ONLY en SQL standard) tronque le résultat après le tri : l'ordre de ORDER BY est donc essentiel, sinon on obtient 3 lignes au hasard."
+    },
+    {
+      "id": "s2",
+      "kind": "sql",
+      "title": "Mettre à jour le stock après une vente",
+      "task": "La vente 4 (un exemplaire du livre 3) n'a pas encore été répercutée sur le stock. Diminue le **stock** du livre `3` de **1**.",
+      "hints": [
+        "UPDATE livres SET stock = stock - 1 WHERE id = 3;",
+        "N'oublie pas la clause WHERE : sans elle, tous les livres perdraient un exemplaire de stock."
+      ],
+      "checks": [
+        {
+          "t": "query",
+          "label": "Le stock du livre 3 est passé à 8",
+          "sql": "SELECT stock FROM livres WHERE id = 3",
+          "scalar": 8
+        },
+        {
+          "t": "query",
+          "label": "Les autres livres n'ont pas été touchés (ex. livre 1 toujours à 12)",
+          "sql": "SELECT stock FROM livres WHERE id = 1",
+          "scalar": 12
+        }
+      ],
+      "solution": "UPDATE livres SET stock = stock - 1 WHERE id = 3;",
+      "explain": "Un UPDATE sans WHERE modifie toutes les lignes de la table : c'est l'erreur la plus coûteuse qu'on puisse faire en DML, et elle n'est pas rattrapable sans COMMIT déjà passé ou sauvegarde."
+    },
+    {
+      "id": "s3",
+      "kind": "sql",
+      "title": "Chiffre d'affaires par livre",
+      "task": "Pour chaque livre **vendu au moins une fois**, affiche son **titre** et la **quantité totale vendue**, triés par quantité décroissante.",
+      "hints": [
+        "Jointure entre livres et vente_livres, puis GROUP BY sur le livre.",
+        "SUM(quantite) pour le total, ORDER BY sur ce total."
+      ],
+      "checks": [
+        {
+          "t": "result",
+          "label": "Chaque livre vendu avec sa quantité totale, triés du plus au moins vendu",
+          "rows": [["Le maître du jeu", 2], ["Si la cour du roi est un marigot", 3], ["Un piège sans fin", 1]],
+          "ordered": false
+        }
+      ],
+      "solution": "SELECT l.titre, SUM(vl.quantite) AS total\nFROM livres l\nJOIN vente_livres vl ON vl.livre_id = l.id\nGROUP BY l.id, l.titre\nORDER BY total DESC;",
+      "explain": "GROUP BY regroupe les lignes par livre avant d'appliquer SUM ; seuls les livres présents dans vente_livres apparaissent, car une jointure interne (JOIN) élimine les lignes sans correspondance."
+    },
+    {
+      "id": "s4",
+      "kind": "sql",
+      "title": "Les livres jamais vendus",
+      "task": "Affiche le **titre** des livres qui n'apparaissent **dans aucune vente**.",
+      "hints": [
+        "Une jointure interne élimine justement ce que tu cherches : utilise une LEFT JOIN.",
+        "Après une LEFT JOIN, une ligne de livres sans correspondance a toutes les colonnes de vente_livres à NULL.",
+        "WHERE vl.livre_id IS NULL ne garde que les livres sans aucune vente."
+      ],
+      "checks": [
+        {
+          "t": "result",
+          "label": "Les livres absents de vente_livres",
+          "rows": [["Anthologie des poètes"], ["Edition hors-catalogue"]],
+          "ordered": false
+        }
+      ],
+      "solution": "SELECT l.titre\nFROM livres l\nLEFT JOIN vente_livres vl ON vl.livre_id = l.id\nWHERE vl.livre_id IS NULL;",
+      "explain": "C'est le schéma classique de l'anti-jointure : LEFT JOIN garde toutes les lignes de la table de gauche, même sans correspondance à droite (complétées de NULL) ; filtrer sur IS NULL isole alors « ce qui manque »."
+    },
+    {
+      "id": "s5",
+      "kind": "sql",
+      "title": "Les clients qui dépensent au-dessus de la moyenne",
+      "task": "Affiche le **nom** des clients dont le **montant total des ventes** dépasse la **moyenne des montants de toutes les ventes**.",
+      "hints": [
+        "Il te faut d'abord le total par client (jointure + GROUP BY + SUM), puis comparer ce total à une moyenne.",
+        "La moyenne se calcule avec une sous-requête : (SELECT AVG(montant) FROM ventes).",
+        "HAVING filtre après un GROUP BY, là où WHERE ne peut pas filtrer sur un agrégat."
+      ],
+      "checks": [
+        {
+          "t": "result",
+          "label": "Les clients dont le total de ventes dépasse la moyenne",
+          "rows": [["Adjovi Koffi"], ["Carine Houngbo"]],
+          "ordered": false
+        }
+      ],
+      "solution": "SELECT c.nom\nFROM clients c\nJOIN ventes v ON v.client_id = c.id\nGROUP BY c.id, c.nom\nHAVING SUM(v.montant) > (SELECT AVG(montant) FROM ventes);",
+      "explain": "La moyenne globale est de 6675 (26700 répartis sur 4 ventes). Adjovi Koffi (12000 sur ses deux ventes) et Carine Houngbo (10500) la dépassent tous les deux ; Bio Tchané (4200) reste en dessous. Vérifie bien que tu groupes par client avant de sommer, sinon le total par client est faux."
+    },
+    {
+      "id": "s6",
+      "kind": "sql",
+      "title": "Une vue pour la direction",
+      "task": "La direction redemande sans cesse le chiffre d'affaires total par client. Crée la vue **ca_clients** : `nom` du client et `total` (somme des montants de ses ventes).",
+      "hints": [
+        "CREATE VIEW ca_clients AS SELECT ... ;",
+        "Même logique que les requêtes précédentes : jointure clients/ventes, GROUP BY, SUM."
+      ],
+      "checks": [
+        {
+          "t": "query",
+          "label": "La vue CA_CLIENTS existe et répond correctement pour Carine Houngbo",
+          "sql": "SELECT total FROM ca_clients WHERE nom = 'Carine Houngbo'",
+          "scalar": 10500
+        }
+      ],
+      "solution": "CREATE VIEW ca_clients AS\nSELECT c.nom, SUM(v.montant) AS total\nFROM clients c\nJOIN ventes v ON v.client_id = c.id\nGROUP BY c.id, c.nom;",
+      "explain": "Une vue ne stocke aucune donnée : c'est une requête enregistrée sous un nom, rejouée à chaque interrogation. La direction peut désormais écrire SELECT * FROM ca_clients sans connaître le détail de la jointure."
+    },
+    {
+      "id": "s7",
+      "kind": "choice",
+      "title": "WHERE ou HAVING ?",
+      "task": "Un camarade a écrit `SELECT client_id, SUM(montant) FROM ventes GROUP BY client_id WHERE SUM(montant) > 5000`. La base refuse cette requête. Pourquoi ?",
+      "options": [
+        "WHERE filtre les lignes avant le regroupement et ne peut donc pas utiliser un agrégat comme SUM : il fallait écrire HAVING SUM(montant) > 5000 après le GROUP BY",
+        "Il manque un point-virgule",
+        "SUM ne peut jamais être comparé à une valeur",
+        "GROUP BY doit toujours être la dernière clause de la requête"
+      ],
+      "answer": 0,
+      "explain": "L'ordre logique d'exécution est : FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. WHERE s'applique ligne par ligne avant tout regroupement, donc avant qu'un SUM ait un sens ; HAVING s'applique après le GROUP BY, sur les groupes déjà formés."
+    }
+  ],
+  "debrief": [
+    "ORDER BY ... LIMIT n donne le Top-N ; sans ORDER BY, LIMIT tronque un ordre arbitraire.",
+    "UPDATE et DELETE sans WHERE touchent toutes les lignes : toujours vérifier la clause WHERE avant de valider.",
+    "LEFT JOIN + IS NULL sur la table de droite isole ce qui n'a aucune correspondance (anti-jointure).",
+    "WHERE filtre avant le regroupement, HAVING après : un agrégat comme SUM ne peut être testé que dans HAVING.",
+    "Une vue (CREATE VIEW) enregistre une requête sous un nom réutilisable ; elle ne duplique aucune donnée."
+  ],
+  "teaser": "Trois mois de ventes, un gérant impatient d'avoir des chiffres.",
+  "dialogue": [
+    "{user}, le catalogue tourne depuis trois mois et j'ai besoin d'y voir clair avant la prochaine commande aux éditeurs.",
+    "Pas de rapport tout fait : les données sont dans la base, à toi de les interroger.",
+    "Une session SQL est ouverte sur la production. Vas-y doucement, c'est une vraie base avec de vraies ventes."
+  ],
+  "outro": "Rapport transmis. Le gérant sait enfin quels livres recommander — et lesquels retirer du catalogue."
+}

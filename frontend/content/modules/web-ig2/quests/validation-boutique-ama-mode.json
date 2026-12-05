@@ -1,0 +1,111 @@
+{
+  "id": "validation-boutique-ama-mode",
+  "order": 1,
+  "title": "Validation du formulaire de commande en ligne",
+  "ticket": "WEB2-101",
+  "priority": "Normale",
+  "client": "Boutique Ama Mode",
+  "minutes": 30,
+  "level": "Fondamental",
+  "chapters": [
+    "1-1-javascript-bases",
+    "1-2-fonctions-controle",
+    "1-3-objets-formulaires-evenements"
+  ],
+  "context": [
+    "La Boutique Ama Mode vient de mettre en ligne un formulaire de commande, mais les clients envoient parfois une fiche vide ou une quantité négative — la gérante doit alors rappeler chacun un par un.",
+    "{user}, on te demande d'ajouter un contrôle **JavaScript** avant l'envoi : un nom renseigné, une quantité strictement positive, et un message clair quand quelque chose cloche."
+  ],
+  "objectives": [
+    "Lire la valeur d'un champ de formulaire en JavaScript",
+    "Convertir une saisie texte en nombre avant de la comparer",
+    "Écrire une fonction de contrôle appelée par onsubmit",
+    "Distinguer ce que JavaScript peut garantir de ce qu'il ne peut pas"
+  ],
+  "reference": [
+    { "title": "Lire un champ", "sql": "document.monform.champ.value" },
+    { "title": "Bloquer l'envoi", "sql": "<form onsubmit=\"return controler()\">" },
+    { "title": "Convertir avant de comparer", "sql": "Number(document.f.qte.value) > 0" }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Pourquoi value renvoie toujours du texte",
+      "task": "Un collègue compare directement `document.f.qte.value > 0` sans conversion, et ça fonctionne pour « 5 » mais se comporte bizarrement pour une quantité vide. Pourquoi faut-il convertir la valeur avant de la comparer à un nombre ?",
+      "options": [
+        "Parce que .value renvoie toujours une chaîne de caractères, quel que soit le type du champ, et une comparaison numérique sur une chaîne vide ou mal formée n'est pas fiable",
+        "Parce que JavaScript interdit les comparaisons sur des champs de formulaire",
+        "Parce que .value ne fonctionne que sur les cases à cocher"
+      ],
+      "answer": 0,
+      "explain": "Un champ <input>, quel que soit son type déclaré (text, number...), expose sa saisie via .value sous forme de chaîne. Il faut la convertir explicitement (Number(), parseInt()) avant toute comparaison numérique."
+    },
+    {
+      "id": "s2",
+      "kind": "config",
+      "title": "La fonction de contrôle",
+      "task": "Écris la fonction `controler()` : si le champ `nom` du formulaire `f` est vide, ou si le champ `qte` converti en nombre est inférieur ou égal à 0, elle affiche un message avec `alert` et renvoie `false`. Sinon, elle renvoie `true`.",
+      "filename": "validation.js",
+      "template": "function controler() {\n  // TODO : contrôle le nom et la quantité du formulaire \"f\"\n}\n",
+      "review": [
+        { "label": "Le champ nom est testé comme vide", "pattern": "document\\.f\\.nom\\.value\\s*===?\\s*[\"']{2}" },
+        { "label": "La quantité est convertie en nombre avant comparaison", "pattern": "(number|parseint|parsefloat)\\s*\\(\\s*document\\.f\\.qte\\.value\\s*\\)\\s*<=\\s*0" },
+        { "label": "Un échec de contrôle renvoie false", "pattern": "return\\s+false" },
+        { "label": "Un contrôle réussi renvoie true", "pattern": "return\\s+true" }
+      ],
+      "solution": "function controler() {\n  if (document.f.nom.value === \"\") {\n    alert(\"Le nom est obligatoire\");\n    return false;\n  }\n  if (Number(document.f.qte.value) <= 0) {\n    alert(\"La quantité doit être supérieure à 0\");\n    return false;\n  }\n  return true;\n}",
+      "explain": "Deux contrôles indépendants, chacun avec son propre message : on vérifie d'abord le texte tel quel (chaîne vide), puis on convertit la quantité avant de la comparer à 0."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Brancher le contrôle sur le formulaire",
+      "task": "Quel attribut, sur la balise `<form>`, permet d'empêcher réellement l'envoi quand `controler()` renvoie false ?",
+      "options": [
+        "onsubmit=\"return controler()\"",
+        "onclick=\"controler()\"",
+        "onchange=\"return controler()\""
+      ],
+      "answer": 0,
+      "explain": "onsubmit se déclenche à l'envoi du formulaire ; le mot-clé return est indispensable : sans lui, la valeur renvoyée par controler() est ignorée et le formulaire part quand même."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Tester le contrôle sur un cas réel",
+      "task": "Un client saisit `qte` = « -3 » (texte, avant conversion) et laisse `nom` rempli. Indique ce que renvoie `Number(\"-3\") <= 0`, puis ce que renvoie au final `controler()` dans ce cas.",
+      "fields": [
+        { "id": "comparaison", "label": "Valeur de **Number(\"-3\") <= 0**", "answer": "true" },
+        { "id": "retour", "label": "Valeur renvoyée par **controler()**", "answer": "false" }
+      ],
+      "solution": "Number(\"-3\") vaut -3, et -3 <= 0 est vrai : le contrôle sur la quantité échoue, controler() affiche l'alerte et renvoie false.",
+      "explain": "La conversion transforme la chaîne \"-3\" en nombre -3 avant la comparaison : sans elle, comparer la chaîne \"-3\" à 0 pourrait se comporter de façon imprévisible selon le navigateur."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "La limite du contrôle JavaScript",
+      "task": "La gérante demande : « Maintenant que JavaScript contrôle le formulaire, peut-on faire confiance à 100 % aux données reçues côté serveur ? »",
+      "options": [
+        "Non : un visiteur peut désactiver JavaScript ou envoyer une requête directement au serveur sans passer par le formulaire — seul un contrôle PHP, côté serveur, est réellement fiable",
+        "Oui, un contrôle onsubmit qui renvoie false empêche toute donnée invalide d'atteindre le serveur",
+        "Oui, à condition d'utiliser des cases à cocher plutôt que des champs texte"
+      ],
+      "answer": 0,
+      "explain": "Le contrôle JavaScript améliore le confort de saisie (message immédiat, sans aller-retour réseau) mais reste contournable. La vérification qui compte vraiment se fait côté serveur, en PHP — c'est l'objet de la prochaine mission."
+    }
+  ],
+  "debrief": [
+    "Un champ de formulaire expose toujours sa valeur comme une chaîne via .value : convertir avant de comparer à un nombre.",
+    "onsubmit=\"return fonction()\" est le seul couple qui peut réellement annuler l'envoi d'un formulaire.",
+    "Un contrôle JavaScript est un confort pour l'utilisateur, jamais une garantie de sécurité : il est contournable.",
+    "Toujours prévoir un message clair pour chaque cas d'échec, pas un simple blocage silencieux."
+  ],
+  "teaser": "Des commandes vides, une gérante qui rappelle un à un ses clients.",
+  "dialogue": [
+    "{user}, depuis qu'on a mis le formulaire de commande en ligne, je reçois des fiches sans nom ou avec des quantités négatives.",
+    "Je ne peux pas rappeler chaque client pour vérifier : peux-tu ajouter un contrôle qui bloque l'envoi si quelque chose manque ?"
+  ],
+  "outro": "Formulaire contrôlé : la gérante ne reçoit plus que des commandes complètes et cohérentes."
+}

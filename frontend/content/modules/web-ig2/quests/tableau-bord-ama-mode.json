@@ -1,0 +1,140 @@
+{
+  "id": "tableau-bord-ama-mode",
+  "order": 3,
+  "title": "Enregistrer en base et préparer le futur tableau de bord",
+  "ticket": "WEB2-103",
+  "priority": "Haute",
+  "client": "Boutique Ama Mode",
+  "minutes": 35,
+  "level": "Intermédiaire",
+  "chapters": [
+    "3-1-mysql-sql-phpmyadmin",
+    "3-2-php-mysql-pdo",
+    "4-1-reactjs",
+    "4-2-laravel"
+  ],
+  "context": [
+    "Le script de réception fonctionne, mais les commandes ne sont encore nulle part conservées : la gérante les lit puis les perd. Elle veut désormais une vraie table MySQL, et elle a entendu parler d'un futur tableau de bord « plus moderne » pour suivre les commandes du jour.",
+    "{user}, deux chantiers t'attendent : d'abord persister la commande avec PDO dans la base déjà créée (`magasin`), puis donner à la gérante de quoi décider, en connaissance de cause, entre un tableau de bord React et un futur site Laravel."
+  ],
+  "objectives": [
+    "Créer une table MySQL adaptée à une commande",
+    "Insérer une ligne avec une requête PDO préparée et nommée",
+    "Récupérer l'identifiant généré après une insertion",
+    "Distinguer props et state dans un composant React",
+    "Situer le rôle du modèle, de la vue et du contrôleur dans Laravel"
+  ],
+  "reference": [
+    { "title": "Table MySQL", "sql": "CREATE TABLE t (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  col VARCHAR(40) NOT NULL\n);" },
+    { "title": "Insertion préparée nommée", "sql": "$req = $pdo->prepare(\"INSERT INTO t (col) VALUES (:col)\");\n$req->execute([\":col\" => $valeur]);" },
+    { "title": "MVC Laravel", "sql": "Route (web.php) → Contrôleur (app/Http/Controllers) → Modèle (app/Models) → Vue (resources/views)" }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "config",
+      "title": "La table des commandes",
+      "task": "Écris la requête qui crée la table **commande** : `id_commande` (entier, clé primaire auto-incrémentée), `nom_client` (VARCHAR(60), obligatoire), `quantite` (entier, obligatoire), `date_commande` (DATE, obligatoire).",
+      "filename": "commande.sql",
+      "template": "-- TODO : CREATE TABLE commande\n",
+      "review": [
+        { "label": "La table s'appelle commande", "pattern": "create\\s+table\\s+commande" },
+        { "label": "id_commande est une clé primaire auto-incrémentée", "pattern": "id_commande\\s+int\\s+auto_increment\\s+primary\\s+key" },
+        { "label": "nom_client est un VARCHAR obligatoire", "pattern": "nom_client\\s+varchar\\s*\\(\\s*60\\s*\\)\\s+not\\s+null" },
+        { "label": "quantite et date_commande sont présents", "pattern": "quantite\\s+int\\s+not\\s+null[\\s\\S]*date_commande\\s+date\\s+not\\s+null" }
+      ],
+      "solution": "CREATE TABLE commande (\n  id_commande   INT AUTO_INCREMENT PRIMARY KEY,\n  nom_client    VARCHAR(60) NOT NULL,\n  quantite      INT NOT NULL,\n  date_commande DATE NOT NULL\n);",
+      "explain": "AUTO_INCREMENT (spécifique à MySQL) évite de gérer soi-même la numérotation : chaque INSERT sans valeur pour id_commande reçoit automatiquement le prochain entier disponible."
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Se connecter sans planter le site",
+      "task": "La connexion PDO est ouverte avec `PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION`. Le serveur MySQL est arrêté pour maintenance au moment où un client valide sa commande. Que se passe-t-il si le `new PDO(...)` n'est pas entouré d'un `try / catch` ?",
+      "options": [
+        "PHP lève une PDOException non interceptée : le script s'arrête et affiche une erreur technique brute au client",
+        "La connexion échoue silencieusement et le script continue normalement sans base de données",
+        "PDO attend automatiquement que le serveur MySQL redémarre avant de continuer"
+      ],
+      "answer": 0,
+      "explain": "ERRMODE_EXCEPTION transforme toute erreur SQL (y compris une connexion impossible) en exception. Sans try/catch pour l'attraper, PHP affiche l'erreur par défaut — souvent un détail technique qu'un client ne devrait jamais voir. D'où le `try { new PDO(...) } catch (PDOException $e) { ... }` systématique."
+    },
+    {
+      "id": "s3",
+      "kind": "config",
+      "title": "Insérer la commande",
+      "task": "Écris le code PDO qui prépare puis exécute l'insertion d'une commande, avec des marqueurs **nommés** (`:nom`, `:qte`, `:date`) à partir des variables `$nom`, `$qte` et `$date`.",
+      "filename": "enregistrer.php",
+      "template": "// TODO : préparer et exécuter l'insertion avec des marqueurs nommés\n",
+      "review": [
+        { "label": "La requête est préparée avec des marqueurs nommés", "pattern": "->prepare\\(\\s*[\"']insert into commande[\\s\\S]*:nom[\\s\\S]*:qte[\\s\\S]*:date" },
+        { "label": "L'exécution passe un tableau associatif de marqueurs vers variables", "pattern": "->execute\\(\\s*\\[\\s*[\"']:nom[\"']\\s*=>\\s*\\$nom\\s*,\\s*[\"']:qte[\"']\\s*=>\\s*\\$qte\\s*,\\s*[\"']:date[\"']\\s*=>\\s*\\$date\\s*,?\\s*\\]\\s*\\)" }
+      ],
+      "solution": "$req = $pdo->prepare(\n  \"INSERT INTO commande (nom_client, quantite, date_commande) VALUES (:nom, :qte, :date)\"\n);\n$req->execute([\n  \":nom\"  => $nom,\n  \":qte\"  => $qte,\n  \":date\" => $date,\n]);",
+      "explain": "Les marqueurs nommés (:nom, :qte, :date) rendent le code plus lisible que des points d'interrogation positionnels, surtout quand une requête a plusieurs paramètres : on associe explicitement chaque valeur à son marqueur dans le tableau passé à execute()."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Après l'insertion",
+      "task": "Juste après `$req->execute(...)` pour cette commande, quelle méthode de `$pdo` donne l'identifiant `id_commande` généré automatiquement par MySQL ?",
+      "fields": [
+        { "id": "methode", "label": "**Méthode** de $pdo à appeler", "answer": "lastInsertId", "accept": ["$pdo->lastInsertId()", "lastinsertid"] }
+      ],
+      "solution": "$id = $pdo->lastInsertId();",
+      "explain": "lastInsertId() renvoie le dernier identifiant AUTO_INCREMENT généré par la connexion courante — indispensable si la page doit ensuite afficher ou référencer la commande qui vient d'être créée."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "React pour le tableau de bord",
+      "task": "Le futur tableau de bord React affichera la liste des commandes du jour (reçue du serveur) et un compteur de commandes sélectionnées (coché par l'employée, dans le navigateur). Comment ranger ces deux informations dans un composant `ListeCommandes` ?",
+      "options": [
+        "La liste des commandes en props (donnée reçue, non modifiable par le composant) ; le compteur de sélection en state (donnée interne, modifiable)",
+        "Les deux en props : props et state servent exactement à la même chose",
+        "La liste des commandes en state et le compteur en props"
+      ],
+      "answer": 0,
+      "explain": "props vient du composant parent et n'est pas modifiable par le composant qui la reçoit ; state est une donnée interne que le composant peut changer lui-même (ici, via une fonction de mise à jour issue de useState). La liste du jour vient du serveur via le parent : props. La sélection de l'employée évolue dans le composant : state."
+    },
+    {
+      "id": "s6",
+      "kind": "choice",
+      "title": "Si on repart sur Laravel plutôt que du PHP pur",
+      "task": "La gérante hésite aussi à tout reconstruire avec Laravel. Dans ce framework, quelle couche contiendrait la logique « calculer la remise selon la quantité » que tu as écrite à la mission précédente ?",
+      "options": [
+        "Le modèle (ou une classe de service appelée par le contrôleur), car c'est une règle liée aux données métier, pas à l'affichage",
+        "La vue Blade, au milieu du HTML affiché",
+        "Le fichier routes/web.php"
+      ],
+      "answer": 0,
+      "explain": "Le contrôleur reçoit la requête et orchestre ; le modèle (app/Models, Eloquent) porte la logique liée aux données ; la vue (Blade) se limite à l'affichage. Une règle de calcul comme la remise appartient à la couche modèle, jamais à une vue Blade qui doit rester la plus « bête » possible."
+    },
+    {
+      "id": "s7",
+      "kind": "choice",
+      "title": "Ne pas confondre les deux mondes",
+      "task": "Un stagiaire cherche le dossier `vendor/` dans le projet React pour y ranger un nouveau composant. Que lui expliques-tu ?",
+      "options": [
+        "vendor/ est le dossier des dépendances de Composer, utilisé par PHP/Laravel — dans un projet React créé avec Vite, les composants se rangent dans src/components/",
+        "vendor/ est bien le bon dossier, quel que soit le projet, PHP ou React",
+        "vendor/ n'existe dans aucun des deux écosystèmes"
+      ],
+      "answer": 0,
+      "explain": "vendor/ appartient à l'écosystème PHP (Composer y installe les dépendances, dont Laravel lui-même). Dans un projet React/Vite, le code source applicatif — dont les composants — se range dans src/, classiquement src/components/."
+    }
+  ],
+  "debrief": [
+    "AUTO_INCREMENT (MySQL) évite de gérer soi-même la numérotation d'une clé primaire à l'insertion.",
+    "ERRMODE_EXCEPTION transforme chaque erreur SQL en exception : toujours l'entourer d'un try/catch, y compris pour la connexion elle-même.",
+    "Des marqueurs nommés (:nom) rendent une requête préparée à plusieurs paramètres plus lisible que des points d'interrogation positionnels.",
+    "lastInsertId() récupère l'identifiant auto-généré juste après une insertion.",
+    "React : props vient du parent et ne se modifie pas dans l'enfant ; state est interne et modifiable. Laravel : modèle (données), vue Blade (affichage), contrôleur (orchestration) — chacun à sa place, et vendor/ reste un dossier PHP, jamais React."
+  ],
+  "teaser": "Des commandes qui filtrent bien, mais qui disparaissent sitôt lues.",
+  "dialogue": [
+    "{user}, le script de réception marche très bien, mais je relis chaque commande puis je la perds : rien n'est gardé nulle part !",
+    "Et pendant qu'on y est : une amie me parle d'un tableau de bord « moderne » en React, une autre me dit de tout refaire en Laravel. Aide-moi à enregistrer d'abord, on verra le reste ensuite."
+  ],
+  "outro": "Commandes enfin conservées en base, et la gérante repart avec de quoi choisir sa prochaine étape en connaissance de cause."
+}

@@ -1,6 +1,6 @@
-import { FormEvent, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { FormEvent, ReactNode, useCallback, useEffect, useState } from 'react';
 import { Mascot } from '@/components/Mascot';
-import { AdminAuthError, AdminStats, AdminUser, AdminUserDetail, AuditEntry, Controls, ControlsPatch, adminApi } from '@/lib/adminApi';
+import { AdminAuthError, AdminStats, AdminUserDetail, AuditEntry, Controls, ControlsPatch, UserQuery, UsersPage, adminApi, downloadAccountsCsv } from '@/lib/adminApi';
 
 const KEY = 'akademia:admin-pw';
 const POLL_MS = 20_000;
@@ -20,7 +20,8 @@ const NAV: { id: Section; label: string }[] = [
   { id: 'audit', label: 'Journal' },
 ];
 type Say = (text: string, err?: boolean) => void;
-type Ask = { title: string; body: string; confirm: string; danger?: boolean; run: () => void };
+type Field = { name: string; label: string; kind: 'text' | 'number' | 'textarea' | 'select'; options?: { value: string; label: string }[]; value?: string; max?: number; required?: boolean };
+type Ask = { title: string; body?: string; confirm: string; danger?: boolean; fields?: Field[]; requireText?: string; run: (values: Record<string, string>) => void };
 type Ctx = { pw: string; stats: AdminStats; controls: Controls; audit: AuditEntry[]; busy: boolean; say: Say; ask: (a: Ask) => void; patch: (c: ControlsPatch, ok: string) => Promise<void>; reload: () => Promise<void> };
 
 function readPassword(): string {
@@ -65,6 +66,7 @@ const Table = ({ head, children }: { head: string[]; children: ReactNode }) => (
     </table>
   </div>
 );
+const StatusPill = ({ s }: { s: 'active' | 'suspended' | 'banned' }) => (s === 'banned' ? <Pill tone="bad">Banni</Pill> : s === 'suspended' ? <Pill tone="warn">Suspendu</Pill> : <Pill tone="good">Actif</Pill>);
 const Td = ({ children, right }: { children: ReactNode; right?: boolean }) => <td className={`border-b border-line/50 px-2 py-2.5 ${right ? 'text-right' : ''}`}>{children}</td>;
 
 function Overview({ stats, controls, audit, setSection }: Ctx & { setSection: (s: Section) => void }) {
@@ -100,32 +102,41 @@ function Overview({ stats, controls, audit, setSection }: Ctx & { setSection: (s
 }
 
 function UsersSection({ pw, controls, busy, say, ask, patch, reload }: Ctx) {
-  const [q, setQ] = useState('');
-  const [list, setList] = useState<AdminUser[]>([]);
+  const [query, setQuery] = useState<UserQuery>({ status: 'all', sort: 'xp', order: 'desc', page: 1 });
+  const [text, setText] = useState('');
+  const [data, setData] = useState<UsersPage | null>(null);
   const [problem, setProblem] = useState('');
   const [sel, setSel] = useState<AdminUserDetail | null>(null);
-  const [days, setDays] = useState<'1' | '7' | '30' | 'permanent'>('7');
-  const [amount, setAmount] = useState(100);
+  const [checked, setChecked] = useState<Set<string>>(new Set());
   const [working, setWorking] = useState(false);
 
-  const search = useCallback(async () => {
-    try { setList((await adminApi.users(pw, q)).users); setProblem(''); } catch (e) { setProblem(e instanceof Error ? e.message : 'Recherche impossible'); }
-  }, [pw, q]);
   useEffect(() => {
-    const t = window.setTimeout(() => void search(), 300);
+    const t = window.setTimeout(() => setQuery((q) => (q.q === text || (!q.q && !text) ? q : { ...q, q: text, page: 1 })), 300);
     return () => window.clearTimeout(t);
-  }, [search]);
+  }, [text]);
+  const fetchList = useCallback(async () => {
+    try { setData(await adminApi.users(pw, query)); setProblem(''); } catch (e) { setProblem(e instanceof Error ? e.message : 'Chargement impossible'); }
+  }, [pw, query]);
+  useEffect(() => { void fetchList(); }, [fetchList]);
+  const filter = (change: Partial<UserQuery>) => setQuery((q) => ({ ...q, ...change, page: 1 }));
 
-  const open = async (id: string) => {
+  const programmes = data?.programmes ?? [];
+  const programmeOptions = programmes.map((p) => ({ value: p.id, label: `${p.id} — ${p.label}` }));
+  const users = data?.users ?? [];
+  const ids = [...checked];
+  const allOnPage = users.length > 0 && users.every((u) => checked.has(u.id));
+
+  const openUser = async (id: string) => {
     try { setSel(await adminApi.user(pw, id)); } catch (e) { say(e instanceof Error ? e.message : 'Fiche introuvable', true); }
   };
-  const run = async (job: () => Promise<unknown>, ok: string) => {
+  const run = async (job: () => Promise<unknown>, ok: string, after?: () => void) => {
     setWorking(true);
     try {
       await job();
       say(ok);
-      if (sel) setSel(await adminApi.user(pw, sel.id));
-      void search();
+      after?.();
+      if (sel && !after) setSel(await adminApi.user(pw, sel.id).catch(() => null));
+      void fetchList();
       void reload();
     } catch (e) {
       say(e instanceof Error ? e.message : 'Action refusée', true);
@@ -133,7 +144,54 @@ function UsersSection({ pw, controls, busy, say, ask, patch, reload }: Ctx) {
       setWorking(false);
     }
   };
-  const duration = days === 'permanent' ? 'définitivement' : `pour ${days} jour(s)`;
+  const runBulk = async (action: 'suspend' | 'warn' | 'unsuspend' | 'xp' | 'notify', params: Record<string, unknown>, ok: string) => {
+    setWorking(true);
+    try {
+      const r = await adminApi.bulk(pw, ids, action, params);
+      say(`${ok} : ${r.done}/${r.requested} compte(s)${r.failed.length ? `, ${r.failed.length} échec(s)` : ''}`, r.failed.length > 0);
+      setChecked(new Set());
+      void fetchList();
+      void reload();
+    } catch (e) {
+      say(e instanceof Error ? e.message : 'Action groupée refusée', true);
+    } finally {
+      setWorking(false);
+    }
+  };
+  const exportCsv = async () => {
+    try {
+      const url = URL.createObjectURL(await downloadAccountsCsv(pw));
+      const a = document.createElement('a');
+      a.href = url; a.download = 'akademia-comptes.csv'; a.click();
+      URL.revokeObjectURL(url);
+      say('Export CSV téléchargé');
+      void reload();
+    } catch (e) { say(e instanceof Error ? e.message : 'Export impossible', true); }
+  };
+  const toggle = (id: string) => setChecked((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const durations = [{ value: '1', label: '1 jour' }, { value: '7', label: '7 jours' }, { value: '30', label: '30 jours' }];
+  const dayValue = (v: string) => Number(v) as 1 | 7 | 30;
+  const reasonField = { name: 'reason', label: 'Motif (conservé dans le dossier et le journal)', kind: 'textarea' as const, max: 300, required: true };
+  const xpField = { name: 'amount', label: 'XP à offrir (1 à 10 000)', kind: 'number' as const, value: '100', required: true };
+  const msgFields = [{ name: 'title', label: 'Titre', kind: 'text' as const, max: 80, required: true }, { name: 'body', label: 'Message', kind: 'textarea' as const, max: 240, required: true }];
+
+  const warn = async (id: string, reason: string) => {
+    setWorking(true);
+    try {
+      const r = await adminApi.warn(pw, id, reason);
+      say(`Avertissement n°${r.count} enregistré : il s’affichera à l’écran de l’élève.${r.escalate ? ' 3 avertissements ou plus : pense à suspendre le compte.' : ''}`);
+      if (sel) setSel(await adminApi.user(pw, sel.id).catch(() => null));
+      void fetchList();
+      void reload();
+    } catch (e) {
+      say(e instanceof Error ? e.message : 'Avertissement refusé', true);
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const sheet = sel ? [['E-mail', sel.email || '—'], ['Cursus', `${sel.programme || '—'} · année ${sel.annee ?? '—'}`], ['XP · niveau', `${nf.format(sel.xp)} · ${sel.level}`], ['Série · record', `${sel.streak} · ${sel.bestStreak}`], ['Avertissements', String(sel.warnings)], ['Badges', String(sel.badges)], ['Chapitres lus', String(sel.chaptersRead)], ['Dernière activité', sel.lastActive || '—'], ['Inscrit le', sel.createdAt ? new Date(sel.createdAt).toLocaleDateString('fr-FR') : '—']] : [];
+  const act = 'btn btn-soft w-full !justify-start text-left';
 
   return (
     <div className="space-y-5">
@@ -145,46 +203,146 @@ function UsersSection({ pw, controls, busy, say, ask, patch, reload }: Ctx) {
               : void patch({ signupsOpen: true }, 'Inscriptions rouvertes')} />
         </Setting>
       </Card>
+      <Card title={data ? `Tous les comptes (${nf.format(data.counts.all)})` : 'Tous les comptes'}
+        action={<div className="flex items-center gap-2">{data && data.counts.suspended > 0 && <Pill tone="warn">{data.counts.suspended} suspendu(s)</Pill>}{data && data.counts.banned > 0 && <Pill tone="bad">{data.counts.banned} banni(s)</Pill>}<button type="button" className="btn btn-soft !px-4 !py-1.5 text-xs" onClick={() => void exportCsv()}>Exporter en CSV</button></div>}>
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+          <input className={FIELD} aria-label="Rechercher un compte" placeholder="Pseudo ou e-mail" value={text} onChange={(e) => setText(e.target.value)} />
+          <select className={FIELD} aria-label="Statut" value={query.status} onChange={(e) => filter({ status: e.target.value as UserQuery['status'] })}>
+            <option value="all">Tous les statuts</option><option value="active">Actifs</option><option value="suspended">Suspendus</option><option value="banned">Bannis</option>
+          </select>
+          <select className={FIELD} aria-label="Programme" value={query.programme || ''} onChange={(e) => filter({ programme: e.target.value })}>
+            <option value="">Tous les programmes</option>{programmeOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+          <select className={FIELD} aria-label="Année" value={query.annee || ''} onChange={(e) => filter({ annee: e.target.value })}>
+            <option value="">Toutes les années</option><option value="1">1re année</option><option value="2">2e année</option><option value="3">3e année</option>
+          </select>
+          <select className={FIELD} aria-label="Tri" value={`${query.sort}:${query.order}`} onChange={(e) => { const [sort, order] = e.target.value.split(':'); filter({ sort: sort as UserQuery['sort'], order: order as UserQuery['order'] }); }}>
+            <option value="xp:desc">Plus d’XP</option><option value="xp:asc">Moins d’XP</option><option value="created:desc">Plus récents</option><option value="created:asc">Plus anciens</option><option value="username:asc">Pseudo A→Z</option><option value="streak:desc">Meilleure série</option><option value="level:desc">Niveau le plus haut</option>
+          </select>
+        </div>
+      </Card>
+      {ids.length > 0 && (
+        <div className="card flex flex-wrap items-center gap-2 border-brand/40 bg-soft/60 p-3" role="region" aria-label="Actions groupées">
+          <span className="px-2 text-sm font-extrabold">{ids.length} sélectionné(s)</span>
+          <button type="button" className="btn btn-soft !px-4 !py-2 text-xs" disabled={working} onClick={() => ask({ title: `Avertir ${ids.length} compte(s)`, body: 'Chaque élève verra l’avertissement en plein écran, en rouge, à sa prochaine ouverture d’Akademia. Il est aussi ajouté à son dossier.', confirm: 'Envoyer l’avertissement', fields: [reasonField], run: (v) => void runBulk('warn', { reason: v.reason }, 'Avertissement envoyé') })}>Avertir</button>
+          <button type="button" className={`${DANGER} !px-4 !py-2 text-xs`} disabled={working} onClick={() => ask({ title: `Suspendre ${ids.length} compte(s) ?`, confirm: 'Suspendre', danger: true, fields: [{ name: 'days', label: 'Durée', kind: 'select', options: durations, value: '7' }, reasonField], run: (v) => void runBulk('suspend', { days: Number(v.days), reason: v.reason }, 'Suspension') })}>Suspendre</button>
+          <button type="button" className="btn btn-good !px-4 !py-2 text-xs" disabled={working} onClick={() => ask({ title: `Réactiver ${ids.length} compte(s) ?`, confirm: 'Réactiver', run: () => void runBulk('unsuspend', {}, 'Réactivation') })}>Réactiver</button>
+          <button type="button" className="btn btn-primary !px-4 !py-2 text-xs" disabled={working} onClick={() => ask({ title: `Offrir de l’XP à ${ids.length} compte(s)`, body: 'Cette XP ne peut pas être retirée ensuite.', confirm: 'Offrir', fields: [xpField], run: (v) => void runBulk('xp', { amount: Number(v.amount) }, 'XP offerte') })}>Offrir de l’XP</button>
+          <button type="button" className="btn btn-soft !px-4 !py-2 text-xs" disabled={working} onClick={() => ask({ title: `Écrire à ${ids.length} compte(s)`, confirm: 'Envoyer', fields: msgFields, run: (v) => void runBulk('notify', { title: v.title, body: v.body }, 'Message envoyé') })}>Envoyer un message</button>
+          <button type="button" className="btn btn-ghost !px-4 !py-2 text-xs" onClick={() => setChecked(new Set())}>Tout désélectionner</button>
+        </div>
+      )}
       <div className="grid gap-5 lg:grid-cols-3">
-        <Card title="Comptes" className="lg:col-span-2" action={<input className={`${FIELD} !w-56`} aria-label="Rechercher un compte" placeholder="Pseudo ou e-mail" value={q} onChange={(e) => setQ(e.target.value)} />}>
+        <Card className="lg:col-span-2">
           {problem ? <p className="text-sm font-bold text-muted">{problem}</p> : (
-            <Table head={['Compte', 'Niveau', 'XP', 'Série', 'Statut']}>
-              {list.map((u) => (
-                <tr key={u.id} className={sel?.id === u.id ? 'bg-soft/60' : ''}>
-                  <Td><button type="button" className="text-left font-extrabold text-brand hover:underline" onClick={() => void open(u.id)}>{u.username}</button><div className="text-xs font-bold text-muted">{u.email || '—'}</div></Td>
-                  <Td>{u.level}</Td><Td>{nf.format(u.xp)}</Td><Td>{u.streak}</Td>
-                  <Td>{u.suspended ? <Pill tone="bad">Suspendu</Pill> : <Pill tone="good">Actif</Pill>}</Td>
-                </tr>
-              ))}
-              {!list.length && <tr><Td>Aucun compte trouvé.</Td><Td>{''}</Td><Td>{''}</Td><Td>{''}</Td><Td>{''}</Td></tr>}
-            </Table>
-          )}
-        </Card>
-        <Card title={sel ? sel.username : 'Fiche élève'}>
-          {!sel ? <p className="text-sm font-bold text-muted">Choisis un compte dans la liste pour voir sa fiche et agir dessus.</p> : (
-            <div className="space-y-4">
-              <dl className="space-y-1.5 text-sm font-bold">
-                {([['E-mail', sel.email || '—'], ['XP · niveau', `${nf.format(sel.xp)} · ${sel.level}`], ['Série · record', `${sel.streak} · ${sel.bestStreak}`], ['Badges', String(sel.badges)], ['Chapitres lus', String(sel.chaptersRead)], ['Dernière activité', sel.lastActive || '—']] as const).map(([k, v]) => <div key={k} className="flex justify-between gap-3"><dt className="text-muted">{k}</dt><dd className="text-right">{v}</dd></div>)}
-              </dl>
-              {sel.suspended ? (
-                <button type="button" className="btn btn-good w-full" disabled={working} onClick={() => ask({ title: 'Réactiver ce compte ?', body: `${sel.username} pourra de nouveau se connecter.`, confirm: 'Réactiver', run: () => void run(() => adminApi.suspend(pw, sel.id, 0), 'Compte réactivé') })}>Réactiver le compte</button>
-              ) : (
-                <div className="flex gap-2">
-                  <select className={`${FIELD} !w-32`} aria-label="Durée de suspension" value={days} onChange={(e) => setDays(e.target.value as typeof days)}>
-                    <option value="1">1 jour</option><option value="7">7 jours</option><option value="30">30 jours</option><option value="permanent">Définitive</option>
-                  </select>
-                  <button type="button" className={`${DANGER} flex-1`} disabled={working} onClick={() => ask({ title: 'Suspendre ce compte ?', body: `${sel.username} ne pourra plus se connecter ${duration}. Sa session actuelle expire d’elle-même.`, confirm: 'Suspendre', danger: true, run: () => void run(() => adminApi.suspend(pw, sel.id, days === 'permanent' ? 'permanent' : (Number(days) as 1 | 7 | 30)), 'Compte suspendu') })}>Suspendre</button>
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead><tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
+                    <th className="w-8 px-2 py-2"><input type="checkbox" aria-label="Tout sélectionner sur cette page" checked={allOnPage} onChange={() => setChecked((c) => { const n = new Set(c); users.forEach((u) => (allOnPage ? n.delete(u.id) : n.add(u.id))); return n; })} /></th>
+                    {['Compte', 'Cursus', 'Niveau', 'XP', 'Série', 'Avert.', 'Statut'].map((h) => <th key={h} className="px-2 py-2 font-extrabold">{h}</th>)}
+                  </tr></thead>
+                  <tbody className="font-bold">
+                    {users.map((u) => (
+                      <tr key={u.id} className={sel?.id === u.id ? 'bg-soft/60' : ''}>
+                        <Td><input type="checkbox" aria-label={`Sélectionner ${u.username}`} checked={checked.has(u.id)} onChange={() => toggle(u.id)} /></Td>
+                        <Td><button type="button" className="text-left font-extrabold text-brand hover:underline" onClick={() => void openUser(u.id)}>{u.username}</button><div className="text-xs font-bold text-muted">{u.email || '—'}</div></Td>
+                        <Td>{u.programme || '—'} · {u.annee ?? '—'}</Td><Td>{u.level}</Td><Td>{nf.format(u.xp)}</Td><Td>{u.streak}</Td><Td>{u.warnings ? <Pill tone="warn">⚠ {u.warnings}</Pill> : '—'}</Td>
+                        <Td><StatusPill s={u.status} /></Td>
+                      </tr>
+                    ))}
+                    {data && !users.length && <tr><td colSpan={8} className="px-2 py-6 text-center text-muted">Aucun compte ne correspond à ces filtres.</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+              {data && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+                  <span className="text-muted">{nf.format(data.total)} compte(s) · page {data.page} / {data.pages}</span>
+                  <span className="flex gap-2">
+                    <button type="button" className="btn btn-soft !px-4 !py-1.5 text-xs" disabled={data.page <= 1} onClick={() => setQuery((q) => ({ ...q, page: data.page - 1 }))}>Précédent</button>
+                    <button type="button" className="btn btn-soft !px-4 !py-1.5 text-xs" disabled={data.page >= data.pages} onClick={() => setQuery((q) => ({ ...q, page: data.page + 1 }))}>Suivant</button>
+                  </span>
                 </div>
               )}
-              <div className="flex gap-2">
-                <input className={`${FIELD} !w-28`} type="number" min={1} max={10000} aria-label="XP à offrir" value={amount} onChange={(e) => setAmount(Math.max(1, Math.min(10000, Number(e.target.value) || 1)))} />
-                <button type="button" className="btn btn-primary flex-1" disabled={working} onClick={() => ask({ title: `Offrir ${amount} XP ?`, body: `${sel.username} recevra ${amount} XP. Cette XP ne peut pas être retirée ensuite.`, confirm: 'Offrir', run: () => void run(() => adminApi.grantXp(pw, sel.id, amount), `${amount} XP offerts`) })}>Offrir {amount} XP</button>
+            </>
+          )}
+        </Card>
+        <Card title={sel ? sel.username : 'Fiche élève'} className="self-start lg:sticky lg:top-24">
+          {!sel ? <p className="text-sm font-bold text-muted">Choisis un compte dans la liste pour voir sa fiche et agir dessus.</p> : (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between"><span /><StatusPill s={sel.status} /></div>
+              {(sel.ban || sel.suspension) && <p className="rounded-2xl bg-bad/10 p-3 text-xs font-bold text-bad">{sel.ban ? `Banni le ${new Date(sel.ban.at).toLocaleDateString('fr-FR')} : ${sel.ban.reason}` : sel.suspension ? `Suspendu jusqu’au ${new Date(sel.suspension.until).toLocaleDateString('fr-FR')} : ${sel.suspension.reason}` : ''}</p>}
+              <dl className="space-y-1.5 text-sm font-bold">
+                {sheet.map(([k, v]) => <div key={k} className="flex justify-between gap-3"><dt className="text-muted">{k}</dt><dd className="text-right">{v}</dd></div>)}
+              </dl>
+              {sel.warningList.length > 0 && (
+                <div className="rounded-2xl bg-accent/15 p-3">
+                  <div className="mb-1 flex items-center justify-between"><span className="text-xs font-extrabold uppercase tracking-wide">Derniers avertissements</span>
+                    <button type="button" className="text-xs font-extrabold text-brand hover:underline" disabled={working} onClick={() => ask({ title: 'Effacer les avertissements ?', body: `Le dossier de ${sel.username} ne contiendra plus aucun avertissement.`, confirm: 'Effacer', run: () => void run(() => adminApi.clearWarnings(pw, sel.id), 'Avertissements effacés') })}>Effacer</button></div>
+                  <ul className="space-y-1 text-xs font-bold">{sel.warningList.slice(0, 3).map((w) => <li key={w.at}><span className="text-muted">{new Date(w.at).toLocaleDateString('fr-FR')} · </span>{w.reason} <span className={w.ackAt ? 'text-good' : 'text-bad'}>({w.ackAt ? 'lu par l’élève' : 'pas encore vu'})</span></li>)}</ul>
+                </div>
+              )}
+              <div className="space-y-2">
+                <button type="button" className={act} disabled={working} onClick={() => ask({ title: `Avertir ${sel.username}`, body: 'L’avertissement s’affiche en plein écran, en rouge, à la prochaine ouverture d’Akademia par l’élève, jusqu’à ce qu’il confirme l’avoir lu. Il est aussi ajouté à son dossier.', confirm: 'Envoyer l’avertissement', fields: [reasonField], run: (v) => void warn(sel.id, v.reason) })}>Envoyer un avertissement</button>
+                <button type="button" className={act} disabled={working} onClick={() => ask({ title: 'Modifier le profil', confirm: 'Enregistrer', fields: [{ name: 'username', label: 'Pseudo', kind: 'text', value: sel.username, max: 24 }, { name: 'programme', label: 'Programme', kind: 'select', options: programmeOptions, value: sel.programme }, { name: 'annee', label: 'Année', kind: 'select', options: [1, 2, 3].map((n) => ({ value: String(n), label: `${n === 1 ? '1re' : `${n}e`} année` })), value: String(sel.annee ?? 3) }], run: (v) => void run(() => adminApi.updateProfile(pw, sel.id, { username: v.username, programme: v.programme, annee: Number(v.annee) }), 'Profil modifié') })}>Modifier le profil</button>
+                <button type="button" className={act} disabled={working} onClick={() => ask({ title: `Offrir de l’XP à ${sel.username}`, body: 'Cette XP ne peut pas être retirée ensuite.', confirm: 'Offrir', fields: [xpField], run: (v) => void run(() => adminApi.grantXp(pw, sel.id, Number(v.amount)), `${v.amount} XP offerts`) })}>Offrir de l’XP</button>
+                <button type="button" className={act} disabled={working} onClick={() => ask({ title: `Écrire à ${sel.username}`, confirm: 'Envoyer', fields: msgFields, run: (v) => void run(() => adminApi.notify(pw, sel.id, { title: v.title, body: v.body }), 'Message envoyé') })}>Envoyer un message</button>
+                <button type="button" className={act} disabled={working || !sel.email} onClick={() => ask({ title: 'Envoyer le lien de réinitialisation ?', body: `${sel.username} recevra un e-mail pour choisir un nouveau mot de passe.`, confirm: 'Envoyer', run: () => void run(() => adminApi.passwordReset(pw, sel.id), 'E-mail de réinitialisation envoyé') })}>Réinitialiser le mot de passe</button>
+                {sel.suspended
+                  ? <button type="button" className="btn btn-good w-full" disabled={working} onClick={() => ask({ title: sel.status === 'banned' ? 'Lever le bannissement ?' : 'Réactiver ce compte ?', body: `${sel.username} pourra de nouveau se connecter.`, confirm: 'Réactiver', run: () => void run(() => adminApi.suspend(pw, sel.id, 0), 'Compte réactivé') })}>{sel.status === 'banned' ? 'Lever le bannissement' : 'Réactiver le compte'}</button>
+                  : <>
+                    <button type="button" className={`${DANGER} w-full`} disabled={working} onClick={() => ask({ title: 'Suspendre ce compte ?', body: `${sel.username} ne pourra plus se connecter pendant la durée choisie. Sa session actuelle expire d’elle-même.`, confirm: 'Suspendre', danger: true, fields: [{ name: 'days', label: 'Durée', kind: 'select', options: durations, value: '7' }, reasonField], run: (v) => void run(() => adminApi.suspend(pw, sel.id, dayValue(v.days), v.reason), 'Compte suspendu') })}>Suspendre le compte</button>
+                    <button type="button" className={`${DANGER} w-full`} disabled={working} onClick={() => ask({ title: 'Bannir définitivement ?', body: `${sel.username} ne pourra plus jamais se connecter, sauf si tu lèves le bannissement ici.`, confirm: 'Bannir', danger: true, fields: [reasonField], requireText: sel.username, run: (v) => void run(() => adminApi.ban(pw, sel.id, v.reason), 'Compte banni') })}>Bannir définitivement</button>
+                  </>}
               </div>
-              <p className="text-xs font-bold text-muted">Fiche en lecture seule : l’administrateur ne se connecte jamais à la place d’un élève.</p>
+              <div className="space-y-2 border-t border-line pt-3">
+                <div className="text-xs font-extrabold uppercase tracking-wide text-bad">Zone dangereuse</div>
+                <button type="button" className={`${DANGER} w-full`} disabled={working} onClick={() => ask({ title: 'Remettre la progression à zéro ?', body: `L’XP, les badges, les séries et l’historique de ${sel.username} seront effacés. Le compte et le profil sont conservés.`, confirm: 'Remettre à zéro', danger: true, requireText: sel.username, run: () => void run(() => adminApi.resetProgress(pw, sel.id), 'Progression remise à zéro') })}>Remettre la progression à zéro</button>
+                <button type="button" className={`${DANGER} w-full`} disabled={working} onClick={() => ask({ title: 'Supprimer définitivement ce compte ?', body: `Le compte de ${sel.username}, sa progression et ses messages seront supprimés. Cette action est irréversible.`, confirm: 'Supprimer', danger: true, requireText: sel.username, run: () => void run(() => adminApi.deleteUser(pw, sel.id, sel.username), 'Compte supprimé', () => setSel(null)) })}>Supprimer le compte</button>
+              </div>
             </div>
           )}
         </Card>
       </div>
+    </div>
+  );
+}
+
+function AskDialog({ ask, onClose }: { ask: Ask; onClose: () => void }) {
+  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries((ask.fields || []).map((f) => [f.name, f.value ?? f.options?.[0]?.value ?? ''])));
+  const [typed, setTyped] = useState('');
+  const missing = (ask.fields || []).some((f) => f.required && !String(values[f.name] ?? '').trim());
+  const blocked = missing || (ask.requireText !== undefined && typed !== ask.requireText);
+  const hasInput = Boolean(ask.fields?.length) || ask.requireText !== undefined;
+  const submit = () => { if (blocked) return; onClose(); ask.run(values); };
+  return (
+    <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-900/55 p-4 backdrop-blur-sm" onClick={onClose}>
+      <form role="dialog" aria-modal="true" aria-labelledby="ask-title" className="card max-h-[90dvh] w-full max-w-md overflow-y-auto p-6 shadow-pop" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); submit(); }}>
+        <h2 id="ask-title" className="h-display text-xl">{ask.title}</h2>
+        {ask.body && <p className="mt-2 text-sm font-bold text-muted">{ask.body}</p>}
+        {(ask.fields || []).map((f, i) => (
+          <label key={f.name} className="mt-3 block text-sm font-extrabold">{f.label}
+            {f.kind === 'select' ? (
+              <select className={`${FIELD} mt-1`} autoFocus={i === 0} value={values[f.name]} onChange={(e) => setValues({ ...values, [f.name]: e.target.value })}>
+                {f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            ) : f.kind === 'textarea' ? (
+              <textarea className={`${FIELD} mt-1`} autoFocus={i === 0} rows={3} maxLength={f.max} value={values[f.name]} onChange={(e) => setValues({ ...values, [f.name]: e.target.value })} />
+            ) : (
+              <input className={`${FIELD} mt-1`} autoFocus={i === 0} type={f.kind} maxLength={f.max} min={f.kind === 'number' ? 1 : undefined} max={f.kind === 'number' ? 10000 : undefined} value={values[f.name]} onChange={(e) => setValues({ ...values, [f.name]: e.target.value })} />
+            )}
+          </label>
+        ))}
+        {ask.requireText !== undefined && (
+          <label className="mt-3 block text-sm font-extrabold">Pour confirmer, retape « {ask.requireText} »
+            <input className={`${FIELD} mt-1`} autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+          </label>
+        )}
+        <div className="mt-5 flex justify-end gap-2">
+          <button type="button" className="btn btn-soft" autoFocus={!hasInput} onClick={onClose}>Annuler</button>
+          <button type="submit" className={ask.danger ? DANGER : 'btn btn-primary'} disabled={blocked}>{ask.confirm}</button>
+        </div>
+      </form>
     </div>
   );
 }
@@ -354,7 +512,6 @@ export default function AdminCenterPage() {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{ text: string; err?: boolean } | null>(null);
   const [asking, setAsking] = useState<Ask | null>(null);
-  const cancelRef = useRef<HTMLButtonElement>(null);
 
   const say = useCallback<Say>((text, err = false) => {
     setToast({ text, err });
@@ -381,7 +538,6 @@ export default function AdminCenterPage() {
     const id = window.setInterval(() => { if (!document.hidden) void load(); }, POLL_MS);
     return () => window.clearInterval(id);
   }, [pw, load]);
-  useEffect(() => { if (asking) cancelRef.current?.focus(); }, [asking]);
 
   const patch = useCallback(async (change: ControlsPatch, okText: string) => {
     setBusy(true);
@@ -465,18 +621,7 @@ export default function AdminCenterPage() {
             : <AuditSection {...ctx} />}
         </main>
       </div>
-      {asking && (
-        <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-900/55 p-4 backdrop-blur-sm" onClick={() => setAsking(null)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="ask-title" className="card w-full max-w-md p-6 shadow-pop" onClick={(e) => e.stopPropagation()}>
-            <h2 id="ask-title" className="h-display text-xl">{asking.title}</h2>
-            <p className="mt-2 text-sm font-bold text-muted">{asking.body}</p>
-            <div className="mt-5 flex justify-end gap-2">
-              <button ref={cancelRef} type="button" className="btn btn-soft" onClick={() => setAsking(null)}>Annuler</button>
-              <button type="button" className={asking.danger ? DANGER : 'btn btn-primary'} onClick={() => { const run = asking.run; setAsking(null); run(); }}>{asking.confirm}</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {asking && <AskDialog ask={asking} onClose={() => setAsking(null)} />}
       {toastEl}
     </div>
   );
