@@ -1,0 +1,121 @@
+{
+  "id": "catalogue-react-interactif",
+  "order": 4,
+  "title": "Créer un catalogue React interactif",
+  "ticket": "WEB2-104",
+  "priority": "Normale",
+  "client": "Boutique Ama Mode",
+  "minutes": 25,
+  "level": "Intermédiaire",
+  "chapters": [
+    "4-1-reactjs"
+  ],
+  "context": [
+    "La boutique dispose déjà d'une liste de produits, mais la page d'essai affiche les articles sans composant réutilisable ni compteur de sélection.",
+    "{user}, construis les éléments essentiels d'un catalogue React : un composant qui reçoit ses données, une liste identifiable et un state qui évolue au clic."
+  ],
+  "objectives": [
+    "Recevoir les produits d'un parent avec une prop",
+    "Afficher les produits avec map et une clé stable",
+    "Gérer une interaction avec useState"
+  ],
+  "reference": [
+    {
+      "title": "Composant et props",
+      "sql": "function CarteProduit({ produit }) {\n  return <article>{produit.nom}</article>;\n}"
+    },
+    {
+      "title": "State et mise à jour",
+      "sql": "const [selection, setSelection] = useState(0);\nsetSelection(selection + 1);"
+    },
+    {
+      "title": "Liste avec clé",
+      "sql": "produits.map((produit) => (\n  <li key={produit.id}>{produit.nom}</li>\n))"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "config",
+      "title": "Créer le composant de liste",
+      "task": "Dans `ListeProduits.jsx`, crée un composant fonctionnel `ListeProduits` qui reçoit la prop `produits` et retourne un élément `<ul>`. Il servira de base à l'affichage du catalogue.",
+      "filename": "ListeProduits.jsx",
+      "template": "function ListeProduits() {\n  // TODO : recevoir les produits et retourner une liste\n}\n",
+      "review": [
+        {
+          "label": "Le composant reçoit la prop produits",
+          "pattern": "function\\s+ListeProduits\\s*\\(\\s*\\{\\s*produits\\s*\\}\\s*\\)"
+        },
+        {
+          "label": "Le composant retourne une liste ul",
+          "pattern": "return\\s*\\([\\s\\S]*<ul>"
+        }
+      ],
+      "solution": "function ListeProduits({ produits }) {\n  return (\n    <ul>\n      {produits.map((produit) => (\n        <li key={produit.id}>{produit.nom}</li>\n      ))}\n    </ul>\n  );\n}",
+      "explain": "Le composant reçoit la liste depuis son parent. Il peut l'afficher, mais n'a pas besoin de la copier dans un state local."
+    },
+    {
+      "id": "s2",
+      "kind": "config",
+      "title": "Afficher chaque article avec une clé",
+      "task": "Complète le rendu de `ListeProduits.jsx` en parcourant `produits` avec `map`. Chaque élément `<li>` doit recevoir `key={produit.id}` et afficher le nom du produit.",
+      "filename": "ListeProduits.jsx",
+      "template": "function ListeProduits({ produits }) {\n  return (\n    <ul>\n      {/* TODO : parcourir les produits et donner une clé stable */}\n    </ul>\n  );\n}\n",
+      "review": [
+        {
+          "label": "La liste est parcourue avec map",
+          "pattern": "produits\\.map\\s*\\("
+        },
+        {
+          "label": "Chaque ligne utilise l'identifiant comme clé",
+          "pattern": "<li\\s+key=\\{produit\\.id\\}>"
+        },
+        {
+          "label": "Le nom du produit est rendu",
+          "pattern": "\\{produit\\.nom\\}"
+        }
+      ],
+      "solution": "function ListeProduits({ produits }) {\n  return (\n    <ul>\n      {produits.map((produit) => (\n        <li key={produit.id}>{produit.nom}</li>\n      ))}\n    </ul>\n  );\n}",
+      "explain": "Une clé stable permet à React de reconnaître chaque produit entre deux rendus. L'identifiant métier est plus fiable que l'index lorsque la liste change."
+    },
+    {
+      "id": "s3",
+      "kind": "config",
+      "title": "Compter les articles sélectionnés",
+      "task": "Dans `Selection.jsx`, importe `useState` depuis React, initialise `selection` à 0, puis ajoute un bouton qui incrémente le compteur au clic.",
+      "filename": "Selection.jsx",
+      "template": "function Selection() {\n  // TODO : déclarer le state et incrémenter au clic\n}\n",
+      "review": [
+        {
+          "label": "useState est importé depuis react",
+          "pattern": "import\\s+\\{\\s*useState\\s*\\}\\s+from\\s+[\"']react[\"']"
+        },
+        {
+          "label": "Le compteur est initialisé à zéro",
+          "pattern": "const\\s*\\[\\s*selection\\s*,\\s*setSelection\\s*\\]\\s*=\\s*useState\\s*\\(\\s*0\\s*\\)"
+        },
+        {
+          "label": "Le bouton met à jour le compteur",
+          "pattern": "onClick=\\{\\s*\\(\\)\\s*=>\\s*setSelection\\s*\\(\\s*selection\\s*\\+\\s*1\\s*\\)\\s*\\}"
+        },
+        {
+          "label": "La valeur du compteur est affichée",
+          "pattern": ">\\s*\\{selection\\}\\s*</button>"
+        }
+      ],
+      "solution": "import { useState } from \"react\";\n\nfunction Selection() {\n  const [selection, setSelection] = useState(0);\n  return <button onClick={() => setSelection(selection + 1)}>{selection}</button>;\n}",
+      "explain": "La fonction `setSelection` informe React du changement et déclenche un nouveau rendu. Modifier une variable locale ne mettrait pas le compteur affiché à jour."
+    }
+  ],
+  "debrief": [
+    "Les props transmettent les produits du parent vers le composant de liste.",
+    "map transforme chaque produit en élément JSX ; une clé stable aide React à suivre les lignes.",
+    "useState et sa fonction de mise à jour rendent les interactions visibles dans l'interface."
+  ],
+  "teaser": "Un catalogue simple, mais des briques React prêtes à grandir.",
+  "dialogue": [
+    "Bonjour {user}, notre catalogue est devenu une simple liste copiée-collée.",
+    "Peux-tu le transformer en composants réutilisables et ajouter un compteur qui réagit au clic ?"
+  ],
+  "outro": "Le catalogue reçoit ses produits, affiche une liste stable et met à jour la sélection sans recharger la page."
+}

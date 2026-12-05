@@ -1,0 +1,146 @@
+{
+  "id": "laravel-mvc-crud",
+  "order": 4,
+  "title": "Structurer une application avec Laravel",
+  "tagline": "Relier routes, contrôleurs, modèles, migrations et vues Blade dans un petit CRUD métier.",
+  "emoji": "🧭",
+  "color": "#5F3DC4",
+  "level": "Intermédiaire",
+  "minutes": 28,
+  "pitch": [
+    "Laravel organise le traitement d'une requête autour de responsabilités distinctes. La route choisit une action, le contrôleur orchestre le traitement, le modèle représente les données et Blade produit l'affichage.",
+    "Tu vas suivre le cycle d'un catalogue de produits et découvrir comment créer son schéma, valider une saisie et afficher les données."
+  ],
+  "benefits": [
+    "Décrire le trajet d'une requête dans une application MVC",
+    "Déclarer des routes de ressources",
+    "Créer une table avec une migration",
+    "Valider puis enregistrer des données avec Eloquent",
+    "Afficher une collection dans une vue Blade"
+  ],
+  "lessons": [
+    {
+      "id": "cycle-mvc",
+      "title": "Le trajet d'une requête",
+      "emoji": "🛣️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Dans Laravel, une requête HTTP arrive sur une route. La route appelle généralement une méthode de contrôleur. Le contrôleur peut demander des données au modèle, puis retourner une vue Blade."
+        },
+        {
+          "type": "code",
+          "title": "Route vers contrôleur et vue",
+          "lang": "php",
+          "sql": "// routes/web.php\nRoute::get('/produits', [ProduitController::class, 'index']);\n\n// ProduitController.php\npublic function index() {\n  $produits = Produit::all();\n  return view('produits.index', compact('produits'));\n}"
+        },
+        {
+          "type": "choice",
+          "q": "Quelle responsabilité correspond le mieux au contrôleur ?",
+          "options": [
+            "Recevoir la requête et orchestrer le traitement entre données et réponse",
+            "Remplacer les tables de la base de données",
+            "Contenir uniquement le HTML visible dans le navigateur"
+          ],
+          "answer": 0,
+          "explain": "Le contrôleur orchestre le traitement. Les modèles portent l'accès aux données et les vues Blade leur présentation."
+        },
+        {
+          "type": "exercise",
+          "q": "Écris une route Laravel qui associe l'URL `/produits` à la méthode `index` de `ProduitController`.",
+          "hints": [
+            "Utilise `Route::get`.",
+            "La méthode est indiquée dans un tableau avec le nom de la classe du contrôleur."
+          ],
+          "accept": [
+            "Route::get('/produits', [ProduitController::class, 'index']);"
+          ],
+          "solution": "Route::get('/produits', [ProduitController::class, 'index']);",
+          "explain": "La route associe une méthode HTTP et une URL à une action du contrôleur."
+        }
+      ]
+    },
+    {
+      "id": "migrations-modeles",
+      "title": "Schéma et modèles Eloquent",
+      "emoji": "🗃️",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une migration décrit une évolution du schéma de base de données en code. Le modèle Eloquent représente une table et permet de lire ou d'enregistrer ses lignes."
+        },
+        {
+          "type": "code",
+          "title": "Migration d'une table produits",
+          "lang": "php",
+          "sql": "Schema::create('produits', function (Blueprint $table) {\n  $table->id();\n  $table->string('nom');\n  $table->decimal('prix', 10, 2);\n  $table->timestamps();\n});"
+        },
+        {
+          "type": "choice",
+          "q": "Quel est l'intérêt principal d'une migration versionnée ?",
+          "options": [
+            "Décrire et rejouer les évolutions du schéma de manière cohérente",
+            "Remplacer les validations des formulaires",
+            "Générer automatiquement toutes les règles métier"
+          ],
+          "answer": 0,
+          "explain": "Les migrations documentent les changements de structure et permettent de les appliquer de façon reproductible dans les environnements de l'équipe."
+        },
+        {
+          "type": "code",
+          "title": "Limiter les champs assignables",
+          "lang": "php",
+          "sql": "class Produit extends Model\n{\n  protected $fillable = ['nom', 'prix'];\n}"
+        },
+        {
+          "type": "say",
+          "text": "Le modèle précise notamment quels attributs peuvent être assignés en masse. Cette liste doit correspondre aux champs que l'application autorise réellement à enregistrer."
+        }
+      ]
+    },
+    {
+      "id": "validation-vues",
+      "title": "Valider puis afficher",
+      "emoji": "🧾",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le contrôleur valide les données reçues avant de demander au modèle de les enregistrer. La vue Blade affiche ensuite les valeurs. On utilise l'interpolation échappée `{{ ... }}` pour afficher du texte."
+        },
+        {
+          "type": "code",
+          "title": "Valider et enregistrer",
+          "lang": "php",
+          "sql": "$validated = $request->validate([\n  'nom' => ['required', 'string', 'max:100'],\n  'prix' => ['required', 'numeric', 'min:0'],\n]);\n\nProduit::create($validated);"
+        },
+        {
+          "type": "exercise",
+          "q": "Dans Blade, écris l'interpolation échappée qui affiche le nom du produit courant `$produit`.",
+          "hints": [
+            "Blade utilise une double accolade ouvrante et fermante.",
+            "La propriété demandée est `nom`."
+          ],
+          "accept": [
+            "{{ $produit->nom }}"
+          ],
+          "solution": "{{ $produit->nom }}",
+          "explain": "L'interpolation Blade standard échappe le contenu pour l'afficher comme du texte plutôt que comme du HTML interprété."
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi appeler `$request->validate(...)` avant `Produit::create(...)` ?",
+          "options": [
+            "Pour n'enregistrer que des données qui respectent les règles attendues",
+            "Pour transformer le contrôleur en vue Blade",
+            "Pour exécuter automatiquement la migration"
+          ],
+          "answer": 0,
+          "explain": "La validation côté serveur vérifie les données réellement reçues avant l'enregistrement. Une validation côté navigateur ne la remplace pas."
+        }
+      ]
+    }
+  ]
+}
