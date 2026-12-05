@@ -1552,12 +1552,13 @@ async function listUsersForAdmin() {
       supabaseRequest('/auth/v1/admin/users?per_page=1000', null).catch(() => null),
     ]);
     const stateById = new Map((states || []).map((r) => [r.user_id, r]));
-    const emailById = new Map(((authList && authList.users) || []).map((u) => [u.id, u.email]));
+    const authById = new Map(((authList && authList.users) || []).map((u) => [u.id, u]));
     return (profiles || []).map((p) => {
       const st = stateById.get(p.id);
       return {
         id: p.id,
-        email: emailById.get(p.id) || null,
+        email: authById.get(p.id)?.email || null,
+        bannedUntil: authById.get(p.id)?.banned_until || null,
         username: p.username,
         filiere: p.filiere,
         programme: p.programme ?? cursus.DEFAULT_PROGRAMME,
@@ -1576,8 +1577,23 @@ async function listUsersForAdmin() {
   }
 }
 
+// Suspension d'un compte via l'API d'administration Supabase (ban_duration). hours = 0 → réactivation.
+async function setUserBan(userId, hours) {
+  const cfg = getSupabaseConfig();
+  if (!cfg || !cfg.serviceRoleKey) {
+    const error = new Error('Suspension indisponible : clé de service Supabase non configurée.');
+    error.status = 503;
+    throw error;
+  }
+  return supabaseRequest(`/auth/v1/admin/users/${encodeURIComponent(userId)}`, null, {
+    method: 'PUT',
+    body: JSON.stringify({ ban_duration: hours > 0 ? `${Math.round(hours)}h` : 'none' }),
+  });
+}
+
 module.exports = {
   listUsersForAdmin,
+  setUserBan,
   addPostComment,
   deleteConversationForParticipants,
   deleteMessageForParticipants,

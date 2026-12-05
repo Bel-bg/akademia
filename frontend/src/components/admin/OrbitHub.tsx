@@ -2,9 +2,14 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
 export type HubNode = { id: string; label: string; color: string };
-export type HubMode = 'ok' | 'maintenance' | 'readonly';
+export type HubMode = 'ok' | 'maintenance' | 'readonly' | 'lock';
 
-const MODE_COLOR: Record<HubMode, number> = { ok: 0x6366f1, maintenance: 0xd97706, readonly: 0x0ea5e9 };
+// Les couleurs viennent de la charte Akademia (variables CSS du thème actif, clair ou sombre).
+const MODE_VAR: Record<HubMode, string> = { ok: '--brand', maintenance: '--accent', readonly: '--brand-light', lock: '--bad' };
+function themeColor(name: string, fallback: number): THREE.Color {
+  const parts = getComputedStyle(document.documentElement).getPropertyValue(name).trim().split(/\s+/).map(Number);
+  return parts.length === 3 && parts.every(Number.isFinite) ? new THREE.Color(parts[0] / 255, parts[1] / 255, parts[2] / 255) : new THREE.Color(fallback);
+}
 const RADIUS = 3.6;
 
 type Props = { nodes: HubNode[]; active: string | null; mode: HubMode; onSelect: (id: string | null) => void };
@@ -46,9 +51,9 @@ export default function OrbitHub({ nodes, active, mode, onSelect }: Props) {
     group.add(orbit);
     scene.add(group);
 
-    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.3, 1), new THREE.MeshBasicMaterial({ color: MODE_COLOR.ok, wireframe: true }));
-    const inner = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8, 2), new THREE.MeshBasicMaterial({ color: MODE_COLOR.ok, transparent: true, opacity: 0.3 }));
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(RADIUS, 0.012, 8, 160), new THREE.MeshBasicMaterial({ color: 0x8b93ff, transparent: true, opacity: 0.5 }));
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.3, 1), new THREE.MeshBasicMaterial({ color: 0x1d6fff, wireframe: true }));
+    const inner = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8, 2), new THREE.MeshBasicMaterial({ color: 0x1d6fff, transparent: true, opacity: 0.3 }));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(RADIUS, 0.012, 8, 160), new THREE.MeshBasicMaterial({ color: 0x7eb6ff, transparent: true, opacity: 0.6 }));
     ring.rotation.x = Math.PI / 2;
     group.add(core, inner, ring);
 
@@ -56,7 +61,7 @@ export default function OrbitHub({ nodes, active, mode, onSelect }: Props) {
     for (let i = 0; i < positions.length; i++) positions[i] = (Math.random() - 0.5) * 26;
     const dustGeo = new THREE.BufferGeometry();
     dustGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x8b93ff, size: 0.04, transparent: true, opacity: 0.7 }));
+    const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x7eb6ff, size: 0.04, transparent: true, opacity: 0.8 }));
     scene.add(dust);
 
     const shapes = [
@@ -99,8 +104,18 @@ export default function OrbitHub({ nodes, active, mode, onSelect }: Props) {
     };
     window.addEventListener('pointermove', onMove);
 
-    const color = new THREE.Color(MODE_COLOR.ok);
+    const color = themeColor('--brand', 0x1d6fff);
     const target = new THREE.Color();
+    const light = themeColor('--brand-light', 0x7eb6ff);
+    const refreshLight = () => light.copy(themeColor('--brand-light', 0x7eb6ff));
+    const palette = { ok: new THREE.Color(), maintenance: new THREE.Color(), readonly: new THREE.Color(), lock: new THREE.Color() } as Record<HubMode, THREE.Color>;
+    const refreshPalette = () => {
+      refreshLight();
+      (Object.keys(palette) as HubMode[]).forEach((m) => palette[m].copy(themeColor(MODE_VAR[m], 0x1d6fff)));
+    };
+    refreshPalette();
+    const themeObserver = new MutationObserver(refreshPalette);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-mode'] });
     const world = new THREE.Vector3();
     let theta = 0;
     let raf = 0;
@@ -115,8 +130,10 @@ export default function OrbitHub({ nodes, active, mode, onSelect }: Props) {
         theta += 0.0025;
       }
       orbit.rotation.y = theta;
-      target.set(MODE_COLOR[currentMode]);
+      target.copy(palette[currentMode]);
       color.lerp(target, 0.05);
+      (ring.material as THREE.MeshBasicMaterial).color.lerp(light, 0.05);
+      (dust.material as THREE.PointsMaterial).color.lerp(light, 0.05);
       (core.material as THREE.MeshBasicMaterial).color.copy(color);
       (inner.material as THREE.MeshBasicMaterial).color.copy(color);
       const beat = reduced ? 1 : 1 + Math.sin(t * 2) * 0.03 + pulse.current * 0.12;
@@ -155,6 +172,7 @@ export default function OrbitHub({ nodes, active, mode, onSelect }: Props) {
     return () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
+      themeObserver.disconnect();
       window.removeEventListener('pointermove', onMove);
       scene.traverse((o) => {
         const m = o as THREE.Mesh;

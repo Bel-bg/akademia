@@ -184,7 +184,11 @@ function touch(state, gain) {
   };
 }
 
-function finish(state, modules, base, lines, gain) {
+function finish(state, modules, base, lines, rawGain) {
+  // Événement XP lancé depuis le Centre de contrôle (×1 par défaut, toujours temporaire).
+  const multiplier = require('./controlService').effectiveXpMultiplier();
+  const gain = multiplier > 1 && rawGain > 0 ? Math.round(rawGain * multiplier) : rawGain;
+  if (gain > rawGain) lines.push({ label: `Événement XP ×${multiplier}`, xp: gain - rawGain });
   const initialLevel = levelFromXp(state.xp);
   const touched = touch(state, gain);
   if (touched.goalReached) lines.push({ label: 'Objectif du jour atteint', xp: XP.dailyBonus });

@@ -18,6 +18,7 @@ const notificationService = require('./services/notificationService');
 const cursus = require('./services/cursus');
 const adminService = require('./services/adminService');
 const controlService = require('./services/controlService');
+const adminUserService = require('./services/adminUserService');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -152,6 +153,19 @@ app.post('/api/admin/broadcast', adminLimiter, requireAdmin, async (req, res, ne
     next(error);
   }
 });
+
+const adminRoute = (handler) => async (req, res, next) => {
+  try {
+    res.json(await handler(req));
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
+    return next(error);
+  }
+};
+app.get('/api/admin/users', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.listUsers(req.query.q, req.query.limit).then((users) => ({ users }))));
+app.get('/api/admin/users/:id', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.getUser(req.params.id)));
+app.post('/api/admin/users/:id/suspend', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.suspend(req.params.id, req.body?.days)));
+app.post('/api/admin/users/:id/xp', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.grantXp(req.params.id, req.body?.amount)));
 
 app.get('/admin', adminLimiter, requireAdmin, async (_req, res, next) => {
   try {
@@ -347,11 +361,14 @@ app.patch('/api/me', requireUser, async (req, res, next) => {
 
 app.get('/api/leaderboard', requireUser, async (req, res, next) => {
   try {
+    const key = JSON.stringify([req.query.limit, req.query.classe, req.query.annee]);
     res.json(
-      await progressService.getLeaderboard(req.auth.accessToken, req.query.limit, {
-        classe: req.query.classe,
-        annee: req.query.annee,
-      }),
+      await controlService.leaderboardSnapshot(key, () =>
+        progressService.getLeaderboard(req.auth.accessToken, req.query.limit, {
+          classe: req.query.classe,
+          annee: req.query.annee,
+        }),
+      ),
     );
   } catch (error) {
     next(error);

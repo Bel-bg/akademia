@@ -13,7 +13,7 @@ async function withServer(fn) {
     await fn(`http://127.0.0.1:${server.address().port}`);
   } finally {
     server.close();
-    controlService.update({ maintenance: false, readOnly: false, signupsOpen: true, banner: '' });
+    controlService.update({ maintenance: false, readOnly: false, signupsOpen: true, banner: '', xpMultiplier: 1, leaderboardFrozen: false });
   }
 }
 
@@ -35,7 +35,7 @@ test('PATCH valide les contrôles, journalise et refuse les clés inconnues', as
     assert.equal(data.controls.banner, 'Maintenance ce soir');
     assert.match(data.audit[0].detail, /Bannière publiée/);
     const status = await (await fetch(`${base}/api/status`)).json();
-    assert.deepEqual(Object.keys(status).sort(), ['banner', 'maintenance', 'readOnly', 'signupsOpen']);
+    assert.deepEqual(Object.keys(status).sort(), ['banner', 'maintenance', 'readOnly', 'signupsOpen', 'xpBoost']);
   });
 });
 
