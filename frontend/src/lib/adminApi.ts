@@ -8,19 +8,20 @@ export type Controls = {
 export type ControlsPatch = Partial<Omit<Controls, 'xpBoostUntil'>> & { xpBoostMinutes?: number };
 export type AdminUser = {
   id: string; username: string; email: string | null; programme?: string; annee?: number;
-  xp: number; level: number; streak: number; createdAt: string | null; suspended: boolean; bannedUntil: string | null;
+  xp: number; level: number; streak: number; createdAt: string | null; suspended: boolean; status: 'active' | 'suspended' | 'banned'; warnings: number; bannedUntil: string | null;
 };
 export type UserQuery = {
-  q?: string; status?: 'all' | 'active' | 'suspended'; programme?: string; annee?: string;
+  q?: string; status?: 'all' | 'active' | 'suspended' | 'banned'; programme?: string; annee?: string;
   sort?: 'xp' | 'level' | 'streak' | 'created' | 'username'; order?: 'asc' | 'desc'; page?: number;
 };
 export type UsersPage = {
   users: AdminUser[]; total: number; page: number; pages: number; pageSize: number;
-  counts: { all: number; suspended: number }; programmes: { id: string; label: string; annees: number[] }[];
+  counts: { all: number; suspended: number; banned: number }; programmes: { id: string; label: string; annees: number[] }[];
 };
 export type BulkResult = { requested: number; done: number; failed: { id: string; error: string }[] };
 export type AdminUserDetail = AdminUser & {
   bestStreak: number; lastActive: string | null; characterId: string | null; badges: number; chaptersRead: number; counters: Record<string, number>;
+  warningList: { at: string; reason: string }[]; suspension: { at: string; until: string; reason: string } | null; ban: { at: string; reason: string } | null;
 };
 export type AuditEntry = { at: string; action: string; detail: string };
 export type PublicStatus = Pick<Controls, 'maintenance' | 'readOnly' | 'signupsOpen' | 'banner'> & { xpBoost: { multiplier: number; until: string } | null };
@@ -67,8 +68,13 @@ export const adminApi = {
     return call<UsersPage>(`/admin/users?${params.toString()}`, pw);
   },
   user: (pw: string, id: string) => call<AdminUserDetail>(`/admin/users/${id}`, pw),
-  suspend: (pw: string, id: string, days: 0 | 1 | 7 | 30 | 'permanent') =>
-    call<{ id: string; suspended: boolean }>(`/admin/users/${id}/suspend`, pw, { method: 'POST', body: JSON.stringify({ days }) }),
+  suspend: (pw: string, id: string, days: 0 | 1 | 7 | 30, reason?: string) =>
+    call<{ id: string; suspended: boolean }>(`/admin/users/${id}/suspend`, pw, { method: 'POST', body: JSON.stringify({ days, reason }) }),
+  ban: (pw: string, id: string, reason: string) =>
+    call<{ id: string }>(`/admin/users/${id}/ban`, pw, { method: 'POST', body: JSON.stringify({ reason }) }),
+  warn: (pw: string, id: string, reason: string) =>
+    call<{ id: string; count: number; notified: boolean; escalate: boolean }>(`/admin/users/${id}/warn`, pw, { method: 'POST', body: JSON.stringify({ reason }) }),
+  clearWarnings: (pw: string, id: string) => call<{ id: string }>(`/admin/users/${id}/clear-warnings`, pw, { method: 'POST' }),
   grantXp: (pw: string, id: string, amount: number) =>
     call<{ id: string; xp: number; level: number }>(`/admin/users/${id}/xp`, pw, { method: 'POST', body: JSON.stringify({ amount }) }),
   updateProfile: (pw: string, id: string, patch: { username?: string; programme?: string; annee?: number }) =>
@@ -79,7 +85,7 @@ export const adminApi = {
     call<{ id: string }>(`/admin/users/${id}/notify`, pw, { method: 'POST', body: JSON.stringify(message) }),
   deleteUser: (pw: string, id: string, confirm: string) =>
     call<{ id: string }>(`/admin/users/${id}`, pw, { method: 'DELETE', body: JSON.stringify({ confirm }) }),
-  bulk: (pw: string, ids: string[], action: 'suspend' | 'unsuspend' | 'xp' | 'notify', params: Record<string, unknown> = {}) =>
+  bulk: (pw: string, ids: string[], action: 'suspend' | 'warn' | 'unsuspend' | 'xp' | 'notify', params: Record<string, unknown> = {}) =>
     call<BulkResult>('/admin/users/bulk', pw, { method: 'POST', body: JSON.stringify({ ids, action, params }) }),
   broadcast: (pw: string, payload: { title: string; body: string; url: string }) =>
     call<{ recipients: number; inbox: number; push: number }>('/admin/broadcast', pw, { method: 'POST', body: JSON.stringify(payload) }),

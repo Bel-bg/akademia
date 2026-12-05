@@ -66,6 +66,7 @@ const Table = ({ head, children }: { head: string[]; children: ReactNode }) => (
     </table>
   </div>
 );
+const StatusPill = ({ s }: { s: 'active' | 'suspended' | 'banned' }) => (s === 'banned' ? <Pill tone="bad">Banni</Pill> : s === 'suspended' ? <Pill tone="warn">Suspendu</Pill> : <Pill tone="good">Actif</Pill>);
 const Td = ({ children, right }: { children: ReactNode; right?: boolean }) => <td className={`border-b border-line/50 px-2 py-2.5 ${right ? 'text-right' : ''}`}>{children}</td>;
 
 function Overview({ stats, controls, audit, setSection }: Ctx & { setSection: (s: Section) => void }) {
@@ -143,7 +144,7 @@ function UsersSection({ pw, controls, busy, say, ask, patch, reload }: Ctx) {
       setWorking(false);
     }
   };
-  const runBulk = async (action: 'suspend' | 'unsuspend' | 'xp' | 'notify', params: Record<string, unknown>, ok: string) => {
+  const runBulk = async (action: 'suspend' | 'warn' | 'unsuspend' | 'xp' | 'notify', params: Record<string, unknown>, ok: string) => {
     setWorking(true);
     try {
       const r = await adminApi.bulk(pw, ids, action, params);
@@ -168,12 +169,28 @@ function UsersSection({ pw, controls, busy, say, ask, patch, reload }: Ctx) {
     } catch (e) { say(e instanceof Error ? e.message : 'Export impossible', true); }
   };
   const toggle = (id: string) => setChecked((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const durations = [{ value: '1', label: '1 jour' }, { value: '7', label: '7 jours' }, { value: '30', label: '30 jours' }, { value: 'permanent', label: 'Définitive' }];
-  const dayValue = (v: string): 1 | 7 | 30 | 'permanent' => (v === 'permanent' ? 'permanent' : (Number(v) as 1 | 7 | 30));
+  const durations = [{ value: '1', label: '1 jour' }, { value: '7', label: '7 jours' }, { value: '30', label: '30 jours' }];
+  const dayValue = (v: string) => Number(v) as 1 | 7 | 30;
+  const reasonField = { name: 'reason', label: 'Motif (conservé dans le dossier et le journal)', kind: 'textarea' as const, max: 300, required: true };
   const xpField = { name: 'amount', label: 'XP à offrir (1 à 10 000)', kind: 'number' as const, value: '100', required: true };
   const msgFields = [{ name: 'title', label: 'Titre', kind: 'text' as const, max: 80, required: true }, { name: 'body', label: 'Message', kind: 'textarea' as const, max: 240, required: true }];
 
-  const sheet = sel ? [['E-mail', sel.email || '—'], ['Cursus', `${sel.programme || '—'} · année ${sel.annee ?? '—'}`], ['XP · niveau', `${nf.format(sel.xp)} · ${sel.level}`], ['Série · record', `${sel.streak} · ${sel.bestStreak}`], ['Badges', String(sel.badges)], ['Chapitres lus', String(sel.chaptersRead)], ['Dernière activité', sel.lastActive || '—'], ['Inscrit le', sel.createdAt ? new Date(sel.createdAt).toLocaleDateString('fr-FR') : '—']] : [];
+  const warn = async (id: string, reason: string) => {
+    setWorking(true);
+    try {
+      const r = await adminApi.warn(pw, id, reason);
+      say(`Avertissement n°${r.count} envoyé${r.notified ? '' : ' (notification non remise)'}${r.escalate ? ' — 3 avertissements ou plus : pense à suspendre le compte.' : ''}`, !r.notified);
+      if (sel) setSel(await adminApi.user(pw, sel.id).catch(() => null));
+      void fetchList();
+      void reload();
+    } catch (e) {
+      say(e instanceof Error ? e.message : 'Avertissement refusé', true);
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const sheet = sel ? [['E-mail', sel.email || '—'], ['Cursus', `${sel.programme || '—'} · année ${sel.annee ?? '—'}`], ['XP · niveau', `${nf.format(sel.xp)} · ${sel.level}`], ['Série · record', `${sel.streak} · ${sel.bestStreak}`], ['Avertissements', String(sel.warnings)], ['Badges', String(sel.badges)], ['Chapitres lus', String(sel.chaptersRead)], ['Dernière activité', sel.lastActive || '—'], ['Inscrit le', sel.createdAt ? new Date(sel.createdAt).toLocaleDateString('fr-FR') : '—']] : [];
   const act = 'btn btn-soft w-full !justify-start text-left';
 
   return (
@@ -187,11 +204,11 @@ function UsersSection({ pw, controls, busy, say, ask, patch, reload }: Ctx) {
         </Setting>
       </Card>
       <Card title={data ? `Tous les comptes (${nf.format(data.counts.all)})` : 'Tous les comptes'}
-        action={<div className="flex items-center gap-2">{data && data.counts.suspended > 0 && <Pill tone="bad">{data.counts.suspended} suspendu(s)</Pill>}<button type="button" className="btn btn-soft !px-4 !py-1.5 text-xs" onClick={() => void exportCsv()}>Exporter en CSV</button></div>}>
+        action={<div className="flex items-center gap-2">{data && data.counts.suspended > 0 && <Pill tone="warn">{data.counts.suspended} suspendu(s)</Pill>}{data && data.counts.banned > 0 && <Pill tone="bad">{data.counts.banned} banni(s)</Pill>}<button type="button" className="btn btn-soft !px-4 !py-1.5 text-xs" onClick={() => void exportCsv()}>Exporter en CSV</button></div>}>
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
           <input className={FIELD} aria-label="Rechercher un compte" placeholder="Pseudo ou e-mail" value={text} onChange={(e) => setText(e.target.value)} />
           <select className={FIELD} aria-label="Statut" value={query.status} onChange={(e) => filter({ status: e.target.value as UserQuery['status'] })}>
-            <option value="all">Tous les statuts</option><option value="active">Actifs</option><option value="suspended">Suspendus</option>
+            <option value="all">Tous les statuts</option><option value="active">Actifs</option><option value="suspended">Suspendus</option><option value="banned">Bannis</option>
           </select>
           <select className={FIELD} aria-label="Programme" value={query.programme || ''} onChange={(e) => filter({ programme: e.target.value })}>
             <option value="">Tous les programmes</option>{programmeOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -207,7 +224,8 @@ function UsersSection({ pw, controls, busy, say, ask, patch, reload }: Ctx) {
       {ids.length > 0 && (
         <div className="card flex flex-wrap items-center gap-2 border-brand/40 bg-soft/60 p-3" role="region" aria-label="Actions groupées">
           <span className="px-2 text-sm font-extrabold">{ids.length} sélectionné(s)</span>
-          <button type="button" className={`${DANGER} !px-4 !py-2 text-xs`} disabled={working} onClick={() => ask({ title: `Suspendre ${ids.length} compte(s) ?`, confirm: 'Suspendre', danger: true, fields: [{ name: 'days', label: 'Durée', kind: 'select', options: durations, value: '7' }], run: (v) => void runBulk('suspend', { days: v.days }, 'Suspension') })}>Suspendre</button>
+          <button type="button" className="btn btn-soft !px-4 !py-2 text-xs" disabled={working} onClick={() => ask({ title: `Avertir ${ids.length} compte(s)`, body: 'Chaque compte reçoit l’avertissement dans sa boîte de réception et il est ajouté à son dossier.', confirm: 'Envoyer l’avertissement', fields: [reasonField], run: (v) => void runBulk('warn', { reason: v.reason }, 'Avertissement envoyé') })}>Avertir</button>
+          <button type="button" className={`${DANGER} !px-4 !py-2 text-xs`} disabled={working} onClick={() => ask({ title: `Suspendre ${ids.length} compte(s) ?`, confirm: 'Suspendre', danger: true, fields: [{ name: 'days', label: 'Durée', kind: 'select', options: durations, value: '7' }, reasonField], run: (v) => void runBulk('suspend', { days: Number(v.days), reason: v.reason }, 'Suspension') })}>Suspendre</button>
           <button type="button" className="btn btn-good !px-4 !py-2 text-xs" disabled={working} onClick={() => ask({ title: `Réactiver ${ids.length} compte(s) ?`, confirm: 'Réactiver', run: () => void runBulk('unsuspend', {}, 'Réactivation') })}>Réactiver</button>
           <button type="button" className="btn btn-primary !px-4 !py-2 text-xs" disabled={working} onClick={() => ask({ title: `Offrir de l’XP à ${ids.length} compte(s)`, body: 'Cette XP ne peut pas être retirée ensuite.', confirm: 'Offrir', fields: [xpField], run: (v) => void runBulk('xp', { amount: Number(v.amount) }, 'XP offerte') })}>Offrir de l’XP</button>
           <button type="button" className="btn btn-soft !px-4 !py-2 text-xs" disabled={working} onClick={() => ask({ title: `Écrire à ${ids.length} compte(s)`, confirm: 'Envoyer', fields: msgFields, run: (v) => void runBulk('notify', { title: v.title, body: v.body }, 'Message envoyé') })}>Envoyer un message</button>
@@ -222,18 +240,18 @@ function UsersSection({ pw, controls, busy, say, ask, patch, reload }: Ctx) {
                 <table className="w-full text-left text-sm">
                   <thead><tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
                     <th className="w-8 px-2 py-2"><input type="checkbox" aria-label="Tout sélectionner sur cette page" checked={allOnPage} onChange={() => setChecked((c) => { const n = new Set(c); users.forEach((u) => (allOnPage ? n.delete(u.id) : n.add(u.id))); return n; })} /></th>
-                    {['Compte', 'Cursus', 'Niveau', 'XP', 'Série', 'Statut'].map((h) => <th key={h} className="px-2 py-2 font-extrabold">{h}</th>)}
+                    {['Compte', 'Cursus', 'Niveau', 'XP', 'Série', 'Avert.', 'Statut'].map((h) => <th key={h} className="px-2 py-2 font-extrabold">{h}</th>)}
                   </tr></thead>
                   <tbody className="font-bold">
                     {users.map((u) => (
                       <tr key={u.id} className={sel?.id === u.id ? 'bg-soft/60' : ''}>
                         <Td><input type="checkbox" aria-label={`Sélectionner ${u.username}`} checked={checked.has(u.id)} onChange={() => toggle(u.id)} /></Td>
                         <Td><button type="button" className="text-left font-extrabold text-brand hover:underline" onClick={() => void openUser(u.id)}>{u.username}</button><div className="text-xs font-bold text-muted">{u.email || '—'}</div></Td>
-                        <Td>{u.programme || '—'} · {u.annee ?? '—'}</Td><Td>{u.level}</Td><Td>{nf.format(u.xp)}</Td><Td>{u.streak}</Td>
-                        <Td>{u.suspended ? <Pill tone="bad">Suspendu</Pill> : <Pill tone="good">Actif</Pill>}</Td>
+                        <Td>{u.programme || '—'} · {u.annee ?? '—'}</Td><Td>{u.level}</Td><Td>{nf.format(u.xp)}</Td><Td>{u.streak}</Td><Td>{u.warnings ? <Pill tone="warn">⚠ {u.warnings}</Pill> : '—'}</Td>
+                        <Td><StatusPill s={u.status} /></Td>
                       </tr>
                     ))}
-                    {data && !users.length && <tr><td colSpan={7} className="px-2 py-6 text-center text-muted">Aucun compte ne correspond à ces filtres.</td></tr>}
+                    {data && !users.length && <tr><td colSpan={8} className="px-2 py-6 text-center text-muted">Aucun compte ne correspond à ces filtres.</td></tr>}
                   </tbody>
                 </table>
               </div>
@@ -252,18 +270,30 @@ function UsersSection({ pw, controls, busy, say, ask, patch, reload }: Ctx) {
         <Card title={sel ? sel.username : 'Fiche élève'} className="self-start lg:sticky lg:top-24">
           {!sel ? <p className="text-sm font-bold text-muted">Choisis un compte dans la liste pour voir sa fiche et agir dessus.</p> : (
             <div className="space-y-4">
-              <div className="flex items-center justify-between"><span /> {sel.suspended ? <Pill tone="bad">Suspendu</Pill> : <Pill tone="good">Actif</Pill>}</div>
+              <div className="flex items-center justify-between"><span /><StatusPill s={sel.status} /></div>
+              {(sel.ban || sel.suspension) && <p className="rounded-2xl bg-bad/10 p-3 text-xs font-bold text-bad">{sel.ban ? `Banni le ${new Date(sel.ban.at).toLocaleDateString('fr-FR')} : ${sel.ban.reason}` : sel.suspension ? `Suspendu jusqu’au ${new Date(sel.suspension.until).toLocaleDateString('fr-FR')} : ${sel.suspension.reason}` : ''}</p>}
               <dl className="space-y-1.5 text-sm font-bold">
                 {sheet.map(([k, v]) => <div key={k} className="flex justify-between gap-3"><dt className="text-muted">{k}</dt><dd className="text-right">{v}</dd></div>)}
               </dl>
+              {sel.warningList.length > 0 && (
+                <div className="rounded-2xl bg-accent/15 p-3">
+                  <div className="mb-1 flex items-center justify-between"><span className="text-xs font-extrabold uppercase tracking-wide">Derniers avertissements</span>
+                    <button type="button" className="text-xs font-extrabold text-brand hover:underline" disabled={working} onClick={() => ask({ title: 'Effacer les avertissements ?', body: `Le dossier de ${sel.username} ne contiendra plus aucun avertissement.`, confirm: 'Effacer', run: () => void run(() => adminApi.clearWarnings(pw, sel.id), 'Avertissements effacés') })}>Effacer</button></div>
+                  <ul className="space-y-1 text-xs font-bold">{sel.warningList.slice(0, 3).map((w) => <li key={w.at}><span className="text-muted">{new Date(w.at).toLocaleDateString('fr-FR')} · </span>{w.reason}</li>)}</ul>
+                </div>
+              )}
               <div className="space-y-2">
+                <button type="button" className={act} disabled={working} onClick={() => ask({ title: `Avertir ${sel.username}`, body: 'L’avertissement est ajouté à son dossier et envoyé dans sa boîte de réception (et en push).', confirm: 'Envoyer l’avertissement', fields: [reasonField], run: (v) => void warn(sel.id, v.reason) })}>Envoyer un avertissement</button>
                 <button type="button" className={act} disabled={working} onClick={() => ask({ title: 'Modifier le profil', confirm: 'Enregistrer', fields: [{ name: 'username', label: 'Pseudo', kind: 'text', value: sel.username, max: 24 }, { name: 'programme', label: 'Programme', kind: 'select', options: programmeOptions, value: sel.programme }, { name: 'annee', label: 'Année', kind: 'select', options: [1, 2, 3].map((n) => ({ value: String(n), label: `${n === 1 ? '1re' : `${n}e`} année` })), value: String(sel.annee ?? 3) }], run: (v) => void run(() => adminApi.updateProfile(pw, sel.id, { username: v.username, programme: v.programme, annee: Number(v.annee) }), 'Profil modifié') })}>Modifier le profil</button>
                 <button type="button" className={act} disabled={working} onClick={() => ask({ title: `Offrir de l’XP à ${sel.username}`, body: 'Cette XP ne peut pas être retirée ensuite.', confirm: 'Offrir', fields: [xpField], run: (v) => void run(() => adminApi.grantXp(pw, sel.id, Number(v.amount)), `${v.amount} XP offerts`) })}>Offrir de l’XP</button>
                 <button type="button" className={act} disabled={working} onClick={() => ask({ title: `Écrire à ${sel.username}`, confirm: 'Envoyer', fields: msgFields, run: (v) => void run(() => adminApi.notify(pw, sel.id, { title: v.title, body: v.body }), 'Message envoyé') })}>Envoyer un message</button>
                 <button type="button" className={act} disabled={working || !sel.email} onClick={() => ask({ title: 'Envoyer le lien de réinitialisation ?', body: `${sel.username} recevra un e-mail pour choisir un nouveau mot de passe.`, confirm: 'Envoyer', run: () => void run(() => adminApi.passwordReset(pw, sel.id), 'E-mail de réinitialisation envoyé') })}>Réinitialiser le mot de passe</button>
                 {sel.suspended
-                  ? <button type="button" className="btn btn-good w-full" disabled={working} onClick={() => ask({ title: 'Réactiver ce compte ?', body: `${sel.username} pourra de nouveau se connecter.`, confirm: 'Réactiver', run: () => void run(() => adminApi.suspend(pw, sel.id, 0), 'Compte réactivé') })}>Réactiver le compte</button>
-                  : <button type="button" className={`${DANGER} w-full`} disabled={working} onClick={() => ask({ title: 'Suspendre ce compte ?', body: `${sel.username} ne pourra plus se connecter. Sa session actuelle expire d’elle-même.`, confirm: 'Suspendre', danger: true, fields: [{ name: 'days', label: 'Durée', kind: 'select', options: durations, value: '7' }], run: (v) => void run(() => adminApi.suspend(pw, sel.id, dayValue(v.days)), 'Compte suspendu') })}>Suspendre le compte</button>}
+                  ? <button type="button" className="btn btn-good w-full" disabled={working} onClick={() => ask({ title: sel.status === 'banned' ? 'Lever le bannissement ?' : 'Réactiver ce compte ?', body: `${sel.username} pourra de nouveau se connecter.`, confirm: 'Réactiver', run: () => void run(() => adminApi.suspend(pw, sel.id, 0), 'Compte réactivé') })}>{sel.status === 'banned' ? 'Lever le bannissement' : 'Réactiver le compte'}</button>
+                  : <>
+                    <button type="button" className={`${DANGER} w-full`} disabled={working} onClick={() => ask({ title: 'Suspendre ce compte ?', body: `${sel.username} ne pourra plus se connecter pendant la durée choisie. Sa session actuelle expire d’elle-même.`, confirm: 'Suspendre', danger: true, fields: [{ name: 'days', label: 'Durée', kind: 'select', options: durations, value: '7' }, reasonField], run: (v) => void run(() => adminApi.suspend(pw, sel.id, dayValue(v.days), v.reason), 'Compte suspendu') })}>Suspendre le compte</button>
+                    <button type="button" className={`${DANGER} w-full`} disabled={working} onClick={() => ask({ title: 'Bannir définitivement ?', body: `${sel.username} ne pourra plus jamais se connecter, sauf si tu lèves le bannissement ici.`, confirm: 'Bannir', danger: true, fields: [reasonField], requireText: sel.username, run: (v) => void run(() => adminApi.ban(pw, sel.id, v.reason), 'Compte banni') })}>Bannir définitivement</button>
+                  </>}
               </div>
               <div className="space-y-2 border-t border-line pt-3">
                 <div className="text-xs font-extrabold uppercase tracking-wide text-bad">Zone dangereuse</div>

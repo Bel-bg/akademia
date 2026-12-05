@@ -1559,6 +1559,7 @@ async function listUsersForAdmin() {
         id: p.id,
         email: authById.get(p.id)?.email || null,
         bannedUntil: authById.get(p.id)?.banned_until || null,
+        moderation: authById.get(p.id)?.app_metadata?.moderation || null,
         username: p.username,
         filiere: p.filiere,
         programme: p.programme ?? cursus.DEFAULT_PROGRAMME,
@@ -1578,7 +1579,7 @@ async function listUsersForAdmin() {
 }
 
 // Suspension d'un compte via l'API d'administration Supabase (ban_duration). hours = 0 → réactivation.
-async function setUserBan(userId, hours) {
+async function setUserBan(userId, hours, moderation) {
   const cfg = getSupabaseConfig();
   if (!cfg || !cfg.serviceRoleKey) {
     const error = new Error('Suspension indisponible : clé de service Supabase non configurée.');
@@ -1587,7 +1588,25 @@ async function setUserBan(userId, hours) {
   }
   return supabaseRequest(`/auth/v1/admin/users/${encodeURIComponent(userId)}`, null, {
     method: 'PUT',
-    body: JSON.stringify({ ban_duration: hours > 0 ? `${Math.round(hours)}h` : 'none' }),
+    body: JSON.stringify({
+      ban_duration: hours > 0 ? `${Math.round(hours)}h` : 'none',
+      // app_metadata n'est modifiable que par le serveur : l'élève ne peut ni modifier ni effacer son dossier de modération.
+      ...(moderation ? { app_metadata: { moderation } } : {}),
+    }),
+  });
+}
+
+// Dossier de modération (avertissements, motifs) : stocké dans app_metadata, jamais modifiable par l'élève.
+async function setUserModeration(userId, moderation) {
+  const cfg = getSupabaseConfig();
+  if (!cfg || !cfg.serviceRoleKey) {
+    const error = new Error('Modération indisponible : clé de service Supabase non configurée.');
+    error.status = 503;
+    throw error;
+  }
+  return supabaseRequest(`/auth/v1/admin/users/${encodeURIComponent(userId)}`, null, {
+    method: 'PUT',
+    body: JSON.stringify({ app_metadata: { moderation } }),
   });
 }
 
@@ -1604,6 +1623,7 @@ async function deleteAuthUser(userId) {
 module.exports = {
   listUsersForAdmin,
   setUserBan,
+  setUserModeration,
   requestPasswordReset,
   deleteAuthUser,
   addPostComment,

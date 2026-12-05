@@ -17,6 +17,27 @@ function isBanned(bannedUntil) {
   return Boolean(bannedUntil) && Date.parse(bannedUntil) > Date.now();
 }
 
+const MAX_WARNINGS = 20;
+const PERMANENT_MS = 20 * 365 * 24 * 3600 * 1000;
+
+// Dossier de modération d'un compte : avertissements, suspension en cours, bannissement.
+function dossier(user) {
+  const m = user.moderation && typeof user.moderation === 'object' ? user.moderation : {};
+  return { warnings: Array.isArray(m.warnings) ? m.warnings : [], suspension: m.suspension || null, ban: m.ban || null };
+}
+
+// 'banned' = bannissement définitif ; 'suspended' = suspension temporaire ; sinon 'active'.
+function statusOf(user) {
+  if (!isBanned(user.bannedUntil)) return 'active';
+  return Date.parse(user.bannedUntil) - Date.now() > PERMANENT_MS || dossier(user).ban ? 'banned' : 'suspended';
+}
+
+function cleanReason(reason) {
+  const text = typeof reason === 'string' ? reason.trim().replace(/\s+/g, ' ').slice(0, 300) : '';
+  if (text.length < 3) throw httpError(400, 'Un motif est requis (3 caractères minimum).');
+  return text;
+}
+
 function summary(user) {
   return {
     id: user.id,
@@ -29,6 +50,8 @@ function summary(user) {
     streak: user.streak ?? 0,
     createdAt: user.createdAt || null,
     suspended: isBanned(user.bannedUntil),
+    status: statusOf(user),
+    warnings: dossier(user).warnings.length,
     bannedUntil: isBanned(user.bannedUntil) ? user.bannedUntil : null,
   };
 }
@@ -63,23 +86,64 @@ async function getUser(id) {
     badges: Object.keys(state.badges || {}).length,
     chaptersRead: Object.values(state.chaptersRead || {}).reduce((n, list) => n + (Array.isArray(list) ? list.length : 0), 0),
     counters: state.counters || {},
+    warningList: dossier(user).warnings.slice(-10).reverse(),
+    suspension: dossier(user).suspension,
+    ban: dossier(user).ban,
   };
 }
 
-async function suspend(id, days, { quiet = false } = {}) {
+// Suspension temporaire (1, 7, 30 jours), bannissement définitif ('permanent') ou levée (0). Le motif est obligatoire sauf à la levée.
+async function suspend(id, days, { quiet = false, reason } = {}) {
   if (!UUID.test(String(id))) throw httpError(400, 'Identifiant de compte invalide.');
   const key = String(days);
   if (key !== '0' && !(key in SUSPENSION_HOURS)) throw httpError(400, 'Durée de suspension invalide (1, 7, 30, permanent ou 0).');
+  const motif = key === '0' ? null : cleanReason(reason);
   const user = (await allUsers()).find((u) => u.id === id);
   if (!user) throw httpError(404, 'Compte introuvable.');
-  await progressService.setUserBan(id, key === '0' ? 0 : SUSPENSION_HOURS[key]);
-  if (!quiet) controlService.log(
-    'compte',
-    key === '0'
-      ? `Compte « ${user.username} » réactivé`
-      : `Compte « ${user.username} » suspendu (${key === 'permanent' ? 'définitivement' : `${key} jour(s)`}) : les sessions déjà ouvertes expirent d’elles-mêmes`,
-  );
-  return { id, suspended: key !== '0' };
+  const now = new Date().toISOString();
+  const moderation = {
+    ...dossier(user),
+    suspension: key === '0' || key === 'permanent' ? null : { at: now, until: new Date(Date.now() + SUSPENSION_HOURS[key] * 3600_000).toISOString(), reason: motif },
+    ban: key === 'permanent' ? { at: now, reason: motif } : null,
+  };
+  await progressService.setUserBan(id, key === '0' ? 0 : SUSPENSION_HOURS[key], moderation);
+  if (!quiet) {
+    controlService.log(
+      'compte',
+      key === '0'
+        ? `Compte « ${user.username} » réactivé`
+        : key === 'permanent'
+          ? `Compte « ${user.username} » banni définitivement : ${motif}`
+          : `Compte « ${user.username} » suspendu ${key} jour(s) : ${motif}`,
+    );
+  }
+  return { id, suspended: key !== '0', status: key === '0' ? 'active' : key === 'permanent' ? 'banned' : 'suspended' };
+}
+
+const ban = (id, reason, options = {}) => suspend(id, 'permanent', { ...options, reason });
+
+// Avertissement : conservé dans le dossier du compte et envoyé à l'élève (boîte de réception + push).
+async function warn(id, reason, { quiet = false } = {}) {
+  const user = await findUser(id);
+  const motif = cleanReason(reason);
+  const moderation = { ...dossier(user), warnings: [...dossier(user).warnings, { at: new Date().toISOString(), reason: motif }].slice(-MAX_WARNINGS) };
+  await progressService.setUserModeration(id, moderation);
+  let notified = true;
+  try {
+    await notificationService.notifyUsers([id], { kind: 'warning', title: 'Avertissement de l’équipe Akademia', body: motif.slice(0, 240), url: '/' });
+  } catch {
+    notified = false;
+  }
+  const count = moderation.warnings.length;
+  if (!quiet) controlService.log('compte', `Avertissement n°${count} envoyé à « ${user.username} » : ${motif}`);
+  return { id, count, notified, escalate: count >= 3 };
+}
+
+async function clearWarnings(id) {
+  const user = await findUser(id);
+  await progressService.setUserModeration(id, { ...dossier(user), warnings: [] });
+  controlService.log('compte', `Avertissements de « ${user.username} » effacés`);
+  return { id, count: 0 };
 }
 
 // Octroi d'XP : n'ajoute que de l'XP (jamais retirée), le niveau suit ; badges et paliers de personnages à la prochaine action.
@@ -105,14 +169,14 @@ const SORTS = {
 // Liste complète : filtres (recherche, statut, programme, année), tri et pagination — sur tous les comptes.
 async function queryUsers(options = {}) {
   const q = String(options.q || '').trim().toLowerCase().slice(0, 60);
-  const status = ['active', 'suspended'].includes(options.status) ? options.status : 'all';
+  const status = ['active', 'suspended', 'banned'].includes(options.status) ? options.status : 'all';
   const sort = options.sort in SORTS ? options.sort : 'xp';
   const dir = options.order === 'asc' ? 1 : -1;
   const pageSize = Math.max(5, Math.min(Number(options.pageSize) || 20, 100));
   const users = await allUsers();
   const filtered = users
     .filter((u) => !q || `${u.username || ''} ${u.email || ''}`.toLowerCase().includes(q))
-    .filter((u) => status === 'all' || (status === 'suspended') === isBanned(u.bannedUntil))
+    .filter((u) => status === 'all' || statusOf(u) === status)
     .filter((u) => !options.programme || u.programme === options.programme)
     .filter((u) => !options.annee || Number(u.annee) === Number(options.annee))
     .sort((a, b) => {
@@ -128,7 +192,7 @@ async function queryUsers(options = {}) {
     page,
     pages,
     pageSize,
-    counts: { all: users.length, suspended: users.filter((u) => isBanned(u.bannedUntil)).length },
+    counts: { all: users.length, suspended: users.filter((u) => statusOf(u) === 'suspended').length, banned: users.filter((u) => statusOf(u) === 'banned').length },
     programmes: cursus.data.programmes.map((p) => ({ id: p.id, label: p.name, annees: p.annees })),
   };
 }
@@ -202,7 +266,8 @@ async function deleteUser(id, confirm) {
 }
 
 const BULK = {
-  suspend: (id, p) => suspend(id, p.days, { quiet: true }),
+  suspend: (id, p) => suspend(id, p.days, { quiet: true, reason: p.reason }),
+  warn: (id, p) => warn(id, p.reason, { quiet: true }),
   unsuspend: (id) => suspend(id, 0, { quiet: true }),
   xp: (id, p) => grantXp(id, p.amount, { quiet: true }),
   notify: (id, p) => notifyUser(id, p, { quiet: true }),
@@ -216,6 +281,7 @@ async function bulk(ids, action, params = {}) {
   if (!(action in BULK)) throw httpError(400, 'Action groupée inconnue.');
   if (unique.some((id) => !UUID.test(id))) throw httpError(400, 'Identifiant de compte invalide.');
   if (action === 'xp') grantXpAmount(params.amount);
+  if (action === 'suspend' || action === 'warn') cleanReason(params.reason);
   if (action === 'notify') cleanMessage(params);
   const failed = [];
   let done = 0;
@@ -227,7 +293,7 @@ async function bulk(ids, action, params = {}) {
       failed.push({ id, error: error.message });
     }
   }
-  const label = { suspend: 'suspension', unsuspend: 'réactivation', xp: 'octroi d’XP', notify: 'message' }[action];
+  const label = { suspend: 'suspension', warn: 'avertissement', unsuspend: 'réactivation', xp: 'octroi d’XP', notify: 'message' }[action];
   controlService.log('compte', `Action groupée (${label}) : ${done}/${unique.length} compte(s) traité(s)${failed.length ? `, ${failed.length} échec(s)` : ''}`);
   return { requested: unique.length, done, failed };
 }
@@ -246,10 +312,10 @@ function csvCell(value) {
 
 async function exportCsv() {
   const users = await allUsers();
-  const head = ['id', 'pseudo', 'email', 'programme', 'annee', 'xp', 'niveau', 'serie', 'inscrit_le', 'statut'];
-  const rows = users.map((u) => [u.id, u.username, u.email, u.programme, u.annee, u.xp, u.level, u.streak, u.createdAt, isBanned(u.bannedUntil) ? 'suspendu' : 'actif']);
+  const head = ['id', 'pseudo', 'email', 'programme', 'annee', 'xp', 'niveau', 'serie', 'inscrit_le', 'statut', 'avertissements'];
+  const rows = users.map((u) => [u.id, u.username, u.email, u.programme, u.annee, u.xp, u.level, u.streak, u.createdAt, { active: 'actif', suspended: 'suspendu', banned: 'banni' }[statusOf(u)], dossier(u).warnings.length]);
   controlService.log('compte', `Export CSV de ${users.length} compte(s)`);
   return `\ufeff${[head, ...rows].map((r) => r.map(csvCell).join(',')).join('\n')}\n`;
 }
 
-module.exports = { listUsers, queryUsers, getUser, suspend, grantXp, updateProfile, resetProgress, sendPasswordReset, notifyUser, deleteUser, bulk, exportCsv, csvCell, UUID };
+module.exports = { listUsers, queryUsers, getUser, suspend, ban, warn, clearWarnings, grantXp, updateProfile, resetProgress, sendPasswordReset, notifyUser, deleteUser, bulk, exportCsv, csvCell, UUID };

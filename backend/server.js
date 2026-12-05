@@ -174,7 +174,10 @@ app.get('/api/admin/users/export.csv', adminLimiter, requireAdmin, async (_req, 
 });
 app.post('/api/admin/users/bulk', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.bulk(req.body?.ids, req.body?.action, req.body?.params || {})));
 app.get('/api/admin/users/:id', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.getUser(req.params.id)));
-app.post('/api/admin/users/:id/suspend', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.suspend(req.params.id, req.body?.days)));
+app.post('/api/admin/users/:id/suspend', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.suspend(req.params.id, req.body?.days, { reason: req.body?.reason })));
+app.post('/api/admin/users/:id/ban', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.ban(req.params.id, req.body?.reason)));
+app.post('/api/admin/users/:id/warn', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.warn(req.params.id, req.body?.reason)));
+app.post('/api/admin/users/:id/clear-warnings', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.clearWarnings(req.params.id)));
 app.patch('/api/admin/users/:id', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.updateProfile(req.params.id, req.body || {})));
 app.post('/api/admin/users/:id/reset-progress', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.resetProgress(req.params.id)));
 app.post('/api/admin/users/:id/password-reset', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.sendPasswordReset(req.params.id)));

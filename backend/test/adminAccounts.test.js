@@ -22,7 +22,8 @@ function mock(extra = {}) {
   const originals = {};
   const fakes = {
     listUsersForAdmin: async () => USERS,
-    setUserBan: async (uid, hours) => { (calls.bans ||= []).push([uid, hours]); },
+    setUserBan: async (uid, hours, moderation) => { (calls.bans ||= []).push([uid, hours, moderation]); },
+    setUserModeration: async (uid, moderation) => { calls.moderation = [uid, moderation]; },
     updateProfile: async (_t, uid, patch) => { calls.profile = [uid, patch]; },
     requestPasswordReset: async (email) => { calls.reset = email; },
     deleteAuthUser: async (uid) => { calls.deleted = uid; },
@@ -42,7 +43,7 @@ test('liste complète : filtres, tri, pagination et compteurs', async () => {
     const all = await adminUsers.queryUsers({});
     assert.equal(all.total, 3);
     assert.deepEqual(all.users.map((u) => u.username), ['koffi', 'awa', '=cmd']);
-    assert.deepEqual(all.counts, { all: 3, suspended: 1 });
+    assert.deepEqual(all.counts, { all: 3, suspended: 1, banned: 0 });
     assert.ok(all.programmes.length >= 2);
     assert.equal((await adminUsers.queryUsers({ status: 'suspended' })).users[0].username, 'koffi');
     assert.equal((await adminUsers.queryUsers({ status: 'active' })).total, 2);
@@ -93,9 +94,11 @@ test('suppression : le pseudo exact est exigé', async () => {
 test('actions groupées : bornées, validées et tolérantes aux échecs', async () => {
   const m = mock({ setUserBan: async (uid) => { if (uid === id(3)) throw new Error('boom'); } });
   try {
-    const res = await adminUsers.bulk([id(1), id(2), id(3), id(1)], 'suspend', { days: 7 });
+    const res = await adminUsers.bulk([id(1), id(2), id(3), id(1)], 'suspend', { days: 7, reason: 'Insultes' });
     assert.deepEqual({ requested: res.requested, done: res.done, failed: res.failed.length }, { requested: 3, done: 2, failed: 1 });
-    await assert.rejects(adminUsers.bulk([], 'suspend', { days: 7 }), { status: 400 });
+    await assert.rejects(adminUsers.bulk([], 'suspend', { days: 7, reason: 'abc' }), { status: 400 });
+    await assert.rejects(adminUsers.bulk([id(1)], 'suspend', { days: 7 }), { status: 400 });
+    await assert.rejects(adminUsers.bulk([id(1)], 'warn', {}), { status: 400 });
     await assert.rejects(adminUsers.bulk([id(1)], 'delete', {}), { status: 400 });
     await assert.rejects(adminUsers.bulk(['pas-un-uuid'], 'unsuspend', {}), { status: 400 });
     await assert.rejects(adminUsers.bulk([id(1)], 'xp', { amount: 0 }), { status: 400 });
@@ -127,4 +130,63 @@ test('routes de gestion des comptes : authentification obligatoire', async () =>
     }
     assert.equal((await fetch(`${base}/api/admin/users/export.csv`, { headers: AUTH })).status, 503);
   } finally { server.close(); }
+});
+
+test('avertissements : motif obligatoire, dossier conservé, notification envoyée, escalade conseillée au 3e', async () => {
+  const m = mock();
+  try {
+    await assert.rejects(adminUsers.warn(id(1), ' '), { status: 400 });
+    const first = await adminUsers.warn(id(1), '  Propos   déplacés dans la messagerie ');
+    assert.deepEqual({ count: first.count, notified: first.notified, escalate: first.escalate }, { count: 1, notified: true, escalate: false });
+    assert.equal(m.calls.moderation[1].warnings[0].reason, 'Propos déplacés dans la messagerie');
+    assert.equal(m.calls.notified[1].kind, 'warning');
+    USERS[0].moderation = { warnings: [{ at: 'a', reason: 'un' }, { at: 'b', reason: 'deux' }] };
+    assert.equal((await adminUsers.warn(id(1), 'troisième')).escalate, true);
+    assert.equal((await adminUsers.queryUsers({})).users.find((u) => u.id === id(1)).warnings, 2);
+    assert.equal((await adminUsers.getUser(id(1))).warningList[0].reason, 'deux');
+    await adminUsers.clearWarnings(id(1));
+    assert.deepEqual(m.calls.moderation[1].warnings, []);
+  } finally { delete USERS[0].moderation; m.restore(); }
+});
+
+test('avertissement : un échec de notification n’annule pas l’avertissement', async () => {
+  const m = mock();
+  notificationService.notifyUsers = async () => { throw new Error('push down'); };
+  try {
+    const r = await adminUsers.warn(id(1), 'Dernier rappel');
+    assert.equal(r.notified, false);
+    assert.equal(r.count, 1);
+  } finally { m.restore(); }
+});
+
+test('bannissement définitif et suspension : statuts distincts, motifs conservés, levée possible', async () => {
+  const m = mock();
+  try {
+    await assert.rejects(adminUsers.ban(id(1), ''), { status: 400 });
+    const banned = await adminUsers.ban(id(1), 'Harcèlement');
+    assert.equal(banned.status, 'banned');
+    const [, hours, moderation] = m.calls.bans.at(-1);
+    assert.ok(hours > 24 * 365 * 50);
+    assert.equal(moderation.ban.reason, 'Harcèlement');
+    assert.equal(moderation.suspension, null);
+    const temp = await adminUsers.suspend(id(1), 7, { reason: 'Spam' });
+    assert.equal(temp.status, 'suspended');
+    assert.equal(m.calls.bans.at(-1)[2].suspension.reason, 'Spam');
+    assert.equal(m.calls.bans.at(-1)[2].ban, null);
+    await adminUsers.suspend(id(1), 0);
+    assert.deepEqual([m.calls.bans.at(-1)[1], m.calls.bans.at(-1)[2].ban, m.calls.bans.at(-1)[2].suspension], [0, null, null]);
+    const list = await adminUsers.queryUsers({});
+    assert.equal(list.users.find((u) => u.id === id(2)).status, 'suspended');
+    assert.deepEqual(list.counts, { all: 3, suspended: 1, banned: 0 });
+    assert.equal((await adminUsers.queryUsers({ status: 'banned' })).total, 0);
+  } finally { m.restore(); }
+});
+
+test('statut « banni » reconnu depuis Supabase (date très lointaine ou motif de bannissement)', async () => {
+  const far = new Date(Date.now() + 100 * 365 * 24 * 3600 * 1000).toISOString();
+  const m = mock({ listUsersForAdmin: async () => [{ ...USERS[0], bannedUntil: far }, { ...USERS[2], bannedUntil: future, moderation: { ban: { at: 'x', reason: 'r' } } }] });
+  try {
+    const r = await adminUsers.queryUsers({ status: 'banned' });
+    assert.equal(r.total, 2);
+  } finally { m.restore(); }
 });

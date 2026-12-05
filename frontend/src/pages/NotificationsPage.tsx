@@ -20,6 +20,7 @@ function ago(iso: string): string {
 function Icon({ kind }: { kind: string }) {
   if (kind === 'rank') return <Crown size={20} />;
   if (kind === 'content') return <GraduationHat size={20} />;
+  if (kind === 'warning') return <Bell size={20} />;
   return <Sparkles size={20} />;
 }
 
