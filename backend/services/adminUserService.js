@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const progressService = require('./progressService');
 const progressionService = require('./progressionService');
 const controlService = require('./controlService');
@@ -122,21 +123,17 @@ async function suspend(id, days, { quiet = false, reason } = {}) {
 
 const ban = (id, reason, options = {}) => suspend(id, 'permanent', { ...options, reason });
 
-// Avertissement : conservé dans le dossier du compte et envoyé à l'élève (boîte de réception + push).
+// Avertissement : conservé dans le dossier du compte ; l'élève le voit en plein écran, en rouge, à sa prochaine ouverture
+// de l'application, jusqu'à ce qu'il confirme l'avoir lu. Volontairement absent de sa boîte de notifications.
 async function warn(id, reason, { quiet = false } = {}) {
   const user = await findUser(id);
   const motif = cleanReason(reason);
-  const moderation = { ...dossier(user), warnings: [...dossier(user).warnings, { at: new Date().toISOString(), reason: motif }].slice(-MAX_WARNINGS) };
+  const entry = { id: crypto.randomUUID(), at: new Date().toISOString(), reason: motif, ackAt: null };
+  const moderation = { ...dossier(user), warnings: [...dossier(user).warnings, entry].slice(-MAX_WARNINGS) };
   await progressService.setUserModeration(id, moderation);
-  let notified = true;
-  try {
-    await notificationService.notifyUsers([id], { kind: 'warning', title: 'Avertissement de l’équipe Akademia', body: motif.slice(0, 240), url: '/' });
-  } catch {
-    notified = false;
-  }
   const count = moderation.warnings.length;
   if (!quiet) controlService.log('compte', `Avertissement n°${count} envoyé à « ${user.username} » : ${motif}`);
-  return { id, count, notified, escalate: count >= 3 };
+  return { id, count, escalate: count >= 3 };
 }
 
 async function clearWarnings(id) {

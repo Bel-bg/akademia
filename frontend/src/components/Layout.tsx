@@ -34,6 +34,7 @@ import { CustomAvatar } from './CustomAvatar';
 import { WeeklyBattleWinnerModal } from './WeeklyBattleWinnerModal';
 import InstallPwaModal from './InstallPwaModal';
 import UpdateBanner from './UpdateBanner';
+import WarningModal from './WarningModal';
 import ModeToggle from './ModeToggle';
 import { useMode } from '@/lib/mode';
 import NewPasswordModal from './NewPasswordModal';
@@ -687,6 +688,7 @@ export default function Layout() {
       <FilierePromptModal />
       <InstallPwaModal />
       <UpdateBanner />
+      <WarningModal />
       <PushPrompt />
       <Celebrations />
     </div>

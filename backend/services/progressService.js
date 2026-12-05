@@ -820,6 +820,8 @@ async function verifyAccessToken(accessToken) {
           (user.email ? user.email.split('@')[0] : 'Étudiant'),
         ...identity,
         user_metadata: user.user_metadata,
+        // Dossier de modération (avertissements) : lu tel que Supabase le renvoie, jamais exposé tel quel par l'API.
+        moderation: user.app_metadata?.moderation || null,
       };
     } catch {
       return null;
