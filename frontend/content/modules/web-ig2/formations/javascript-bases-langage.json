@@ -1,0 +1,258 @@
+{
+ "id": "javascript-bases-langage",
+ "order": 2,
+ "title": "JavaScript : les bases du langage",
+ "tagline": "Variables, fonctions, conditions, objets et formulaires — le langage qui réagit dans le navigateur.",
+ "emoji": "⚡",
+ "color": "#F08C00",
+ "level": "Débutant",
+ "minutes": 35,
+ "pitch": [
+  "Bonjour ! Je te propose **« JavaScript : les bases du langage »** ⚡.",
+  "JavaScript, c'est le seul langage qui s'exécute **dans le navigateur** : pas besoin de recharger la page pour réagir à un clic ou contrôler une saisie.",
+  "On couvre variables, fonctions, conditions, boucles, objets, formulaires et événements — tout ce qu'un sujet d'examen peut demander sur ce chapitre."
+ ],
+ "benefits": [
+  "Déclarer des variables et distinguer == de ===",
+  "Écrire une fonction, une condition, une boucle",
+  "Lire et contrôler un champ de formulaire en JavaScript",
+  "Associer un événement à une action, et bloquer un envoi invalide"
+ ],
+ "lessons": [
+  {
+   "id": "variables-operateurs",
+   "title": "Variables, types, opérateurs",
+   "emoji": "🔤",
+   "minutes": 7,
+   "steps": [
+    {
+     "type": "say",
+     "text": "JavaScript s'exécute **côté client**, dans le navigateur : il réagit aux actions, contrôle une saisie, anime une page. PHP, lui, s'exécute **côté serveur** : lui seul peut vraiment garantir une vérification, car le code JavaScript reste visible et modifiable par l'utilisateur."
+    },
+    {
+     "type": "code",
+     "title": "Déclarer des variables",
+     "sql": "var nom = \"Koffi\";      // chaîne\nlet age = 21;           // nombre\nconst TVA = 0.18;       // constante, non réaffectable\nvar admis = true;       // booléen",
+     "lang": "javascript"
+    },
+    {
+     "type": "choice",
+     "q": "Quelle est la différence entre let et const ?",
+     "options": [
+      "let déclare une variable modifiable ; const déclare une valeur qui ne peut plus être réaffectée",
+      "const est plus rapide à l'exécution",
+      "Il n'y a aucune différence, ce sont des synonymes"
+     ],
+     "answer": 0,
+     "explain": "const fige l'affectation : on ne peut pas réassigner la variable après sa déclaration (même si, pour un objet ou un tableau, son contenu reste modifiable)."
+    },
+    {
+     "type": "say",
+     "text": "JavaScript est **faiblement typé** : le type suit la valeur, `typeof` le révèle. Avec des chaînes, `+` **concatène** plutôt qu'il n'additionne : `\"5\" + 3` donne `\"53\"`, mais `\"5\" - 3` donne `2` (le `-` force la conversion en nombre)."
+    },
+    {
+     "type": "choice",
+     "q": "Que vaut `\"12\" + 3` en JavaScript ?",
+     "options": [
+      "\"123\" (concaténation de chaînes)",
+      "15 (addition numérique)",
+      "Une erreur"
+     ],
+     "answer": 0,
+     "explain": "Dès qu'un opérande de + est une chaîne, JavaScript concatène : \"12\" + 3 devient \"123\". Pour additionner, il faudrait convertir d'abord : Number(\"12\") + 3."
+    },
+    {
+     "type": "choice",
+     "q": "Quelle est la différence entre == et === ?",
+     "options": [
+      "== compare après conversion de type ; === compare la valeur ET le type, sans conversion",
+      "=== est l'ancienne syntaxe, remplacée par ==",
+      "Les deux sont strictement identiques"
+     ],
+     "answer": 0,
+     "explain": "\"5\" == 5 est vrai (conversion avant comparaison), mais \"5\" === 5 est faux (types différents : chaîne contre nombre). En pratique, on préfère === pour éviter les surprises de conversion implicite."
+    }
+   ]
+  },
+  {
+   "id": "fonctions-conditions-boucles",
+   "title": "Fonctions, conditions, boucles",
+   "emoji": "🔁",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "code",
+     "title": "Déclarer et appeler une fonction",
+     "sql": "function somme(a, b) {\n  return a + b;\n}\nvar total = somme(4, 5);   // appel : total vaut 9",
+     "lang": "javascript"
+    },
+    {
+     "type": "choice",
+     "q": "Dans `somme(4, 5)` appelant `function somme(a, b) { ... }`, comment appelle-t-on 4 et 5 ?",
+     "options": [
+      "Des arguments : les valeurs réellement transmises aux paramètres (a et b) de la fonction",
+      "Des paramètres",
+      "Des variables globales"
+     ],
+     "answer": 0,
+     "explain": "a et b, écrits dans la déclaration, sont les paramètres. 4 et 5, transmis à l'appel, sont les arguments. C'est une distinction classique au QCM."
+    },
+    {
+     "type": "exercise",
+     "q": "Écris une fonction `double` qui prend un nombre `x` et retourne son double.",
+     "hints": [
+      "function double(x) { return ... ; }",
+      "Le double de x, c'est x * 2."
+     ],
+     "accept": [
+      "function double(x) { return x * 2; }",
+      "const double = (x) => x * 2;"
+     ],
+     "solution": "function double(x) {\n  return x * 2;\n}",
+     "explain": "On peut aussi l'écrire en fonction fléchée : const double = (x) => x * 2; — deux syntaxes pour la même idée."
+    },
+    {
+     "type": "say",
+     "text": "Une variable déclarée **dans** une fonction est **locale** (invisible de l'extérieur) ; déclarée **en dehors**, elle est **globale**, visible partout dans le script."
+    },
+    {
+     "type": "choice",
+     "q": "Dans un switch sans `break` après un `case`, que se passe-t-il ?",
+     "options": [
+      "L'exécution continue dans le case suivant (effet de \"cascade\")",
+      "Une erreur de syntaxe est levée",
+      "Le switch s'arrête automatiquement de toute façon"
+     ],
+     "answer": 0,
+     "explain": "Sans break, l'exécution tombe (« fall-through ») dans le case suivant, même si sa condition n'est pas remplie. C'est voulu parfois, mais c'est une source d'erreur fréquente si on l'oublie."
+    },
+    {
+     "type": "exercise",
+     "q": "Écris une boucle qui affiche (avec alert) les nombres de 1 à 5.",
+     "hints": [
+      "for (var i = 1; i <= 5; i++) { ... }",
+      "N'oublie pas que la condition d'arrêt est <= 5, pas < 5, pour inclure 5."
+     ],
+     "accept": [
+      "for (var i = 1; i <= 5; i++) { alert(i); }"
+     ],
+     "solution": "for (var i = 1; i <= 5; i++) {\n  alert(i);\n}",
+     "explain": "La boucle for regroupe initialisation, condition d'arrêt et incrément sur une seule ligne : c'est la boucle la plus utilisée quand on connaît le nombre de tours à l'avance."
+    }
+   ]
+  },
+  {
+   "id": "objets-formulaires",
+   "title": "Objets et formulaires",
+   "emoji": "🧾",
+   "minutes": 7,
+   "steps": [
+    {
+     "type": "code",
+     "title": "Un objet JavaScript",
+     "sql": "var etudiant = {\n  nom: \"Koffi\",\n  age: 21,\n  presenter: function () { return this.nom + \" a \" + this.age + \" ans\"; }\n};\netudiant.nom;            // accès à une propriété\netudiant.presenter();    // appel d'une méthode",
+     "lang": "javascript"
+    },
+    {
+     "type": "choice",
+     "q": "Dans la méthode `presenter`, à quoi se réfère `this` ?",
+     "options": [
+      "À l'objet courant, celui qui possède la méthode (ici etudiant)",
+      "À la fonction elle-même",
+      "À la page HTML entière"
+     ],
+     "answer": 0,
+     "explain": "this désigne toujours l'objet qui exécute la méthode en cours. Ici, this.nom vaut \"Koffi\" parce que presenter() est appelée sur etudiant."
+    },
+    {
+     "type": "code",
+     "title": "Lire un formulaire",
+     "sql": "<form name=\"monform\">\n  <input type=\"text\" name=\"nom\">\n  <input type=\"checkbox\" name=\"ok\">\n</form>\n<script>\n  var texte = document.monform.nom.value;\n  var coche = document.monform.ok.checked;\n  var nb = document.monform.elements.length;\n</script>",
+     "lang": "html"
+    },
+    {
+     "type": "choice",
+     "q": "Comment compter le nombre de champs d'un formulaire nommé « monform » ?",
+     "options": [
+      "document.monform.elements.length",
+      "document.monform.elements.count",
+      "document.monform.length"
+     ],
+     "answer": 0,
+     "explain": "elements.length est la propriété correcte (elements.count n'existe pas, et monform.length n'est pas la forme attendue au cours)."
+    },
+    {
+     "type": "exercise",
+     "q": "Un formulaire nommé « f » a un champ texte nommé « email ». Écris l'instruction qui lit sa valeur dans une variable `v`.",
+     "hints": [
+      "document.NOM_FORMULAIRE.NOM_CHAMP.value"
+     ],
+     "accept": [
+      "var v = document.f.email.value;",
+      "let v = document.f.email.value;"
+     ],
+     "solution": "var v = document.f.email.value;",
+     "explain": "Un champ texte expose sa valeur saisie via la propriété .value ; une case à cocher ou un bouton radio utilise .checked à la place."
+    }
+   ]
+  },
+  {
+   "id": "evenements-validation",
+   "title": "Événements et validation",
+   "emoji": "🖱️",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Un **événement** est une action de l'utilisateur ou du navigateur, associée à une fonction. On le branche avec un attribut HTML : `onclick`, `onchange`, `onfocus`, `onsubmit`…"
+    },
+    {
+     "type": "choice",
+     "q": "Lequel de ces événements est propre au clavier (ni souris, ni focus) ?",
+     "options": [
+      "onkeydown",
+      "onclick",
+      "onfocus"
+     ],
+     "answer": 0,
+     "explain": "onclick (souris) et onfocus (prise de focus) ne sont pas des événements clavier. Les événements clavier sont onkeydown, onkeyup et onkeypress."
+    },
+    {
+     "type": "code",
+     "title": "Bloquer un envoi invalide",
+     "sql": "<form name=\"f\" onsubmit=\"return controler()\">\n  <input type=\"text\" name=\"nom\">\n  <input type=\"submit\">\n</form>\n<script>\n  function controler() {\n    if (document.f.nom.value === \"\") {\n      alert(\"Le nom est obligatoire\");\n      return false;\n    }\n    return true;\n  }\n</script>",
+     "lang": "html"
+    },
+    {
+     "type": "choice",
+     "q": "Que se passe-t-il si le gestionnaire onsubmit renvoie false ?",
+     "options": [
+      "L'envoi du formulaire est annulé",
+      "La page se recharge quand même",
+      "Rien, false n'a aucun effet sur onsubmit"
+     ],
+     "answer": 0,
+     "explain": "C'est exactement le mécanisme de validation côté client : onsubmit=\"return controler()\" annule l'envoi si controler() renvoie false, ce qui laisse le temps d'afficher un message avant que la page ne parte vers le serveur."
+    },
+    {
+     "type": "exercise",
+     "q": "Un champ « age » doit être rempli avec un nombre supérieur à 0. Écris la condition JavaScript (dans un if) qui détecte une saisie invalide (vide OU négative ou nulle une fois convertie).",
+     "hints": [
+      "document.f.age.value === \"\" pour le champ vide.",
+      "Number(document.f.age.value) <= 0 pour la valeur convertie.",
+      "Combine les deux avec ||."
+     ],
+     "accept": [
+      "document.f.age.value === \"\" || Number(document.f.age.value) <= 0"
+     ],
+     "solution": "if (document.f.age.value === \"\" || Number(document.f.age.value) <= 0) {\n  alert(\"Âge invalide\");\n  return false;\n}",
+     "explain": "value renvoie toujours une chaîne : il faut la convertir (Number, parseInt) avant toute comparaison numérique, sinon \"0\" <= 0 se comporterait de façon imprévisible selon le contexte."
+    },
+    {
+     "type": "say",
+     "text": "Rappelle-toi la règle d'or du chapitre : une validation en JavaScript améliore le confort de saisie, mais ne remplace jamais une revérification côté PHP — l'utilisateur peut désactiver JavaScript ou envoyer une requête directement au serveur."
+    }
+   ]
+  }
+ ]
+}

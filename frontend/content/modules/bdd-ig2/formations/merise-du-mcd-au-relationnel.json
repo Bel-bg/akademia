@@ -1,0 +1,262 @@
+{
+ "id": "merise-du-mcd-au-relationnel",
+ "order": 2,
+ "title": "Merise : du MCD au relationnel",
+ "tagline": "Entités, cardinalités, dépendances fonctionnelles et normalisation — la méthode complète avant d'écrire la moindre table.",
+ "emoji": "🧩",
+ "color": "#5F3DC4",
+ "level": "Débutant",
+ "minutes": 42,
+ "pitch": [
+  "Bonjour ! Je te propose **« Merise : du MCD au relationnel »** 🧩.",
+  "Avant d'écrire un seul `CREATE TABLE`, la moitié de la note d'un sujet d'examen se joue sur le modèle : bonnes cardinalités, bonnes clés, bonne normalisation.",
+  "On reprend toute la méthode, du recensement des attributs jusqu'aux relations en 3FN, avec le même exemple qui revient d'étape en étape."
+ ],
+ "benefits": [
+  "Distinguer entité, association et cardinalité sans hésiter",
+  "Écrire une dépendance fonctionnelle élémentaire directe (DFED) correcte",
+  "Traduire un MCD en tables : CIF → clé étrangère, CIM → nouvelle table",
+  "Normaliser une relation à plat jusqu'en 3FN"
+ ],
+ "lessons": [
+  {
+   "id": "entites-associations",
+   "title": "Entités, associations, cardinalités",
+   "emoji": "🧱",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Merise distingue trois niveaux : le **MCD** (ce que l'organisation manipule, sans contrainte technique), le **MLD** (le MCD traduit en tables) et le **MPD** (le script SQL pour un SGBD précis). On travaille toujours le MCD en premier."
+    },
+    {
+     "type": "say",
+     "text": "Une **entité** est un objet qui intéresse l'organisation (Étudiant, Filière). Son **identifiant** est l'attribut qui distingue chaque occurrence : unique, non nul, souligné dans le schéma."
+    },
+    {
+     "type": "choice",
+     "q": "Un étudiant a un nom et un prénom. Peut-on stocker « Nom_Prenom » comme un seul attribut ?",
+     "options": [
+      "Non : un attribut doit être atomique, on sépare Nom et Prenom",
+      "Oui, ça simplifie le modèle",
+      "Seulement si l'étudiant a un nom composé"
+     ],
+     "answer": 0,
+     "explain": "Un attribut atomique ne se décompose pas sans perdre son sens. Nom et Prenom sont deux informations distinctes : on les sépare toujours, même si on les affiche souvent ensemble."
+    },
+    {
+     "type": "say",
+     "text": "Une **association** relie des entités et porte un verbe : « un étudiant **s'inscrit** à une UE ». La **cardinalité** d'une patte donne le minimum et le maximum d'occurrences liées : 0,1 / 1,1 / 0,N / 1,N."
+    },
+    {
+     "type": "choice",
+     "q": "« Un étudiant s'inscrit à zéro, une ou plusieurs UE » se traduit, côté Étudiant, par la cardinalité :",
+     "options": [
+      "1,1",
+      "0,N",
+      "1,N"
+     ],
+     "answer": 1,
+     "explain": "« Zéro » autorise le minimum à 0, « plusieurs » autorise le maximum à N : c'est 0,N. Si l'énoncé avait dit « au moins une », ce serait 1,N."
+    },
+    {
+     "type": "say",
+     "text": "Deux cas particuliers à repérer tout de suite : la **CIF** (Contrainte d'Intégrité Fonctionnelle, dès qu'une patte a un maximum à 1 — elle ne devient jamais une table) et la **CIM** (Contrainte d'Intégrité Multiple, toutes les pattes au maximum N — elle devient toujours une table)."
+    },
+    {
+     "type": "choice",
+     "q": "ÉTUDIANT (1,1) — appartenir — (0,N) FILIÈRE : quel type d'association, et que se passe-t-il à la traduction ?",
+     "options": [
+      "CIM : une nouvelle table APPARTENIR est créée",
+      "CIF : pas de table, l'identifiant de FILIÈRE migre dans ÉTUDIANT",
+      "Ni l'un ni l'autre : on ignore cette association"
+     ],
+     "answer": 1,
+     "explain": "La patte côté ÉTUDIANT a un maximum de 1 (CIF) : l'identifiant de l'entité côté « 0,N » (CodFil) migre vers l'entité côté « 1,1 », qui ne peut en porter qu'un à la fois."
+    }
+   ]
+  },
+  {
+   "id": "dependances-fonctionnelles",
+   "title": "Dépendances fonctionnelles",
+   "emoji": "🧵",
+   "minutes": 9,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Il y a une **dépendance fonctionnelle** de A vers B (A → B) si, à une valeur de A, correspond **une seule** valeur de B. `NumEtu → NomEtu` est vraie (un numéro donne un seul nom) ; `NomEtu → NumEtu` est fausse (deux étudiants peuvent s'appeler Koffi)."
+    },
+    {
+     "type": "code",
+     "title": "Exemple complet : location de véhicules",
+     "sql": "Règles : un contrat (NumLoc) est signé par un client, à une date. Pour chaque véhicule (NumVeh) du contrat, on note le kilométrage de départ et d'arrivée.\n\nNumLoc → DateLoc, NumCli, DateDeb, DatFin\nNumCli → NomCli\nNumVeh → CodMarq, Capacité\nNumLoc, NumVeh → KmDeb, KmFin",
+     "lang": "sql"
+    },
+    {
+     "type": "choice",
+     "q": "Pourquoi écrit-on NumLoc, NumVeh → KmDeb plutôt que NumLoc → KmDeb ?",
+     "options": [
+      "Parce que le kilométrage dépend du couple contrat + véhicule : un même contrat peut concerner plusieurs véhicules, chacun avec son propre kilométrage",
+      "Parce qu'il faut toujours deux attributs à gauche d'une DF",
+      "Les deux écritures sont équivalentes, c'est une question de style"
+     ],
+     "answer": 0,
+     "explain": "NumLoc → KmDeb serait fausse dès qu'un contrat porte sur plusieurs véhicules : un seul NumLoc donnerait alors plusieurs kilométrages possibles, ce qui contredit la définition même d'une DF."
+    },
+    {
+     "type": "say",
+     "text": "Une DF est **élémentaire** si sa source est minimale (on ne peut retirer aucun attribut sans perdre la dépendance), et **directe** (DFED) si elle n'est pas déductible par transitivité d'une autre DF. Test : pour A → C, existe-t-il B tel que A → B et B → C ? Si oui, A → C est transitive, à éliminer."
+    },
+    {
+     "type": "exercise",
+     "q": "Avec EMPLOYE(matricule, nom, numServ, nomServ) où matricule → numServ → nomServ, la DF « matricule → nomServ » est-elle une DFED ? Réponds par oui ou non, puis explique pourquoi en une phrase.",
+     "hints": [
+      "Applique le test : existe-t-il B tel que matricule → B et B → nomServ ?",
+      "Ici B = numServ convient : matricule → numServ et numServ → nomServ."
+     ],
+     "accept": [
+      "non"
+     ],
+     "solution": "Non : matricule → nomServ est transitive (via numServ), donc ce n'est pas une DFED. Les DFED à garder sont matricule → numServ et numServ → nomServ.",
+     "explain": "C'est exactement le cas qui provoquera, plus loin, une violation de la 3FN si on ne sépare pas EMPLOYE et SERVICE."
+    }
+   ]
+  },
+  {
+   "id": "mcd-vers-relationnel",
+   "title": "Du MCD aux tables",
+   "emoji": "🔄",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Traduire un MCD en MLD suit deux règles simples : une **CIF** ne crée jamais de table (l'identifiant migre) ; une **CIM** devient toujours une table, avec ses attributs propres éventuels."
+    },
+    {
+     "type": "code",
+     "title": "Exemple : ÉTUDIANT et FILIÈRE",
+     "sql": "MCD : FILIERE (0,N) — regrouper — (1,1) ETUDIANT  →  CIF\n\nMLD :\nFILIERE(CodFil, LibFil, Cout)\nETUDIANT(Matricule, Nom, Prenom, Sexe, #CodFil, Age)",
+     "lang": "sql"
+    },
+    {
+     "type": "choice",
+     "q": "Pourquoi #CodFil migre dans ETUDIANT et pas l'inverse ?",
+     "options": [
+      "Parce qu'un étudiant n'a qu'une seule filière (patte à 1,1), alors qu'une filière peut avoir plusieurs étudiants (patte à 0,N) : l'identifiant du côté « plusieurs » migre vers le côté « un seul »",
+      "Parce que ETUDIANT est alphabétiquement avant FILIERE",
+      "Parce que FILIERE a moins d'attributs"
+     ],
+     "answer": 0,
+     "explain": "La règle de migration est toujours la même : dans une CIF, l'identifiant du côté « 0,N » (ou 1,N) migre vers le côté « 1,1 », qui ne peut en recevoir qu'une seule valeur à la fois — c'est ce qui en fait une clé étrangère valide."
+    },
+    {
+     "type": "say",
+     "text": "Et pour une CIM, comme INSCRIRE (ÉTUDIANT 1,N — 0,N UE, avec une note) ? Les deux pattes sont à maximum N : on crée une table à part, dont la clé est la réunion des deux identifiants."
+    },
+    {
+     "type": "exercise",
+     "q": "Écris la table issue de l'association CIM « INSCRIRE » entre ÉTUDIANT (NumEtu) et UE (CodUE), qui porte l'attribut Note.",
+     "hints": [
+      "La clé d'une table issue d'une CIM est la réunion des deux identifiants des entités reliées.",
+      "Format attendu : NomTable(#id1, #id2, attribut)"
+     ],
+     "accept": [
+      "INSCRIT(#NumEtu, #CodUE, Note)",
+      "INSCRIRE(#NumEtu, #CodUE, Note)"
+     ],
+     "solution": "INSCRIT(#NumEtu, #CodUE, Note) — clé primaire composée (NumEtu, CodUE), les deux étant aussi clés étrangères vers ÉTUDIANT et UE.",
+     "explain": "Une CIM devient toujours une table dont la clé primaire est composée des identifiants des entités reliées ; ses attributs propres (ici Note) ne peuvent pas être placés ailleurs, car ils dépendent du couple entier, pas d'une seule des deux entités."
+    }
+   ]
+   },
+  {
+   "id": "normaliser",
+   "title": "Normaliser jusqu'en 3FN",
+   "emoji": "🧹",
+   "minutes": 9,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Une relation mal conçue provoque des **anomalies** : de mise à jour (changer une adresse partout), d'insertion (impossible d'ajouter un produit sans commande), de suppression (supprimer la dernière commande efface le client). La **normalisation** les élimine, étape par étape."
+    },
+    {
+     "type": "code",
+     "title": "Les trois formes normales",
+     "sql": "1FN : une clé primaire + des attributs atomiques (pas de liste dans une case)\n2FN : 1FN + tout attribut non clé dépend de TOUTE la clé (utile seulement si la clé est composée)\n3FN : 2FN + aucun attribut non clé ne dépend d'un AUTRE attribut non clé (pas de dépendance transitive)",
+     "lang": "sql"
+    },
+    {
+     "type": "choice",
+     "q": "DETAIL(numCom, numPro, libellé, quantité) où libellé dépend de numPro seul. Quelle forme normale est violée ?",
+     "options": [
+      "La 1FN : il manque une clé primaire",
+      "La 2FN : libellé ne dépend que d'une partie de la clé composée (numCom, numPro)",
+      "La 3FN : il y a une dépendance entre deux attributs non clés"
+     ],
+     "answer": 1,
+     "explain": "La clé de DETAIL est (numCom, numPro). libellé dépend de numPro seul, pas du couple entier : c'est une violation de 2FN. On sépare PRODUIT(numPro, libellé) et DETAIL(numCom, numPro, quantité)."
+    },
+    {
+     "type": "say",
+     "text": "Reprenons l'exemple du cours : `COMMANDER(numBon, dateBon, numCli, nomCli, adrCli, numPro, libPro, prixPro, quantité)`, clé `(numBon, numPro)`. Les DFED : numBon → dateBon, numCli ; numCli → nomCli, adrCli ; numPro → libPro, prixPro ; (numBon, numPro) → quantité."
+    },
+    {
+     "type": "exercise",
+     "q": "Décompose COMMANDER en relations 3FN. Combien de relations obtiens-tu, et quelle est la clé de celle qui porte uniquement « quantité » ?",
+     "hints": [
+      "Chaque source de DFED devient une relation distincte.",
+      "La relation qui porte quantité a pour clé le couple (numBon, numPro)."
+     ],
+     "accept": [
+      "4, (numbon, numpro)",
+      "4 relations, (numbon, numpro)"
+     ],
+     "solution": "4 relations : CLIENT(numCli, nomCli, adrCli), PRODUIT(numPro, libPro, prixPro), BON_COMMANDE(numBon, dateBon, #numCli), DETAIL_COMMANDE(#numBon, #numPro, quantité). La clé de DETAIL_COMMANDE est bien (numBon, numPro).",
+     "explain": "Chaque source de DFED (numCli, numPro, numBon, et le couple numBon+numPro) donne exactement une relation : c'est la méthode qui fonctionne à chaque sujet d'examen, quel que soit le nombre d'attributs de départ."
+    }
+   ]
+  },
+  {
+   "id": "algebre-relationnelle",
+   "title": "De l'algèbre à la requête",
+   "emoji": "🧮",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "say",
+     "text": "L'algèbre relationnelle est le fondement théorique de SQL : **projection** π (colonnes → SELECT DISTINCT), **sélection** σ (lignes → WHERE), **jointure** ⋈ (produit + égalité des clés), **division** ÷ (questions en « tous »)."
+    },
+    {
+     "type": "choice",
+     "q": "π(Nom, Prenom)(σ(Age > 20)(ETUDIANT)) se traduit en SQL par :",
+     "options": [
+      "SELECT DISTINCT Nom, Prenom FROM Etudiant WHERE Age > 20;",
+      "SELECT Nom, Prenom FROM Etudiant GROUP BY Age > 20;",
+      "SELECT * FROM Etudiant ORDER BY Age > 20;"
+     ],
+     "answer": 0,
+     "explain": "La sélection σ se traduit en WHERE, la projection π en SELECT DISTINCT (elle élimine les doublons par définition, contrairement à un simple SELECT)."
+    },
+    {
+     "type": "say",
+     "text": "Oublier la condition de jointure est l'erreur la plus coûteuse : `R ⋈ S = σ(R.a = S.a)(R × S)`. Sans cette sélection, on obtient un **produit cartésien** — toutes les combinaisons possibles, un résultat énorme et faux."
+    },
+    {
+     "type": "choice",
+     "q": "Quelle question nécessiterait une division (÷) plutôt qu'une jointure simple ?",
+     "options": [
+      "Quels étudiants sont inscrits à toutes les UE obligatoires de leur filière ?",
+      "Quel est le nom de l'étudiant numéro 7 ?",
+      "Combien d'étudiants ont plus de 20 ans ?"
+     ],
+     "answer": 0,
+     "explain": "La division répond aux questions en « tous » : elle donne les valeurs associées à l'intégralité d'un second ensemble de valeurs, ce qu'aucune jointure ni aucun regroupement simple ne peut exprimer directement."
+    },
+    {
+     "type": "say",
+     "text": "Méthode pour transformer un énoncé en requête, toujours dans cet ordre : 1) attributs à afficher → SELECT, 2) tables concernées → FROM, 3) jointures entre tables, 4) sélections → WHERE, 5) regroupement → GROUP BY puis HAVING. La requête s'écrit presque seule ensuite — c'est exactement la méthode utilisée dans la formation « Réussir les requêtes SQL d'examen »."
+    }
+   ]
+  }
+ ]
+}
