@@ -21,7 +21,7 @@ export type UsersPage = {
 export type BulkResult = { requested: number; done: number; failed: { id: string; error: string }[] };
 export type AdminUserDetail = AdminUser & {
   bestStreak: number; lastActive: string | null; characterId: string | null; badges: number; chaptersRead: number; counters: Record<string, number>;
-  warningList: { at: string; reason: string }[]; suspension: { at: string; until: string; reason: string } | null; ban: { at: string; reason: string } | null;
+  warningList: { id?: string; at: string; reason: string; ackAt?: string | null }[]; suspension: { at: string; until: string; reason: string } | null; ban: { at: string; reason: string } | null;
 };
 export type AuditEntry = { at: string; action: string; detail: string };
 export type PublicStatus = Pick<Controls, 'maintenance' | 'readOnly' | 'signupsOpen' | 'banner'> & { xpBoost: { multiplier: number; until: string } | null };
@@ -73,7 +73,7 @@ export const adminApi = {
   ban: (pw: string, id: string, reason: string) =>
     call<{ id: string }>(`/admin/users/${id}/ban`, pw, { method: 'POST', body: JSON.stringify({ reason }) }),
   warn: (pw: string, id: string, reason: string) =>
-    call<{ id: string; count: number; notified: boolean; escalate: boolean }>(`/admin/users/${id}/warn`, pw, { method: 'POST', body: JSON.stringify({ reason }) }),
+    call<{ id: string; count: number; escalate: boolean }>(`/admin/users/${id}/warn`, pw, { method: 'POST', body: JSON.stringify({ reason }) }),
   clearWarnings: (pw: string, id: string) => call<{ id: string }>(`/admin/users/${id}/clear-warnings`, pw, { method: 'POST' }),
   grantXp: (pw: string, id: string, amount: number) =>
     call<{ id: string; xp: number; level: number }>(`/admin/users/${id}/xp`, pw, { method: 'POST', body: JSON.stringify({ amount }) }),

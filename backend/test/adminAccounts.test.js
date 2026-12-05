@@ -137,9 +137,12 @@ test('avertissements : motif obligatoire, dossier conservé, notification envoy�
   try {
     await assert.rejects(adminUsers.warn(id(1), ' '), { status: 400 });
     const first = await adminUsers.warn(id(1), '  Propos   déplacés dans la messagerie ');
-    assert.deepEqual({ count: first.count, notified: first.notified, escalate: first.escalate }, { count: 1, notified: true, escalate: false });
-    assert.equal(m.calls.moderation[1].warnings[0].reason, 'Propos déplacés dans la messagerie');
-    assert.equal(m.calls.notified[1].kind, 'warning');
+    assert.deepEqual({ count: first.count, escalate: first.escalate }, { count: 1, escalate: false });
+    const saved = m.calls.moderation[1].warnings[0];
+    assert.equal(saved.reason, 'Propos déplacés dans la messagerie');
+    assert.equal(saved.ackAt, null);
+    assert.match(saved.id, /^[0-9a-f-]{36}$/);
+    assert.equal(m.calls.notified, undefined, 'un avertissement ne passe pas par les notifications');
     USERS[0].moderation = { warnings: [{ at: 'a', reason: 'un' }, { at: 'b', reason: 'deux' }] };
     assert.equal((await adminUsers.warn(id(1), 'troisième')).escalate, true);
     assert.equal((await adminUsers.queryUsers({})).users.find((u) => u.id === id(1)).warnings, 2);
@@ -147,16 +150,6 @@ test('avertissements : motif obligatoire, dossier conservé, notification envoy�
     await adminUsers.clearWarnings(id(1));
     assert.deepEqual(m.calls.moderation[1].warnings, []);
   } finally { delete USERS[0].moderation; m.restore(); }
-});
-
-test('avertissement : un échec de notification n’annule pas l’avertissement', async () => {
-  const m = mock();
-  notificationService.notifyUsers = async () => { throw new Error('push down'); };
-  try {
-    const r = await adminUsers.warn(id(1), 'Dernier rappel');
-    assert.equal(r.notified, false);
-    assert.equal(r.count, 1);
-  } finally { m.restore(); }
 });
 
 test('bannissement définitif et suspension : statuts distincts, motifs conservés, levée possible', async () => {
@@ -189,4 +182,64 @@ test('statut « banni » reconnu depuis Supabase (date très lointaine ou motif 
     const r = await adminUsers.queryUsers({ status: 'banned' });
     assert.equal(r.total, 2);
   } finally { m.restore(); }
+});
+
+const warnedUser = (warnings) => ({ id: id(1), moderation: { warnings } });
+const WARNINGS = [
+  { id: 'w1', at: '2026-12-01T10:00:00Z', reason: 'Spam', ackAt: '2026-12-02T10:00:00Z' },
+  { id: 'w2', at: '2026-12-04T10:00:00Z', reason: 'Propos déplacés', ackAt: null },
+  { at: '2026-12-05T10:00:00Z', reason: 'Ancien format sans id', ackAt: null },
+];
+
+test('l’élève ne voit que ses avertissements non confirmés', () => {
+  const warningService = require('../services/warningService');
+  assert.deepEqual(warningService.pending({ warnings: WARNINGS }).map((w) => w.id), ['w2', '2026-12-05T10:00:00Z']);
+  assert.deepEqual(warningService.pending(null), []);
+  assert.deepEqual(warningService.pending({}), []);
+});
+
+test('confirmation d’un avertissement : seuls ceux demandés sont marqués, rien n’est écrit sans changement', async () => {
+  const warningService = require('../services/warningService');
+  const m = mock();
+  try {
+    const left = await warningService.acknowledge(id(1), { warnings: WARNINGS }, ['w2']);
+    assert.deepEqual(left.map((w) => w.id), ['2026-12-05T10:00:00Z']);
+    const written = m.calls.moderation[1].warnings;
+    assert.ok(written.find((w) => w.id === 'w2').ackAt);
+    assert.equal(written.find((w) => w.id === 'w1').ackAt, '2026-12-02T10:00:00Z');
+    delete m.calls.moderation;
+    assert.deepEqual(await warningService.acknowledge(id(1), { warnings: WARNINGS }, ['inconnu']), pendingIds(WARNINGS));
+    assert.equal(m.calls.moderation, undefined);
+    assert.deepEqual(await warningService.acknowledge(id(1), { warnings: WARNINGS }), []);
+  } finally { m.restore(); }
+});
+function pendingIds(w) { return require('../services/warningService').pending({ warnings: w }); }
+
+test('routes /api/me/warnings : réservées à l’élève connecté, lecture puis confirmation', async () => {
+  const m = mock({ verifyAccessToken: async (token) => (token === 'tok' ? warnedUser(WARNINGS) : null) });
+  const server = app.listen(0);
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const bearer = { Authorization: 'Bearer tok', 'Content-Type': 'application/json' };
+  try {
+    assert.equal((await fetch(`${base}/api/me/warnings`)).status, 401);
+    assert.equal((await fetch(`${base}/api/me/warnings`, { headers: { Authorization: 'Bearer faux' } })).status, 401);
+    const list = await (await fetch(`${base}/api/me/warnings`, { headers: bearer })).json();
+    assert.deepEqual(list.warnings.map((w) => w.reason), ['Propos déplacés', 'Ancien format sans id']);
+    assert.ok(!('moderation' in list), 'le dossier brut n’est jamais exposé');
+    const ack = await fetch(`${base}/api/me/warnings/ack`, { method: 'POST', headers: bearer, body: JSON.stringify({ ids: ['w2'] }) });
+    assert.equal(ack.status, 200);
+    assert.equal((await ack.json()).warnings.length, 1);
+  } finally { server.close(); m.restore(); }
+});
+
+test('lecture seule : la confirmation d’un avertissement reste possible', async () => {
+  const controlService = require('../services/controlService');
+  const m = mock({ verifyAccessToken: async () => warnedUser(WARNINGS) });
+  const server = app.listen(0);
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    controlService.update({ readOnly: true });
+    const ack = await fetch(`${base}/api/me/warnings/ack`, { method: 'POST', headers: { Authorization: 'Bearer x', 'Content-Type': 'application/json' }, body: '{}' });
+    assert.equal(ack.status, 200);
+  } finally { controlService.update({ readOnly: false }); server.close(); m.restore(); }
 });

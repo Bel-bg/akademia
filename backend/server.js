@@ -19,6 +19,7 @@ const cursus = require('./services/cursus');
 const adminService = require('./services/adminService');
 const controlService = require('./services/controlService');
 const adminUserService = require('./services/adminUserService');
+const warningService = require('./services/warningService');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -374,6 +375,19 @@ app.patch('/api/me', requireUser, async (req, res, next) => {
   } catch (error) {
     if (error.status) return res.status(error.status).json({ error: error.message });
     return next(error);
+  }
+});
+
+// Avertissements de modération à afficher en plein écran à l'élève concerné.
+app.get('/api/me/warnings', requireUser, (req, res) => {
+  res.set('Cache-Control', 'no-store').json({ warnings: warningService.pending(req.auth.user.moderation) });
+});
+app.post('/api/me/warnings/ack', requireUser, async (req, res, next) => {
+  try {
+    const ids = Array.isArray(req.body?.ids) ? req.body.ids.slice(0, 20).map(String) : null;
+    res.json({ warnings: await warningService.acknowledge(req.auth.user.id, req.auth.user.moderation, ids) });
+  } catch (error) {
+    next(error);
   }
 });
 
