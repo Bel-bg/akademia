@@ -110,6 +110,52 @@ export type Output = { state: ShellState; output: string; error: boolean };
 const ok = (state: ShellState, output = ''): Output => ({ state: { ...state, lastError: false }, output, error: false });
 const err = (state: ShellState, output: string): Output => ({ state: { ...state, lastError: true }, output, error: true });
 
+const NANO_OPEN_PREFIX = '\u0000AKADEMIA_NANO:';
+const NANO_SAVE_EVENT_PREFIX = '\u0000AKADEMIA_NANO_SAVE:';
+
+export function nanoTargetFromOutput(output: string): string | null {
+  if (!output.startsWith(NANO_OPEN_PREFIX) || !output.endsWith('\u0000')) return null;
+  try {
+    return decodeURIComponent(output.slice(NANO_OPEN_PREFIX.length, -1));
+  } catch {
+    return null;
+  }
+}
+
+export function encodeNanoSaveEvent(path: string, content: string): string {
+  return `${NANO_SAVE_EVENT_PREFIX}${JSON.stringify([path, content])}`;
+}
+
+export function replayShellEvent(state: ShellState, event: string): Output {
+  if (!event.startsWith(NANO_SAVE_EVENT_PREFIX)) return runLine(state, event);
+  try {
+    const data: unknown = JSON.parse(event.slice(NANO_SAVE_EVENT_PREFIX.length));
+    if (!Array.isArray(data) || typeof data[0] !== 'string' || typeof data[1] !== 'string') {
+      return err(state, 'Sauvegarde nano invalide');
+    }
+    return writeVirtualFile(state, data[0], data[1]);
+  } catch {
+    return err(state, 'Sauvegarde nano invalide');
+  }
+}
+
+export function isNanoSaveEvent(event: string): boolean {
+  return event.startsWith(NANO_SAVE_EVENT_PREFIX);
+}
+
+export function writeVirtualFile(state: ShellState, path: string, content: string): Output {
+  const target = resolvePath(state, path);
+  const existing = getEntry(state, target);
+  if (existing?.kind === 'dir') return err(state, `nano: ${path}: est un dossier`);
+  const parent = getParentDir(state, target);
+  if (!parent) return err(state, `nano: ${path}: dossier parent introuvable`);
+  const next = cloneAlong(state, target);
+  const nextParent = getParentDir(next, target);
+  if (!nextParent) return err(state, `nano: ${path}: dossier parent introuvable`);
+  nextParent.parent.children[nextParent.name] = file(content, existing?.kind === 'file' ? existing.mode : '644');
+  return ok(next);
+}
+
 function listDir(d: VDir, opts: { all: boolean; long: boolean }): string {
   const names = Object.keys(d.children).filter((n) => opts.all || !n.startsWith('.')).sort();
   if (!opts.long) return names.join('  ');
@@ -260,6 +306,14 @@ function runSingle(state: ShellState, argv: string[], stdin: string | null): Out
   const [cmd, ...rest] = argv;
   if (!cmd) return ok(state, '');
   switch (cmd) {
+    case 'nano': {
+      if (rest.length !== 1) return err(state, 'nano: usage : nano <fichier>');
+      const target = resolvePath(state, rest[0]);
+      const existing = getEntry(state, target);
+      if (existing?.kind === 'dir') return err(state, `nano: ${rest[0]}: est un dossier`);
+      if (!getParentDir(state, target)) return err(state, `nano: ${rest[0]}: dossier parent introuvable`);
+      return ok(state, `${NANO_OPEN_PREFIX}${encodeURIComponent(target)}\u0000`);
+    }
     case 'pwd':
       return ok(state, state.cwd);
     case 'whoami':

@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { promptOf, type ShellState } from '@/lib/vshell';
+import { getEntry, promptOf, type ShellState } from '@/lib/vshell';
+import { NanoEditor } from './NanoEditor';
 import type { LogEntry } from './SqlConsole';
 
 /** Console façon terminal : l'étudiant tape des commandes, le mini-shell simulé les exécute. */
 export function ShellConsole({
-  state, log, history, onExecute, disabled,
+  state, log, history, onExecute, onSaveNano, disabled,
 }: {
   state: ShellState;
   log: LogEntry[];
   history: string[];
-  onExecute: (line: string) => void;
+  onExecute: (line: string) => string | undefined;
+  onSaveNano: (path: string, content: string) => string | null;
   disabled?: boolean;
 }) {
   const [text, setText] = useState('');
   const [hi, setHi] = useState(-1);
+  const [nanoPath, setNanoPath] = useState<string | null>(null);
   const out = useRef<HTMLDivElement>(null);
   const area = useRef<HTMLTextAreaElement>(null);
 
@@ -21,7 +24,8 @@ export function ShellConsole({
 
   const submit = () => {
     if (!text.trim() || disabled) return;
-    onExecute(text);
+    const path = onExecute(text);
+    if (path) setNanoPath(path);
     setText('');
     setHi(-1);
     area.current?.focus();
@@ -36,7 +40,10 @@ export function ShellConsole({
   }, [text]);
   useEffect(() => { out.current?.scrollTo({ top: out.current.scrollHeight }); }, [log.length, text]);
 
+  const entry = nanoPath ? getEntry(state, nanoPath) : null;
+
   return (
+    <>
     <div className="qx-term" onClick={() => area.current?.focus()}>
       <div className="tb">
         <span className="dots" aria-hidden="true"><i /><i /><i /></span>
@@ -85,5 +92,15 @@ export function ShellConsole({
         <button type="button" onClick={() => setText('')} disabled={!text}>Effacer la saisie</button>
       </div>
     </div>
+    {nanoPath && (
+      <NanoEditor
+        key={nanoPath}
+        path={nanoPath}
+        initialContent={entry?.kind === 'file' ? entry.content : ''}
+        onSave={onSaveNano}
+        onClose={() => setNanoPath(null)}
+      />
+    )}
+    </>
   );
 }
