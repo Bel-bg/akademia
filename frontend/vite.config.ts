@@ -19,7 +19,8 @@ const versionFile = () => ({
 const assetManifest = () => ({
   name: 'asset-manifest',
   generateBundle(_: unknown, bundle: Record<string, unknown>) {
-    const files = Object.keys(bundle).filter((f) => /\.(js|css)$/.test(f)).map((f) => '/' + f);
+    // La scène 3D et le Centre de contrôle (réservés à l'administrateur) ne sont pas précachés pour tous les élèves.
+    const files = Object.keys(bundle).filter((f) => /\.(js|css)$/.test(f) && !/vendor-three|AdminCenterPage/.test(f)).map((f) => '/' + f);
     (this as unknown as { emitFile: (f: object) => void }).emitFile({ type: 'asset', fileName: 'asset-manifest.json', source: JSON.stringify(files) });
   },
 });
@@ -46,6 +47,7 @@ export default defineConfig({
         manualChunks(id: string) {
           if (!id.includes('node_modules')) return undefined;
           if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|@remix-run)\//.test(id)) return 'vendor-react';
+          if (/node_modules\/three\//.test(id)) return 'vendor-three';
           if (/node_modules\/(react-markdown|remark-[^/]+|rehype-[^/]+|unified|micromark[^/]*|mdast-[^/]+|hast-[^/]+|unist-[^/]+|vfile[^/]*|property-information|space-separated-tokens|comma-separated-tokens|decode-named-character-reference|devlop|trough|bail|is-plain-obj|github-slugger|html-url-attributes|estree-[^/]+|parse5|zwitch|ccount|character-entities[^/]*|trim-lines|markdown-table|longest-streak|web-namespaces|html-void-elements|stringify-entities)\//.test(id)) return 'vendor-markdown';
           return undefined;
         },

@@ -17,6 +17,7 @@ const pushService = require('./services/pushService');
 const notificationService = require('./services/notificationService');
 const cursus = require('./services/cursus');
 const adminService = require('./services/adminService');
+const controlService = require('./services/controlService');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -45,6 +46,8 @@ app.use(express.json({ limit: '2mb' }));
 const limiter = (windowMs, limit, message, extra = {}) =>
   rateLimit({ windowMs, limit, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: message }, ...extra });
 app.use('/api', limiter(60 * 1000, 300, 'Trop de requêtes, réessayez dans une minute.', { skip: (req) => req.path === '/health' }));
+// Maintenance, lecture seule, inscriptions fermées : pilotés depuis le Centre de contrôle.
+app.use('/api', controlService.gate);
 const authLimiter = limiter(15 * 60 * 1000, 20, 'Trop de tentatives, réessayez dans quelques minutes.');
 const writeLimiter = limiter(60 * 1000, 60, 'Vous publiez trop vite, patientez un instant.');
 app.use((req, _res, next) => {
@@ -109,6 +112,42 @@ app.get('/api/admin/stats', adminLimiter, requireAdmin, async (_req, res, next) 
   try {
     const stats = await adminService.getAdminStats();
     res.json(stats);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// État public (bannière, maintenance) lu par l'application ; aucune donnée d'administration.
+app.get('/api/status', (_req, res) => {
+  res.set('Cache-Control', 'no-store').json(controlService.publicStatus());
+});
+
+app.get('/api/admin/controls', adminLimiter, requireAdmin, (_req, res) => {
+  res.json({ controls: controlService.get(), audit: controlService.getAudit(60) });
+});
+
+app.patch('/api/admin/controls', adminLimiter, requireAdmin, (req, res, next) => {
+  try {
+    const controls = controlService.update(req.body || {});
+    res.json({ controls, audit: controlService.getAudit(60) });
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
+    return next(error);
+  }
+});
+
+app.post('/api/admin/broadcast', adminLimiter, requireAdmin, async (req, res, next) => {
+  const title = typeof req.body?.title === 'string' ? req.body.title.trim().slice(0, 80) : '';
+  const body = typeof req.body?.body === 'string' ? req.body.body.trim().slice(0, 240) : '';
+  const url = typeof req.body?.url === 'string' && /^\/[\w\-/?=&%.#]*$/.test(req.body.url) ? req.body.url : '/';
+  if (!title || !body) return res.status(400).json({ error: 'Un titre et un message sont requis.' });
+  try {
+    const users = await progressService.listUsersForAdmin();
+    if (!users) return res.status(503).json({ error: 'Diffusion indisponible : clé de service Supabase non configurée.' });
+    const ids = users.map((u) => u.id).filter(Boolean);
+    const result = await notificationService.notifyUsers(ids, { kind: 'announce', title, body, url });
+    controlService.log('diffusion', `« ${title} » envoyée à ${ids.length} compte(s) (boîte ${result.inbox}, push ${result.push})`);
+    res.json({ recipients: ids.length, ...result });
   } catch (error) {
     next(error);
   }

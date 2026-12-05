@@ -10,3 +10,4 @@ dist
 .netlify
 backend/data/
 frontend/public/search-index.json
+backend/.controls.json

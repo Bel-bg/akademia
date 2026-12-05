@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import ModuleGate from '@/components/ModuleGate';
+import StatusBanner from '@/components/StatusBanner';
 import { Spinner } from '@/components/ui';
 import { useAuth } from '@/state/AuthContext';
 import { useStore } from '@/state/Store';
@@ -37,6 +38,7 @@ const QuizPage = lazy(() => import('@/pages/QuizPage'));
 const QuestMapPage = lazy(() => import('@/pages/QuestMapPage'));
 const QuestPage = lazy(() => import('@/pages/QuestPage'));
 const ResultsPage = lazy(() => import('@/pages/ResultsPage'));
+const AdminCenterPage = lazy(() => import('@/pages/AdminCenterPage'));
 
 function Gate() {
   const { user, ready } = useAuth();
@@ -54,7 +56,10 @@ function Gate() {
 
 export default function App() {
   return (
+    <>
+    <StatusBanner />
     <Routes>
+      <Route path="/centre" element={<Suspense fallback={<Spinner />}><AdminCenterPage /></Suspense>} />
       <Route path="/bienvenue" element={<Suspense fallback={<Spinner />}><LandingPage /></Suspense>} />
       <Route path="/contact" element={<Suspense fallback={<Spinner />}><ContactPage /></Suspense>} />
       <Route path="/connexion" element={<Suspense fallback={<Spinner />}><AuthPage /></Suspense>} />
@@ -92,5 +97,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    </>
   );
 }
