@@ -1,0 +1,82 @@
+{
+  "n": 1,
+  "title": "Épreuve d'entraînement · Initiation à l'algorithmique IG1",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Instructions et calculs",
+      "points": 5,
+      "intro": "Écris un pseudo-code lisible et respecte l'ordre des traitements.",
+      "questions": [
+        {
+          "id": "algo-e01-p1-q1",
+          "q": "Écris un algorithme qui permute les valeurs de deux variables entières a et b.",
+          "points": 3,
+          "a": "Lire(a,b), puis utiliser une variable temporaire : temp ← a ; a ← b ; b ← temp. Afficher a et b. La variable temporaire conserve l'ancienne valeur de a pendant l'échange."
+        },
+        {
+          "id": "algo-e01-p1-q2",
+          "q": "Convertis un nombre entier n de secondes en heures, minutes et secondes.",
+          "points": 2,
+          "a": "heures ← n DIV 3600 ; reste ← n MOD 3600 ; minutes ← reste DIV 60 ; secondes ← reste MOD 60. Afficher les trois valeurs."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Fonction et condition",
+      "points": 5,
+      "intro": "La moyenne pondérée d'un étudiant est (oral + 2 × écrit) / 3. Une moyenne au moins égale à 10 valide le module.",
+      "questions": [
+        {
+          "id": "algo-e01-p2-q1",
+          "q": "Écris une fonction `MoyennePonderee(oral, ecrit)` qui retourne la moyenne, puis un algorithme qui lit les deux notes et affiche « Admis » ou « Non admis ».",
+          "points": 4,
+          "a": "FONCTION MoyennePonderee(oral : Réel, ecrit : Réel) : Réel ; RETOURNER (oral + 2*ecrit)/3 ; FINFONCTION. Dans l'algorithme principal, lire oral et ecrit, m ← MoyennePonderee(oral,ecrit), puis SI m >= 10 afficher « Admis », SINON afficher « Non admis »."
+        },
+        {
+          "id": "algo-e01-p2-q2",
+          "q": "Avec oral = 11 et écrit = 9, quel résultat l'algorithme affiche-t-il ?",
+          "points": 1,
+          "a": "La moyenne vaut (11 + 2×9)/3 = 29/3 ≈ 9,67. Elle est inférieure à 10, donc le résultat affiché est « Non admis »."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Boucles",
+      "points": 5,
+      "intro": "Choisis une structure de répétition adaptée à chaque situation.",
+      "questions": [
+        {
+          "id": "algo-e01-p3-q1",
+          "q": "Écris un algorithme qui lit un entier positif n et calcule la somme des entiers de 1 à n à l'aide d'une boucle.",
+          "points": 2,
+          "a": "Lire(n) ; somme ← 0 ; POUR i DE 1 À n FAIRE somme ← somme + i FINPOUR ; Ecrire(somme)."
+        },
+        {
+          "id": "algo-e01-p3-q2",
+          "q": "Des entiers sont saisis jusqu'à la valeur 0. Décris un algorithme qui affiche la moyenne et le maximum des valeurs saisies, sans inclure 0. Précise le cas où aucune valeur n'est saisie.",
+          "points": 3,
+          "a": "Initialiser somme ← 0 et nombre ← 0. Lire(x), puis TANT QUE x ≠ 0 : si nombre = 0 ou x > maximum, affecter maximum ← x ; ajouter x à somme ; incrémenter nombre ; lire le prochain x. À la fin, si nombre > 0 afficher somme/nombre et maximum ; sinon afficher « aucune valeur saisie ». La sentinelle 0 ne compte pas."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · Tableaux et statistiques",
+      "points": 5,
+      "intro": "La capacité maximale du tableau est 100. Les notes sont des réels compris entre 0 et 20.",
+      "questions": [
+        {
+          "id": "algo-e01-p4-q1",
+          "q": "Écris un pseudo-code qui valide le nombre n d'étudiants (1 ≤ n ≤ 100), lit leurs notes, puis affiche la moyenne, la plus petite note, la plus grande note et le nombre de notes au moins égales à 10.",
+          "points": 5,
+          "a": "Répéter la lecture de n jusqu'à 1 ≤ n ≤ 100. Lire notes[i] pour i de 1 à n, en vérifiant que chaque note est comprise entre 0 et 20. Initialiser somme ← 0, min ← notes[1], max ← notes[1] et admis ← 0. Parcourir i de 1 à n : ajouter notes[i] à somme, mettre à jour min et max si nécessaire, et incrémenter admis si notes[i] ≥ 10. Afficher somme/n, min, max et admis."
+        }
+      ]
+    }
+  ]
+}

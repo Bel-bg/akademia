@@ -1,0 +1,164 @@
+[
+  {
+    "id": "algo-q001",
+    "chapter": "1-1-notions-fondamentales",
+    "difficulty": 1,
+    "q": "Quel est le rôle principal d'un algorithme ?",
+    "options": ["Stocker uniquement des nombres", "Décrire des instructions finies pour résoudre un problème", "Remplacer les données d'entrée", "Afficher toujours un tableau"],
+    "answer": 1,
+    "explain": "Un algorithme décrit une suite ordonnée et finie d'instructions qui transforme des données en résultats."
+  },
+  {
+    "id": "algo-q002",
+    "chapter": "1-1-notions-fondamentales",
+    "difficulty": 1,
+    "q": "Quel type convient au nombre d'étudiants d'une classe ?",
+    "options": ["Booléen", "Entier", "Chaîne", "Réel uniquement"],
+    "answer": 1,
+    "explain": "Un effectif est un nombre entier : on le représente par le type Entier."
+  },
+  {
+    "id": "algo-q003",
+    "chapter": "1-1-notions-fondamentales",
+    "difficulty": 2,
+    "q": "Que désigne un identificateur ?",
+    "options": ["Un nom attribué à une variable ou une constante", "Une valeur de sortie", "Une condition toujours vraie", "Une boucle sans fin"],
+    "answer": 0,
+    "explain": "L'identificateur est le nom qui permet de désigner une variable ou une constante."
+  },
+  {
+    "id": "algo-q004",
+    "chapter": "1-2-instructions-expressions",
+    "difficulty": 1,
+    "q": "Que signifie `x ← x + 1` ?",
+    "options": ["Comparer x à x+1", "Remplacer x par sa valeur augmentée de 1", "Créer une seconde variable x", "Afficher x sans le modifier"],
+    "answer": 1,
+    "explain": "L'affectation calcule x+1 puis enregistre le résultat dans x."
+  },
+  {
+    "id": "algo-q005",
+    "chapter": "1-2-instructions-expressions",
+    "difficulty": 1,
+    "q": "Que vaut `17 DIV 5` ?",
+    "options": ["2", "3", "3,4", "4"],
+    "answer": 1,
+    "explain": "La division entière conserve le quotient entier : 17 = 3×5 + 2."
+  },
+  {
+    "id": "algo-q006",
+    "chapter": "1-2-instructions-expressions",
+    "difficulty": 1,
+    "q": "Que vaut `17 MOD 5` ?",
+    "options": ["2", "3", "5", "12"],
+    "answer": 0,
+    "explain": "MOD donne le reste de la division entière : 17 = 3×5 + 2."
+  },
+  {
+    "id": "algo-q007",
+    "chapter": "1-3-conditions",
+    "difficulty": 1,
+    "q": "Quelle expression inclut la valeur 10 dans l'ensemble des notes admises ?",
+    "options": ["note > 10", "note >= 10", "note < 10", "note = 0"],
+    "answer": 1,
+    "explain": "Le signe >= signifie supérieur ou égal et inclut donc la valeur 10."
+  },
+  {
+    "id": "algo-q008",
+    "chapter": "1-3-conditions",
+    "difficulty": 2,
+    "q": "Quelle condition vérifie que n est entre 1 et 100 inclusivement ?",
+    "options": ["n >= 1 OU n <= 100", "n > 1 ET n < 100", "n >= 1 ET n <= 100", "n = 1 ET n = 100"],
+    "answer": 2,
+    "explain": "Les deux bornes doivent être satisfaites simultanément, et les comparaisons incluent 1 et 100."
+  },
+  {
+    "id": "algo-q009",
+    "chapter": "1-3-conditions",
+    "difficulty": 2,
+    "q": "Que faut-il prévoir dans un menu lorsque l'utilisateur saisit une option inconnue ?",
+    "options": ["Un cas par défaut qui signale le choix invalide", "Une division par zéro", "Une boucle obligatoire", "Une affectation à la constante"],
+    "answer": 0,
+    "explain": "Un cas par défaut permet de traiter explicitement les choix qui ne correspondent à aucune option prévue."
+  },
+  {
+    "id": "algo-q010",
+    "chapter": "1-4-boucles",
+    "difficulty": 1,
+    "q": "Quelle structure convient quand on connaît à l'avance le nombre de répétitions ?",
+    "options": ["POUR", "SI", "SELON", "RETOURNER"],
+    "answer": 0,
+    "explain": "POUR est adaptée à un parcours avec un nombre de passages déterminé."
+  },
+  {
+    "id": "algo-q011",
+    "chapter": "1-4-boucles",
+    "difficulty": 2,
+    "q": "Quelle différence caractérise la boucle RÉPÉTER par rapport à TANT QUE ?",
+    "options": ["RÉPÉTER ne peut pas utiliser une condition", "RÉPÉTER exécute son corps au moins une fois", "RÉPÉTER ne modifie jamais de variable", "TANT QUE exécute toujours le corps une fois"],
+    "answer": 1,
+    "explain": "La condition d'arrêt d'une boucle RÉPÉTER est testée après le corps ; celui-ci s'exécute donc au moins une fois."
+  },
+  {
+    "id": "algo-q012",
+    "chapter": "1-4-boucles",
+    "difficulty": 2,
+    "q": "Dans une saisie terminée par la sentinelle 0, que faut-il faire du 0 ?",
+    "options": ["L'ajouter à la somme et au nombre de données", "Le traiter comme la marque de fin, pas comme une donnée", "Le convertir en texte", "Le compter deux fois"],
+    "answer": 1,
+    "explain": "La sentinelle indique que la saisie se termine ; elle n'appartient pas à la série traitée."
+  },
+  {
+    "id": "algo-q013",
+    "chapter": "1-5-tableaux",
+    "difficulty": 1,
+    "q": "Dans ce module, quels indices parcourent un tableau de n valeurs ?",
+    "options": ["De 0 à n-1", "De 1 à n", "De 1 à n+1", "Un seul indice n"],
+    "answer": 1,
+    "explain": "La convention du cours indexe les tableaux de 1 à n ; il faut garder cette convention partout dans un même algorithme."
+  },
+  {
+    "id": "algo-q014",
+    "chapter": "1-5-tableaux",
+    "difficulty": 2,
+    "q": "Comment initialiser correctement le minimum d'un tableau non vide ?",
+    "options": ["À zéro dans tous les cas", "À la première valeur du tableau", "À la capacité maximale", "À la somme des valeurs"],
+    "answer": 1,
+    "explain": "Initialiser avec la première valeur garantit un résultat correct même si toutes les données sont positives ou toutes négatives."
+  },
+  {
+    "id": "algo-q015",
+    "chapter": "1-5-tableaux",
+    "difficulty": 2,
+    "q": "Quelle précaution est indispensable avant de calculer la moyenne d'une série ?",
+    "options": ["Vérifier que le nombre de valeurs est non nul", "Initialiser la somme à 1", "Trier le tableau", "Ajouter la sentinelle au tableau"],
+    "answer": 0,
+    "explain": "La moyenne divise la somme par le nombre de données ; ce nombre doit être strictement positif."
+  },
+  {
+    "id": "algo-q016",
+    "chapter": "1-6-fonctions-procedures",
+    "difficulty": 1,
+    "q": "Quel élément distingue principalement une fonction d'une procédure ?",
+    "options": ["Une fonction retourne une valeur", "Une procédure doit toujours recevoir trois paramètres", "Une fonction ne peut pas faire de calcul", "Une procédure termine le programme"],
+    "answer": 0,
+    "explain": "Une fonction fournit explicitement une valeur de retour, tandis qu'une procédure exécute une action."
+  },
+  {
+    "id": "algo-q017",
+    "chapter": "1-6-fonctions-procedures",
+    "difficulty": 1,
+    "q": "Quelle est la valeur de 0! ?",
+    "options": ["0", "1", "Non définie", "-1"],
+    "answer": 1,
+    "explain": "Par définition, 0! = 1 ; cette valeur sert aussi de cas de base pour le calcul itératif ou récursif."
+  },
+  {
+    "id": "algo-q018",
+    "chapter": "1-6-fonctions-procedures",
+    "difficulty": 2,
+    "q": "Quel est l'avantage de créer une fonction Factorielle réutilisable ?",
+    "options": ["Éviter de répéter le même calcul et le tester séparément", "Supprimer les paramètres", "Garantir que toutes les entrées sont valides", "Remplacer les tableaux"],
+    "answer": 0,
+    "explain": "Une fonction factorise le calcul, évite sa duplication et peut être testée indépendamment."
+  }
+]
