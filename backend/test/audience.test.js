@@ -101,3 +101,35 @@ test('routes : audience publique sans erreur, administration protégée, redirec
     assert.equal((await fetch(`${base}/api/admin/partners/${created.id}`, { method: 'DELETE', headers: AUTH })).status, 200);
   } finally { server.close(); controlService.update({ readOnly: false }); }
 });
+
+test('stockage : reprise automatique après la création de la table, avec diagnostic clair', async () => {
+  const kv = require('../services/kvStore');
+  const progressService = require('../services/progressService');
+  const originals = { cfg: progressService.getSupabaseConfig, req: progressService.supabaseRequest };
+  const writes = [];
+  let tableExists = false;
+  progressService.getSupabaseConfig = () => ({ url: 'https://x.supabase.co', anonKey: 'a', serviceRoleKey: 's' });
+  progressService.supabaseRequest = async (url, _t, options = {}) => {
+    if (!tableExists) throw new Error('relation "public.admin_kv" does not exist');
+    if (options.method === 'POST') writes.push(JSON.parse(options.body).key);
+    return [];
+  };
+  const realNow = Date.now;
+  try {
+    kv._clear();
+    await kv.set('partners', [{ id: 'p1' }]);
+    assert.equal(kv.status().persistent, false);
+    assert.match(kv.status().reason, /admin_kv/);
+    tableExists = true;
+    await kv.probe();
+    assert.equal(kv.status().persistent, true, 'dès que la table existe, plus besoin de redémarrer le serveur');
+    assert.deepEqual(writes, ['partners'], 'ce qui était en mémoire est réécrit dans Supabase');
+    progressService.getSupabaseConfig = () => ({ url: 'https://x.supabase.co', anonKey: 'a', serviceRoleKey: null });
+    assert.match(kv.status().reason, /SUPABASE_SERVICE_ROLE_KEY/);
+  } finally {
+    Date.now = realNow;
+    progressService.getSupabaseConfig = originals.cfg;
+    progressService.supabaseRequest = originals.req;
+    kv._clear();
+  }
+});

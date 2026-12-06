@@ -42,11 +42,12 @@ export type AdminStats = {
   leaderboard: { rank: number; username: string; xp: number; level: number; streak: number }[];
 };
 
+export type StorageStatus = { persistent: boolean; backend: string; reason: string };
 export type AnalyticsReport = {
   days: { day: string; views: number; visitors: number }[];
   totals: { views: number; visitors: number; views7: number; visitors7: number };
   topPaths: { path: string; views: number }[];
-  storage: { persistent: boolean; backend: string };
+  storage: StorageStatus;
 };
 export type PartnerPlacement = 'accueil' | 'resultats' | 'public';
 export type Partner = {
@@ -101,7 +102,7 @@ export const adminApi = {
   bulk: (pw: string, ids: string[], action: 'suspend' | 'warn' | 'unsuspend' | 'xp' | 'notify', params: Record<string, unknown> = {}) =>
     call<BulkResult>('/admin/users/bulk', pw, { method: 'POST', body: JSON.stringify({ ids, action, params }) }),
   analytics: (pw: string, days: number) => call<AnalyticsReport>(`/admin/analytics?days=${days}`, pw),
-  partners: (pw: string) => call<{ partners: Partner[] }>('/admin/partners', pw),
+  partners: (pw: string) => call<{ partners: Partner[]; storage: StorageStatus }>('/admin/partners', pw),
   createPartner: (pw: string, input: PartnerInput) => call<Partner>('/admin/partners', pw, { method: 'POST', body: JSON.stringify(input) }),
   updatePartner: (pw: string, id: string, input: PartnerInput) => call<Partner>(`/admin/partners/${id}`, pw, { method: 'PATCH', body: JSON.stringify(input) }),
   deletePartner: (pw: string, id: string) => call<{ id: string }>(`/admin/partners/${id}`, pw, { method: 'DELETE' }),

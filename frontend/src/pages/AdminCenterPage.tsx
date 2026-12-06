@@ -1,6 +1,6 @@
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from 'react';
 import { Mascot } from '@/components/Mascot';
-import { AdminAuthError, AnalyticsReport, AdminStats, Partner, PartnerInput, AdminUserDetail, AuditEntry, Controls, ControlsPatch, UserQuery, UsersPage, adminApi, downloadAccountsCsv } from '@/lib/adminApi';
+import { AdminAuthError, AnalyticsReport, StorageStatus, AdminStats, Partner, PartnerInput, AdminUserDetail, AuditEntry, Controls, ControlsPatch, UserQuery, UsersPage, adminApi, downloadAccountsCsv } from '@/lib/adminApi';
 
 const KEY = 'akademia:admin-pw';
 const POLL_MS = 20_000;
@@ -409,6 +409,18 @@ function XpSection({ stats, controls, busy, ask, patch }: Ctx) {
   );
 }
 
+// Explique clairement pourquoi les données ne sont pas conservées, et quoi faire. Le serveur réessaie tout seul toutes les 30 secondes.
+function StorageNotice({ storage }: { storage: StorageStatus | null }) {
+  if (!storage || storage.persistent) return null;
+  const key = /SERVICE_ROLE_KEY/.test(storage.reason);
+  return (
+    <p role="status" className="rounded-2xl bg-accent/20 p-3 text-sm font-bold">
+      Ces données ne sont pas encore conservées : {storage.reason}.{' '}
+      {key ? 'Ajoute cette variable dans l’environnement du serveur (Render), puis redéploie.' : 'Vérifie que le script migration-admin-kv.sql a bien été exécuté dans le SQL Editor de Supabase : le serveur réessaie tout seul toutes les 30 secondes, actualise cette page ensuite.'}
+    </p>
+  );
+}
+
 function AudienceSection({ pw, say }: Ctx) {
   const [report, setReport] = useState<AnalyticsReport | null>(null);
   const [rpm, setRpm] = useState(0.5);
@@ -422,7 +434,7 @@ function AudienceSection({ pw, say }: Ctx) {
   const estimate = (report.totals.views / 1000) * rpm;
   return (
     <div className="space-y-5">
-      {!report.storage.persistent && <p className="rounded-2xl bg-accent/20 p-3 text-sm font-bold">Les statistiques ne survivent pas à un redémarrage : exécute <code>migration-admin-kv.sql</code> dans Supabase.</p>}
+      <StorageNotice storage={report.storage} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Pages vues (7 j)" value={nf.format(report.totals.views7)} color="#1D6FFF" />
         <Kpi label="Visiteurs (7 j)" value={nf.format(report.totals.visitors7)} sub="somme des visiteurs uniques par jour" color="#0D945C" />
@@ -465,9 +477,10 @@ const partnerState = (p: Partner): { label: string; tone: 'good' | 'warn' | 'sof
 
 function PartnersSection({ pw, say, ask }: Ctx) {
   const [list, setList] = useState<Partner[] | null>(null);
+  const [storage, setStorage] = useState<StorageStatus | null>(null);
   const [problem, setProblem] = useState('');
   const load = useCallback(async () => {
-    try { setList((await adminApi.partners(pw)).partners); setProblem(''); } catch (e) { setProblem(e instanceof Error ? e.message : 'Chargement impossible'); }
+    try { const r = await adminApi.partners(pw); setList(r.partners); setStorage(r.storage); setProblem(''); } catch (e) { setProblem(e instanceof Error ? e.message : 'Chargement impossible'); }
   }, [pw]);
   useEffect(() => { void load(); }, [load]);
   const act = async (job: () => Promise<unknown>, ok: string) => {
@@ -491,6 +504,7 @@ function PartnersSection({ pw, say, ask }: Ctx) {
   const totals = (list ?? []).reduce((a, p) => ({ impressions: a.impressions + p.impressions, clicks: a.clicks + p.clicks }), { impressions: 0, clicks: 0 });
   return (
     <div className="space-y-5">
+      <StorageNotice storage={storage} />
       <div className="grid gap-4 sm:grid-cols-3">
         <Kpi label="Affichages" value={nf.format(totals.impressions)} color="#1D6FFF" />
         <Kpi label="Clics" value={nf.format(totals.clicks)} color="#0D945C" />

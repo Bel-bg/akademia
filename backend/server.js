@@ -22,6 +22,7 @@ const adminUserService = require('./services/adminUserService');
 const warningService = require('./services/warningService');
 const analyticsService = require('./services/analyticsService');
 const partnerService = require('./services/partnerService');
+const kvStore = require('./services/kvStore');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -189,7 +190,7 @@ app.delete('/api/admin/users/:id', adminLimiter, requireAdmin, adminRoute((req) 
 app.post('/api/admin/users/:id/xp', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.grantXp(req.params.id, req.body?.amount)));
 
 app.get('/api/admin/analytics', adminLimiter, requireAdmin, adminRoute((req) => analyticsService.report(req.query.days)));
-app.get('/api/admin/partners', adminLimiter, requireAdmin, adminRoute(async () => ({ partners: await partnerService.list() })));
+app.get('/api/admin/partners', adminLimiter, requireAdmin, adminRoute(async () => ({ partners: await partnerService.list(), storage: kvStore.status() })));
 app.post('/api/admin/partners', adminLimiter, requireAdmin, adminRoute(async (req) => {
   const created = await partnerService.create(req.body || {});
   controlService.log('partenaire', `Campagne « ${created.name} » créée (${created.placement})`);
