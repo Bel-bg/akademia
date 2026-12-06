@@ -605,6 +605,29 @@ dialog::backdrop {
 .prose-k hr {
   @apply my-8 border-line;
 }
+.prose-k blockquote {
+  @apply my-4 rounded-r-2xl border-l-4 border-brand/60 bg-soft/45 px-4 py-2.5 text-ink/90;
+}
+.prose-k blockquote > :first-child {
+  margin-top: 0;
+}
+.prose-k blockquote > :last-child {
+  margin-bottom: 0;
+}
+.prose-k .katex {
+  font-size: 1.03em;
+  color: inherit;
+}
+.prose-k .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 0.9rem 0;
+  padding: 0.25rem 0;
+}
+.prose-k .katex-display > .katex {
+  white-space: nowrap;
+}
 .reader-lg .prose-k {
   font-size: 16px;
 }

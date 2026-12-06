@@ -1,8 +1,11 @@
 import { Children, isValidElement, ReactNode, useMemo } from 'react';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { type Options as ReactMarkdownOptions } from 'react-markdown';
+import rehypeKatex from 'rehype-katex';
 import rehypeRaw from 'rehype-raw';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import 'katex/dist/katex.min.css';
 import { AlertTriangle, Bookmark, GraduationHat, Sparkles } from '@getpapillon/papicons';
 import { Mascot, MascotMood } from './Mascot';
 import { AnimatedEmoji, renderWithAnimatedEmojis } from './AnimatedEmoji';
@@ -66,9 +69,50 @@ function split(md: string): Seg[] {
   return out;
 }
 
-const plugins = { remark: [remarkGfm], rehype: [rehypeRaw, rehypeSlug, rehypeAnimatedEmoji] };
+type PluginSet = {
+  remark: NonNullable<ReactMarkdownOptions['remarkPlugins']>;
+  rehype: NonNullable<ReactMarkdownOptions['rehypePlugins']>;
+};
 
-function Md({ text }: { text: string }) {
+const coursePlugins: PluginSet = {
+  remark: [remarkGfm, remarkMath],
+  rehype: [rehypeRaw, rehypeSlug, [rehypeKatex, { strict: false }], rehypeAnimatedEmoji],
+};
+
+// Dans les quiz/cartes/questions rapides (PHP, Bash), `$var` sans backticks ne doit pas être pris pour du LaTeX inline.
+const inlinePlugins: PluginSet = {
+  remark: [remarkGfm, [remarkMath, { singleDollarTextMath: false }]],
+  rehype: [rehypeRaw, rehypeSlug, [rehypeKatex, { strict: false }], rehypeAnimatedEmoji],
+};
+
+/**
+ * remark-math traite `$$...$$` sur une seule ligne comme du math inline.
+ * On le déploie en bloc multiligne (hors blocs de code) pour obtenir un vrai rendu `displayMode`.
+ */
+function normalizeDisplayMath(md: string): string {
+  const lines = md.split('\n');
+  let inFence = false;
+  const out: string[] = [];
+  for (const line of lines) {
+    if (/^\s*(```|~~~)/.test(line)) {
+      inFence = !inFence;
+      out.push(line);
+      continue;
+    }
+    if (!inFence) {
+      const m = line.match(/^(\s*)\$\$(.+?)\$\$\s*$/);
+      if (m && !m[2].includes('$$')) {
+        out.push(`${m[1]}$$`, `${m[1]}${m[2].trim()}`, `${m[1]}$$`);
+        continue;
+      }
+    }
+    out.push(line);
+  }
+  return out.join('\n');
+}
+
+function Md({ text, plugins = coursePlugins }: { text: string; plugins?: PluginSet }) {
+  const normalized = useMemo(() => normalizeDisplayMath(text), [text]);
   return (
     <ReactMarkdown
       remarkPlugins={plugins.remark}
@@ -100,7 +144,7 @@ function Md({ text }: { text: string }) {
         ),
       }}
     >
-      {text}
+      {normalized}
     </ReactMarkdown>
   );
 }
@@ -139,7 +183,7 @@ export function Course({ text }: { text: string }) {
               <Mascot mood={KINDS[s.kind].mood} size={40} animate={false} className="-my-1 hidden shrink-0 sm:block" />
             </div>
 
-            <div className="min-w-0 text-ink [&>*:first-child]:mt-1 [&>*:last-child]:mb-0 [&_p]:my-2 [&_ul]:my-2">
+            <div className="min-w-0 text-ink [&>*:first-child]:mt-1 [&>*:last-child]:mb-0 [&_ol]:my-2 [&_p]:my-2 [&_ul]:my-2">
               <Md text={s.body} />
             </div>
           </aside>
@@ -153,7 +197,7 @@ export function Course({ text }: { text: string }) {
 export function Inline({ text, className }: { text: string; className?: string }) {
   return (
     <div className={`prose-k !text-[inherit] [&_p]:my-1.5 [&_ul]:my-1.5 ${className ?? ''}`}>
-      <Md text={text} />
+      <Md text={text} plugins={inlinePlugins} />
     </div>
   );
 }

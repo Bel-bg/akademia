@@ -10,7 +10,11 @@ const SKIP_TAGS = new Set([
   'style',
   'textarea',
   'input',
+  'math',
+  'annotation',
 ]);
+
+const SKIP_CLASSES = new Set(['katex', 'katex-mathml', 'katex-html']);
 
 /**
  * Plugin Rehype qui intercepte les émojis dans les nœuds de texte Markdown
@@ -21,9 +25,11 @@ const SKIP_TAGS = new Set([
 export function rehypeAnimatedEmoji() {
   return (tree: Root) => {
     visit(tree, 'element', (node: Element) => {
-      // Évite de retraiter nos propres spans d'émojis ou les balises réservées
+      // Évite de retraiter nos propres spans d'émojis, les formules KaTeX ou les balises réservées
+      const classes = Array.isArray(node.properties?.className) ? node.properties.className : [];
       if (
         SKIP_TAGS.has(node.tagName) ||
+        classes.some((c) => typeof c === 'string' && SKIP_CLASSES.has(c)) ||
         node.properties?.['data-emoji'] ||
         node.properties?.['dataEmoji']
       ) {
