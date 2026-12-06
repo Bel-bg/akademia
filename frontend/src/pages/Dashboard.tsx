@@ -1,3 +1,4 @@
+import PartnerSlot from '@/components/PartnerSlot';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -394,6 +395,7 @@ export default function Dashboard() {
           </span>
         </section>
       )}
+      <PartnerSlot placement="accueil" />
     </div>
   );
 }

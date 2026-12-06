@@ -147,6 +147,7 @@ export default function LandingPage() {
           </Link>
           <div className="flex items-center gap-2">
             <ModeToggle />
+            <a href="/cours/" className="btn btn-soft max-md:!hidden">Cours</a>
             <Link to="/contact" className="btn btn-soft max-md:!hidden">Contact</Link>
             <Link to="/connexion?mode=in" className="btn btn-soft max-sm:!hidden">Se connecter</Link>
             <Link to="/connexion?mode=up" className="btn btn-primary whitespace-nowrap">S’inscrire</Link>

@@ -1,9 +1,10 @@
-import { Suspense, lazy } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Suspense, lazy, useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import ModuleGate from '@/components/ModuleGate';
 import StatusBanner from '@/components/StatusBanner';
 import { Spinner } from '@/components/ui';
+import { trackPageView } from '@/lib/analytics';
 import { useAuth } from '@/state/AuthContext';
 import { useStore } from '@/state/Store';
 
@@ -55,6 +56,8 @@ function Gate() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+  useEffect(() => trackPageView(pathname), [pathname]);
   return (
     <>
     <StatusBanner />

@@ -1623,6 +1623,8 @@ async function deleteAuthUser(userId) {
 }
 
 module.exports = {
+  supabaseRequest,
+  getSupabaseConfig,
   listUsersForAdmin,
   setUserBan,
   setUserModeration,

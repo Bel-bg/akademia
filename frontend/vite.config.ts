@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -25,8 +25,22 @@ const assetManifest = () => ({
   },
 });
 
+// En développement, sert les pages publiques statiques (/cours/…, /confidentialite/) au lieu de l'application.
+function publicPages(): Plugin {
+  return {
+    name: 'akademia-public-pages',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const [pathname, query = ''] = (req.url || '').split('?');
+        if (/^\/(cours|confidentialite)(\/[^./]*)?\/?$/.test(pathname)) req.url = `${pathname.replace(/\/$/, '')}/index.html${query ? `?${query}` : ''}`;
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), assetManifest(), versionFile()],
+  plugins: [publicPages(), react(), assetManifest(), versionFile()],
   define: { __BUILD_ID__: JSON.stringify(BUILD_ID), __APP_VERSION__: JSON.stringify(APP_VERSION) },
   envDir: path.resolve(__dirname, '..'),
   resolve: { alias: { '@': path.resolve(__dirname, 'src') } },

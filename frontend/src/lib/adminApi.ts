@@ -42,6 +42,19 @@ export type AdminStats = {
   leaderboard: { rank: number; username: string; xp: number; level: number; streak: number }[];
 };
 
+export type AnalyticsReport = {
+  days: { day: string; views: number; visitors: number }[];
+  totals: { views: number; visitors: number; views7: number; visitors7: number };
+  topPaths: { path: string; views: number }[];
+  storage: { persistent: boolean; backend: string };
+};
+export type PartnerPlacement = 'accueil' | 'resultats' | 'public';
+export type Partner = {
+  id: string; name: string; title: string; text: string; linkUrl: string; imageUrl: string | null; placement: PartnerPlacement;
+  startsAt: string | null; endsAt: string | null; active: boolean; weight: number; impressions: number; clicks: number; ctr: number; live: boolean; createdAt: string;
+};
+export type PartnerInput = Partial<Pick<Partner, 'name' | 'title' | 'text' | 'linkUrl' | 'imageUrl' | 'placement' | 'startsAt' | 'endsAt' | 'active' | 'weight'>>;
+
 export class AdminAuthError extends Error {}
 
 async function call<T>(path: string, password: string, init: RequestInit = {}): Promise<T> {
@@ -87,6 +100,11 @@ export const adminApi = {
     call<{ id: string }>(`/admin/users/${id}`, pw, { method: 'DELETE', body: JSON.stringify({ confirm }) }),
   bulk: (pw: string, ids: string[], action: 'suspend' | 'warn' | 'unsuspend' | 'xp' | 'notify', params: Record<string, unknown> = {}) =>
     call<BulkResult>('/admin/users/bulk', pw, { method: 'POST', body: JSON.stringify({ ids, action, params }) }),
+  analytics: (pw: string, days: number) => call<AnalyticsReport>(`/admin/analytics?days=${days}`, pw),
+  partners: (pw: string) => call<{ partners: Partner[] }>('/admin/partners', pw),
+  createPartner: (pw: string, input: PartnerInput) => call<Partner>('/admin/partners', pw, { method: 'POST', body: JSON.stringify(input) }),
+  updatePartner: (pw: string, id: string, input: PartnerInput) => call<Partner>(`/admin/partners/${id}`, pw, { method: 'PATCH', body: JSON.stringify(input) }),
+  deletePartner: (pw: string, id: string) => call<{ id: string }>(`/admin/partners/${id}`, pw, { method: 'DELETE' }),
   broadcast: (pw: string, payload: { title: string; body: string; url: string }) =>
     call<{ recipients: number; inbox: number; push: number }>('/admin/broadcast', pw, { method: 'POST', body: JSON.stringify(payload) }),
 };
