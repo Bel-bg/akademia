@@ -122,7 +122,7 @@ async function leaderboardSnapshot(key, loader) {
 
 // Chemins relatifs à /api qui restent toujours ouverts (supervision, état public, administration, tâches planifiées).
 const ALWAYS_OPEN = /^\/(health|status|admin|cron)(\/|$)/;
-const SESSION_PATHS = /^\/(auth\/(signin|refresh|signout)|me\/warnings\/ack|analytics\/hit)$/;
+const SESSION_PATHS = /^\/(auth\/(signin|refresh|signout)|me\/warnings\/ack|me\/activity|analytics\/hit)$/;
 
 function gate(req, res, next) {
   if (ALWAYS_OPEN.test(req.path)) return next();

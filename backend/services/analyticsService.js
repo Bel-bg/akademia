@@ -77,6 +77,6 @@ async function report(days = 30) {
 
 const timer = setInterval(() => void flush().catch(() => {}), 60_000);
 timer.unref?.();
-for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => { void flush().finally(() => process.exit(0)); });
+require('./shutdown').onShutdown(flush);
 
 module.exports = { record, report, flush, cleanPath, _reset: () => { today = null; loading = null; kv._clear(); } };

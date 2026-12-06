@@ -56,6 +56,14 @@ export type Partner = {
 };
 export type PartnerInput = Partial<Pick<Partner, 'name' | 'title' | 'text' | 'linkUrl' | 'imageUrl' | 'placement' | 'startsAt' | 'endsAt' | 'active' | 'weight'>>;
 
+export type ActivityAccount = { userId: string; username: string | null; email: string | null; seconds: number; visits: number; days: number; last: string };
+export type ActivityJournal = {
+  account: { id: string; username: string | null; email: string | null };
+  days: { day: string; seconds: number; visits: number; entries: { path: string; seconds: number; at: string }[] }[];
+  totals: { seconds: number; visits: number; activeDays: number };
+  topPages: { path: string; seconds: number }[];
+};
+
 export class AdminAuthError extends Error {}
 
 async function call<T>(path: string, password: string, init: RequestInit = {}): Promise<T> {
@@ -101,6 +109,8 @@ export const adminApi = {
     call<{ id: string }>(`/admin/users/${id}`, pw, { method: 'DELETE', body: JSON.stringify({ confirm }) }),
   bulk: (pw: string, ids: string[], action: 'suspend' | 'warn' | 'unsuspend' | 'xp' | 'notify', params: Record<string, unknown> = {}) =>
     call<BulkResult>('/admin/users/bulk', pw, { method: 'POST', body: JSON.stringify({ ids, action, params }) }),
+  activityOverview: (pw: string, days: number) => call<{ accounts: ActivityAccount[] }>(`/admin/activity?days=${days}`, pw),
+  activityJournal: (pw: string, id: string, days: number) => call<ActivityJournal>(`/admin/activity/${id}?days=${days}`, pw),
   analytics: (pw: string, days: number) => call<AnalyticsReport>(`/admin/analytics?days=${days}`, pw),
   partners: (pw: string) => call<{ partners: Partner[]; storage: StorageStatus }>('/admin/partners', pw),
   createPartner: (pw: string, input: PartnerInput) => call<Partner>('/admin/partners', pw, { method: 'POST', body: JSON.stringify(input) }),

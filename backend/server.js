@@ -23,6 +23,7 @@ const warningService = require('./services/warningService');
 const analyticsService = require('./services/analyticsService');
 const partnerService = require('./services/partnerService');
 const kvStore = require('./services/kvStore');
+const activityService = require('./services/activityService');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -190,6 +191,8 @@ app.delete('/api/admin/users/:id', adminLimiter, requireAdmin, adminRoute((req) 
 app.post('/api/admin/users/:id/xp', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.grantXp(req.params.id, req.body?.amount)));
 
 app.get('/api/admin/analytics', adminLimiter, requireAdmin, adminRoute((req) => analyticsService.report(req.query.days)));
+app.get('/api/admin/activity', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.activityOverview(req.query.days)));
+app.get('/api/admin/activity/:id', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.activityJournal(req.params.id, req.query.days)));
 app.get('/api/admin/partners', adminLimiter, requireAdmin, adminRoute(async () => ({ partners: await partnerService.list(), storage: kvStore.status() })));
 app.post('/api/admin/partners', adminLimiter, requireAdmin, adminRoute(async (req) => {
   const created = await partnerService.create(req.body || {});
@@ -425,6 +428,17 @@ app.get('/api/partners/:id/click', async (req, res, next) => {
     return res.set('Cache-Control', 'no-store').redirect(302, url);
   } catch (error) {
     return next(error);
+  }
+});
+
+// Journal d'activité : le navigateur envoie par lots les pages visitées et le temps actif passé dessus.
+// L'identifiant du compte vient toujours du jeton vérifié, jamais du contenu de la requête.
+app.post('/api/me/activity', requireUser, async (req, res, next) => {
+  try {
+    await activityService.record(req.auth.user.id, req.body?.visits);
+    res.status(204).end();
+  } catch (error) {
+    next(error);
   }
 });
 

@@ -4,6 +4,7 @@ import Layout from '@/components/Layout';
 import ModuleGate from '@/components/ModuleGate';
 import StatusBanner from '@/components/StatusBanner';
 import { Spinner } from '@/components/ui';
+import { useActivityTracker } from '@/lib/activity';
 import { trackPageView } from '@/lib/analytics';
 import { useAuth } from '@/state/AuthContext';
 import { useStore } from '@/state/Store';
@@ -57,7 +58,9 @@ function Gate() {
 
 export default function App() {
   const { pathname } = useLocation();
+  const { user: signedIn } = useAuth();
   useEffect(() => trackPageView(pathname), [pathname]);
+  useActivityTracker(Boolean(signedIn), pathname);
   return (
     <>
     <StatusBanner />
