@@ -25,3 +25,9 @@ export async function markNotificationsRead(ids?: string[]): Promise<void> {
   await apiRequest('/notifications/read', { method: 'POST', body: JSON.stringify({ ids }) });
   window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT));
 }
+
+/** Supprime une ou plusieurs notifications de la boîte. Sans `ids`, supprime tout. */
+export async function deleteNotifications(ids?: string[]): Promise<void> {
+  await apiRequest('/notifications', { method: 'DELETE', body: JSON.stringify({ ids }) });
+  window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT));
+}

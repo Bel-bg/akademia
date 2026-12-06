@@ -508,6 +508,15 @@ app.post('/api/notifications/read', requireUser, writeLimiter, async (req, res, 
   }
 });
 
+app.delete('/api/notifications', requireUser, writeLimiter, async (req, res, next) => {
+  try {
+    await notificationService.deleteForUser(req.auth.user.id, req.body?.ids);
+    res.json({ ok: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // Déclenché toutes les heures par un planificateur externe (voir .github/workflows/rappels.yml).
 app.post('/api/cron/tick', async (req, res, next) => {
   const secret = process.env.CRON_SECRET;

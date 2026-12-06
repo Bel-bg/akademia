@@ -97,6 +97,18 @@ async function markRead(userId, ids) {
   });
 }
 
+/**
+ * Supprime des notifications de la boîte d'un utilisateur. Sans `ids` (ou tableau vide),
+ * supprime toute la boîte de cet utilisateur (« tout supprimer »).
+ */
+async function deleteForUser(userId, ids) {
+  if (!storageConfigured() || !UUID.test(userId)) return;
+  const q = new URLSearchParams({ user_id: `eq.${userId}` });
+  const wanted = Array.isArray(ids) ? cleanIds(ids) : [];
+  if (wanted.length) q.set('id', `in.(${wanted.join(',')})`);
+  await db(`/rest/v1/notifications?${q}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+}
+
 // ---------------------------------------------------------------- Classement
 
 async function notifyOvertaken(userIds, username) {
@@ -444,6 +456,7 @@ module.exports = {
   announcementsFor,
   audienceIds,
   climbMessage,
+  deleteForUser,
   diffContent,
   inQuietHours,
   listForUser,
