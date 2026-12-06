@@ -56,6 +56,7 @@ async function flush() {
 async function report(days = 30) {
   const n = Math.max(1, Math.min(Number(days) || 30, KEEP_DAYS));
   await ensureToday();
+  if (!kv.status().persistent) await kv.probe();
   const rows = [];
   const paths = {};
   for (let i = n - 1; i >= 0; i -= 1) {

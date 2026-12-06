@@ -7,17 +7,32 @@ const progressService = require('./progressService');
 // Si la table n'existe pas encore, on continue en mémoire : rien ne casse, mais rien n'est conservé au redémarrage.
 const FILE = process.env.ADMIN_KV_FILE || path.resolve(__dirname, '../data/admin-kv.json');
 const memory = new Map();
+const RETRY_MS = 30_000;
+let brokenUntil = 0;
+let lastError = '';
 let warned = false;
-let remoteBroken = false;
 
-const remote = () => Boolean(progressService.getSupabaseConfig()?.serviceRoleKey) && !remoteBroken;
+const configured = () => Boolean(progressService.getSupabaseConfig());
+const hasKey = () => Boolean(progressService.getSupabaseConfig()?.serviceRoleKey);
+// Supabase est utilisable s'il est configuré avec la clé de service et qu'aucun échec récent n'impose d'attendre.
+const remote = () => hasKey() && Date.now() >= brokenUntil;
 
-function warn(error) {
-  remoteBroken = true;
+function fail(error) {
+  brokenUntil = Date.now() + RETRY_MS;
+  lastError = String(error?.message || error).slice(0, 200);
   if (!warned) {
     warned = true;
-    console.warn(`[kvStore] Supabase indisponible (${error.message}) : exécute migration-admin-kv.sql. Données conservées en mémoire seulement.`);
+    console.warn(`[kvStore] Supabase indisponible (${lastError}) : données conservées en mémoire, nouvel essai dans ${RETRY_MS / 1000} s.`);
   }
+}
+
+// Après un échec, dès que Supabase répond de nouveau (table créée, clé ajoutée…), on y réécrit ce qui n'était qu'en mémoire.
+async function succeeded() {
+  const recovering = Boolean(lastError);
+  brokenUntil = 0;
+  lastError = '';
+  warned = false;
+  if (recovering) for (const [key, value] of memory) await set(key, value);
 }
 
 function readFile() {
@@ -31,8 +46,9 @@ async function get(key) {
     try {
       const rows = await progressService.supabaseRequest(`/rest/v1/admin_kv?key=eq.${encodeURIComponent(key)}&select=value`, null);
       value = rows?.[0]?.value ?? null;
-    } catch (error) { warn(error); }
-  } else if (!progressService.getSupabaseConfig()) {
+      await succeeded();
+    } catch (error) { fail(error); }
+  } else if (!configured()) {
     value = readFile()[key] ?? null;
   }
   if (value !== null) memory.set(key, value);
@@ -48,10 +64,11 @@ async function set(key, value) {
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
         body: JSON.stringify({ key, value, updated_at: new Date().toISOString() }),
       });
+      if (lastError) await succeeded();
       return true;
-    } catch (error) { warn(error); return false; }
+    } catch (error) { fail(error); return false; }
   }
-  if (!progressService.getSupabaseConfig()) {
+  if (!configured()) {
     try {
       fs.mkdirSync(path.dirname(FILE), { recursive: true });
       fs.writeFileSync(FILE, JSON.stringify({ ...readFile(), [key]: value }), 'utf8');
@@ -61,15 +78,30 @@ async function set(key, value) {
   return false;
 }
 
-// Renvoie { persistent } : vrai si ce qu'on écrit survivra à un redémarrage.
+// Vérifie maintenant (sans attendre le délai de reprise) que la table répond ; sert à diagnostiquer et à récupérer.
+async function probe() {
+  if (!hasKey()) return;
+  try {
+    await progressService.supabaseRequest('/rest/v1/admin_kv?select=key&limit=1', null);
+    await succeeded();
+  } catch (error) { fail(error); }
+}
+
+// persistent : ce qu'on écrit survivra-t-il à un redémarrage ? reason : pourquoi non, en clair.
 function status() {
-  return { persistent: remote() || !progressService.getSupabaseConfig(), backend: remote() ? 'supabase' : progressService.getSupabaseConfig() ? 'mémoire (table admin_kv absente)' : 'fichier local' };
+  if (!configured()) return { persistent: true, backend: 'fichier local', reason: '' };
+  if (!hasKey()) return { persistent: false, backend: 'mémoire', reason: 'la variable SUPABASE_SERVICE_ROLE_KEY est absente du serveur' };
+  if (lastError) return { persistent: false, backend: 'mémoire', reason: `la table admin_kv n’a pas répondu (${lastError})` };
+  return { persistent: true, backend: 'supabase', reason: '' };
 }
 
 // Réservé aux tests : repart d'un stockage vide.
 function _clear() {
   memory.clear();
+  brokenUntil = 0;
+  lastError = '';
+  warned = false;
   try { fs.rmSync(FILE, { force: true }); } catch { /* ignore */ }
 }
 
-module.exports = { get, set, status, _clear };
+module.exports = { get, set, probe, status, _clear };
