@@ -42,6 +42,23 @@ function send(): void {
   }
 }
 
+// Appelé juste avant la déconnexion : envoie tout de suite la page en cours et les visites en attente,
+// tant que la session est encore valide (après la déconnexion, le serveur refuserait le jeton). N'attend jamais plus de 2 s.
+export async function flushActivity(): Promise<void> {
+  endVisit();
+  const token = getStoredToken();
+  if (!token || !queue.length) { queue = []; return; }
+  const visits = queue.splice(0, MAX_BATCH);
+  try {
+    await Promise.race([
+      fetch(`${API_BASE_URL}/me/activity`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ visits }), keepalive: true }),
+      new Promise((resolve) => window.setTimeout(resolve, 2000)),
+    ]);
+  } catch {
+    /* la déconnexion ne dépend pas du journal */
+  }
+}
+
 export function useActivityTracker(enabled: boolean, pathname: string): void {
   useEffect(() => {
     if (!enabled) return undefined;
