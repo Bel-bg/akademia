@@ -1,0 +1,82 @@
+{
+  "n": 1,
+  "title": "Épreuve d'entraînement · Algèbre linéaire IG1",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Opérations sur les matrices",
+      "points": 5,
+      "intro": "Rédige les dimensions intermédiaires et détaille les produits demandés.",
+      "questions": [
+        {
+          "id": "ali-e01-p1-q1",
+          "q": "`A` est de taille 2 × 3 et `B` de taille 3 × 2. Donne la taille de `AB` et de `BA`.",
+          "points": 2,
+          "a": "AB est défini et de taille 2 × 2. BA est également défini et de taille 3 × 3. Les deux produits n'ont pas la même taille."
+        },
+        {
+          "id": "ali-e01-p1-q2",
+          "q": "Calcule `[[1, 2], [0, 1]] × [[3, 0], [1, 4]]`.",
+          "points": 3,
+          "a": "[[1×3+2×1, 1×0+2×4], [0×3+1×1, 0×0+1×4]] = [[5, 8], [1, 4]]."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Résolution par élimination de Gauss",
+      "points": 5,
+      "intro": "Résous le système et indique les opérations élémentaires utilisées.",
+      "questions": [
+        {
+          "id": "ali-e01-p2-q1",
+          "q": "Résous `2x + y = 5`, `x - y = 1` à l'aide de la matrice augmentée. Vérifie le résultat dans les deux équations.",
+          "points": 5,
+          "a": "Matrice augmentée : [[2, 1 | 5], [1, -1 | 1]]. Échange des lignes, puis L₂ ← L₂ - 2L₁, ce qui donne [[1, -1 | 1], [0, 3 | 3]]. Donc y = 1, puis x = 2. Vérification : 2×2 + 1 = 5 et 2 - 1 = 1."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Sous-espace et base",
+      "points": 5,
+      "intro": "Dans `R³`, on considère `F = {(x, y, z) | x + y + z = 0}`.",
+      "questions": [
+        {
+          "id": "ali-e01-p3-q1",
+          "q": "Montre que F est un sous-espace vectoriel de `R³`.",
+          "points": 2,
+          "a": "Le vecteur nul appartient à F car 0+0+0=0. Si u et v appartiennent à F et si a,b sont des scalaires, la somme des coordonnées de au+bv vaut a fois la somme des coordonnées de u plus b fois celle de v, donc 0. Ainsi F est stable par combinaison linéaire et c'est un sous-espace."
+        },
+        {
+          "id": "ali-e01-p3-q2",
+          "q": "Donne une base de F et sa dimension.",
+          "points": 3,
+          "a": "Tout vecteur de F s'écrit (x, y, -x-y) = x(1, 0, -1) + y(0, 1, -1). Les vecteurs (1, 0, -1) et (0, 1, -1) sont indépendants : ils forment une base de F. Ainsi dim(F) = 2."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · Valeurs propres et forme quadratique",
+      "points": 5,
+      "intro": "On considère `A = [[2, 1], [1, 2]]` et `q(x, y) = 2x² + 2xy + 2y²`.",
+      "questions": [
+        {
+          "id": "ali-e01-p4-q1",
+          "q": "Vérifie que `(1, 1)` et `(1, -1)` sont des vecteurs propres de `A` et donne leurs valeurs propres.",
+          "points": 3,
+          "a": "A(1, 1) = (3, 3) = 3(1, 1), donc la valeur propre est 3. A(1, -1) = (1, -1) = 1(1, -1), donc la valeur propre est 1."
+        },
+        {
+          "id": "ali-e01-p4-q2",
+          "q": "Réduis `q` dans la base orthonormale associée à ces deux vecteurs propres.",
+          "points": 2,
+          "a": "Les vecteurs normalisés sont (1, 1)/√2 et (1, -1)/√2. En posant u = (x + y)/√2 et v = (x - y)/√2, on obtient q = 3u² + v²."
+        }
+      ]
+    }
+  ]
+}

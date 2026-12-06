@@ -1,0 +1,63 @@
+{
+  "id": "algebre-lineaire-ig1",
+  "title": "Algèbre linéaire",
+  "subtitle": "Matrices, systèmes linéaires et espaces vectoriels · ENEAM · IG1",
+  "description": "Un parcours de première année sur les opérations matricielles, la résolution de systèmes par élimination de Gauss, les bases et les sous-espaces, puis les valeurs propres et les formes quadratiques. Les exercices s'inspirent des thèmes du recueil d'épreuves IG1 consulté, sans en reprendre les sujets.",
+  "emoji": "📐",
+  "color": "#2563EB",
+  "level": "Licence 1",
+  "estimatedHours": 8,
+  "cursus": ["IG1"],
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 · Matrices et systèmes linéaires",
+      "chapters": ["1-1-matrices", "1-2-systemes-gauss"]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 · Espaces vectoriels et diagonalisation",
+      "chapters": ["1-3-espaces-vectoriels", "1-4-valeurs-propres-formes"]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "1-1-matrices",
+      "number": "1.1",
+      "title": "Matrices et opérations",
+      "summary": "Dimensions, addition, produit matriciel, transposée, matrice identité et propriétés utiles.",
+      "minutes": 10,
+      "file": "1-1-matrices.md"
+    },
+    {
+      "id": "1-2-systemes-gauss",
+      "number": "1.2",
+      "title": "Systèmes linéaires et méthode de Gauss",
+      "summary": "Écriture AX = B, opérations élémentaires sur les lignes et résolution d'un système par échelonnement.",
+      "minutes": 12,
+      "file": "1-2-systemes-gauss.md"
+    },
+    {
+      "id": "1-3-espaces-vectoriels",
+      "number": "1.3",
+      "title": "Sous-espaces, bases et dimension",
+      "summary": "Combinaisons linéaires, sous-espaces, familles libres et génératrices, bases et dimension.",
+      "minutes": 12,
+      "file": "1-3-espaces-vectoriels.md"
+    },
+    {
+      "id": "1-4-valeurs-propres-formes",
+      "number": "1.4",
+      "title": "Valeurs propres et formes quadratiques",
+      "summary": "Valeurs et vecteurs propres, diagonalisation et réduction d'une forme quadratique symétrique.",
+      "minutes": 12,
+      "file": "1-4-valeurs-propres-formes.md"
+    }
+  ],
+  "features": {
+    "quiz": true,
+    "blitz": true,
+    "exams": true,
+    "flashcards": true
+  }
+}
