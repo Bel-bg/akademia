@@ -1,0 +1,94 @@
+{
+  "n": 1,
+  "title": "Épreuve d'entraînement · Économie générale IG1",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Concepts et circuit économique",
+      "points": 5,
+      "intro": "Réponds avec des définitions courtes et identifie clairement les flux.",
+      "questions": [
+        {
+          "id": "eco-e01-p1-q1",
+          "q": "Définis un bien économique, un bien marchand et un flux économique.",
+          "points": 3,
+          "a": "Un bien économique est utile et relativement rare, et sa production ou son accès mobilise des ressources. Un bien marchand est vendu sur un marché à un prix. Un flux économique est une quantité d'opérations ou de biens mesurée pendant une période."
+        },
+        {
+          "id": "eco-e01-p1-q2",
+          "q": "Un ménage achète un repas à un restaurant puis paie l'addition. Identifie les deux agents et distingue le flux réel du flux monétaire.",
+          "points": 2,
+          "a": "Les agents sont le ménage et l'entreprise de restauration. Le repas fourni est un flux réel du restaurant vers le ménage; le paiement est un flux monétaire du ménage vers le restaurant."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Courants de pensée",
+      "points": 5,
+      "intro": "Compare les écoles en présentant leurs idées dans leur contexte.",
+      "questions": [
+        {
+          "id": "eco-e01-p2-q1",
+          "q": "Distingue en une idée centrale le mercantilisme, la physiocratie et l'école classique.",
+          "points": 3,
+          "a": "Le mercantilisme associe la puissance à l'accumulation et à la maîtrise du commerce; la physiocratie place l'agriculture et le produit net au centre; les classiques analysent la production, les échanges et la répartition des revenus."
+        },
+        {
+          "id": "eco-e01-p2-q2",
+          "q": "Explique brièvement le mécanisme qui conduit Ricardo à envisager un état stationnaire.",
+          "points": 2,
+          "a": "Dans son raisonnement, l'extension de la production à des terres moins productives peut accroître les rentes et réduire les profits. Si les profits ne permettent plus de soutenir l'investissement, l'accumulation ralentit et l'économie tend vers un état stationnaire."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Valeur et capital",
+      "points": 5,
+      "intro": "Présente les approches sans confondre leurs hypothèses.",
+      "questions": [
+        {
+          "id": "eco-e01-p3-q1",
+          "q": "Compare les éléments centraux des approches classique, néoclassique et marxiste de la valeur.",
+          "points": 3,
+          "a": "L'approche classique examine notamment le travail et les conditions de production; l'approche néoclassique met l'accent sur l'utilité, la rareté et les choix marginaux; l'approche marxiste étudie le travail socialement nécessaire et les rapports sociaux de production."
+        },
+        {
+          "id": "eco-e01-p3-q2",
+          "q": "Dans l'analyse de Marx, que signifie la plus-value et quel rôle joue le capital ?",
+          "points": 2,
+          "a": "Le capital est une valeur engagée dans un rapport de production afin d'obtenir une valeur accrue. La plus-value est la valeur créée au-delà de celle de la force de travail et appropriée par le détenteur du capital."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · Macroéconomie et politiques",
+      "points": 5,
+      "intro": "Relie les concepts aux décisions d'investissement et à la conjoncture.",
+      "questions": [
+        {
+          "id": "eco-e01-p4-q1",
+          "q": "Selon l'analyse keynésienne, pourquoi une baisse de la demande peut-elle réduire la production et l'emploi ?",
+          "points": 2,
+          "a": "Si les entreprises anticipent moins de ventes, elles peuvent réduire leur production et leurs besoins de main-d'œuvre. Une demande insuffisante peut donc entretenir le chômage et laisser des capacités inutilisées."
+        },
+        {
+          "id": "eco-e01-p4-q2",
+          "q": "En période de ralentissement et de chômage élevé, donne un exemple de mesure budgétaire de soutien et explique son objectif.",
+          "points": 1,
+          "a": "L'État peut accroître certaines dépenses ou réduire certains prélèvements pour soutenir la demande, sous réserve du contexte et du financement."
+        },
+        {
+          "id": "eco-e01-p4-q3",
+          "q": "Définis l'efficacité marginale du capital et cite un apport caractéristique des nouveaux classiques.",
+          "points": 2,
+          "a": "L'efficacité marginale du capital mesure le rendement anticipé d'un investissement supplémentaire. Les nouveaux classiques développent notamment l'analyse des anticipations et de leur influence sur les décisions et les effets des politiques annoncées."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "eco-f001",
+    "front": "Pourquoi la rareté est-elle au cœur de l'économie ?",
+    "back": "Parce que les ressources limitées obligent les agents à choisir entre des usages concurrents.",
+    "tag": "Fondements"
+  },
+  {
+    "id": "eco-f002",
+    "front": "Bien économique et bien marchand",
+    "back": "« Économique » renvoie à l'utilité et à la rareté; « marchand » indique une vente sur un marché à un prix.",
+    "tag": "Fondements"
+  },
+  {
+    "id": "eco-f003",
+    "front": "Qu'est-ce qu'un système économique ?",
+    "back": "L'ensemble des institutions et règles qui organisent la production, la répartition et la consommation.",
+    "tag": "Fondements"
+  },
+  {
+    "id": "eco-f004",
+    "front": "Flux réel et flux monétaire",
+    "back": "Le flux réel correspond aux biens, services ou travail; le flux monétaire au paiement associé.",
+    "tag": "Circuit économique"
+  },
+  {
+    "id": "eco-f005",
+    "front": "Flux et stock",
+    "back": "Un flux est mesuré pendant une période; un stock à un instant donné.",
+    "tag": "Circuit économique"
+  },
+  {
+    "id": "eco-f006",
+    "front": "Place centrale des physiocrates",
+    "back": "L'agriculture et la production du produit net.",
+    "tag": "Écoles de pensée"
+  },
+  {
+    "id": "eco-f007",
+    "front": "État stationnaire chez Ricardo",
+    "back": "Un état où l'accumulation ralentit lorsque la pression sur les profits rend l'investissement insuffisant.",
+    "tag": "Écoles de pensée"
+  },
+  {
+    "id": "eco-f008",
+    "front": "Critique de l'école historique",
+    "back": "Les théories trop abstraites négligent parfois le contexte historique, les institutions et les différences entre économies.",
+    "tag": "Écoles de pensée"
+  },
+  {
+    "id": "eco-f009",
+    "front": "Valeur : comparaison classique et néoclassique",
+    "back": "Les classiques mettent notamment l'accent sur le travail et la production; les néoclassiques sur l'utilité, la rareté et les choix marginaux.",
+    "tag": "Valeur"
+  },
+  {
+    "id": "eco-f010",
+    "front": "Capital et plus-value chez Marx",
+    "back": "Le capital est une valeur engagée dans un rapport de production pour en obtenir davantage; la plus-value est la valeur produite au-delà de la valeur de la force de travail.",
+    "tag": "Valeur"
+  },
+  {
+    "id": "eco-f011",
+    "front": "Équilibre partiel",
+    "back": "Étude d'un marché en isolant certains autres facteurs, souvent sous l'hypothèse « toutes choses égales par ailleurs ».",
+    "tag": "Équilibre"
+  },
+  {
+    "id": "eco-f012",
+    "front": "Efficacité marginale du capital chez Keynes",
+    "back": "Rendement anticipé d'un investissement supplémentaire, comparé notamment au coût du financement.",
+    "tag": "Macroéconomie"
+  }
+]
