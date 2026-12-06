@@ -4,6 +4,7 @@ const progressionService = require('./progressionService');
 const controlService = require('./controlService');
 const notificationService = require('./notificationService');
 const cursus = require('./cursus');
+const activityService = require('./activityService');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SUSPENSION_HOURS = { 1: 24, 7: 24 * 7, 30: 24 * 30, permanent: 24 * 365 * 100 };
@@ -258,8 +259,22 @@ async function deleteUser(id, confirm) {
   const user = await findUser(id);
   if (String(confirm || '') !== user.username) throw httpError(400, 'Confirmation incorrecte : retape le pseudo exact du compte.');
   await progressService.deleteAuthUser(id);
+  void activityService.purgeUser(id).catch(() => {});
   controlService.log('compte', `Compte « ${user.username} » supprimé définitivement`);
   return { id, deleted: true };
+}
+
+// Journal d'activité : la liste des comptes actifs est complétée avec leurs pseudos quand Supabase est configuré.
+async function activityOverview(days) {
+  const rows = await activityService.overview(days);
+  const names = new Map(((await progressService.listUsersForAdmin().catch(() => null)) || []).map((u) => [u.id, u]));
+  return { accounts: rows.map((r) => ({ ...r, username: names.get(r.userId)?.username || null, email: names.get(r.userId)?.email || null })) };
+}
+
+async function activityJournal(id, days) {
+  if (!UUID.test(String(id))) throw httpError(400, 'Identifiant de compte invalide.');
+  const user = ((await progressService.listUsersForAdmin().catch(() => null)) || []).find((u) => u.id === id);
+  return { account: { id, username: user?.username || null, email: user?.email || null }, ...(await activityService.journal(id, days)) };
 }
 
 const BULK = {
@@ -315,4 +330,4 @@ async function exportCsv() {
   return `\ufeff${[head, ...rows].map((r) => r.map(csvCell).join(',')).join('\n')}\n`;
 }
 
-module.exports = { listUsers, queryUsers, getUser, suspend, ban, warn, clearWarnings, grantXp, updateProfile, resetProgress, sendPasswordReset, notifyUser, deleteUser, bulk, exportCsv, csvCell, UUID };
+module.exports = { activityOverview, activityJournal, listUsers, queryUsers, getUser, suspend, ban, warn, clearWarnings, grantXp, updateProfile, resetProgress, sendPasswordReset, notifyUser, deleteUser, bulk, exportCsv, csvCell, UUID };

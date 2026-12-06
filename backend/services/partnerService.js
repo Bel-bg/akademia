@@ -125,4 +125,6 @@ async function click(id, { ua = '' } = {}) {
 const timer = setInterval(() => { if (dirty && campaigns) void save().catch(() => {}); }, 60_000);
 timer.unref?.();
 
+require('./shutdown').onShutdown(async () => { if (dirty && campaigns) await save(); });
+
 module.exports = { list, create, update, remove, pick, click, flush: async () => { if (dirty && campaigns) await save(); }, PLACEMENTS, _reset: () => { campaigns = null; dirty = false; kv._clear(); } };

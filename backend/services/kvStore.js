@@ -78,6 +78,43 @@ async function set(key, value) {
   return false;
 }
 
+async function del(key) {
+  memory.delete(key);
+  if (remote()) {
+    try {
+      await progressService.supabaseRequest(`/rest/v1/admin_kv?key=eq.${encodeURIComponent(key)}`, null, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      if (lastError) await succeeded();
+    } catch (error) { fail(error); }
+    return;
+  }
+  if (!configured()) {
+    try {
+      const all = readFile();
+      delete all[key];
+      fs.writeFileSync(FILE, JSON.stringify(all), 'utf8');
+    } catch { /* ignore */ }
+  }
+}
+
+// Supprime les enregistrements dont la clé commence par un des préfixes et qui n'ont pas été modifiés depuis `days` jours.
+async function prune(prefixes, days) {
+  const cutoff = new Date(Date.now() - days * 86_400_000);
+  for (const prefix of prefixes) {
+    for (const key of [...memory.keys()]) if (key.startsWith(prefix) && key.split(':')[1] < cutoff.toISOString().slice(0, 10)) memory.delete(key);
+    if (remote()) {
+      try {
+        await progressService.supabaseRequest(`/rest/v1/admin_kv?key=like.${encodeURIComponent(`${prefix}*`)}&updated_at=lt.${encodeURIComponent(cutoff.toISOString())}`, null, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      } catch (error) { fail(error); }
+    } else if (!configured()) {
+      try {
+        const all = readFile();
+        for (const key of Object.keys(all)) if (key.startsWith(prefix) && key.split(':')[1] < cutoff.toISOString().slice(0, 10)) delete all[key];
+        fs.writeFileSync(FILE, JSON.stringify(all), 'utf8');
+      } catch { /* ignore */ }
+    }
+  }
+}
+
 // Vérifie maintenant (sans attendre le délai de reprise) que la table répond ; sert à diagnostiquer et à récupérer.
 async function probe() {
   if (!hasKey()) return;
@@ -104,4 +141,4 @@ function _clear() {
   try { fs.rmSync(FILE, { force: true }); } catch { /* ignore */ }
 }
 
-module.exports = { get, set, probe, status, _clear };
+module.exports = { get, set, del, prune, probe, status, _clear };

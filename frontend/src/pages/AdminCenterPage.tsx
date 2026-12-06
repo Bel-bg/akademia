@@ -1,10 +1,11 @@
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from 'react';
 import { Mascot } from '@/components/Mascot';
-import { AdminAuthError, AnalyticsReport, StorageStatus, AdminStats, Partner, PartnerInput, AdminUserDetail, AuditEntry, Controls, ControlsPatch, UserQuery, UsersPage, adminApi, downloadAccountsCsv } from '@/lib/adminApi';
+import { AdminAuthError, ActivityAccount, ActivityJournal, AnalyticsReport, StorageStatus, AdminStats, Partner, PartnerInput, AdminUserDetail, AuditEntry, Controls, ControlsPatch, UserQuery, UsersPage, adminApi, downloadAccountsCsv } from '@/lib/adminApi';
 
 const KEY = 'akademia:admin-pw';
 const POLL_MS = 20_000;
 const nf = new Intl.NumberFormat('fr-FR');
+const fmtDuration = (s: number) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${String(s % 60).padStart(2, '0')} s` : ''}` : `${Math.floor(s / 3600)} h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')} min`);
 const hhmm = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 const dateTime = (iso: string) => new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const DANGER = 'btn bg-bad text-white shadow-[0_4px_0_0_#B91C1C] hover:brightness-105 active:shadow-none';
@@ -24,7 +25,7 @@ const NAV: { id: Section; label: string }[] = [
 type Say = (text: string, err?: boolean) => void;
 type Field = { name: string; label: string; kind: 'text' | 'number' | 'textarea' | 'select' | 'date'; options?: { value: string; label: string }[]; value?: string; max?: number; required?: boolean };
 type Ask = { title: string; body?: string; confirm: string; danger?: boolean; fields?: Field[]; requireText?: string; run: (values: Record<string, string>) => void };
-type Ctx = { pw: string; stats: AdminStats; controls: Controls; audit: AuditEntry[]; busy: boolean; say: Say; ask: (a: Ask) => void; patch: (c: ControlsPatch, ok: string) => Promise<void>; reload: () => Promise<void> };
+type Ctx = { activityFocus: { id: string; username: string } | null; openActivity: (u: { id: string; username: string }) => void; pw: string; stats: AdminStats; controls: Controls; audit: AuditEntry[]; busy: boolean; say: Say; ask: (a: Ask) => void; patch: (c: ControlsPatch, ok: string) => Promise<void>; reload: () => Promise<void> };
 
 function readPassword(): string {
   try { return sessionStorage.getItem(KEY) || ''; } catch { return ''; }
@@ -103,7 +104,7 @@ function Overview({ stats, controls, audit, setSection }: Ctx & { setSection: (s
   );
 }
 
-function UsersSection({ pw, controls, busy, say, ask, patch, reload }: Ctx) {
+function UsersSection({ pw, controls, busy, say, ask, patch, reload, openActivity }: Ctx) {
   const [query, setQuery] = useState<UserQuery>({ status: 'all', sort: 'xp', order: 'desc', page: 1 });
   const [text, setText] = useState('');
   const [data, setData] = useState<UsersPage | null>(null);
@@ -287,6 +288,7 @@ function UsersSection({ pw, controls, busy, say, ask, patch, reload }: Ctx) {
               <div className="space-y-2">
                 <button type="button" className={act} disabled={working} onClick={() => ask({ title: `Avertir ${sel.username}`, body: 'L’avertissement s’affiche en plein écran, en rouge, à la prochaine ouverture d’Akademia par l’élève, jusqu’à ce qu’il confirme l’avoir lu. Il est aussi ajouté à son dossier.', confirm: 'Envoyer l’avertissement', fields: [reasonField], run: (v) => void warn(sel.id, v.reason) })}>Envoyer un avertissement</button>
                 <button type="button" className={act} disabled={working} onClick={() => ask({ title: 'Modifier le profil', confirm: 'Enregistrer', fields: [{ name: 'username', label: 'Pseudo', kind: 'text', value: sel.username, max: 24 }, { name: 'programme', label: 'Programme', kind: 'select', options: programmeOptions, value: sel.programme }, { name: 'annee', label: 'Année', kind: 'select', options: [1, 2, 3].map((n) => ({ value: String(n), label: `${n === 1 ? '1re' : `${n}e`} année` })), value: String(sel.annee ?? 3) }], run: (v) => void run(() => adminApi.updateProfile(pw, sel.id, { username: v.username, programme: v.programme, annee: Number(v.annee) }), 'Profil modifié') })}>Modifier le profil</button>
+                <button type="button" className={act} onClick={() => openActivity({ id: sel.id, username: sel.username })}>Journal d’activité</button>
                 <button type="button" className={act} disabled={working} onClick={() => ask({ title: `Offrir de l’XP à ${sel.username}`, body: 'Cette XP ne peut pas être retirée ensuite.', confirm: 'Offrir', fields: [xpField], run: (v) => void run(() => adminApi.grantXp(pw, sel.id, Number(v.amount)), `${v.amount} XP offerts`) })}>Offrir de l’XP</button>
                 <button type="button" className={act} disabled={working} onClick={() => ask({ title: `Écrire à ${sel.username}`, confirm: 'Envoyer', fields: msgFields, run: (v) => void run(() => adminApi.notify(pw, sel.id, { title: v.title, body: v.body }), 'Message envoyé') })}>Envoyer un message</button>
                 <button type="button" className={act} disabled={working || !sel.email} onClick={() => ask({ title: 'Envoyer le lien de réinitialisation ?', body: `${sel.username} recevra un e-mail pour choisir un nouveau mot de passe.`, confirm: 'Envoyer', run: () => void run(() => adminApi.passwordReset(pw, sel.id), 'E-mail de réinitialisation envoyé') })}>Réinitialiser le mot de passe</button>
@@ -421,7 +423,101 @@ function StorageNotice({ storage }: { storage: StorageStatus | null }) {
   );
 }
 
-function AudienceSection({ pw, say }: Ctx) {
+// Journal d'activité des comptes connectés : qui a consulté quelles pages, et combien de temps actif.
+function ActivityJournalCard({ pw, say, focus }: { pw: string; say: Say; focus: { id: string; username: string } | null }) {
+  const [days, setDays] = useState(7);
+  const [accounts, setAccounts] = useState<ActivityAccount[] | null>(null);
+  const [filter, setFilter] = useState('');
+  const [openId, setOpenId] = useState<string | null>(focus?.id ?? null);
+  const [journal, setJournal] = useState<ActivityJournal | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    adminApi.activityOverview(pw, days).then((r) => { if (alive) setAccounts(r.accounts); }).catch((e) => say(e instanceof Error ? e.message : 'Journal indisponible', true));
+    return () => { alive = false; };
+  }, [pw, days, say]);
+  useEffect(() => { if (focus) setOpenId(focus.id); }, [focus]);
+  useEffect(() => {
+    if (!openId) { setJournal(null); return undefined; }
+    let alive = true;
+    setJournal(null);
+    adminApi.activityJournal(pw, openId, Math.max(days, 14)).then((r) => { if (alive) setJournal(r); }).catch((e) => say(e instanceof Error ? e.message : 'Journal indisponible', true));
+    return () => { alive = false; };
+  }, [pw, openId, days, say]);
+
+  const shown = (accounts ?? []).filter((a) => !filter || `${a.username ?? ''} ${a.email ?? ''} ${a.userId}`.toLowerCase().includes(filter.toLowerCase()));
+  const label = (a: { username: string | null; userId?: string; id?: string }) => a.username || `compte ${(a.userId || a.id || '').slice(0, 8)}`;
+  // Fusionne les visites successives d'une même page (rechargements, retours d'onglet) pour une lecture plus claire.
+  const merged = (entries: ActivityJournal['days'][number]['entries']) => entries.reduce<typeof entries>((acc, e) => {
+    const last = acc[acc.length - 1];
+    if (last && last.path === e.path && Date.parse(e.at) - (Date.parse(last.at) + last.seconds * 1000) < 300_000) { last.seconds += e.seconds; return acc; }
+    acc.push({ ...e });
+    return acc;
+  }, []);
+
+  return (
+    <Card title="Journal d’activité par compte" action={
+      <select className={`${FIELD} !w-40`} aria-label="Période" value={days} onChange={(e) => setDays(Number(e.target.value))}>
+        <option value={1}>Dernières 24 h</option><option value={7}>7 jours</option><option value={30}>30 jours</option>
+      </select>}>
+      <div className="grid gap-5 lg:grid-cols-5">
+        <div className="lg:col-span-2">
+          <input className={FIELD} aria-label="Filtrer les comptes" placeholder="Filtrer par pseudo ou e-mail" value={filter} onChange={(e) => setFilter(e.target.value)} />
+          {!accounts ? <p className="mt-3 text-sm font-bold text-muted" role="status">Chargement…</p> : !shown.length ? <p className="mt-3 text-sm font-bold text-muted">Aucune activité enregistrée sur cette période.</p> : (
+            <ul className="mt-3 max-h-[28rem] divide-y divide-line/60 overflow-y-auto">
+              {shown.map((a) => (
+                <li key={a.userId}>
+                  <button type="button" onClick={() => setOpenId(a.userId)} aria-pressed={openId === a.userId}
+                    className={`flex w-full items-center justify-between gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-soft/60 ${openId === a.userId ? 'bg-soft' : ''}`}>
+                    <span className="min-w-0"><span className="block truncate font-extrabold text-brand">{label(a)}</span><span className="block text-xs font-bold text-muted">vu le {dateTime(a.last)} · {a.visits} visite(s)</span></span>
+                    <span className="shrink-0 text-sm font-extrabold">{fmtDuration(a.seconds)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="lg:col-span-3">
+          {!openId ? <p className="text-sm font-bold text-muted">Choisis un compte pour voir, jour par jour, les pages consultées et le temps actif passé sur chacune.</p> : !journal ? <p className="text-sm font-bold text-muted" role="status">Chargement du journal…</p> : (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="h-display text-xl">{label({ username: journal.account.username, id: journal.account.id })}</h3>
+                <div className="flex gap-2"><Pill tone="soft">{fmtDuration(journal.totals.seconds)} actif</Pill><Pill tone="soft">{journal.totals.visits} visite(s)</Pill><Pill tone="soft">{journal.totals.activeDays} jour(s)</Pill></div>
+              </div>
+              {journal.topPages.length > 0 && (
+                <div>
+                  <div className="mb-1 text-xs font-extrabold uppercase tracking-wide text-muted">Pages où il passe le plus de temps</div>
+                  <ul className="space-y-1">{journal.topPages.map((p) => (
+                    <li key={p.path} className="flex items-center gap-3 text-sm font-bold"><span className="w-48 shrink-0 truncate">{p.path}</span>
+                      <span className="h-2 flex-1 rounded-full bg-soft"><span className="block h-2 rounded-full bg-brand" style={{ width: `${Math.max(4, (p.seconds / journal.topPages[0].seconds) * 100)}%` }} /></span>
+                      <span className="w-20 shrink-0 text-right text-muted">{fmtDuration(p.seconds)}</span></li>
+                  ))}</ul>
+                </div>
+              )}
+              {!journal.days.length ? <p className="text-sm font-bold text-muted">Aucune visite enregistrée pour ce compte sur la période.</p> : (
+                <div className="max-h-96 space-y-4 overflow-y-auto pr-1">
+                  {journal.days.map((d) => (
+                    <section key={d.day} aria-label={d.day}>
+                      <h4 className="sticky top-0 bg-card py-1 text-sm font-extrabold">{new Date(d.day).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} <span className="font-bold text-muted">· {fmtDuration(d.seconds)} · {d.visits} visite(s)</span></h4>
+                      <ul className="divide-y divide-line/50 text-sm font-bold">
+                        {merged(d.entries).map((e, i) => (
+                          <li key={`${e.at}-${i}`} className="flex items-center gap-3 py-1.5"><span className="w-12 shrink-0 text-muted">{hhmm(e.at)}</span><span className="min-w-0 flex-1 truncate">{e.path}</span><span className="shrink-0 text-muted">{fmtDuration(e.seconds)}</span></li>
+                        ))}
+                      </ul>
+                    </section>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+      <p className="mt-4 text-xs font-bold text-muted">Seul le temps actif est compté (onglet visible, interaction dans les 2 dernières minutes). Données minimales : compte, page, durée et heure, sans adresse IP. Conservées 90 jours, visibles par l’administration uniquement, supprimées avec le compte, et annoncées dans la politique de confidentialité.</p>
+    </Card>
+  );
+}
+
+function AudienceSection({ pw, say, activityFocus }: Ctx) {
   const [report, setReport] = useState<AnalyticsReport | null>(null);
   const [rpm, setRpm] = useState(0.5);
   useEffect(() => {
@@ -462,6 +558,7 @@ function AudienceSection({ pw, say }: Ctx) {
           <div className="text-xs font-bold text-muted">sur les 30 derniers jours, pour {nf.format(report.totals.views)} pages vues</div>
         </Card>
       </div>
+      <ActivityJournalCard pw={pw} say={say} focus={activityFocus} />
       <p className="text-xs font-bold text-muted">Mesure sans cookie ni donnée personnelle : seul le chemin de la page est envoyé, le serveur ne garde ni adresse IP ni identifiant. Les robots et les visiteurs avec « Ne pas suivre » ne sont pas comptés.</p>
     </div>
   );
@@ -640,6 +737,7 @@ export default function AdminCenterPage() {
   const [controls, setControls] = useState<Controls | null>(null);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [section, setSection] = useState<Section>('overview');
+  const [activityFocus, setActivityFocus] = useState<{ id: string; username: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{ text: string; err?: boolean } | null>(null);
   const [asking, setAsking] = useState<Ask | null>(null);
@@ -718,7 +816,7 @@ export default function AdminCenterPage() {
     );
   }
 
-  const ctx = stats && controls ? ({ pw, stats, controls, audit, busy, say, ask: setAsking, patch, reload: load } satisfies Ctx) : null;
+  const ctx = stats && controls ? ({ activityFocus, openActivity: (u: { id: string; username: string }) => { setActivityFocus(u); setSection('audience'); }, pw, stats, controls, audit, busy, say, ask: setAsking, patch, reload: load } satisfies Ctx) : null;
   const locked = Boolean(controls?.maintenance && !controls.signupsOpen);
   const chip = !controls ? { t: 'Chargement…', c: 'bg-soft text-ink' } : locked ? { t: 'Verrouillé', c: 'bg-bad/15 text-bad' } : controls.maintenance ? { t: 'Maintenance', c: 'bg-accent/25 text-ink' } : controls.readOnly ? { t: 'Lecture seule', c: 'bg-accent/25 text-ink' } : { t: 'Opérationnel', c: 'bg-good/15 text-good' };
 
