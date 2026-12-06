@@ -20,6 +20,8 @@ const adminService = require('./services/adminService');
 const controlService = require('./services/controlService');
 const adminUserService = require('./services/adminUserService');
 const warningService = require('./services/warningService');
+const analyticsService = require('./services/analyticsService');
+const partnerService = require('./services/partnerService');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -186,6 +188,23 @@ app.post('/api/admin/users/:id/notify', adminLimiter, requireAdmin, adminRoute((
 app.delete('/api/admin/users/:id', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.deleteUser(req.params.id, req.body?.confirm)));
 app.post('/api/admin/users/:id/xp', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.grantXp(req.params.id, req.body?.amount)));
 
+app.get('/api/admin/analytics', adminLimiter, requireAdmin, adminRoute((req) => analyticsService.report(req.query.days)));
+app.get('/api/admin/partners', adminLimiter, requireAdmin, adminRoute(async () => ({ partners: await partnerService.list() })));
+app.post('/api/admin/partners', adminLimiter, requireAdmin, adminRoute(async (req) => {
+  const created = await partnerService.create(req.body || {});
+  controlService.log('partenaire', `Campagne « ${created.name} » créée (${created.placement})`);
+  return created;
+}));
+app.patch('/api/admin/partners/:id', adminLimiter, requireAdmin, adminRoute(async (req) => {
+  const updated = await partnerService.update(req.params.id, req.body || {});
+  controlService.log('partenaire', `Campagne « ${updated.name} » modifiée`);
+  return updated;
+}));
+app.delete('/api/admin/partners/:id', adminLimiter, requireAdmin, adminRoute(async (req) => {
+  const gone = await partnerService.remove(req.params.id);
+  controlService.log('partenaire', `Campagne « ${gone.name} » supprimée`);
+  return gone;
+}));
 app.get('/admin', adminLimiter, requireAdmin, async (_req, res, next) => {
   try {
     const stats = await adminService.getAdminStats();
@@ -374,6 +393,36 @@ app.patch('/api/me', requireUser, async (req, res, next) => {
     res.json(updated);
   } catch (error) {
     if (error.status) return res.status(error.status).json({ error: error.message });
+    return next(error);
+  }
+});
+
+// ---- Audience (sans cookie) et emplacements « Partenaire » ----
+// Le navigateur envoie un simple texte (sendBeacon) : pas de requête préliminaire CORS à gérer.
+app.post('/api/analytics/hit', express.text({ type: '*/*', limit: '1kb' }), async (req, res) => {
+  try {
+    let body = req.body;
+    if (typeof body === 'string') body = JSON.parse(body);
+    if (req.get('DNT') !== '1') await analyticsService.record({ path: body?.path, ip: req.ip, ua: req.get('user-agent') || '' });
+  } catch {
+    /* mesure d'audience : on n'échoue jamais pour l'élève */
+  }
+  res.status(204).end();
+});
+app.get('/api/partners/slot', async (req, res, next) => {
+  try {
+    const partner = await partnerService.pick(String(req.query.placement || ''), { ua: req.get('user-agent') || '' });
+    res.set('Cache-Control', 'no-store').json({ partner });
+  } catch (error) {
+    next(error);
+  }
+});
+app.get('/api/partners/:id/click', async (req, res, next) => {
+  try {
+    const url = adminUserService.UUID.test(req.params.id) ? await partnerService.click(req.params.id, { ua: req.get('user-agent') || '' }) : null;
+    if (!url) return res.status(404).json({ error: 'Lien indisponible.' });
+    return res.set('Cache-Control', 'no-store').redirect(302, url);
+  } catch (error) {
     return next(error);
   }
 });

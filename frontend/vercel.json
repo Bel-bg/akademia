@@ -1,5 +1,5 @@
 {
-  "rewrites": [{ "source": "/((?!assets/|figures/|.*\\..*).*)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/((?!assets/|figures/|cours|confidentialite|.*\\..*).*)", "destination": "/index.html" }],
   "headers": [
     { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
   ]

@@ -11,8 +11,8 @@
     "validate": "node scripts/validate-content.mjs",
     "release": "node scripts/release.mjs",
     "new-module": "node scripts/new-module.mjs",
-    "predev": "node scripts/build-search-index.mjs",
-    "prebuild": "node scripts/build-search-index.mjs",
+    "predev": "node scripts/build-search-index.mjs && node scripts/build-public-pages.mjs",
+    "prebuild": "node scripts/build-search-index.mjs && node scripts/build-public-pages.mjs",
     "test:quests": "tsx scripts/test-quests.mts"
   },
   "dependencies": {

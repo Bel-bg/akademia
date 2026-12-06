@@ -1,6 +1,6 @@
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from 'react';
 import { Mascot } from '@/components/Mascot';
-import { AdminAuthError, AdminStats, AdminUserDetail, AuditEntry, Controls, ControlsPatch, UserQuery, UsersPage, adminApi, downloadAccountsCsv } from '@/lib/adminApi';
+import { AdminAuthError, AnalyticsReport, AdminStats, Partner, PartnerInput, AdminUserDetail, AuditEntry, Controls, ControlsPatch, UserQuery, UsersPage, adminApi, downloadAccountsCsv } from '@/lib/adminApi';
 
 const KEY = 'akademia:admin-pw';
 const POLL_MS = 20_000;
@@ -9,18 +9,20 @@ const hhmm = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: 
 const dateTime = (iso: string) => new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const DANGER = 'btn bg-bad text-white shadow-[0_4px_0_0_#B91C1C] hover:brightness-105 active:shadow-none';
 const FIELD = 'w-full rounded-2xl border-2 border-line bg-soft/50 px-3.5 py-2 text-sm font-bold text-ink outline-none focus:border-brand';
-type Section = 'overview' | 'users' | 'content' | 'xp' | 'comms' | 'system' | 'audit';
+type Section = 'overview' | 'users' | 'content' | 'xp' | 'audience' | 'partners' | 'comms' | 'system' | 'audit';
 const NAV: { id: Section; label: string }[] = [
   { id: 'overview', label: 'Vue d’ensemble' },
   { id: 'users', label: 'Comptes' },
   { id: 'content', label: 'Contenu' },
   { id: 'xp', label: 'XP & classement' },
+  { id: 'audience', label: 'Audience' },
+  { id: 'partners', label: 'Partenaires' },
   { id: 'comms', label: 'Communication' },
   { id: 'system', label: 'Système' },
   { id: 'audit', label: 'Journal' },
 ];
 type Say = (text: string, err?: boolean) => void;
-type Field = { name: string; label: string; kind: 'text' | 'number' | 'textarea' | 'select'; options?: { value: string; label: string }[]; value?: string; max?: number; required?: boolean };
+type Field = { name: string; label: string; kind: 'text' | 'number' | 'textarea' | 'select' | 'date'; options?: { value: string; label: string }[]; value?: string; max?: number; required?: boolean };
 type Ask = { title: string; body?: string; confirm: string; danger?: boolean; fields?: Field[]; requireText?: string; run: (values: Record<string, string>) => void };
 type Ctx = { pw: string; stats: AdminStats; controls: Controls; audit: AuditEntry[]; busy: boolean; say: Say; ask: (a: Ask) => void; patch: (c: ControlsPatch, ok: string) => Promise<void>; reload: () => Promise<void> };
 
@@ -407,6 +409,121 @@ function XpSection({ stats, controls, busy, ask, patch }: Ctx) {
   );
 }
 
+function AudienceSection({ pw, say }: Ctx) {
+  const [report, setReport] = useState<AnalyticsReport | null>(null);
+  const [rpm, setRpm] = useState(0.5);
+  useEffect(() => {
+    let alive = true;
+    adminApi.analytics(pw, 30).then((r) => { if (alive) setReport(r); }).catch((e) => say(e instanceof Error ? e.message : 'Audience indisponible', true));
+    return () => { alive = false; };
+  }, [pw, say]);
+  if (!report) return <p className="text-sm font-bold text-muted" role="status">Chargement de l’audience…</p>;
+  const max = Math.max(1, ...report.days.map((d) => d.views));
+  const estimate = (report.totals.views / 1000) * rpm;
+  return (
+    <div className="space-y-5">
+      {!report.storage.persistent && <p className="rounded-2xl bg-accent/20 p-3 text-sm font-bold">Les statistiques ne survivent pas à un redémarrage : exécute <code>migration-admin-kv.sql</code> dans Supabase.</p>}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi label="Pages vues (7 j)" value={nf.format(report.totals.views7)} color="#1D6FFF" />
+        <Kpi label="Visiteurs (7 j)" value={nf.format(report.totals.visitors7)} sub="somme des visiteurs uniques par jour" color="#0D945C" />
+        <Kpi label="Pages vues (30 j)" value={nf.format(report.totals.views)} color="#FFB020" />
+        <Kpi label="Visiteurs (30 j)" value={nf.format(report.totals.visitors)} sub="somme des visiteurs uniques par jour" color="#7C3AED" />
+      </div>
+      <Card title="Pages vues par jour (30 derniers jours)">
+        <div className="flex h-40 items-end gap-1" role="img" aria-label={`Pages vues par jour, maximum ${max}`}>
+          {report.days.map((d) => (
+            <div key={d.day} title={`${new Date(d.day).toLocaleDateString('fr-FR')} : ${d.views} vue(s), ${d.visitors} visiteur(s)`} className="flex-1 rounded-t-md bg-brand/80" style={{ height: `${Math.max(2, (d.views / max) * 100)}%` }} />
+          ))}
+        </div>
+        <div className="mt-1 flex justify-between text-xs font-bold text-muted"><span>{new Date(report.days[0].day).toLocaleDateString('fr-FR')}</span><span>aujourd’hui</span></div>
+      </Card>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Card title="Pages les plus vues">
+          {report.topPaths.length ? <Table head={['Page', 'Vues']}>{report.topPaths.map((p) => <tr key={p.path}><Td>{p.path}</Td><Td right>{nf.format(p.views)}</Td></tr>)}</Table> : <p className="text-sm font-bold text-muted">Aucune visite enregistrée pour l’instant.</p>}
+        </Card>
+        <Card title="Estimation de revenus publicitaires">
+          <p className="mb-3 text-sm font-bold text-muted">Revenu estimé = pages vues ÷ 1 000 × revenu pour 1 000 pages vues (RPM). Le RPM est une <b>hypothèse</b> à remplacer par la valeur réelle donnée par ton régie publicitaire.</p>
+          <label className="block text-sm font-extrabold">RPM supposé (en $)
+            <input className={`${FIELD} mt-1 !w-32`} type="number" min={0} step={0.1} value={rpm} onChange={(e) => setRpm(Math.max(0, Number(e.target.value) || 0))} />
+          </label>
+          <div className="h-display mt-3 text-3xl">≈ {estimate.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} $</div>
+          <div className="text-xs font-bold text-muted">sur les 30 derniers jours, pour {nf.format(report.totals.views)} pages vues</div>
+        </Card>
+      </div>
+      <p className="text-xs font-bold text-muted">Mesure sans cookie ni donnée personnelle : seul le chemin de la page est envoyé, le serveur ne garde ni adresse IP ni identifiant. Les robots et les visiteurs avec « Ne pas suivre » ne sont pas comptés.</p>
+    </div>
+  );
+}
+
+const PLACEMENTS = [{ value: 'accueil', label: 'Accueil de l’application' }, { value: 'resultats', label: 'Page des résultats' }, { value: 'public', label: 'Pages publiques (cours)' }];
+const WEIGHTS = [{ value: '1', label: 'Normal' }, { value: '3', label: 'Prioritaire' }, { value: '10', label: 'Très prioritaire' }];
+const partnerState = (p: Partner): { label: string; tone: 'good' | 'warn' | 'soft' } =>
+  !p.active ? { label: 'En pause', tone: 'soft' }
+    : p.endsAt && Date.parse(p.endsAt) < Date.now() ? { label: 'Terminée', tone: 'soft' }
+    : p.startsAt && Date.parse(p.startsAt) > Date.now() ? { label: 'Programmée', tone: 'warn' }
+    : { label: 'En ligne', tone: 'good' };
+
+function PartnersSection({ pw, say, ask }: Ctx) {
+  const [list, setList] = useState<Partner[] | null>(null);
+  const [problem, setProblem] = useState('');
+  const load = useCallback(async () => {
+    try { setList((await adminApi.partners(pw)).partners); setProblem(''); } catch (e) { setProblem(e instanceof Error ? e.message : 'Chargement impossible'); }
+  }, [pw]);
+  useEffect(() => { void load(); }, [load]);
+  const act = async (job: () => Promise<unknown>, ok: string) => {
+    try { await job(); say(ok); void load(); } catch (e) { say(e instanceof Error ? e.message : 'Action refusée', true); }
+  };
+  const fields = (p?: Partner) => [
+    { name: 'name', label: 'Nom interne (visible de toi seul)', kind: 'text' as const, value: p?.name, max: 60, required: true },
+    { name: 'title', label: 'Titre affiché (60 car. max)', kind: 'text' as const, value: p?.title, max: 60, required: true },
+    { name: 'text', label: 'Texte affiché (140 car. max)', kind: 'textarea' as const, value: p?.text, max: 140, required: true },
+    { name: 'linkUrl', label: 'Lien de destination (https://…)', kind: 'text' as const, value: p?.linkUrl, max: 500, required: true },
+    { name: 'imageUrl', label: 'Image (https://…, facultatif)', kind: 'text' as const, value: p?.imageUrl ?? '', max: 500 },
+    { name: 'placement', label: 'Emplacement', kind: 'select' as const, options: PLACEMENTS, value: p?.placement ?? 'accueil' },
+    { name: 'startsAt', label: 'Début (facultatif)', kind: 'date' as const, value: p?.startsAt?.slice(0, 10) ?? '' },
+    { name: 'endsAt', label: 'Fin (facultatif)', kind: 'date' as const, value: p?.endsAt?.slice(0, 10) ?? '' },
+    { name: 'weight', label: 'Priorité d’affichage', kind: 'select' as const, options: WEIGHTS, value: String(p?.weight ?? 1) },
+  ];
+  const toInput = (v: Record<string, string>): PartnerInput => ({
+    name: v.name, title: v.title, text: v.text, linkUrl: v.linkUrl, imageUrl: v.imageUrl || null, placement: v.placement as PartnerInput['placement'],
+    startsAt: v.startsAt ? `${v.startsAt}T00:00:00Z` : null, endsAt: v.endsAt ? `${v.endsAt}T23:59:59Z` : null, weight: Number(v.weight),
+  });
+  const totals = (list ?? []).reduce((a, p) => ({ impressions: a.impressions + p.impressions, clicks: a.clicks + p.clicks }), { impressions: 0, clicks: 0 });
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Kpi label="Affichages" value={nf.format(totals.impressions)} color="#1D6FFF" />
+        <Kpi label="Clics" value={nf.format(totals.clicks)} color="#0D945C" />
+        <Kpi label="Taux de clic" value={`${totals.impressions ? ((totals.clicks / totals.impressions) * 100).toFixed(1) : '0'} %`} color="#FFB020" />
+      </div>
+      <Card title="Campagnes partenaires" action={<button type="button" className="btn btn-primary !px-4 !py-1.5 text-xs" onClick={() => ask({ title: 'Nouvelle campagne', body: 'Elle s’affichera avec l’étiquette « Partenaire », jamais pendant un quiz ou un examen.', confirm: 'Créer', fields: fields(), run: (v) => void act(() => adminApi.createPartner(pw, toInput(v)), 'Campagne créée') })}>Nouvelle campagne</button>}>
+        {problem ? <p className="text-sm font-bold text-muted">{problem}</p> : !list ? <p className="text-sm font-bold text-muted" role="status">Chargement…</p> : !list.length ? <p className="text-sm font-bold text-muted">Aucune campagne. Crée la première pour afficher un sponsor à tes élèves.</p> : (
+          <Table head={['Campagne', 'Emplacement', 'Affichages', 'Clics', 'Taux', 'Statut', '']}>
+            {list.map((p) => {
+              const st = partnerState(p);
+              return (
+                <tr key={p.id}>
+                  <Td><div className="font-extrabold">{p.name}</div><div className="text-xs font-bold text-muted">{p.title}{p.startsAt || p.endsAt ? ` · ${p.startsAt ? new Date(p.startsAt).toLocaleDateString('fr-FR') : '…'} → ${p.endsAt ? new Date(p.endsAt).toLocaleDateString('fr-FR') : '…'}` : ''}</div></Td>
+                  <Td>{PLACEMENTS.find((x) => x.value === p.placement)?.label}</Td>
+                  <Td>{nf.format(p.impressions)}</Td><Td>{nf.format(p.clicks)}</Td><Td>{p.ctr} %</Td>
+                  <Td><Pill tone={st.tone}>{st.label}</Pill></Td>
+                  <Td right>
+                    <span className="flex justify-end gap-1.5">
+                      <button type="button" className="btn btn-soft !px-3 !py-1 text-xs" onClick={() => ask({ title: `Modifier « ${p.name} »`, confirm: 'Enregistrer', fields: fields(p), run: (v) => void act(() => adminApi.updatePartner(pw, p.id, toInput(v)), 'Campagne modifiée') })}>Modifier</button>
+                      <button type="button" className="btn btn-soft !px-3 !py-1 text-xs" onClick={() => void act(() => adminApi.updatePartner(pw, p.id, { active: !p.active }), p.active ? 'Campagne mise en pause' : 'Campagne activée')}>{p.active ? 'Pause' : 'Activer'}</button>
+                      <button type="button" className={`${DANGER} !px-3 !py-1 text-xs`} onClick={() => ask({ title: `Supprimer « ${p.name} » ?`, body: 'Ses statistiques seront perdues.', confirm: 'Supprimer', danger: true, run: () => void act(() => adminApi.deletePartner(pw, p.id), 'Campagne supprimée') })}>Supprimer</button>
+                    </span>
+                  </Td>
+                </tr>
+              );
+            })}
+          </Table>
+        )}
+      </Card>
+    </div>
+  );
+}
+
 function CommsSection({ pw, controls, busy, say, patch, reload }: Ctx) {
   const [banner, setBanner] = useState(controls.banner);
   const [bc, setBc] = useState({ title: '', body: '', url: '/' });
@@ -616,6 +733,8 @@ export default function AdminCenterPage() {
             : section === 'users' ? <UsersSection {...ctx} />
             : section === 'content' ? <ContentSection {...ctx} />
             : section === 'xp' ? <XpSection {...ctx} />
+            : section === 'audience' ? <AudienceSection {...ctx} />
+            : section === 'partners' ? <PartnersSection {...ctx} />
             : section === 'comms' ? <CommsSection key={ctx.controls.banner} {...ctx} />
             : section === 'system' ? <SystemSection {...ctx} />
             : <AuditSection {...ctx} />}
