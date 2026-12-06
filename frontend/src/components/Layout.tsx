@@ -19,7 +19,7 @@ import {
 } from '@getpapillon/papicons';
 import { isMuted, setGlobalMuted, sfxClick } from '@/lib/sfx';
 import { useAnnee, useMyModules } from '@/state/useAnnee';
-import { levelProgress } from '@/lib/gamification';
+import { badgeTier, levelProgress } from '@/lib/gamification';
 import { cn, fmtNum } from '@/lib/utils';
 import { useAuth } from '@/state/AuthContext';
 import { useStore } from '@/state/Store';
@@ -34,11 +34,13 @@ import { CustomAvatar } from './CustomAvatar';
 import { WeeklyBattleWinnerModal } from './WeeklyBattleWinnerModal';
 import InstallPwaModal from './InstallPwaModal';
 import UpdateBanner from './UpdateBanner';
+import WarningModal from './WarningModal';
 import ModeToggle from './ModeToggle';
 import { useMode } from '@/lib/mode';
 import NewPasswordModal from './NewPasswordModal';
 import VersionBadge from './VersionBadge';
 import PushPrompt from './PushPrompt';
+import StudySprintBanner from './StudySprintBanner';
 import { UnreadBadge } from './UnreadBadge';
 import { useUnreadMessages } from '@/state/useUnread';
 import { useNotifications } from '@/state/useNotifications';
@@ -69,6 +71,7 @@ const DESKTOP_NAV_GROUPS = [
     items: [
       { to: '/', label: 'Accueil', icon: Home, end: true },
       { to: '/modules', label: 'Modules de cours', icon: Folder },
+      { to: '/sprints', label: 'Sprint de révision', icon: Sparkles },
       { to: '/formations', label: 'Formations', icon: GraduationHat },
       { to: '/recherche', label: 'Rechercher', icon: SearchIcon },
     ],
@@ -335,7 +338,7 @@ export default function Layout() {
         {/* Carte de Statut Étudiant & Mascotte */}
         <div className="mt-6 rounded-3xl border border-line/60 bg-soft/60 p-4 shadow-card">
           <div className="flex items-center gap-3">
-            <CustomAvatar name={displayName} filiere={filiere} size={44} showBadge />
+            <CustomAvatar name={displayName} filiere={filiere} size={44} showBadge characterId={state.characterId} badgeTier={badgeTier(state)} />
             <div className="min-w-0 flex-1">
               <div className="truncate font-display text-sm font-extrabold text-ink">{displayName}</div>
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-muted">
@@ -422,7 +425,6 @@ export default function Layout() {
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <XpChip />
-
             {/* Actions complètes sur >= sm */}
             <div className="hidden items-center gap-2 sm:flex">
               <button
@@ -465,7 +467,7 @@ export default function Layout() {
             </div>
 
             <Link to="/profil" className="flex items-center sm:ml-1" aria-label="Voir mon profil">
-              <CustomAvatar name={displayName} filiere={filiere} size={34} showBadge />
+              <CustomAvatar name={displayName} filiere={filiere} size={34} showBadge characterId={state.characterId} badgeTier={badgeTier(state)} />
             </Link>
 
             {/* Menu 3 points vertical sur mobile (< sm) */}
@@ -570,6 +572,7 @@ export default function Layout() {
             Synchronisation : {syncError}
           </p>
         )}
+        <StudySprintBanner />
         <Suspense fallback={<Spinner />}>
           <Outlet />
         </Suspense>
@@ -624,7 +627,7 @@ export default function Layout() {
             aria-label="Plus de rubriques"
             className={cn(
               'flex w-full flex-col items-center justify-center gap-0.5 rounded-2xl py-2 text-[11px] font-extrabold transition',
-              tabMoreOpen || ['/profil', '/actu', '/messages', '/notifications', '/resultats', '/succes', '/recherche', '/explorer'].some((p) => loc.pathname.startsWith(p))
+              tabMoreOpen || ['/profil', '/actu', '/messages', '/notifications', '/resultats', '/succes', '/recherche', '/explorer', '/sprints'].some((p) => loc.pathname.startsWith(p))
                 ? 'text-brand'
                 : 'text-muted hover:text-ink',
             )}
@@ -652,6 +655,7 @@ export default function Layout() {
                 { to: '/actu', label: 'Actualités & Battles', icon: Newspaper },
                 { to: '/messages', label: 'Messages', icon: TextBubble, badge: unread },
                 { to: '/notifications', label: 'Notifications', icon: Bell, badge: notifUnread },
+                { to: '/sprints', label: 'Sprint de révision', icon: Sparkles },
                 { to: '/resultats', label: 'Mes statistiques', icon: Grades },
                 { to: '/succes', label: 'Mes badges', icon: Sparkles },
                 { to: '/recherche', label: 'Rechercher', icon: SearchIcon },
@@ -684,6 +688,7 @@ export default function Layout() {
       <FilierePromptModal />
       <InstallPwaModal />
       <UpdateBanner />
+      <WarningModal />
       <PushPrompt />
       <Celebrations />
     </div>

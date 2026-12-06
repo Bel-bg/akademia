@@ -15,7 +15,7 @@ import { fetchLeaderboard } from '@/data/repo';
 import { useIdentity } from '@/state/useAnnee';
 import { classLabel } from '@/lib/cursus';
 import { getPublicProfile, PublicProfile } from '@/data/social';
-import { levelProgress } from '@/lib/gamification';
+import { badgeTier, levelProgress } from '@/lib/gamification';
 import { cn, fmtNum } from '@/lib/utils';
 import { useAuth } from '@/state/AuthContext';
 import { useStore } from '@/state/Store';
@@ -109,7 +109,7 @@ export default function ProfilePage() {
 
         <section className="card relative flex flex-col items-center p-6 text-center shadow-pop">
           <div className="relative flex items-center justify-center rounded-full p-1 border-[3px] border-brand bg-card shadow-card">
-            <CustomAvatar name={publicProfile.username} size={88} showBadge />
+            <CustomAvatar name={publicProfile.username} size={88} showBadge characterId={publicProfile.character_id} badgeTier={publicProfile.badge_tier} />
           </div>
 
           <h2 className="h-display mt-3 text-2xl text-ink">{renderWithAnimatedEmojis(publicProfile.username, true)}</h2>
@@ -196,7 +196,7 @@ export default function ProfilePage() {
         />
 
         <div className="relative flex items-center justify-center rounded-full p-1 border-[3px] border-brand bg-card shadow-card ring-4 ring-soft">
-          <CustomAvatar name={displayName} filiere={filiere} size={96} showBadge />
+          <CustomAvatar name={displayName} filiere={filiere} size={96} showBadge characterId={state.characterId} badgeTier={badgeTier(state)} />
         </div>
 
         <h2 className="h-display mt-3 text-3xl text-ink">{renderWithAnimatedEmojis(displayName, true)}</h2>
@@ -215,6 +215,14 @@ export default function ProfilePage() {
             {classLabel(mine.programme, mine.annee, mine.filiere)}
           </span>
         </div>
+
+        <Link
+          to="/personnages"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-line/80 bg-card px-4 py-2 text-xs font-extrabold text-brand shadow-sm transition hover:border-brand/40"
+        >
+          <Sparkles size={14} />
+          <span>Personnaliser mon profil</span>
+        </Link>
       </section>
 
       {/* Grille des 3 Tuiles Statistiques (Séries, XP, Classement) */}

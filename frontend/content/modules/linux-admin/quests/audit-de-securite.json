@@ -1,0 +1,146 @@
+{
+ "id": "audit-de-securite",
+ "order": 10,
+ "title": "Audit de sécurité",
+ "ticket": "OPS-1401",
+ "priority": "Haute",
+ "client": "Responsable conformité",
+ "minutes": 16,
+ "level": "Avancé",
+ "chapters": [
+  "2-3-sudo-pam",
+  "4-4-ssh-pare-feu",
+  "2-2-permissions",
+  "3-4-paquets"
+ ],
+ "teaser": "Audit de sécurité trimestriel : accès root trop larges, vieux protocoles non chiffrés, aucune protection contre le bruteforce SSH. Tout est à reprendre.",
+ "dialogue": [
+  "{user}, l'audit de conformité de ce trimestre a relevé plusieurs points sur ce serveur : des accès trop larges, un protocole non chiffré encore installé, et aucune protection contre les tentatives de connexion répétées.",
+  "On va reprendre chaque point un par un, dans l'ordre : les comptes d'abord, la connexion à distance ensuite, puis le nettoyage.",
+  "Rien d'exotique ici — ce sont les bases que tout audit de sécurité Linux vérifie en premier."
+ ],
+ "outro": "Comptes restreints, protocole dangereux supprimé, protection anti-bruteforce en place. Le rapport d'audit peut passer au vert.",
+ "context": [
+  "{user}, certaines actions (gestion des comptes, des paquets, des permissions) s'exécutent réellement dans ce terminal ; les questions sur SSH et PAM, elles, portent sur des mécanismes que ce simulateur ne reproduit pas directement — réponds comme devant un vrai serveur."
+ ],
+ "objectives": [
+  "Comprendre pourquoi on édite /etc/sudoers avec visudo et jamais un éditeur classique",
+  "Créer un groupe dédié aux accès administrateurs plutôt que de distribuer des comptes root",
+  "Comprendre les bonnes pratiques de durcissement SSH et PAM",
+  "Purger un protocole non chiffré et installer un outil de protection contre le bruteforce",
+  "Restreindre les permissions d'un dossier personnel nouvellement créé"
+ ],
+ "reference": [
+  { "title": "Éditer les droits sudo en sécurité", "sql": "visudo" },
+  { "title": "Durcir l'accès SSH", "sql": "# dans /etc/ssh/sshd_config :\nPasswordAuthentication no" },
+  { "title": "Créer un groupe d'administration", "sql": "groupadd admins\nuseradd -m -G admins ines" }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Limiter les accès root",
+   "task": "Un audit commence toujours par restreindre les accès root. Quel fichier gère les droits sudo accordés à chaque utilisateur ou groupe ?",
+   "options": ["/etc/sudoers", "/etc/passwd", "/etc/shadow", "~/.bashrc"],
+   "answer": 0,
+   "explain": "`/etc/sudoers` définit qui peut exécuter quoi avec les privilèges root. C'est le cœur de la gestion des accès administrateurs sous Linux."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "La bonne façon d'éditer ce fichier",
+   "task": "Pourquoi utilise-t-on toujours `visudo` plutôt qu'un simple `vim /etc/sudoers` ?",
+   "options": [
+    "visudo valide la syntaxe avant d'enregistrer, évitant de se retrouver bloqué hors de tout accès root à cause d'une faute de frappe",
+    "visudo est juste plus rapide à taper au clavier",
+    "visudo colore le texte en plus de couleurs",
+    "il n'y a aucune différence, c'est une habitude sans fondement"
+   ],
+   "answer": 0,
+   "explain": "Une erreur de syntaxe dans `/etc/sudoers` édité directement peut rendre `sudo` totalement inutilisable pour tout le monde, y compris pour la corriger. `visudo` verrouille le fichier et vérifie la syntaxe avant toute sauvegarde."
+  },
+  {
+   "id": "s3",
+   "kind": "shell",
+   "title": "Créer un groupe d'administration",
+   "task": "Plutôt que de distribuer des accès root un par un, crée un groupe dédié `admins`.",
+   "hints": ["groupadd admins"],
+   "checks": [{ "t": "ran", "label": "Le groupe admins a été créé", "pattern": "^groupadd +admins$" }],
+   "solution": "groupadd admins",
+   "explain": "Un groupe dédié permet de gérer les droits une seule fois (dans `/etc/sudoers`, sur le groupe) plutôt que de les répéter pour chaque utilisateur un par un."
+  },
+  {
+   "id": "s4",
+   "kind": "shell",
+   "title": "Intégrer la nouvelle recrue administrative",
+   "task": "Inès rejoint l'équipe infra. Crée son compte, avec son dossier personnel, et ajoute-la directement au groupe `admins`.",
+   "hints": ["useradd -m -G admins ines"],
+   "checks": [{ "t": "userInGroup", "label": "Inès appartient au groupe admins", "name": "ines", "group": "admins" }],
+   "solution": "useradd -m -G admins ines",
+   "explain": "`-m` crée le dossier personnel, `-G` ajoute l'utilisateur à un groupe secondaire — en une seule commande, Inès a un compte fonctionnel et les bons accès, sans étape manuelle oubliable."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Sécuriser l'accès distant",
+   "task": "Un compte ne devrait jamais pouvoir se connecter en SSH avec un simple mot de passe en production. Quelle pratique est recommandée ?",
+   "options": [
+    "Désactiver l'authentification par mot de passe (PasswordAuthentication no) et n'autoriser que les clés SSH",
+    "Garder un mot de passe simple à retenir, pour aller plus vite",
+    "Désactiver complètement SSH, plus personne ne pourra se connecter",
+    "Donner le mot de passe root à toute l'équipe, en cas de besoin"
+   ],
+   "answer": 0,
+   "explain": "Une clé SSH ne peut pas être devinée par force brute comme un mot de passe, même faible. Désactiver l'authentification par mot de passe dans `/etc/ssh/sshd_config` ferme une des portes d'entrée les plus exploitées."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Le rôle de PAM",
+   "task": "PAM (Pluggable Authentication Modules) intervient aussi dans la sécurité des comptes. Que permet-il, concrètement ?",
+   "options": [
+    "Imposer des règles de mots de passe robustes et verrouiller un compte après plusieurs échecs de connexion",
+    "Remplacer complètement le noyau Linux",
+    "Compresser automatiquement les fichiers journaux",
+    "Gérer l'affichage d'une interface graphique"
+   ],
+   "answer": 0,
+   "explain": "PAM est le système modulaire qui gère l'authentification sous Linux : complexité minimale des mots de passe, verrouillage après N échecs, double authentification… toutes ces règles passent par lui."
+  },
+  {
+   "id": "s7",
+   "kind": "shell",
+   "title": "Éliminer un protocole non chiffré",
+   "task": "`telnet` fait transiter les mots de passe en clair sur le réseau — inacceptable pour un audit de sécurité. Purge-le.",
+   "hints": ["apt-get purge telnet"],
+   "checks": [{ "t": "packageAbsent", "label": "telnet n'est plus installé", "name": "telnet" }],
+   "solution": "apt-get purge telnet",
+   "explain": "Aucun protocole non chiffré (telnet, ftp classique…) ne devrait rester installé sur un serveur de production — chacun est une porte d'entrée en clair pour qui écoute le réseau."
+  },
+  {
+   "id": "s8",
+   "kind": "shell",
+   "title": "Se protéger du bruteforce",
+   "task": "Installe `fail2ban`, qui bannit automatiquement les adresses IP après plusieurs tentatives de connexion échouées.",
+   "hints": ["apt-get install fail2ban"],
+   "checks": [{ "t": "packageInstalled", "label": "fail2ban est installé", "name": "fail2ban" }],
+   "solution": "apt-get install fail2ban",
+   "explain": "`fail2ban` surveille les journaux d'authentification et bannit temporairement toute adresse IP qui multiplie les échecs — une protection quasi systématique sur un serveur exposé à Internet."
+  },
+  {
+   "id": "s9",
+   "kind": "shell",
+   "title": "Restreindre un dossier personnel",
+   "task": "Verrouille le dossier personnel d'Inès pour qu'elle seule (et root) puisse y accéder.",
+   "hints": ["chmod 750 /home/ines"],
+   "checks": [{ "t": "fileMode", "label": "/home/ines est en mode 750", "path": "/home/ines", "value": "750" }],
+   "solution": "chmod 750 /home/ines",
+   "explain": "`750` : lecture/écriture/exécution pour le propriétaire, lecture/exécution pour le groupe, rien pour les autres — un dossier personnel ne devrait jamais être ouvert à tout le monde (`777`)."
+  }
+ ],
+ "debrief": [
+  "Un audit de sécurité Linux revient toujours aux mêmes fondamentaux : des comptes aux droits minimaux, un accès distant verrouillé par clé plutôt que par mot de passe, et aucun protocole non chiffré qui traîne.",
+  "`visudo`, un groupe `admins` dédié, et des permissions restrictives sur les dossiers personnels : trois réflexes simples qui préviennent la majorité des incidents de sécurité évitables.",
+  "`fail2ban` ne remplace pas une bonne configuration SSH — il la complète, en ralentissant quiconque tenterait de deviner un mot de passe par force brute."
+ ]
+}

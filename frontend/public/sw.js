@@ -20,6 +20,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Pages publiques statiques (/cours, /confidentialite) : jamais mises en cache comme coquille de l'application.
+  if (request.mode === 'navigate' && /^\/(cours|confidentialite)(\/|$)/.test(url.pathname)) return;
+
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {

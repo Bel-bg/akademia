@@ -43,17 +43,22 @@ export default function FormationsListPage() {
     return modules.filter((m) => ids.includes(m.id));
   }, [formations]);
 
-  // Filtrage simple par module
+  // Filtrage simple par module. Par défaut (« Toutes »), on masque les formations déjà terminées pour
+  // alléger la vue : elles restent accessibles d'un clic via l'onglet « Terminées ».
   const filteredFormations = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return formations.filter(
-      (f) =>
+    return formations.filter((f) => {
+      const s = statusOf(f);
+      if (status === 'all' && s === 'done') return false;
+      return (
         (selectedModule === 'all' || f.moduleId === selectedModule) &&
-        (status === 'all' || statusOf(f) === status) &&
-        (!q || `${f.title} ${f.tagline ?? ''}`.toLowerCase().includes(q)),
-    );
+        (status === 'all' || s === status) &&
+        (!q || `${f.title} ${f.tagline ?? ''}`.toLowerCase().includes(q))
+      );
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formations, selectedModule, status, query, state.formations]);
+  const doneCount = useMemo(() => formations.filter((f) => statusOf(f) === 'done').length, [formations, state.formations]);
   const inProgress = formations.filter((f) => statusOf(f) === 'doing');
 
   if (!loaded) return <Spinner />;
@@ -109,6 +114,15 @@ export default function FormationsListPage() {
               }`}
             >
               {label}
+              {id === 'done' && doneCount > 0 && (
+                <span
+                  className={`ml-1.5 rounded-full px-1.5 py-0.2 text-[10px] ${
+                    status === id ? 'bg-white/25 text-white' : 'bg-soft text-muted'
+                  }`}
+                >
+                  {doneCount}
+                </span>
+              )}
             </button>
           ))}
         </div>

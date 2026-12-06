@@ -47,6 +47,51 @@ const XP = {
 };
 const BOX_DAYS = { 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
 
+// Personnages de profil : débloqués par palier d'XP totale (jamais retirée, jamais « dépensée » — voir
+// applySetCharacter). Palier aligné sur levelFromXp (1 + floor(sqrt(xp/40))) pour rester cohérent avec les
+// niveaux affichés ailleurs. Doit rester synchronisé avec frontend/src/lib/characters.ts (même id, même seuil).
+const CHARACTERS = [
+  { id: 'recrue', name: 'Recrue', xpRequired: 0 },
+  { id: 'eclaireur', name: 'Éclaireur', xpRequired: 160 },
+  { id: 'artisan', name: 'Artisan', xpRequired: 640 },
+  { id: 'strategeTech', name: 'Stratège', xpRequired: 1960 },
+  { id: 'ingenieur', name: 'Ingénieur', xpRequired: 4840 },
+  { id: 'architecte', name: 'Architecte', xpRequired: 9000 },
+  { id: 'maitre', name: 'Maître', xpRequired: 14440 },
+  { id: 'legende', name: 'Légende', xpRequired: 23040 },
+];
+
+// Rareté des badges, utilisée uniquement pour calculer le palier cosmétique affiché sur le profil (voir
+// badgeTierFromBadges). Doit rester synchronisé avec le champ `rarity` de BADGES dans
+// frontend/src/lib/gamification.ts.
+const BADGE_RARITY = {
+  'first-step': 'commun', 'reader-1': 'commun', 'reader-5': 'rare', 'reader-all': 'épique',
+  'quiz-5': 'commun', 'quiz-25': 'rare', 'perfect-1': 'rare', 'perfect-5': 'épique',
+  'combo-5': 'commun', 'combo-10': 'rare', 'combo-20': 'légendaire',
+  'blitz-10': 'rare', 'blitz-20': 'épique',
+  'exam-1': 'commun', 'exam-5': 'rare', 'exam-14': 'rare', 'exam-16': 'épique',
+  'cards-50': 'rare', 'streak-3': 'commun', 'streak-7': 'rare', 'streak-30': 'légendaire',
+  'formation-1': 'rare', 'formation-3': 'épique', 'quest-1': 'rare', 'quest-3': 'épique',
+  'level-5': 'commun', 'level-10': 'rare', 'level-20': 'légendaire',
+};
+const BADGE_TIER_RANK = { commun: 1, rare: 2, épique: 3, légendaire: 4 };
+
+// Palier cosmétique maximal (0 = aucun badge, 4 = au moins un badge légendaire) — cumulatif : atteindre un
+// palier supérieur conserve visuellement les symboles des paliers inférieurs (voir CustomAvatar côté front).
+function badgeTierFromBadges(badges) {
+  if (!badges || typeof badges !== 'object') return 0;
+  let max = 0;
+  for (const id of Object.keys(badges)) {
+    const rank = BADGE_TIER_RANK[BADGE_RARITY[id]] || 0;
+    if (rank > max) max = rank;
+  }
+  return max;
+}
+
+function characterIdIsValid(id) {
+  return typeof id === 'string' && CHARACTERS.some((c) => c.id === id);
+}
+
 function todayKey() {
   return new Date().toISOString().slice(0, 10);
 }
@@ -79,12 +124,15 @@ function defaultState() {
     chaptersRead: {},
     formations: {},
     quests: {},
+    studySprints: {},
+    archivedModules: {},
     attempts: [],
     badges: {},
     review: {},
     chapterStats: {},
     examBest: {},
     counters: { quizzes: 0, perfectQuizzes: 0, blitzBest: 0, maxCombo: 0, cardsKnown: 0, exams: 0, formations: 0, quests: 0 },
+    characterId: null,
   };
 }
 
@@ -96,10 +144,13 @@ function normalizeState(raw) {
   state.theme = themeForFiliere(state.filiere);
   state.daily = { ...base.daily, ...(raw.daily || {}) };
   state.counters = { ...base.counters, ...(raw.counters || {}) };
-  for (const key of ['chaptersRead', 'formations', 'quests', 'attempts', 'badges', 'review', 'chapterStats', 'examBest']) {
+  for (const key of ['chaptersRead', 'formations', 'quests', 'studySprints', 'archivedModules', 'attempts', 'badges', 'review', 'chapterStats', 'examBest']) {
     if (!raw[key] || typeof raw[key] !== 'object') state[key] = base[key];
   }
+  if (Array.isArray(state.studySprints)) state.studySprints = base.studySprints;
+  if (Array.isArray(state.archivedModules)) state.archivedModules = base.archivedModules;
   if (!Array.isArray(state.attempts)) state.attempts = [];
+  state.characterId = characterIdIsValid(raw.characterId) ? raw.characterId : null;
   return state;
 }
 
@@ -133,7 +184,11 @@ function touch(state, gain) {
   };
 }
 
-function finish(state, modules, base, lines, gain) {
+function finish(state, modules, base, lines, rawGain) {
+  // Événement XP lancé depuis le Centre de contrôle (×1 par défaut, toujours temporaire).
+  const multiplier = require('./controlService').effectiveXpMultiplier();
+  const gain = multiplier > 1 && rawGain > 0 ? Math.round(rawGain * multiplier) : rawGain;
+  if (gain > rawGain) lines.push({ label: `Événement XP ×${multiplier}`, xp: gain - rawGain });
   const initialLevel = levelFromXp(state.xp);
   const touched = touch(state, gain);
   if (touched.goalReached) lines.push({ label: 'Objectif du jour atteint', xp: XP.dailyBonus });
@@ -358,11 +413,99 @@ function applySetFiliere(state, filiereInput) {
   return { state: next, summary: null };
 }
 
+// Palier à atteindre, jamais « dépensé » : l'XP du joueur n'est jamais réduite pour débloquer ou équiper un
+// personnage (elle sert déjà au niveau, au classement et au score de la Battle — la diminuer les fausserait).
+function applySetCharacter(state, characterId) {
+  if (!characterIdIsValid(characterId)) throw new Error('Personnage invalide');
+  const def = CHARACTERS.find((c) => c.id === characterId);
+  if (state.xp < def.xpRequired) throw new Error('Ce personnage n’est pas encore débloqué.');
+  return { state: { ...state, characterId }, summary: null };
+}
+
+function validDateKey(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function applyStartStudySprint(state, input, content) {
+  const module = requireModule(input.moduleId, content);
+  const { startDate, endDate, timeZone } = input;
+  if (state.archivedModules[input.moduleId]) throw new Error('Restaure ce module avant de créer un sprint.');
+  if (!validDateKey(startDate) || !validDateKey(endDate) || endDate < startDate) {
+    throw new Error('La date de fin doit être aujourd’hui ou ultérieure.');
+  }
+  const days = (Date.parse(`${endDate}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) / 86400000;
+  if (days > 365) throw new Error('Un sprint ne peut pas dépasser un an.');
+  if (typeof timeZone !== 'string' || timeZone.length > 100) throw new Error('Fuseau horaire invalide.');
+  try {
+    new Intl.DateTimeFormat('fr-FR', { timeZone });
+  } catch {
+    throw new Error('Fuseau horaire invalide.');
+  }
+  const otherActive = Object.values(state.studySprints).find((sprint) =>
+    sprint?.status === 'active' && sprint.moduleId !== input.moduleId,
+  );
+
+  const read = new Set(state.chaptersRead[input.moduleId] || []);
+  const remaining = module.chapters.filter((chapter) => !read.has(chapter.id));
+  const dateCount = days + 1;
+  const plan = {};
+  let offset = 0;
+  for (let day = 0; day < dateCount && offset < remaining.length; day += 1) {
+    const count = Math.ceil((remaining.length - offset) / (dateCount - day));
+    const date = new Date(`${startDate}T00:00:00.000Z`);
+    date.setUTCDate(date.getUTCDate() + day);
+    plan[date.toISOString().slice(0, 10)] = remaining.slice(offset, offset + count).map((chapter) => chapter.id);
+    offset += count;
+  }
+  const now = new Date().toISOString();
+  const studySprints = { ...state.studySprints };
+  if (otherActive) {
+    studySprints[otherActive.moduleId] = { ...otherActive, status: 'cancelled', cancelledAt: now };
+  }
+  const sprint = {
+    moduleId: input.moduleId,
+    startDate,
+    endDate,
+    timeZone,
+    plan,
+    status: 'active',
+    createdAt: now,
+  };
+  return { state: { ...state, studySprints: { ...studySprints, [input.moduleId]: sprint } }, summary: null };
+}
+
+function applyCompleteStudySprint(state, moduleId) {
+  const sprint = state.studySprints[moduleId];
+  if (!sprint || sprint.status !== 'active') throw new Error('Aucun sprint actif pour ce module.');
+  const now = new Date().toISOString();
+  return {
+    state: {
+      ...state,
+      studySprints: { ...state.studySprints, [moduleId]: { ...sprint, status: 'completed', completedAt: now } },
+      archivedModules: { ...state.archivedModules, [moduleId]: now },
+    },
+    summary: null,
+  };
+}
+
+function applyRestoreModule(state, moduleId, content) {
+  requireModule(moduleId, content);
+  const archivedModules = { ...state.archivedModules };
+  delete archivedModules[moduleId];
+  return { state: { ...state, archivedModules }, summary: null };
+}
+
 function applyAction(rawState, input, content) {
   const state = normalizeState(rawState);
   const modules = content.getModules();
   if (!input || typeof input !== 'object') throw new Error('Action invalide');
   if (input.type === 'set-filiere') return applySetFiliere(state, input.filiere);
+  if (input.type === 'set-character') return applySetCharacter(state, input.characterId);
+  if (input.type === 'start-study-sprint') return applyStartStudySprint(state, input, content);
+  if (input.type === 'complete-study-sprint') return applyCompleteStudySprint(state, input.moduleId);
+  if (input.type === 'restore-module') return applyRestoreModule(state, input.moduleId, content);
   if (input.type === 'chapter-read') return applyChapterRead(state, modules, input.moduleId, input.chapterId, content);
   if (input.type === 'formation-lesson') return applyFormationLesson(state, modules, input, content);
   if (input.type === 'quest') return applyQuest(state, modules, input, content);
@@ -440,11 +583,21 @@ function getBattleWeekBounds(date = new Date()) {
 // La Battle oppose ARI et AIP et ne concerne que la classe IG3 (seule à avoir des spécialités).
 // L'identifiant reste `battle-AAAA-MM-JJ` (historique existant). Le paramètre `annee` est conservé
 // pour compatibilité mais ignoré : toute autre classe n'a pas de Battle.
-function computeBattleScores(users = {}, referenceDate = new Date(), _annee = 3) {
+//
+// Le score de la Battle ne doit compter QUE l'XP gagnée depuis le début de la semaine en cours : chaque
+// utilisateur conserve tout son XP de profil (classement général, niveau…), mais le score de son camp
+// repart de zéro chaque semaine. `baselines` est une map { [userId]: xpAuDébutDeLaSemaine } fournie par
+// l'appelant (progressService), déjà renseignée pour chaque utilisateur courant (voir la logique de
+// `getBattleData`). Un utilisateur absent de cette map est traité comme n'ayant pas encore gagné d'XP
+// cette semaine (delta = 0), jamais comme comptant tout son total historique.
+//
+// Si `baselines` vaut `null`/`undefined` (aucune notion de semaine fournie par l'appelant — cas des
+// anciens appels et des tests), on retombe sur l'ancien comportement : le score compte l'XP totale.
+function computeBattleScores(users = {}, referenceDate = new Date(), _annee = 3, baselines = null) {
   const wantedAnnee = 3;
   const bounds = getBattleWeekBounds(referenceDate);
-  const userList = Object.values(users || {}).filter(
-    (u) => (u.programme ?? u.state?.programme ?? 'IG') === 'IG' && normalizeAnnee(u.annee ?? u.state?.annee) === wantedAnnee,
+  const userEntries = Object.entries(users || {}).filter(
+    ([, u]) => (u.programme ?? u.state?.programme ?? 'IG') === 'IG' && normalizeAnnee(u.annee ?? u.state?.annee) === wantedAnnee,
   );
 
   let ariScore = 0;
@@ -452,14 +605,16 @@ function computeBattleScores(users = {}, referenceDate = new Date(), _annee = 3)
   let ariMembers = 0;
   let aipMembers = 0;
 
-  for (const u of userList) {
+  for (const [id, u] of userEntries) {
     const filiere = normalizeFiliere(u.state?.filiere ?? u.filiere);
     const xp = Number(u.state?.xp ?? u.xp) || 0;
+    const base = baselines && Object.prototype.hasOwnProperty.call(baselines, id) ? Number(baselines[id]) || 0 : baselines ? xp : 0;
+    const weeklyXp = Math.max(0, xp - base);
     if (filiere === 'ARI') {
-      ariScore += xp;
+      ariScore += weeklyXp;
       ariMembers += 1;
     } else if (filiere === 'AIP') {
-      aipScore += xp;
+      aipScore += weeklyXp;
       aipMembers += 1;
     }
   }
@@ -498,4 +653,6 @@ module.exports = {
   levelFromXp,
   getBattleWeekBounds,
   computeBattleScores,
+  CHARACTERS,
+  badgeTierFromBadges,
 };

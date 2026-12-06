@@ -1,0 +1,190 @@
+{
+  "id": "tls-handshake-securise",
+  "order": 8,
+  "title": "Expliquer une capture TLS à l'équipe de la banque BRIDGE",
+  "ticket": "CRY-1008",
+  "priority": "Normale",
+  "client": "BRIDGE Bénin (établissement bancaire)",
+  "minutes": 25,
+  "level": "Intermédiaire",
+  "chapters": [
+    "8-2-tls-ssl"
+  ],
+  "teaser": "Une capture réseau d'une connexion HTTPS, et une équipe qui ne sait pas lire l'ordre des messages de la poignée de main TLS.",
+  "dialogue": [
+    "{user}, l'équipe sécurité de BRIDGE Bénin a capturé une connexion HTTPS vers leur portail, et veut comprendre ce qui se passe avant que les données ne soient réellement échangées.",
+    "Ils ont les messages de la poignée de main (handshake), mais dans le désordre, et une suite cryptographique qu'ils n'arrivent pas à décomposer.",
+    "Remets les messages dans l'ordre, décompose la suite cryptographique, puis réponds à deux questions qu'ils se posent sur TLS 1.3 et les attaques de rétrogradation."
+  ],
+  "outro": "La capture est décortiquée, la suite cryptographique expliquée, et l'équipe de BRIDGE sait maintenant lire une poignée de main TLS sans aide.",
+  "context": [
+    "BRIDGE Bénin exploite un portail bancaire en ligne. Son équipe sécurité a capturé une connexion HTTPS pour un audit de routine et veut en comprendre chaque étape.",
+    "Tu dois réordonner la poignée de main TLS 1.2 capturée, décomposer la suite cryptographique négociée, et répondre à leurs questions sur TLS 1.3 et les attaques de rétrogradation."
+  ],
+  "objectives": [
+    "Ordonner les messages d'une poignée de main TLS 1.2",
+    "Décomposer une suite cryptographique (cipher suite)",
+    "Expliquer l'apport de TLS 1.3 par rapport à TLS 1.2",
+    "Expliquer le principe d'une attaque de rétrogradation (downgrade) et sa parade"
+  ],
+  "reference": [
+    {
+      "title": "Poignée de main TLS 1.2 (simplifiée)",
+      "sql": "ClientHello → ServerHello → Certificate → ServerHelloDone → ClientKeyExchange → (ChangeCipherSpec, Finished des deux côtés)."
+    },
+    {
+      "title": "Suite cryptographique",
+      "sql": "TLS_[échange de clé]_[authentification]_WITH_[chiffrement]_[hachage]. Exemple : TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384."
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Remettre la poignée de main dans l'ordre",
+      "task": "Voici les messages capturés, mélangés. Numérote-les de 1 (premier envoyé) à 6 (dernier) dans l'ordre d'une poignée de main TLS 1.2 classique.",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Messages capturés (désordonnés)",
+          "columns": [
+            "Repère",
+            "Message"
+          ],
+          "rows": [
+            [
+              "A",
+              "ClientKeyExchange (le client envoie le secret pré-maître chiffré)"
+            ],
+            [
+              "B",
+              "ServerHelloDone (le serveur a fini sa partie de la négociation)"
+            ],
+            [
+              "C",
+              "ClientHello (le client propose des suites cryptographiques et un aléa)"
+            ],
+            [
+              "D",
+              "Finished (confirmation chiffrée de fin de négociation)"
+            ],
+            [
+              "E",
+              "Certificate (le serveur envoie son certificat X.509)"
+            ],
+            [
+              "F",
+              "ServerHello (le serveur choisit la suite cryptographique et envoie son aléa)"
+            ]
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "id": "C",
+          "label": "Position de **C** (ClientHello)",
+          "answer": 1
+        },
+        {
+          "id": "F",
+          "label": "Position de **F** (ServerHello)",
+          "answer": 2
+        },
+        {
+          "id": "E",
+          "label": "Position de **E** (Certificate)",
+          "answer": 3
+        },
+        {
+          "id": "B",
+          "label": "Position de **B** (ServerHelloDone)",
+          "answer": 4
+        },
+        {
+          "id": "A",
+          "label": "Position de **A** (ClientKeyExchange)",
+          "answer": 5
+        },
+        {
+          "id": "D",
+          "label": "Position de **D** (Finished)",
+          "answer": 6
+        }
+      ],
+      "solution": "ClientHello (1) → ServerHello (2) → Certificate (3) → ServerHelloDone (4) → ClientKeyExchange (5) → Finished (6, après l'échange des ChangeCipherSpec des deux côtés).",
+      "explain": "Le client propose, le serveur choisit et s'authentifie (certificat), puis le client transmet le secret qui permettra de dériver les clés de session. « Finished » est le premier message réellement chiffré avec les clés négociées : s'il se déchiffre correctement des deux côtés, la poignée de main a réussi."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Décomposer la suite cryptographique",
+      "task": "La suite choisie par le serveur est **TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384**. Décompose-la.",
+      "fields": [
+        {
+          "id": "echange",
+          "label": "Algorithme d'**échange de clé**",
+          "answer": "ECDHE"
+        },
+        {
+          "id": "auth",
+          "label": "Algorithme d'**authentification** (du certificat serveur)",
+          "answer": "RSA"
+        },
+        {
+          "id": "chiffrement",
+          "label": "**Chiffrement symétrique** utilisé (avec taille de clé et mode)",
+          "answer": "AES_256_GCM",
+          "accept": [
+            "AES-256-GCM",
+            "AES256GCM"
+          ]
+        },
+        {
+          "id": "hachage",
+          "label": "Fonction de **hachage** (pour le HMAC/PRF de la session)",
+          "answer": "SHA384",
+          "accept": [
+            "SHA-384"
+          ]
+        }
+      ],
+      "solution": "ECDHE : échange de clé Diffie-Hellman sur courbe elliptique, éphémère (donc avec Perfect Forward Secrecy). RSA : le certificat serveur est de type RSA. AES_256_GCM : chiffrement symétrique authentifié. SHA384 : fonction de hachage utilisée dans la dérivation de clés.",
+      "explain": "Le E final d'ECDHE signifie « éphémère » : une nouvelle paire de clés est générée à chaque session, ce qui garantit la confidentialité persistante (Perfect Forward Secrecy) — même si la clé privée du certificat est compromise plus tard, les sessions passées restent indéchiffrables."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "TLS 1.3 : ce qui change",
+      "task": "Quel est l'apport principal de **TLS 1.3** par rapport à TLS 1.2 ?",
+      "options": [
+        "Une poignée de main réduite à un seul aller-retour (1-RTT, voire 0-RTT pour une reconnexion), et la suppression des algorithmes faibles (RSA pour l'échange de clé, CBC non authentifié, etc.)",
+        "TLS 1.3 n'utilise plus aucune clé",
+        "TLS 1.3 fonctionne uniquement sur les réseaux locaux",
+        "TLS 1.3 est identique à TLS 1.2, seul le numéro de version change"
+      ],
+      "answer": 0,
+      "explain": "TLS 1.3 impose l'échange de clé éphémère (PFS systématique), retire les suites obsolètes (RC4, 3DES, CBC non-AEAD, RSA pour l'échange de clé), et réduit la latence de connexion en combinant plusieurs étapes en un seul aller-retour."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Attaque de rétrogradation",
+      "task": "Une attaque de **rétrogradation** (downgrade, comme POODLE) vise à forcer quoi exactement ?",
+      "options": [
+        "Forcer client et serveur à négocier une version ou une suite cryptographique plus ancienne et plus faible que ce qu'ils supporteraient normalement, pour exploiter ensuite une faille connue de cette version",
+        "Ralentir la connexion réseau sans affecter le chiffrement",
+        "Forcer l'utilisation d'une clé RSA plus longue",
+        "Empêcher complètement toute connexion chiffrée"
+      ],
+      "answer": 0,
+      "explain": "En interceptant ou perturbant la négociation initiale, un attaquant peut faire croire à chaque partie que l'autre ne supporte qu'une version ancienne (SSLv3, par exemple), vulnérable (POODLE). La parade : désactiver complètement les versions obsolètes côté serveur, et des mécanismes comme TLS_FALLBACK_SCSV qui détectent une tentative de rétrogradation."
+    }
+  ],
+  "debrief": [
+    "Poignée de main TLS 1.2 : ClientHello → ServerHello → Certificate → ServerHelloDone → ClientKeyExchange → Finished.",
+    "Une suite cryptographique se lit comme une recette : échange de clé, authentification, chiffrement symétrique, hachage.",
+    "ECDHE (éphémère) apporte la confidentialité persistante (Perfect Forward Secrecy) : compromettre la clé du certificat ne permet pas de déchiffrer les sessions passées.",
+    "TLS 1.3 réduit la latence (1-RTT) et retire les suites cryptographiques faibles.",
+    "Une attaque de rétrogradation force la négociation d'une version ancienne et vulnérable : on la contre en désactivant ces versions côté serveur."
+  ]
+}

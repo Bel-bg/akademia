@@ -1,3 +1,4 @@
+import PartnerSlot from '@/components/PartnerSlot';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Grades, Trash } from '@getpapillon/papicons';
@@ -186,6 +187,7 @@ export default function ResultsPage() {
           <Trash size={14} /> Réinitialiser ma progression
         </button>
       </div>
+      <PartnerSlot placement="resultats" className="mt-4" />
     </>
   );
 }

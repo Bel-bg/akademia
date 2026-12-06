@@ -4,10 +4,14 @@ import { modules } from '@/lib/content';
 import {
   applyCards,
   applyChapterRead,
+  applyCompleteStudySprint,
   applyExam,
   applyFormationLesson,
   applyQuest,
   applyQuiz,
+  applyRestoreModule,
+  applyStartStudySprint,
+  applySetCharacter,
   applySetFiliere,
   CardsInput,
   defaultState,
@@ -32,6 +36,10 @@ interface StoreApi {
   events: CelebrationEvent[];
   dismissEvent(): void;
   setUserFiliere(filiere: FiliereId): Promise<void>;
+  setCharacter(characterId: string): Promise<void>;
+  startStudySprint(moduleId: string, startDate: string, endDate: string, timeZone: string): Promise<void>;
+  completeStudySprint(moduleId: string): Promise<void>;
+  restoreModule(moduleId: string): Promise<void>;
   chapterRead(moduleId: string, chapterId: string): Promise<Summary | null>;
   finishFormationLesson(f: Formation, lessonId: string): Promise<Summary | null>;
   finishQuest(q: Quest, total: number): Promise<Summary | null>;
@@ -179,6 +187,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await dispatch(
           { type: 'set-filiere', filiere },
           () => applySetFiliere(ref.current, filiere),
+        );
+      },
+      setCharacter: async (characterId) => {
+        await dispatch(
+          { type: 'set-character', characterId },
+          () => applySetCharacter(ref.current, characterId),
+        );
+      },
+      startStudySprint: async (moduleId, startDate, endDate, timeZone) => {
+        await dispatch(
+          { type: 'start-study-sprint', moduleId, startDate, endDate, timeZone },
+          () => applyStartStudySprint(ref.current, progressCtx, moduleId, startDate, endDate, timeZone),
+        );
+      },
+      completeStudySprint: async (moduleId) => {
+        await dispatch(
+          { type: 'complete-study-sprint', moduleId },
+          () => applyCompleteStudySprint(ref.current, moduleId),
+        );
+      },
+      restoreModule: async (moduleId) => {
+        await dispatch(
+          { type: 'restore-module', moduleId },
+          () => applyRestoreModule(ref.current, progressCtx, moduleId),
         );
       },
       chapterRead: async (moduleId, chapterId) =>

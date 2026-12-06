@@ -1,0 +1,95 @@
+{
+ "id": "incident-dns",
+ "moduleId": "linux-admin",
+ "order": 20,
+ "title": "Incident · Résolution DNS",
+ "ticket": "INC-LINUX-DNS",
+ "priority": "Haute",
+ "client": "Astreinte réseau",
+ "minutes": 10,
+ "level": "Intermédiaire",
+ "chapters": ["4-3-reseau"],
+ "teaser": "Les sites ne répondent plus par leur nom, mais le réseau semble actif.",
+ "dialogue": [
+  "{user}, les utilisateurs ne peuvent plus joindre les services par leur nom de domaine.",
+  "Teste d'abord une adresse IP, puis inspecte la configuration DNS.",
+  "Isole la couche en panne avant de modifier le fichier."
+ ],
+ "outro": "Le réseau IP est séparé du problème DNS et la correction est notée.",
+ "context": [
+  "Le terminal simulé ne réalise pas de requêtes DNS ; les questions permettent de pratiquer la démarche de diagnostic et le fichier de configuration est modifiable."
+ ],
+ "objectives": [
+  "Distinguer un problème de connectivité IP d'un problème DNS",
+  "Identifier `/etc/resolv.conf` comme configuration de résolution",
+  "Écrire une entrée nameserver et documenter le correctif"
+ ],
+ "setupShell": ["echo \"# configuration DNS vide\" > /etc/resolv.conf"],
+ "reference": [
+  { "title": "Tester IP puis nom", "sql": "ping -c 4 8.8.8.8\nping -c 4 google.com" },
+  { "title": "Serveur DNS", "sql": "nameserver 8.8.8.8" }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Tester un nom",
+   "task": "Le ping vers `google.com` échoue avec une erreur de résolution de nom. Quel élément est suspect ?",
+   "options": ["La configuration DNS", "Le mot de passe root", "Le système de fichiers /home", "Le clavier"],
+   "answer": 0,
+   "explain": "Une erreur de résolution indique que le nom n'a pas été traduit en adresse IP."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Isoler la connectivité",
+   "task": "Quelle vérification aide à distinguer une panne DNS d'une panne réseau plus générale ?",
+   "options": ["Tester une adresse IP connue, par exemple `ping 8.8.8.8`", "Changer le mot de passe", "Vider `/var/log`", "Redémarrer sans diagnostic"],
+   "answer": 0,
+   "explain": "Si l'adresse IP répond mais pas le nom, la connectivité fonctionne et le DNS devient le suspect principal."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Inspecter la configuration",
+   "task": "Quel fichier contient généralement la liste des serveurs DNS utilisés par le système ?",
+   "options": ["/etc/resolv.conf", "/etc/passwd", "/etc/fstab", "/var/log/auth.log"],
+   "answer": 0,
+   "explain": "`/etc/resolv.conf` contient notamment les directives `nameserver`."
+  },
+  {
+   "id": "s4",
+   "kind": "shell",
+   "title": "Ajouter un serveur DNS",
+   "task": "Écris exactement `nameserver 8.8.8.8` dans `/etc/resolv.conf`.",
+   "hints": ["echo \"nameserver 8.8.8.8\" > /etc/resolv.conf"],
+   "checks": [{ "t": "fileEquals", "label": "Le serveur DNS est configuré", "path": "/etc/resolv.conf", "value": "nameserver 8.8.8.8" }],
+   "solution": "echo \"nameserver 8.8.8.8\" > /etc/resolv.conf",
+   "explain": "Une directive `nameserver` indique au résolveur vers quel serveur envoyer ses requêtes DNS."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Vérifier le résultat",
+   "task": "Après la correction, quelle vérification confirme que le problème de résolution est réglé ?",
+   "options": ["Relancer un ping vers `google.com`", "Vérifier uniquement `df -h`", "Exécuter `chmod 777 /etc`", "Supprimer le fichier resolv.conf"],
+   "answer": 0,
+   "explain": "Après avoir corrigé la configuration, répète le test initial sur un nom de domaine."
+  },
+  {
+   "id": "s6",
+   "kind": "shell",
+   "title": "Documenter le diagnostic",
+   "task": "Note dans `diagnostic-dns.txt` que la connectivité IP fonctionnait et que le serveur DNS a été corrigé.",
+   "hints": ["echo \"IP joignable, nameserver 8.8.8.8 configure\" > diagnostic-dns.txt"],
+   "checks": [{ "t": "fileEquals", "label": "Le diagnostic est documenté", "path": "diagnostic-dns.txt", "value": "IP joignable, nameserver 8.8.8.8 configure" }],
+   "solution": "echo \"IP joignable, nameserver 8.8.8.8 configure\" > diagnostic-dns.txt",
+   "explain": "Le rapport consigne l'hypothèse confirmée et le changement effectué."
+  }
+ ],
+ "debrief": [
+  "Si une IP répond mais pas son nom, teste la résolution DNS avant de modifier le routage.",
+  "`/etc/resolv.conf` contient les serveurs DNS ; valide toujours la correction avec le test qui échouait.",
+  "Consigne les vérifications et les changements réalisés."
+ ]
+}

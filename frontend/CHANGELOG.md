@@ -5,6 +5,66 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.44.0] — 2026-12-06
+
+### Ajouté
+- **Suppression des notifications.** Chaque notification a maintenant une icône de suppression, et un bouton « Tout supprimer » permet de vider la boîte en un geste.
+- **La pastille de la cloche revient à 0 dès l'ouverture de la page Notifications**, sans avoir à ouvrir chaque notification une par une pour qu'elle se marque comme lue.
+
+## [1.43.0] — 2026-12-05
+
+### Ajouté
+- **Formations et missions pour les modules de 2ᵉ année IG (bases de données et programmation web)**, jusqu'ici bien moins couverts que ceux de 3ᵉ année. Côté « Bases de données » : une nouvelle formation « Merise : du MCD au relationnel » (entités/associations, dépendances fonctionnelles, passage au relationnel, normalisation, algèbre relationnelle) et 4 nouvelles missions — mise en place d'un schéma pour une librairie (DDL, contraintes CHECK), un rapport de ventes (jointures, agrégats, vue), une étude de modélisation pour les inscriptions d'un institut, et un audit de sécurité après une intrusion (injection SQL, requêtes préparées, GRANT/REVOKE, sauvegardes). Côté « Programmation web » : une nouvelle formation « JavaScript : les bases du langage » (variables, fonctions, objets, formulaires, événements) et 3 nouvelles missions qui suivent une même boutique en ligne du contrôle de saisie JavaScript jusqu'à l'enregistrement en base MySQL/PDO, avec un détour par les notions React et Laravel.
+
+## [1.42.0] — 2026-12-04
+
+### Changé
+- **Sprint de révision — nouveau graphique et design retravaillé.** Le sprint en cours affiche maintenant un anneau de progression, des tuiles « chapitres restants » / « jours restants », et une frise jour par jour (une pastille par jour : vert = terminé, rouge = en retard, bleu = aujourd'hui) à la place de la simple barre de progression. Côté création, des raccourcis « 3 jours / 1 semaine / 2 semaines » évitent d'ouvrir le sélecteur de date à chaque fois, avec une estimation du rythme (« ~2 chapitres/jour »). Les matières masquées affichent aussi leur anneau de progression. L'ensemble a été revu pour rester lisible et confortable au doigt sur mobile.
+
+## [1.41.1] — 2026-12-04
+
+### Corrigé
+- **Bouton « Installer Akademia sur mon téléphone » (réglages) qui ne faisait rien.** Ce bouton dépend d'un signal du navigateur qui n'est pas toujours disponible (il ne se déclenche qu'une fois, ou jamais selon le navigateur) : la modale se refermait alors en silence, sans rien dire à l'élève. Elle affiche désormais un guide pas à pas (« Ouvre le menu ⋮ → Installer l'application / Ajouter à l'écran d'accueil ») dans ce cas, comme c'était déjà le cas sur iPhone.
+
+## [1.41.0] — 2026-12-04
+
+### Ajouté
+- **3 nouvelles formations pour le module Linux** : « Planifier des tâches et lire les journaux » (cron, crontab, journaux système), « Réseau et accès distant » (méthode de diagnostic réseau, SSH par clé, pare-feu) et « La méthode de dépannage d'un admin » (démarche en 5 étapes, appliquée à un vrai mini-incident dans le terminal). Avec les 10 formations déjà existantes, les chapitres planification/journaux, réseau/SSH/pare-feu et dépannage du module sont désormais couverts par une formation guidée, pas seulement par des QCM ou des missions.
+
+## [1.40.0] — 2026-12-02
+
+### Ajouté
+- **7 nouvelles missions pour le module Linux** : L'esprit Unix (philosophie Unix et navigation), Panne de minuit (vim en situation d'urgence), Stockage sous tension (disque plein, LVM, swap), Le réseau est coupé (diagnostic réseau et pare-feu), Audit de sécurité (sudo/PAM, SSH, durcissement), Redémarrage fatal (systemd, démarrage, cron) et Montée en charge (processus, paquets, scripting). Avec les 5 missions déjà existantes, chacun des 19 chapitres du module est désormais couvert par au moins une mission, et plusieurs combinent plusieurs chapitres comme un vrai ticket d'admin système le ferait.
+
+## [1.39.0] — 2026-12-02
+
+### Ajouté
+- **Personnages de profil** : les initiales dans le cercle de profil laissent place à 8 personnages illustrés, style néon, débloqués par palier d'XP totale (jamais retirée ni « dépensée » — atteindre un palier le débloque définitivement). Une nouvelle page « Personnages » (accessible depuis le profil) permet de voir les paliers à venir et d'équiper un personnage débloqué.
+- **Les badges customisent enfin le profil** : selon la rareté du badge le plus rare obtenu, le personnage affiche une étoile (commun), un anneau lumineux (rare), une aura (épique) ou une couronne (légendaire) — de façon cumulative. Ces customisations sont visibles par tout le monde : sur le profil, dans le classement et dans les messages.
+
+## [1.38.0] — 2026-12-01
+
+### Changé
+- **Liste des formations allégée** : une formation terminée disparaît désormais de la vue « Toutes » par défaut. Elle reste accessible d'un clic via l'onglet « Terminées » (qui affiche maintenant leur nombre).
+
+### Corrigé
+- **Battle ARI vs AIP : le score repart vraiment de zéro chaque semaine.** Le score de la Battle ne comptait jusqu'ici que l'XP totale cumulée de chaque filière, qui ne redescendait jamais — ce qui faussait la compétition hebdomadaire. Il ne compte désormais que l'XP gagnée depuis le début de la semaine en cours ; l'XP de profil de chaque utilisateur (niveau, classement général) n'est elle jamais touchée et continue de s'accumuler normalement.
+
+## [1.37.0] — 2026-12-01
+
+### Ajouté
+- **Nouvelle formation « Gérer les paquets comme un pro »** dans le module Administration sous Linux : paquets et dépendances, dépôts et synchronisation (`apt update`), installation (`apt install -y`), mise à jour et nettoyage (`upgrade`, `remove` vs `purge`, `autoremove`), sécurité (retirer `telnet` installé par défaut, installer `fail2ban`), un atelier pratique au terminal simulé, et un défi final. 7 leçons, 57 étapes.
+
+## [1.36.1] — 2026-11-30
+
+### Changé
+- **Mini-terminal des missions Linux — vrai look de terminal** : barre de titre avec trois pastilles de couleur et l'identité de la session, écran continu (la commande, son résultat et la ligne de saisie s'enchaînent, sans cadre ni fond séparés pour le champ de saisie), et des boutons « Exécuter »/« Effacer la saisie » discrets sous l'écran plutôt qu'en gros boutons flottants.
+
+## [1.36.0] — 2026-11-29
+
+### Ajouté
+- **Quêtes Cryptographie et sécurité informatique — 11 nouvelles missions** couvrant l'intégralité du cours : « Cryptanalyse César/Vigenère » (fréquences, affine), « Calculs arithmétiques » (Euclide, Bézout, inverse modulaire, Fermat, Euler, TRC), « Génération de clé RSA » (n, φ(n), chiffrement/déchiffrement/signature), « Échange Diffie-Hellman/ElGamal », « Modes AES et attaques » (détection ECB par blocs répétés, GCM, padding PKCS7), « Hachage, mots de passe et HMAC » (détection de mots de passe dupliqués, effet du sel), « Signature numérique et PKI » (chaîne de confiance, certificat racine vs serveur), « Handshake TLS sécurisé » (ordre des messages, décomposition d'une suite cryptographique), « Réponse à incident réseau » (lecture nmap, injection SQL/XSS, WEP/WPA2/WPA3, IPsec AH/ESP), « Cryptographie quantique, éthique et anonymisation » (Shor, Grover, k-anonymat, cadre APDP/PSSIE) et « TP pratique OpenSSL/GnuPG/nmap » (vraies commandes de génération de clé RSA, signature, chiffrement GnuPG, clé SSH, revues de script). Chaque mission s'appuie sur des chapitres précis du cours et des valeurs entièrement vérifiées par le calcul.
+
 ## [1.35.0] — 2026-11-29
 
 ### Ajouté

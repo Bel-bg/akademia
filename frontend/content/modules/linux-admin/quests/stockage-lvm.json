@@ -1,0 +1,92 @@
+{
+ "id": "stockage-lvm",
+ "moduleId": "linux-admin",
+ "order": 29,
+ "title": "Défis · Filesystems et LVM",
+ "ticket": "LQ-STOR-07",
+ "priority": "Haute",
+ "client": "Équipe infrastructure",
+ "minutes": 14,
+ "level": "Avancé",
+ "chapters": ["4-1-disques-fs", "4-2-lvm-raid-swap"],
+ "teaser": "Un nouveau volume doit être préparé et monté sans compromettre les données.",
+ "dialogue": ["Partitionner, formater puis monter : respecte l'ordre des opérations.", "Ensuite, vérifie les montages permanents et les possibilités de redimensionnement."],
+ "outro": "Le parcours disque et LVM est compris ; chaque étape a été vérifiée avant le montage.",
+ "context": ["Cette mission complète les défis de stockage du HTML : partitions, filesystems, UUID, LVM et RAID."],
+ "objectives": ["Ordonner la préparation d'un disque", "Lire fstab et les UUID", "Distinguer LVM et RAID"],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Préparer un disque",
+   "task": "Quel est l'ordre sûr pour préparer une partition et l'utiliser ?",
+   "options": ["Partitionner, formater, monter", "Monter, formater, partitionner", "Formater, monter, partitionner", "Créer un lien puis formater"],
+   "answer": 0,
+   "explain": "Il faut d'abord créer la partition, puis son filesystem, avant de la monter."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Comprendre MBR et GPT",
+   "task": "Quelle affirmation décrit correctement GPT par rapport à MBR ?",
+   "options": ["GPT prend en charge davantage de partitions et de grands disques", "GPT limite à quatre partitions primaires", "GPT ne fonctionne qu'avec ext4", "GPT est un outil de sauvegarde"],
+   "answer": 0,
+   "explain": "GPT dépasse les limites historiques de MBR et convient aux disques de grande capacité."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Lire les champs de fstab",
+   "task": "Quel est l'ordre général des champs d'une ligne `/etc/fstab` ?",
+   "options": ["Périphérique, point de montage, type, options, dump, fsck", "Utilisateur, groupe, mode, taille", "Point, utilisateur, mot de passe, shell", "Type, processus, PID, signal"],
+   "answer": 0,
+   "explain": "Les champs décrivent la source, le point de montage, le type et les options, puis les contrôles de démarrage."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Choisir un identifiant stable",
+   "task": "Pourquoi préférer un UUID à `/dev/sda1` dans fstab ?",
+   "options": ["L'ordre des périphériques `/dev/sdX` peut changer", "Un UUID compresse le filesystem", "Il augmente automatiquement la capacité", "Il remplace le point de montage"],
+   "answer": 0,
+   "explain": "Les noms `/dev/sdX` peuvent varier selon l'ordre de détection ; l'UUID est plus stable."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Construire une pile LVM",
+   "task": "Quel est l'ordre de création des objets LVM ?",
+   "options": ["PV, puis VG, puis LV", "LV, puis PV, puis VG", "VG, puis LV, puis PV", "Filesystem, puis PV, puis VG"],
+   "answer": 0,
+   "explain": "Les volumes physiques alimentent un groupe de volumes, qui contient les volumes logiques."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Étendre aussi le filesystem",
+   "task": "Quelle option de `lvextend` demande également l'agrandissement du filesystem ?",
+   "options": ["`-r`", "`-f`", "`-v`", "`-x`"],
+   "answer": 0,
+   "explain": "`lvextend -r` étend le volume logique et redimensionne le filesystem pris en charge."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Ne pas confondre RAID et sauvegarde",
+   "task": "Quelle affirmation sur RAID est correcte ?",
+   "options": ["RAID améliore disponibilité ou performances, mais ne remplace pas une sauvegarde", "RAID 0 est un miroir", "RAID protège contre toute suppression accidentelle", "RAID remplace le filesystem"],
+   "answer": 0,
+   "explain": "Une suppression ou corruption peut être répliquée ; garde une vraie sauvegarde indépendante."
+  },
+  {
+   "id": "s8",
+   "kind": "choice",
+   "title": "Vérifier l'espace",
+   "task": "Quelle commande affiche l'occupation des filesystems montés dans des unités lisibles ?",
+   "options": ["`df -h`", "`du -x`", "`mkfs -h`", "`fsck -h`"],
+   "answer": 0,
+   "explain": "`df -h` affiche l'espace utilisé et disponible par filesystem."
+  }
+ ],
+ "debrief": ["Partitionne avant de formater et de monter.", "Les UUID stabilisent les références de périphériques.", "LVM redimensionne des volumes logiques ; RAID n'est pas une sauvegarde."]
+}

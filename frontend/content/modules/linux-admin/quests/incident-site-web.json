@@ -1,0 +1,86 @@
+{
+ "id": "incident-site-web",
+ "moduleId": "linux-admin",
+ "order": 19,
+ "title": "Incident · Site web indisponible",
+ "ticket": "INC-LINUX-WEB",
+ "priority": "Critique",
+ "client": "Astreinte web",
+ "minutes": 10,
+ "level": "Avancé",
+ "chapters": ["3-1-processus", "3-2-systemd-boot", "5-3-depannage"],
+ "teaser": "Nginx ne démarre plus et le site est inaccessible.",
+ "dialogue": [
+  "{user}, le site est tombé et nginx échoue au démarrage.",
+  "Ne redémarre rien au hasard : vérifie l'état, consulte les journaux et identifie qui occupe le port.",
+  "On corrigera la cause avant de relancer le service."
+ ],
+ "outro": "Le conflit de port est compris et la marche à suivre est documentée.",
+ "context": [
+  "Le terminal d'apprentissage ne reproduit pas systemd ni les sockets réelles ; les commandes de diagnostic sont révisées par des choix."
+ ],
+ "objectives": [
+  "Lire l'état et les journaux d'un service en échec",
+  "Identifier un conflit sur le port 80",
+  "Appliquer une correction dans le bon ordre",
+  "Documenter la cause racine"
+ ],
+ "reference": [
+  { "title": "Observer le service et ses journaux", "sql": "systemctl status nginx\njournalctl -u nginx -xe" },
+  { "title": "Identifier le détenteur du port", "sql": "sudo lsof -i :80\nss -tulpn" },
+  { "title": "Corriger le conflit", "sql": "sudo systemctl stop apache2\nsudo systemctl start nginx" }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Constater l'échec",
+   "task": "Quelle commande vérifie l'état actuel du service nginx ?",
+   "options": ["systemctl status nginx", "ls /var/nginx", "chmod 777 nginx", "crontab -l"],
+   "answer": 0,
+   "explain": "`systemctl status` indique si le service tourne, a échoué ou n'a pas été démarré."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Lire les journaux",
+   "task": "Le service est en échec. Quelle commande affiche les messages récents de nginx ?",
+   "options": ["journalctl -u nginx -xe", "ps -u nginx", "cat /etc/passwd", "apt list nginx"],
+   "answer": 0,
+   "explain": "`journalctl -u nginx -xe` cible les journaux de l'unité et donne le contexte détaillé de l'échec."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Trouver le conflit de port",
+   "task": "Les journaux signalent que le port 80 est déjà utilisé. Quelle commande peut identifier le processus à l'écoute ?",
+   "options": ["sudo lsof -i :80", "df -h", "id nginx", "find / -name 80"],
+   "answer": 0,
+   "explain": "`lsof -i :80` liste les processus qui possèdent une socket associée au port 80 ; `ss -tulpn` est une autre option."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Isoler la cause",
+   "task": "Le port 80 est occupé par apache2, dont le site n'est plus utilisé. Quelle action libère le port avant de redémarrer nginx ?",
+   "options": ["Arrêter apache2 avec systemctl", "Supprimer /var/log", "Réinstaller Linux", "Redémarrer sans consulter les journaux"],
+   "answer": 0,
+   "explain": "Le conflit vient de deux services qui tentent d'écouter sur le même port. Arrête le service inutile, puis démarre nginx et vérifie son état."
+  },
+  {
+   "id": "s5",
+   "kind": "shell",
+   "title": "Documenter la cause racine",
+   "task": "Consigne la cause et la correction dans `incident-web.txt`.",
+   "hints": ["echo \"Port 80 occupe par apache2, arrete avant nginx\" > incident-web.txt"],
+   "checks": [{ "t": "fileEquals", "label": "La cause racine est documentée", "path": "incident-web.txt", "value": "Port 80 occupe par apache2, arrete avant nginx" }],
+   "solution": "echo \"Port 80 occupe par apache2, arrete avant nginx\" > incident-web.txt",
+   "explain": "Le rapport doit noter la cause, pas uniquement le symptôme « site inaccessible »."
+  }
+ ],
+ "debrief": [
+  "Suis la chaîne état → journaux → processus à l'écoute → correction → vérification.",
+  "Un conflit de port entre services se résout en identifiant le détenteur, pas en redémarrant à l'aveugle.",
+  "Documente la cause racine pour éviter que le même incident se reproduise."
+ ]
+}

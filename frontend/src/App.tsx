@@ -1,8 +1,11 @@
-import { Suspense, lazy } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Suspense, lazy, useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import ModuleGate from '@/components/ModuleGate';
+import StatusBanner from '@/components/StatusBanner';
 import { Spinner } from '@/components/ui';
+import { useActivityTracker } from '@/lib/activity';
+import { trackPageView } from '@/lib/analytics';
 import { useAuth } from '@/state/AuthContext';
 import { useStore } from '@/state/Store';
 
@@ -10,6 +13,7 @@ import { useStore } from '@/state/Store';
 const AuthPage = lazy(() => import('@/pages/AuthPage'));
 const BadgesPage = lazy(() => import('@/pages/BadgesPage'));
 const BlitzPage = lazy(() => import('@/pages/BlitzPage'));
+const CharactersPage = lazy(() => import('@/pages/CharactersPage'));
 const ChapterPage = lazy(() => import('@/pages/ChapterPage'));
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
 const ExamPage = lazy(() => import('@/pages/ExamPage'));
@@ -26,6 +30,7 @@ const ConversationPage = lazy(() => import('@/pages/ConversationPage'));
 const ModulePage = lazy(() => import('@/pages/ModulePage'));
 const SearchPage = lazy(() => import('@/pages/SearchPage'));
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'));
+const StudySprintPage = lazy(() => import('@/pages/StudySprintPage'));
 const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'));
 const ModulesPage = lazy(() => import('@/pages/ModulesPage'));
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
@@ -35,6 +40,7 @@ const QuizPage = lazy(() => import('@/pages/QuizPage'));
 const QuestMapPage = lazy(() => import('@/pages/QuestMapPage'));
 const QuestPage = lazy(() => import('@/pages/QuestPage'));
 const ResultsPage = lazy(() => import('@/pages/ResultsPage'));
+const AdminCenterPage = lazy(() => import('@/pages/AdminCenterPage'));
 
 function Gate() {
   const { user, ready } = useAuth();
@@ -51,8 +57,15 @@ function Gate() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+  const { user: signedIn } = useAuth();
+  useEffect(() => trackPageView(pathname), [pathname]);
+  useActivityTracker(Boolean(signedIn), pathname);
   return (
+    <>
+    <StatusBanner />
     <Routes>
+      <Route path="/centre" element={<Suspense fallback={<Spinner />}><AdminCenterPage /></Suspense>} />
       <Route path="/bienvenue" element={<Suspense fallback={<Spinner />}><LandingPage /></Suspense>} />
       <Route path="/contact" element={<Suspense fallback={<Spinner />}><ContactPage /></Suspense>} />
       <Route path="/connexion" element={<Suspense fallback={<Spinner />}><AuthPage /></Suspense>} />
@@ -61,8 +74,10 @@ export default function App() {
         <Route path="formations" element={<FormationsListPage />} />
         <Route path="actu" element={<FeedPage />} />
         <Route path="profil" element={<ProfilePage />} />
+        <Route path="personnages" element={<CharactersPage />} />
         <Route path="recherche" element={<SearchPage />} />
         <Route path="modules" element={<ModulesPage />} />
+        <Route path="sprints" element={<StudySprintPage />} />
         <Route path="explorer" element={<ExplorePage />} />
         <Route path="m/:moduleId" element={<ModuleGate />}>
           <Route index element={<ModulePage />} />
@@ -88,5 +103,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    </>
   );
 }

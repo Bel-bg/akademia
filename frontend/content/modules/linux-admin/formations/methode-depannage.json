@@ -1,0 +1,290 @@
+{
+ "id": "methode-depannage",
+ "order": 13,
+ "title": "La méthode de dépannage d'un admin",
+ "tagline": "Ce qui distingue un dépannage efficace du bricolage au hasard : une méthode en 5 étapes, les bons réflexes de diagnostic, et le réflexe trop souvent oublié de documenter ce qu'on a trouvé.",
+ "emoji": "🧭",
+ "color": "#BE123C",
+ "level": "Avancé",
+ "minutes": 40,
+ "pitch": [
+  "Salut, **Nimbo** ☁️, pour la dernière fois dans ce module. Tu as appris les commandes une par une ; voici comment un administrateur les enchaîne **face à une vraie panne**.",
+  "Une panne ne se résout jamais en tapant des commandes au hasard en espérant un miracle. Elle se résout avec une **méthode répétable** : observer, isoler, formuler une hypothèse, vérifier, corriger, documenter.",
+  "On s'entraîne avec un vrai mini-incident dans le terminal simulé : observer l'état du système, isoler la cause, corriger, puis écrire un rapport clair.",
+  "À la fin, tu auras la méthode que tout admin utilise, qu'il s'agisse d'un processus fou, d'un service en panne ou d'un disque plein."
+ ],
+ "benefits": [
+  "Appliquer une méthode de dépannage en 5 étapes, sans sauter d'étape sous la pression",
+  "Choisir le bon outil de diagnostic selon le symptôme observé",
+  "Résoudre un mini-incident de bout en bout dans un vrai terminal",
+  "Rédiger un rapport d'incident clair, qui aide la prochaine personne plutôt que d'accuser quelqu'un"
+ ],
+ "lessons": [
+  {
+   "id": "une-methode",
+   "title": "Une méthode, pas de la chance",
+   "emoji": "🧩",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Face à un incident, la pire chose à faire est d'essayer des commandes au hasard en espérant que l'une d'elles « règle le problème ». Une bonne méthode a 5 étapes, toujours dans le même ordre."
+    },
+    {
+     "type": "code",
+     "sql": "1. OBSERVER     → quel est le symptôme exact, précisément, sans l'interpréter encore ?\n2. ISOLER       → qu'est-ce qui marche encore, qu'est-ce qui ne marche plus ?\n3. HYPOTHÈSE    → quelle cause probable, et comment la vérifier SANS tout casser ?\n4. CORRIGER     → appliquer le correctif le plus ciblé possible\n5. DOCUMENTER   → écrire la cause et le correctif pour la prochaine fois",
+     "lang": "Terminal",
+     "title": "Les 5 étapes"
+    },
+    {
+     "type": "choice",
+     "q": "Pourquoi « observer » précède-t-il toujours « corriger » dans cette méthode ?",
+     "options": [
+      "Par habitude, ça n'a pas vraiment d'importance",
+      "Corriger avant de comprendre le symptôme exact risque de masquer la vraie cause, ou d'aggraver la panne",
+      "Parce que la commande \"observer\" doit être tapée en premier dans un script"
+     ],
+     "answer": 1,
+     "explain": "Un correctif appliqué sans comprendre le symptôme peut faire disparaître les signes visibles sans régler la cause réelle — qui ressurgira plus tard, pire."
+    },
+    {
+     "type": "say",
+     "text": "« Isoler » veut dire : réduire le périmètre. Si le site web ne répond plus, est-ce tout le serveur qui est en panne, ou seulement ce service ? Le réseau fonctionne-t-il pour d'autres choses ?"
+    },
+    {
+     "type": "choice",
+     "q": "Un collègue te dit : « le serveur est en panne ». Quelle est la bonne première réaction ?",
+     "options": [
+      "Redémarrer immédiatement le serveur",
+      "Lui demander ce qui, précisément, ne fonctionne plus : un service, une connexion, une page précise ?",
+      "Supposer que c'est le réseau et appeler le fournisseur d'accès"
+     ],
+     "answer": 1,
+     "explain": "« Le serveur est en panne » n'est pas un symptôme exploitable : il faut l'observer et l'isoler avant de pouvoir formuler la moindre hypothèse sérieuse."
+    },
+    {
+     "type": "say",
+     "text": "🏁 Observer, isoler, formuler une hypothèse, corriger, documenter — toujours dans cet ordre, même sous pression. Surtout sous pression."
+    }
+   ]
+  },
+  {
+   "id": "bons-reflexes",
+   "title": "Les bons réflexes de diagnostic",
+   "emoji": "🔍",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Selon le symptôme, certaines commandes reviennent toujours en premier. Les connaître par cœur fait gagner un temps précieux en plein incident."
+    },
+    {
+     "type": "code",
+     "sql": "Le système est lent               → ps aux --sort=-%cpu   (qui consomme le CPU ?)\nUn disque semble plein            → df -h                 (quel disque, quel pourcentage ?)\nUn service ne répond plus          → systemctl status <service>\nUne commande échoue silencieusement → echo $?               (code de retour : 0 = succès)\nQuelque chose d'anormal est arrivé → grep -i erreur /var/log/syslog",
+     "lang": "Terminal",
+     "title": "Le bon outil pour le bon symptôme"
+    },
+    {
+     "type": "choice",
+     "q": "Juste après l'exécution d'une commande, `echo $?` affiche `1`. Que signifie ce code ?",
+     "options": [
+      "La commande a réussi",
+      "La commande a échoué (tout code différent de 0 signale un échec)",
+      "La commande a mis 1 seconde à s'exécuter"
+     ],
+     "answer": 1,
+     "explain": "Par convention Unix, un code de retour `0` signifie succès ; tout autre code (souvent `1`) signale un échec, chaque programme donnant son propre sens au code exact."
+    },
+    {
+     "type": "exercise",
+     "q": "Quelle commande recherche, sans tenir compte de la casse, le mot « erreur » dans le fichier `/var/log/syslog` ?",
+     "hints": [
+      "grep, option -i pour ignorer la casse."
+     ],
+     "accept": [
+      "grep -i erreur /var/log/syslog"
+     ],
+     "solution": "grep -i erreur /var/log/syslog",
+     "explain": "`-i` (*ignore case*) fait que `Erreur`, `ERREUR` et `erreur` sont tous trouvés par la même recherche.",
+     "placeholder": "Écris la commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "say",
+     "text": "🏁 Un symptôme, une commande de diagnostic précise — pas une commande \"au cas où\". Place à un vrai mini-incident."
+    }
+   ]
+  },
+  {
+   "id": "atelier-incident",
+   "title": "Atelier pratique : un mini-incident à résoudre",
+   "emoji": "🧰",
+   "minutes": 12,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Un collègue te signale que la machine semble lente depuis ce matin. Applique la méthode : observer, isoler, corriger, documenter."
+    },
+    {
+     "type": "terminal",
+     "intro": "Objectif : identifier ce qui consomme les ressources, agir, puis documenter l'incident dans un rapport.",
+     "missions": [
+      {
+       "prompt": "Étape OBSERVER : commence par lister les processus en cours.",
+       "hint": "ps",
+       "explain": "`ps` est le tout premier réflexe : on regarde ce qui tourne avant de soupçonner qui que ce soit.",
+       "check": { "commandPattern": "^ps$" }
+      },
+      {
+       "prompt": "Étape ISOLER : `backup_old.sh` (PID 4821) tourne depuis longtemps et semble être la cause. Arrête-le d'abord proprement avec un signal SIGTERM.",
+       "hint": "kill -15 4821",
+       "explain": "On demande toujours poliment l'arrêt (SIGTERM) avant de forcer : le processus a une chance de fermer proprement ses fichiers.",
+       "check": { "commandPattern": "^kill +-15 +4821$" }
+      },
+      {
+       "prompt": "Déplace-toi dans ton dossier personnel pour y documenter l'incident.",
+       "hint": "cd ~",
+       "explain": "On revient toujours dans un endroit connu avant d'écrire un fichier, pour ne pas le créer n'importe où par erreur.",
+       "check": { "cwd": "~" }
+      },
+      {
+       "prompt": "Étape DOCUMENTER : crée un fichier `rapport-incident.txt`.",
+       "hint": "touch rapport-incident.txt",
+       "explain": "Même un incident mineur mérite une trace écrite — c'est ce qui permet au prochain admin de ne pas repartir de zéro.",
+       "check": { "filePresent": "rapport-incident.txt" }
+      },
+      {
+       "prompt": "Écris exactement `Cause: backup_old.sh (PID 4821), arrete par SIGTERM` dans ce fichier.",
+       "hint": "echo \"Cause: backup_old.sh (PID 4821), arrete par SIGTERM\" > rapport-incident.txt",
+       "explain": "Un rapport utile nomme la cause précise et l'action prise — jamais juste « c'était lent, j'ai réglé ».",
+       "check": { "fileEquals": { "path": "rapport-incident.txt", "value": "Cause: backup_old.sh (PID 4821), arrete par SIGTERM" } }
+      },
+      {
+       "prompt": "Relis le rapport pour vérifier qu'il est complet avant de le transmettre.",
+       "hint": "cat rapport-incident.txt",
+       "explain": "On ne transmet jamais un rapport sans l'avoir relu une dernière fois : une faute ou une ligne tronquée nuit à sa compréhension.",
+       "check": { "commandPattern": "^cat +rapport-incident\\.txt$" }
+      }
+     ]
+    },
+    {
+     "type": "say",
+     "text": "Observer (`ps`), isoler et corriger (`kill -15`), documenter (`echo` dans un fichier, puis relecture) : exactement la méthode vue en théorie, appliquée de bout en bout."
+    }
+   ]
+  },
+  {
+   "id": "documenter-transmettre",
+   "title": "Documenter et transmettre",
+   "emoji": "📋",
+   "minutes": 7,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Un incident résolu « dans sa tête » sans rien écrire se reproduira. Un bon rapport (souvent appelé *post-mortem*) a trois qualités."
+    },
+    {
+     "type": "code",
+     "sql": "FACTUEL     → décrit ce qui s'est passé, pas ce qu'on suppose\nPRÉCIS      → nomme la cause exacte (quel service, quel fichier, quel code d'erreur)\nSANS BLÂME  → vise le PROCESSUS à corriger, jamais une personne à pointer du doigt",
+     "lang": "Terminal",
+     "title": "Les trois qualités d'un bon rapport"
+    },
+    {
+     "type": "choice",
+     "q": "Pourquoi un post-mortem d'incident évite-t-il de blâmer une personne précise ?",
+     "options": [
+      "Par simple politesse, sans réelle utilité",
+      "Parce que l'objectif est de corriger le processus qui a permis l'erreur, pas de punir quelqu'un — sinon plus personne ne signale ses propres erreurs",
+      "Parce que c'est interdit par la loi"
+     ],
+     "answer": 1,
+     "explain": "Une culture qui blâme décourage les gens de signaler leurs propres erreurs tôt — ce qui aggrave les incidents futurs au lieu de les prévenir."
+    },
+    {
+     "type": "choice",
+     "q": "Lequel de ces deux rapports est le plus utile pour la prochaine personne ?",
+     "options": [
+      "« Le serveur a eu un souci, c'est réglé. »",
+      "« Le service nginx s'est arrêté à 3h12 suite à une erreur de configuration dans fstab ; redémarré et fstab corrigé. »",
+      "Les deux se valent"
+     ],
+     "answer": 1,
+     "explain": "Le second nomme un service précis, une heure, une cause et une action : n'importe qui peut comprendre et agir dessus sans reposer de questions."
+    },
+    {
+     "type": "say",
+     "text": "🏁 Factuel, précis, sans blâme. Un rapport qui respecte ces trois règles transforme un incident pénible en connaissance utile pour toute l'équipe."
+    }
+   ]
+  },
+  {
+   "id": "defi-final",
+   "title": "Défi final",
+   "emoji": "🏆",
+   "minutes": 5,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Dernier défi du module Linux ! Cinq questions pour clore ce parcours en beauté."
+    },
+    {
+     "type": "choice",
+     "q": "**Défi 1/5** - Quelle est la première étape de la méthode de dépannage, avant même d'agir ?",
+     "options": [
+      "Corriger immédiatement",
+      "Observer précisément le symptôme",
+      "Redémarrer la machine par précaution"
+     ],
+     "answer": 1,
+     "explain": "On observe toujours avant d'agir, pour ne pas corriger le mauvais problème."
+    },
+    {
+     "type": "exercise",
+     "q": "**Défi 2/5** - Juste après une commande, quelle commande affiche son code de retour ?",
+     "hints": ["Deux caractères après echo."],
+     "accept": [],
+     "solution": "echo $?",
+     "explain": "`echo $?` affiche le code de retour de la toute dernière commande exécutée.",
+     "placeholder": "Écris la commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "choice",
+     "q": "**Défi 3/5** - Un processus consomme tout le CPU. Quelle commande l'identifie le plus directement ?",
+     "options": [
+      "ps aux --sort=-%cpu",
+      "rm -rf /tmp",
+      "passwd"
+     ],
+     "answer": 0,
+     "explain": "Trier les processus par consommation CPU décroissante isole immédiatement le coupable."
+    },
+    {
+     "type": "exercise",
+     "q": "**Défi 4/5** - Quelle option de `grep` ignore la casse (majuscules/minuscules) lors d'une recherche ?",
+     "hints": ["Une seule lettre."],
+     "accept": [],
+     "solution": "-i",
+     "explain": "`-i` (*ignore case*) permet de trouver « Erreur », « ERREUR » et « erreur » en une seule recherche.",
+     "placeholder": "Réponds en une option…",
+     "caseSensitive": false
+    },
+    {
+     "type": "choice",
+     "q": "**Défi 5/5 (boss)** - Un rapport d'incident doit avant tout être :",
+     "options": [
+      "Court, même si ça veut dire vague",
+      "Factuel, précis sur la cause, et sans viser une personne en particulier",
+      "Rédigé uniquement si la direction le demande"
+     ],
+     "answer": 1,
+     "explain": "Un rapport factuel, précis et sans blâme est ce qui transforme un incident désagréable en connaissance réutilisable par toute l'équipe."
+    },
+    {
+     "type": "say",
+     "text": "🎓 **Bravo, et félicitations !** Tu termines ce module avec une vraie méthode de dépannage, pas juste une liste de commandes apprises par cœur. C'est exactement ce qui distingue un admin junior d'un admin qu'on appelle en confiance à 3h du matin."
+    }
+   ]
+  }
+ ]
+}

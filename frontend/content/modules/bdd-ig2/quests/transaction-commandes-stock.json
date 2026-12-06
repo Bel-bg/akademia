@@ -1,0 +1,132 @@
+{
+  "id": "transaction-commandes-stock",
+  "order": 5,
+  "title": "Sécuriser l'enregistrement d'une commande",
+  "ticket": "BDD2-105",
+  "priority": "Haute",
+  "client": "Boutique Les Paniers de Cotonou",
+  "minutes": 25,
+  "level": "Intermédiaire",
+  "chapters": [
+    "4-1-sql-ddl",
+    "4-2-sql-dml-select"
+  ],
+  "context": [
+    "La boutique enregistre ses ventes dans une base de données. Une commande doit diminuer le stock et être ajoutée à l'historique : les deux changements doivent rester cohérents.",
+    "{user}, teste une commande valide dans une transaction, puis montre comment annuler une correction avant sa validation."
+  ],
+  "setup": [
+    "CREATE TABLE produits (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, stock INTEGER NOT NULL CHECK (stock >= 0), prix REAL NOT NULL);",
+    "CREATE TABLE commandes (id INTEGER PRIMARY KEY, produit_id INTEGER NOT NULL, quantite INTEGER NOT NULL CHECK (quantite > 0), total REAL NOT NULL, FOREIGN KEY (produit_id) REFERENCES produits(id));",
+    "INSERT INTO produits (id, nom, stock, prix) VALUES (1, 'Panier de mangues', 10, 2500);"
+  ],
+  "objectives": [
+    "Mettre à jour le stock et créer la commande au sein d'une même transaction",
+    "Valider les changements seulement après vérification",
+    "Annuler une modification qui n'a pas encore été validée"
+  ],
+  "reference": [
+    {
+      "title": "Transaction validée",
+      "sql": "START TRANSACTION;\n-- modifications liées\nCOMMIT;"
+    },
+    {
+      "title": "Annuler avant validation",
+      "sql": "START TRANSACTION;\n-- modifications à vérifier\nROLLBACK;"
+    },
+    {
+      "title": "Protéger les valeurs",
+      "sql": "stock INT NOT NULL CHECK (stock >= 0)"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "sql",
+      "title": "Enregistrer une commande complète",
+      "task": "La cliente achète **3 paniers de mangues** à 2 500 F chacun. Dans une seule transaction, diminue le stock du produit 1 de 3, ajoute la commande avec un total de 7 500 F, puis valide la transaction.",
+      "hints": [
+        "Dans ce simulateur, la première instruction de modification ouvre la transaction.",
+        "Mets à jour le stock et insère la commande avant de valider.",
+        "Le stock attendu après la vente est 7."
+      ],
+      "checks": [
+        {
+          "t": "query",
+          "label": "Le stock restant est 7",
+          "sql": "SELECT stock FROM produits WHERE id = 1",
+          "scalar": 7
+        },
+        {
+          "t": "query",
+          "label": "La commande de 3 paniers vaut 7 500 F",
+          "sql": "SELECT COUNT(*) FROM commandes WHERE produit_id = 1 AND quantite = 3 AND total = 7500",
+          "scalar": 1
+        },
+        {
+          "t": "committed",
+          "label": "La transaction est validée"
+        }
+      ],
+      "solution": "UPDATE produits SET stock = stock - 3 WHERE id = 1;\nINSERT INTO commandes (id, produit_id, quantite, total) VALUES (1, 1, 3, 7500);\nCOMMIT;",
+      "explain": "Le simulateur ouvre une transaction à la première instruction de modification. Le stock et l'historique de vente sont donc validés ensemble par le COMMIT final."
+    },
+    {
+      "id": "s2",
+      "kind": "sql",
+      "title": "Annuler un ajustement erroné",
+      "task": "Une employée pense que 2 paniers supplémentaires ont été vendus et diminue le stock par erreur. Commence une transaction, teste cette diminution, puis annule-la avec `ROLLBACK`. Le stock doit rester à 7 et la commande précédente doit rester seule dans l'historique.",
+      "hints": [
+        "La diminution du stock ouvre la transaction dans ce simulateur.",
+        "Une modification non validée peut être annulée.",
+        "Ajoute une vérification qui prouve que ROLLBACK a bien été exécuté."
+      ],
+      "checks": [
+        {
+          "t": "ran",
+          "label": "ROLLBACK a été exécuté",
+          "pattern": "ROLLBACK"
+        },
+        {
+          "t": "query",
+          "label": "Le stock est revenu à 7",
+          "sql": "SELECT stock FROM produits WHERE id = 1",
+          "scalar": 7
+        },
+        {
+          "t": "query",
+          "label": "Une seule commande reste enregistrée",
+          "sql": "SELECT COUNT(*) FROM commandes",
+          "scalar": 1
+        }
+      ],
+      "solution": "UPDATE produits SET stock = stock - 2 WHERE id = 1;\nROLLBACK;",
+      "explain": "La diminution du stock n'était pas validée : `ROLLBACK` l'annule. La commande précédente reste présente, car elle a déjà été validée dans sa propre transaction."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Une règle que la base doit garantir",
+      "task": "Pourquoi la table `produits` a-t-elle une contrainte `CHECK (stock >= 0)` en plus de la transaction ?",
+      "options": [
+        "La contrainte refuse toute valeur négative, même si une application oublie de vérifier le stock",
+        "La contrainte valide automatiquement chaque transaction",
+        "La contrainte remplace l'historique des commandes"
+      ],
+      "answer": 0,
+      "explain": "La transaction regroupe des changements liés ; la contrainte empêche un état interdit. Les deux protections répondent à des besoins différents."
+    }
+  ],
+  "debrief": [
+    "Une commande et sa diminution de stock sont une même opération métier : les traiter dans une transaction évite un résultat partiel.",
+    "COMMIT rend les changements définitifs ; vérifie les résultats avant de l'exécuter.",
+    "ROLLBACK annule les changements non validés, sans toucher aux transactions déjà validées.",
+    "Une contrainte CHECK protège une règle de données, même si un autre programme écrit dans la base."
+  ],
+  "teaser": "Une vente enregistrée, un stock qui ne doit jamais raconter une autre histoire.",
+  "dialogue": [
+    "Bonjour {user}, nous avons parfois une vente dans l'historique sans stock correctement mis à jour.",
+    "Fais en sorte qu'une commande et sa sortie de stock réussissent ensemble, et qu'une erreur non validée puisse être annulée."
+  ],
+  "outro": "La vente est cohérente, l'ajustement erroné a été annulé et la règle de stock reste protégée par la base."
+}

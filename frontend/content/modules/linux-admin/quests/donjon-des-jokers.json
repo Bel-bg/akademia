@@ -1,0 +1,92 @@
+{
+ "id": "donjon-des-jokers",
+ "moduleId": "linux-admin",
+ "order": 24,
+ "title": "Donjon · Jokers et globbing",
+ "ticket": "LQ-GLOB-02",
+ "priority": "Haute",
+ "client": "Cartographe du shell",
+ "minutes": 12,
+ "level": "Intermédiaire",
+ "chapters": ["1-2-shell-arborescence", "1-3-fichiers"],
+ "teaser": "Des fichiers sont dispersés dans le donjon. Utilise les motifs du shell sans toucher aux mauvais.",
+ "dialogue": ["Le donjon est rempli de fichiers aux noms piégés.", "Les jokers sont développés par le shell avant le lancement de la commande. Vise juste."],
+ "outro": "Les motifs sont maîtrisés : tu peux sélectionner précisément les fichiers visés.",
+ "context": ["Ce parcours adapte le Donjon des Jokers du HTML en défis de sélection et de manipulation de fichiers."],
+ "objectives": ["Choisir les motifs `*`, `?` et `[]` adaptés", "Comprendre l'expansion par le shell", "Éviter de supprimer des fichiers hors cible"],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Repérer les fichiers temporaires",
+   "task": "Quel motif sélectionne tous les noms qui se terminent par `.tmp` ?",
+   "options": ["`*.tmp`", "`?.tmp`", "`[tmp]`", "`tmp*`"],
+   "answer": 0,
+   "explain": "`*` correspond à zéro ou plusieurs caractères avant l'extension."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Compter les caractères",
+   "task": "Quel motif cible `a1.log` et `b2.log`, mais pas `c.log` ?",
+   "options": ["`??.log`", "`*.log`", "`?.log`", "`[ab].log`"],
+   "answer": 0,
+   "explain": "Chaque `?` remplace exactement un caractère ; `c.log` n'en a qu'un avant le point."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Cibler plusieurs initiales",
+   "task": "Quel motif sélectionne les noms commençant par `a`, `b` ou `c` ?",
+   "options": ["`[abc]*`", "`abc*`", "`[^abc]*`", "`[a-c]`"],
+   "answer": 0,
+   "explain": "`[abc]` choisit un caractère parmi les trois, puis `*` complète le nom."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Comprendre qui développe le motif",
+   "task": "Qui remplace `*.txt` par la liste des fichiers correspondants avant l'exécution de `ls` ?",
+   "options": ["La commande `ls`", "Le shell", "Le noyau Linux", "Le système de fichiers"],
+   "answer": 1,
+   "explain": "Le shell développe les jokers puis transmet les noms obtenus à la commande."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Créer plusieurs salles",
+   "task": "Quelle commande utilise l'expansion d'accolades pour créer trois dossiers en une seule fois ?",
+   "options": ["`mkdir salle{1,2,3}`", "`mkdir salle[1-3]`", "`mkdir salle?`", "`mkdir salle*`"],
+   "answer": 0,
+   "explain": "`{1,2,3}` génère trois mots : `salle1`, `salle2` et `salle3`."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Ne pas oublier les fichiers cachés",
+   "task": "Pourquoi `ls *` n'affiche-t-il pas `.bashrc` ?",
+   "options": ["Les motifs `*` ignorent les noms commençant par un point", "`.bashrc` est un dossier", "`ls` ne lit pas le répertoire personnel", "Le point est toujours supprimé"],
+   "answer": 0,
+   "explain": "Un fichier caché doit être ciblé explicitement par un motif commençant par `.`."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Respecter les séparateurs",
+   "task": "Est-ce que `*` peut traverser un `/` et sélectionner des fichiers dans les sous-dossiers ?",
+   "options": ["Oui, toujours", "Non, le joker ne traverse pas `/`", "Seulement avec `ls`", "Seulement s'il y a un point"],
+   "answer": 1,
+   "explain": "Un joker de nom ne traverse pas les séparateurs de chemin."
+  },
+  {
+   "id": "s8",
+   "kind": "choice",
+   "title": "Distinguer joker et regex",
+   "task": "Quelle affirmation est exacte ?",
+   "options": ["Les jokers du shell et les expressions régulières sont identiques", "Les jokers sélectionnent des noms avant la commande ; les regex servent notamment à filtrer du texte", "`*` signifie toujours exactement un caractère", "Les expressions régulières ne fonctionnent qu'avec `ls`"],
+   "answer": 1,
+   "explain": "Le globbing du shell et les expressions régulières sont deux syntaxes différentes."
+  }
+ ],
+ "debrief": ["`*` remplace plusieurs caractères, `?` un seul.", "`[abc]` choisit un caractère parmi un ensemble.", "Le shell développe les motifs avant d'appeler la commande ; vérifie toujours la cible avant un `rm`."]
+}

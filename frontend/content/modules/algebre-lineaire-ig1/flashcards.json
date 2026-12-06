@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ali-f001",
+    "front": "Quand le produit AB est-il défini ?",
+    "back": "Quand le nombre de colonnes de A égale le nombre de lignes de B. Le résultat garde les lignes de A et les colonnes de B.",
+    "tag": "Matrices"
+  },
+  {
+    "id": "ali-f002",
+    "front": "Matrice identité Iₙ",
+    "back": "Matrice carrée avec des 1 sur la diagonale et des 0 ailleurs ; AIₙ = IₙA = A.",
+    "tag": "Matrices"
+  },
+  {
+    "id": "ali-f003",
+    "front": "Matrice symétrique",
+    "back": "Matrice carrée A telle que Aᵀ = A.",
+    "tag": "Matrices"
+  },
+  {
+    "id": "ali-f004",
+    "front": "Les trois opérations élémentaires de Gauss",
+    "back": "Échanger deux lignes ; multiplier une ligne par un scalaire non nul ; ajouter à une ligne un multiple d'une autre ligne.",
+    "tag": "Systèmes"
+  },
+  {
+    "id": "ali-f005",
+    "front": "Que révèle une ligne [0 … 0 | c] avec c non nul ?",
+    "back": "Une contradiction 0=c ; le système n'a aucune solution.",
+    "tag": "Systèmes"
+  },
+  {
+    "id": "ali-f006",
+    "front": "Méthode de Gauss-Jordan pour calculer A⁻¹",
+    "back": "Réduire la matrice augmentée [A | I] en [I | A⁻¹] avec des opérations élémentaires sur les lignes.",
+    "tag": "Systèmes"
+  },
+  {
+    "id": "ali-f007",
+    "front": "Combinaison linéaire de u et v",
+    "back": "Un vecteur de la forme au+bv, où a et b sont des scalaires.",
+    "tag": "Espaces vectoriels"
+  },
+  {
+    "id": "ali-f008",
+    "front": "Critère de sous-espace vectoriel",
+    "back": "F est non vide et stable par combinaisons linéaires : au+bv appartient à F pour tous u,v dans F et scalaires a,b.",
+    "tag": "Espaces vectoriels"
+  },
+  {
+    "id": "ali-f009",
+    "front": "Définition d'une base",
+    "back": "Une famille libre et génératrice de l'espace.",
+    "tag": "Espaces vectoriels"
+  },
+  {
+    "id": "ali-f010",
+    "front": "Valeur propre et vecteur propre",
+    "back": "Av=λv avec v non nul ; λ est la valeur propre et v un vecteur propre associé.",
+    "tag": "Valeurs propres"
+  },
+  {
+    "id": "ali-f011",
+    "front": "Condition pour diagonaliser A",
+    "back": "A doit posséder une base de vecteurs propres ; alors A=PDP⁻¹, avec ces vecteurs en colonnes de P.",
+    "tag": "Diagonalisation"
+  },
+  {
+    "id": "ali-f012",
+    "front": "Forme matricielle d'une forme quadratique",
+    "back": "q(x)=xᵀAx, avec A symétrique ; dans une base orthonormale propre, elle devient une somme de carrés pondérés par les valeurs propres.",
+    "tag": "Formes quadratiques"
+  }
+]

@@ -1,0 +1,84 @@
+{
+  "id": "initiation-algorithme-ig1",
+  "title": "Initiation à l'algorithmique",
+  "subtitle": "Variables, conditions, boucles, tableaux et fonctions · ENEAM · IG1",
+  "description": "Un parcours de première année pour concevoir, tracer et tester des algorithmes avec un pseudo-code structuré. Les notions et exercices couvrent les variables, les choix, les répétitions, les tableaux et les sous-programmes, thèmes présents dans les épreuves IG1 consultées.",
+  "emoji": "🧩",
+  "color": "#7C3AED",
+  "level": "Licence 1",
+  "estimatedHours": 10,
+  "cursus": ["IG1"],
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 · Bases et instructions",
+      "chapters": ["1-1-notions-fondamentales", "1-2-instructions-expressions"]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 · Contrôle du déroulement",
+      "chapters": ["1-3-conditions", "1-4-boucles"]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 · Données et décomposition",
+      "chapters": ["1-5-tableaux", "1-6-fonctions-procedures"]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "1-1-notions-fondamentales",
+      "number": "1.1",
+      "title": "Algorithme, variables et types",
+      "summary": "Définition d'un algorithme, données, résultats, identificateurs, variables, constantes et types simples.",
+      "minutes": 10,
+      "file": "1-1-notions-fondamentales.md"
+    },
+    {
+      "id": "1-2-instructions-expressions",
+      "number": "1.2",
+      "title": "Instructions et expressions",
+      "summary": "Entrées-sorties, affectation, calculs, division entière, modulo et traçage manuel.",
+      "minutes": 10,
+      "file": "1-2-instructions-expressions.md"
+    },
+    {
+      "id": "1-3-conditions",
+      "number": "1.3",
+      "title": "Conditions et choix",
+      "summary": "Tests simples et composés, branches, cas limites et menus de choix.",
+      "minutes": 10,
+      "file": "1-3-conditions.md"
+    },
+    {
+      "id": "1-4-boucles",
+      "number": "1.4",
+      "title": "Boucles et répétitions",
+      "summary": "Boucles POUR, TANT QUE et RÉPÉTER, compteurs, accumulateurs, sentinelles et validations.",
+      "minutes": 12,
+      "file": "1-4-boucles.md"
+    },
+    {
+      "id": "1-5-tableaux",
+      "number": "1.5",
+      "title": "Tableaux et statistiques",
+      "summary": "Tableaux à taille fixe, parcours, contrôles de saisie et calcul de statistiques.",
+      "minutes": 12,
+      "file": "1-5-tableaux.md"
+    },
+    {
+      "id": "1-6-fonctions-procedures",
+      "number": "1.6",
+      "title": "Fonctions et procédures",
+      "summary": "Sous-programmes, paramètres, valeurs retournées, réutilisation et décomposition d'un problème.",
+      "minutes": 12,
+      "file": "1-6-fonctions-procedures.md"
+    }
+  ],
+  "features": {
+    "quiz": true,
+    "blitz": true,
+    "exams": true,
+    "flashcards": true
+  }
+}

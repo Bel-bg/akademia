@@ -1,0 +1,65 @@
+{
+ "id": "incident-disque-plein",
+ "moduleId": "linux-admin",
+ "order": 35,
+ "title": "Incident · Application bloquée par un disque plein",
+ "ticket": "INC-LINUX-DISK",
+ "priority": "Critique",
+ "client": "Astreinte applicative",
+ "minutes": 12,
+ "level": "Avancé",
+ "chapters": ["4-1-disques-fs", "3-3-planification-journaux", "5-3-depannage"],
+ "teaser": "L'application plante et le filesystem est plein. Libère l'espace sans casser le journal ouvert.",
+ "dialogue": ["L'application ne peut plus écrire dans son journal.", "Mesure l'espace, trouve le fichier volumineux, libère-le sans le supprimer, puis vérifie le service."],
+ "outro": "L'espace est libéré et l'application redémarre ; la rotation des journaux doit éviter une récidive.",
+ "context": ["Il s'agit du scénario disque plein du HTML, maintenant adapté comme mission complète et distincte de la quête de stockage."],
+ "objectives": ["Vérifier le filesystem saturé", "Localiser le journal volumineux", "Tronquer le fichier ouvert puis vérifier le service"],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Repérer le filesystem plein",
+   "task": "Quelle commande affiche l'occupation de chaque filesystem dans un format lisible ?",
+   "options": ["`df -h`", "`du -sh /var/log/*`", "`ls -l`", "`free -h`"],
+   "answer": 0,
+   "explain": "`df -h` indique quel filesystem est saturé et où il est monté."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Localiser le gros fichier",
+   "task": "Quelle commande mesure la taille de chaque élément dans `/var/log` ?",
+   "options": ["`du -sh /var/log/*`", "`df -h /var/log/*`", "`chmod -R /var/log`", "`ps -ef /var/log`"],
+   "answer": 0,
+   "explain": "`du` mesure l'espace utilisé par les fichiers et répertoires ; `-s` résume et `-h` rend les tailles lisibles."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Vérifier les journaux applicatifs",
+   "task": "Quelle commande consulte les journaux de `app.service` avant de redémarrer ?",
+   "options": ["`journalctl -u app`", "`systemctl enable app`", "`cat /etc/passwd`", "`apt remove app`"],
+   "answer": 0,
+   "explain": "Lis les erreurs récentes pour confirmer que le manque d'espace est la cause."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Vider sans supprimer",
+   "task": "Le processus garde `debug.log` ouvert. Quelle action libère son contenu tout en conservant le fichier ?",
+   "options": ["`truncate -s 0 /var/log/app/debug.log`", "`rm /var/log/app/debug.log`", "`mv /var/log /tmp`", "Arrêter tous les processus sans vérifier"],
+   "answer": 0,
+   "explain": "`truncate` vide le fichier existant ; supprimer son nom peut laisser les blocs alloués tant que le processus le garde ouvert."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Éviter une récidive",
+   "task": "Quelle mesure durable évite qu'un journal applicatif remplisse à nouveau le disque ?",
+   "options": ["Configurer et vérifier la rotation avec logrotate", "Supprimer tout `/var/log` chaque nuit", "Désactiver tous les journaux", "Augmenter indéfiniment la taille du fichier"],
+   "answer": 0,
+   "explain": "La rotation et une politique de rétention limitent la croissance tout en conservant les journaux utiles."
+  }
+ ],
+ "debrief": ["`df -h` identifie le filesystem ; `du -sh` localise les grands répertoires.", "Un journal encore ouvert doit être tronqué plutôt que simplement supprimé.", "Après la correction, vérifie le service et configure la rotation des journaux."]
+}

@@ -37,6 +37,66 @@ test('chapter completion rewards XP only once', () => {
   assert.equal(second.state.xp, first.state.xp);
 });
 
+test('study sprint schedules unread chapters, archives on completion and supports restore', () => {
+  const module = content.getModule(moduleMeta.id);
+  const initial = progression.applyAction(progression.defaultState(), {
+    type: 'chapter-read', moduleId: module.id, chapterId: module.chapters[0].id,
+  }, content).state;
+  const started = progression.applyAction(initial, {
+    type: 'start-study-sprint',
+    moduleId: module.id,
+    startDate: '2026-12-01',
+    endDate: '2026-12-04',
+    timeZone: 'Africa/Porto-Novo',
+  }, content);
+  const sprint = started.state.studySprints[module.id];
+  const scheduled = Object.values(sprint.plan).flat();
+
+  assert.equal(sprint.status, 'active');
+  assert.equal(sprint.timeZone, 'Africa/Porto-Novo');
+  assert.equal(scheduled.length, module.chapters.length - 1);
+  assert.equal(scheduled.includes(module.chapters[0].id), false);
+  assert.equal(new Set(scheduled).size, scheduled.length);
+  const secondModule = content.getModules().find((item) => item.id !== module.id);
+  const replaced = progression.applyAction(started.state, {
+    type: 'start-study-sprint',
+    moduleId: secondModule.id,
+    startDate: '2026-12-01',
+    endDate: '2026-12-04',
+    timeZone: 'Africa/Porto-Novo',
+  }, content);
+  assert.equal(replaced.state.studySprints[module.id].status, 'cancelled');
+  assert.equal(replaced.state.studySprints[secondModule.id].status, 'active');
+
+  const completed = progression.applyAction(started.state, {
+    type: 'complete-study-sprint', moduleId: module.id,
+  }, content);
+  assert.equal(completed.state.studySprints[module.id].status, 'completed');
+  assert.ok(completed.state.archivedModules[module.id]);
+
+  const restored = progression.applyAction(completed.state, {
+    type: 'restore-module', moduleId: module.id,
+  }, content);
+  assert.equal(restored.state.archivedModules[module.id], undefined);
+  assert.equal(restored.state.studySprints[module.id].status, 'completed');
+});
+
+test('study sprint rejects invalid dates and time zones', () => {
+  const action = {
+    type: 'start-study-sprint',
+    moduleId: moduleMeta.id,
+    startDate: '2026-02-29',
+    endDate: '2026-03-01',
+    timeZone: 'Africa/Porto-Novo',
+  };
+  assert.throws(() => progression.applyAction(progression.defaultState(), action, content), /date de fin/);
+  assert.throws(() => progression.applyAction(progression.defaultState(), {
+    ...action,
+    startDate: '2026-02-28',
+    timeZone: 'Not/A_Timezone',
+  }, content), /Fuseau horaire/);
+});
+
 test('exam score cannot exceed the published maximum', () => {
   const exam = content.getExam(moduleMeta.id, 1);
   if (!exam) return;
@@ -318,6 +378,57 @@ test('spaced repetition: legacy Leitner items still work and long intervals grad
   assert.equal(progression.promote(item, '2026-11-23'), null);
 });
 
+test("la Battle repart de zéro chaque semaine, mais l'XP de profil des utilisateurs reste intacte", async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dbPath = path.resolve(__dirname, '../data/db.json');
+  const originalDb = fs.existsSync(dbPath) ? fs.readFileSync(dbPath, 'utf8') : null;
+
+  try {
+    const suffix = Date.now().toString(36);
+    const ari = await progressStore.signUpUser({
+      email: `battle_ari_${suffix}@akademia.test`, password: 'secretPassword123', username: `bari_${suffix}`.slice(0, 20), filiere: 'ARI',
+    });
+    const aip = await progressStore.signUpUser({
+      email: `battle_aip_${suffix}@akademia.test`, password: 'secretPassword123', username: `baip_${suffix}`.slice(0, 20), filiere: 'AIP',
+    });
+
+    const week1 = new Date('2026-11-04T10:00:00'); // mercredi, Battle active
+    const week2 = new Date('2026-11-12T10:00:00'); // mercredi de la semaine suivante
+
+    // Premier appel de la semaine : aucune XP encore gagnée cette semaine-là -> scores à 0, baseline figée.
+    const beforeAny = await progressStore.getBattleData(week1);
+    assert.equal(beforeAny.currentBattle.ariScore, 0);
+    assert.equal(beforeAny.currentBattle.aipScore, 0);
+
+    // Les deux utilisateurs gagnent de l'XP (lecture de chapitre) pendant la semaine.
+    const chapterId = moduleMeta.chapters[0].id;
+    const ariProgressed = progression.applyAction(ari.state, { type: 'chapter-read', moduleId: moduleMeta.id, chapterId }, content);
+    const ariXp = await progressStore.saveProgress(ari.token, ari.user.id, ariProgressed.state);
+    const aipProgressed = progression.applyAction(aip.state, { type: 'chapter-read', moduleId: moduleMeta.id, chapterId }, content);
+    const aipXp = await progressStore.saveProgress(aip.token, aip.user.id, aipProgressed.state);
+    assert.ok(ariXp.xp > 0 && aipXp.xp > 0);
+
+    // La Battle de cette même semaine ne compte QUE l'XP gagnée depuis le premier appel (la baseline).
+    const duringWeek1 = await progressStore.getBattleData(week1);
+    assert.equal(duringWeek1.currentBattle.ariScore, ariXp.xp);
+    assert.equal(duringWeek1.currentBattle.aipScore, aipXp.xp);
+
+    // Nouvelle semaine : le score de la Battle repart de zéro...
+    const startOfWeek2 = await progressStore.getBattleData(week2);
+    assert.equal(startOfWeek2.currentBattle.ariScore, 0);
+    assert.equal(startOfWeek2.currentBattle.aipScore, 0);
+
+    // ...mais l'XP de PROFIL de chacun des deux utilisateurs n'a absolument pas bougé.
+    const ariReloaded = await progressStore.loadProgress(ari.token, ari.user.id);
+    const aipReloaded = await progressStore.loadProgress(aip.token, aip.user.id);
+    assert.equal(ariReloaded.xp, ariXp.xp);
+    assert.equal(aipReloaded.xp, aipXp.xp);
+  } finally {
+    if (originalDb !== null) fs.writeFileSync(dbPath, originalDb, 'utf8');
+  }
+});
+
 test('quest completion is validated against server content and rewarded once', () => {
   const quest = content.getQuests('bdd-oracle')[0];
   assert.ok(quest, 'bdd-oracle doit avoir au moins une quête');
@@ -330,4 +441,35 @@ test('quest completion is validated against server content and rewarded once', (
   assert.equal(again.summary, null);
   assert.equal(again.state.xp, first.state.xp);
   assert.throws(() => progression.applyAction(first.state, { type: 'quest', moduleId: 'bdd-oracle', questId: 'inexistante' }, content), /Quête invalide/);
+});
+
+test('un personnage de profil se débloque par palier d’XP, jamais en dépensant cette XP', () => {
+  const fresh = progression.defaultState();
+  assert.equal(fresh.characterId, null);
+
+  // Palier non atteint : refusé, et l'XP n'est pas touchée.
+  assert.throws(
+    () => progression.applyAction(fresh, { type: 'set-character', characterId: 'legende' }, content),
+    /pas encore débloqué/,
+  );
+
+  // Identifiant inconnu : refusé.
+  assert.throws(
+    () => progression.applyAction(fresh, { type: 'set-character', characterId: 'inexistant' }, content),
+    /invalide/,
+  );
+
+  // Palier atteint : accepté, et l'XP reste strictement identique (jamais « dépensée »).
+  const rich = { ...fresh, xp: 1000 };
+  const equipped = progression.applyAction(rich, { type: 'set-character', characterId: 'artisan' }, content);
+  assert.equal(equipped.state.characterId, 'artisan');
+  assert.equal(equipped.state.xp, rich.xp);
+  assert.equal(equipped.summary, null);
+});
+
+test('le palier cosmétique de badges reflète la rareté la plus élevée obtenue, de façon cumulative', () => {
+  assert.equal(progression.badgeTierFromBadges({}), 0);
+  assert.equal(progression.badgeTierFromBadges({ 'first-step': '2026-01-01' }), 1); // commun
+  assert.equal(progression.badgeTierFromBadges({ 'first-step': '2026-01-01', 'reader-5': '2026-01-02' }), 2); // + rare
+  assert.equal(progression.badgeTierFromBadges({ 'combo-20': '2026-01-01' }), 4); // légendaire d'emblée
 });

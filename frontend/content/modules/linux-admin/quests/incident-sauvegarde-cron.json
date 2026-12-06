@@ -1,0 +1,95 @@
+{
+ "id": "incident-sauvegarde-cron",
+ "moduleId": "linux-admin",
+ "order": 21,
+ "title": "Incident · Sauvegarde refusée par cron",
+ "ticket": "INC-LINUX-CRON",
+ "priority": "Haute",
+ "client": "Astreinte systèmes",
+ "minutes": 11,
+ "level": "Intermédiaire",
+ "chapters": ["2-2-permissions", "3-3-planification-journaux", "5-2-sauvegarde"],
+ "teaser": "La sauvegarde planifiée a échoué avec une erreur de permission.",
+ "dialogue": [
+  "{user}, la tâche cron s'est déclenchée, mais la sauvegarde n'a pas démarré.",
+  "Lis le journal, vérifie les droits du script et teste-le manuellement après correction.",
+  "Ne confonds pas une tâche planifiée avec un script exécutable."
+ ],
+ "outro": "Le droit manquant est corrigé et le script a été vérifié manuellement.",
+ "context": [
+  "Le journal indique une erreur `Permission denied` sur `/usr/local/bin/backup.sh`.",
+  "Le terminal simulé fournit un faux journal et un script de test pour reproduire le diagnostic."
+ ],
+ "objectives": [
+  "Repérer une erreur cron dans les journaux",
+  "Inspecter les permissions d'un script",
+  "Ajouter le droit d'exécution minimal nécessaire",
+  "Lancer le script pour vérifier la correction"
+ ],
+ "setupShell": [
+  "mkdir -p /usr/local/bin",
+  "echo '#!/bin/bash' > /usr/local/bin/backup.sh",
+  "echo 'echo sauvegarde' >> /usr/local/bin/backup.sh",
+  "echo 'CRON error: /usr/local/bin/backup.sh: Permission denied' > /var/log/syslog"
+ ],
+ "reference": [
+  { "title": "Chercher l'erreur dans le journal", "sql": "grep CRON /var/log/syslog" },
+  { "title": "Rendre le script exécutable", "sql": "chmod u+x /usr/local/bin/backup.sh" },
+  { "title": "Tester le script", "sql": "/usr/local/bin/backup.sh" }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "shell",
+   "title": "Lire l'erreur cron",
+   "task": "Recherche les lignes contenant `CRON` dans `/var/log/syslog`.",
+   "hints": ["grep CRON /var/log/syslog"],
+   "checks": [{ "t": "ran", "label": "Le journal cron a été filtré", "pattern": "^grep +CRON +/var/log/syslog$" }],
+   "solution": "grep CRON /var/log/syslog",
+   "explain": "Le journal confirme que la tâche échoue parce que le script n'est pas autorisé à s'exécuter."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Identifier le droit manquant",
+   "task": "Le journal affiche `Permission denied` quand cron lance le script. Quel droit manque probablement ?",
+   "options": ["Lecture (r)", "Écriture (w)", "Exécution (x)", "Aucun droit"],
+   "answer": 2,
+   "explain": "Un script peut être lisible sans être exécutable. Le bit `x` est nécessaire pour le lancer directement."
+  },
+  {
+   "id": "s3",
+   "kind": "shell",
+   "title": "Corriger les permissions",
+   "task": "Ajoute le droit d'exécution au propriétaire de `/usr/local/bin/backup.sh` sans modifier les autres droits.",
+   "hints": ["chmod u+x /usr/local/bin/backup.sh"],
+   "checks": [{ "t": "fileMode", "label": "Le propriétaire peut exécuter le script", "path": "/usr/local/bin/backup.sh", "value": "744" }],
+   "solution": "chmod u+x /usr/local/bin/backup.sh",
+   "explain": "`u+x` ajoute l'exécution au propriétaire et préserve le reste des permissions."
+  },
+  {
+   "id": "s4",
+   "kind": "shell",
+   "title": "Vérifier manuellement",
+   "task": "Lance `/usr/local/bin/backup.sh` manuellement pour confirmer qu'il s'exécute.",
+   "hints": ["/usr/local/bin/backup.sh"],
+   "checks": [{ "t": "ran", "label": "Le script de sauvegarde a été lancé", "pattern": "^/usr/local/bin/backup\\.sh$" }],
+   "solution": "/usr/local/bin/backup.sh",
+   "explain": "Un test manuel après correction confirme que le script démarre sans attendre la prochaine exécution cron."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Automatiser l'exécution",
+   "task": "Quel mécanisme lance une sauvegarde automatiquement chaque nuit à 2 h ?",
+   "options": ["Une entrée cron `0 2 * * * /chemin/backup.sh`", "Un processus `ps`", "Un lien symbolique", "Une ligne dans `/etc/hostname`"],
+   "answer": 0,
+   "explain": "Une entrée cron utilise l'ordre minute, heure, jour du mois, mois, jour de la semaine ; `0 2 * * *` correspond à chaque jour à 02:00."
+  }
+ ],
+ "debrief": [
+  "Commence par rechercher l'erreur exacte dans le journal.",
+  "Le bit `x` est requis pour lancer directement un script ; ajoute-le au compte nécessaire plutôt que d'ouvrir les droits à tous.",
+  "Teste manuellement la correction avant de compter sur le prochain déclenchement cron."
+ ]
+}

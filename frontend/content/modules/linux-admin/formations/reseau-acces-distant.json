@@ -1,0 +1,366 @@
+{
+ "id": "reseau-acces-distant",
+ "order": 12,
+ "title": "Réseau et accès distant",
+ "tagline": "Diagnostiquer une panne réseau méthodiquement, sécuriser une connexion SSH par clé, et comprendre le rôle d'un pare-feu : les bases que tout serveur en production exige.",
+ "emoji": "🌐",
+ "color": "#2563EB",
+ "level": "Intermédiaire → Avancé",
+ "minutes": 45,
+ "pitch": [
+  "Salut, **Nimbo** ☁️ de retour. Un serveur qui ne répond plus au réseau, c'est le genre d'incident qui arrive toujours au pire moment.",
+  "On apprend une **méthode de diagnostic réseau**, du bas vers le haut : interface, passerelle, DNS, service, pare-feu — dans cet ordre, jamais au hasard.",
+  "Ensuite, on sécurise l'accès distant : pourquoi une **clé SSH** vaut mieux qu'un mot de passe, et comment un **pare-feu** protège un serveur exposé sur Internet.",
+  "Ce terminal simulé ne modélise pas une vraie pile réseau : les commandes ci-dessous sont à connaître par cœur, pas à taper ici, mais chaque explication reste directement applicable sur un vrai serveur."
+ ],
+ "benefits": [
+  "Suivre une méthode de diagnostic réseau fiable, sans sauter d'étape",
+  "Distinguer un problème de couche réseau d'un problème de résolution DNS",
+  "Comprendre pourquoi une clé SSH remplace avantageusement un mot de passe",
+  "Savoir ce que fait réellement un pare-feu, et pourquoi il ne suffit jamais seul"
+ ],
+ "lessons": [
+  {
+   "id": "bases-reseau",
+   "title": "Les bases du réseau Linux",
+   "emoji": "🔌",
+   "minutes": 9,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Avant de dépanner un réseau, il faut connaître trois notions qui reviennent sans arrêt : adresse IP, masque de sous-réseau, et passerelle."
+    },
+    {
+     "type": "code",
+     "sql": "Adresse IP    → l'identité de la machine sur le réseau (ex. 192.168.1.42)\nMasque        → délimite ce qui est \"local\" (ex. 255.255.255.0 = /24)\nPasserelle    → la machine qui fait sortir le trafic vers l'extérieur (le routeur)",
+     "lang": "Terminal",
+     "title": "Trois notions clés"
+    },
+    {
+     "type": "choice",
+     "q": "À quoi sert la passerelle (gateway) ?",
+     "options": [
+      "Elle attribue les adresses IP automatiquement",
+      "Elle achemine le trafic entre le réseau local et l'extérieur",
+      "Elle chiffre les mots de passe"
+     ],
+     "answer": 1,
+     "explain": "La passerelle est le point de sortie : tout trafic vers une adresse hors du réseau local y transite."
+    },
+    {
+     "type": "code",
+     "sql": "ip addr show        → affiche les interfaces réseau et leurs adresses IP\nip route show        → affiche la table de routage (dont la passerelle par défaut)\nip link show          → affiche l'état des interfaces (up/down)",
+     "lang": "Terminal",
+     "title": "Les commandes ip (remplacent l'ancien ifconfig)"
+    },
+    {
+     "type": "exercise",
+     "q": "Quelle commande affiche les interfaces réseau et leurs adresses IP ?",
+     "hints": [
+      "Deux mots : ip, puis le mot anglais pour \"adresse\"."
+     ],
+     "accept": [],
+     "solution": "ip addr show",
+     "explain": "`ip addr show` (ou en abrégé `ip a`) liste chaque interface avec son adresse IP actuelle.",
+     "placeholder": "Écris la commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "choice",
+     "q": "Une interface réseau apparaît comme `state DOWN` dans `ip addr show`. Que faut-il en conclure ?",
+     "options": [
+      "Rien d'anormal, c'est son état normal au repos",
+      "L'interface est désactivée : aucune communication n'est possible tant qu'elle n'est pas remontée",
+      "Elle est simplement en veille et se réveillera au premier paquet reçu"
+     ],
+     "answer": 1,
+     "explain": "`DOWN` signifie que l'interface est inactive — aucun paquet ne peut transiter tant qu'elle n'est pas remise en `UP` (`ip link set eth0 up`)."
+    },
+    {
+     "type": "say",
+     "text": "🏁 IP, masque, passerelle, et `ip addr` / `ip route` / `ip link` pour les observer. On passe à la méthode de diagnostic."
+    }
+   ]
+  },
+  {
+   "id": "methode-diagnostic",
+   "title": "Diagnostiquer une panne réseau, dans l'ordre",
+   "emoji": "🧭",
+   "minutes": 11,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Face à « plus de réseau » ou « impossible de se connecter », la tentation est de tout essayer dans le désordre. La bonne méthode va **du bas vers le haut**, une couche à la fois."
+    },
+    {
+     "type": "code",
+     "sql": "1. Interface et IP      → ip addr show           (ai-je seulement une adresse ?)\n2. Passerelle locale    → ping <passerelle>       (le réseau local répond-il ?)\n3. Résolution DNS       → ping github.com         (les NOMS fonctionnent-ils ?)\n4. Le service écoute-t-il ? → ss -tulpn            (le port est-il bien ouvert ?)\n5. Le service tourne-t-il ? → systemctl status <service>\n6. Pare-feu              → ufw status / iptables -L (une règle bloque-t-elle ?)",
+     "lang": "Terminal",
+     "title": "La méthode, étape par étape"
+    },
+    {
+     "type": "choice",
+     "q": "`ping` fonctionne vers l'adresse IP de la passerelle, mais pas vers `github.com`. Où chercher le problème en premier ?",
+     "options": [
+      "La résolution DNS (/etc/resolv.conf)",
+      "La carte réseau physique",
+      "Le mot de passe root"
+     ],
+     "answer": 0,
+     "explain": "Si les adresses IP répondent mais pas les noms de domaine, c'est la **traduction nom → IP** (DNS) qui est en cause, pas le réseau lui-même."
+    },
+    {
+     "type": "exercise",
+     "q": "Quelle commande liste les ports actuellement en écoute sur la machine, avec le programme associé ?",
+     "hints": [
+      "Remplace l'ancien netstat, options -tulpn."
+     ],
+     "accept": [
+      "netstat -tulpn"
+     ],
+     "solution": "ss -tulpn",
+     "explain": "`ss -tulpn` (ou l'ancien `netstat -tulpn`) affiche les ports TCP/UDP en écoute et le processus qui les occupe.",
+     "placeholder": "Écris la commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "say",
+     "text": "Imagine : le port 22 (SSH) n'apparaît nulle part dans `ss -tulpn`. Deux causes possibles, et une seule bonne façon de trancher."
+    },
+    {
+     "type": "choice",
+     "q": "Le port 22 est absent de `ss -tulpn`. Quelle commande permet de savoir si le service SSH tourne ou non ?",
+     "options": [
+      "systemctl status ssh",
+      "rm -rf /etc/ssh",
+      "ping ssh"
+     ],
+     "answer": 0,
+     "explain": "`systemctl status ssh` confirme en une commande si le service est démarré, arrêté ou en échec — la cause la plus fréquente d'un port absent."
+    },
+    {
+     "type": "choice",
+     "q": "`systemctl status ssh` confirme que le service tourne bien et écoute, pourtant la connexion depuis l'extérieur échoue toujours. Où regarder maintenant ?",
+     "options": [
+      "Le pare-feu (ufw status ou iptables -L)",
+      "Le clavier du poste client",
+      "La quantité de RAM du serveur"
+     ],
+     "answer": 0,
+     "explain": "Un service qui tourne et un pare-feu qui bloque produisent exactement le même symptôme côté utilisateur : seule une vérification méthodique les distingue."
+    },
+    {
+     "type": "exercise",
+     "q": "Sur Ubuntu/Debian, quelle commande affiche les règles de pare-feu actuellement actives ?",
+     "hints": [
+      "Trois lettres, le nom du pare-feu simplifié d'Ubuntu, suivi de \"status\"."
+     ],
+     "accept": [],
+     "solution": "ufw status",
+     "explain": "`ufw status` (*Uncomplicated Firewall*) affiche les règles actives ; `iptables -L` donne la même information en plus bas niveau.",
+     "placeholder": "Écris la commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "say",
+     "text": "🏁 Interface → passerelle → DNS → service → pare-feu, toujours dans cet ordre. Sauter une étape fait perdre du temps, jamais en gagner."
+    }
+   ]
+  },
+  {
+   "id": "ssh-securise",
+   "title": "SSH : la connexion sécurisée",
+   "emoji": "🔑",
+   "minutes": 10,
+   "steps": [
+    {
+     "type": "say",
+     "text": "SSH (*Secure Shell*) permet de se connecter à distance à un serveur, en ligne de commande, de façon chiffrée. C'est l'outil n°1 de l'administrateur système."
+    },
+    {
+     "type": "code",
+     "sql": "ssh awa@192.168.1.10          → se connecter en tant qu'utilisateur awa\nssh -p 2222 awa@serveur        → préciser un port non standard\nssh-keygen -t ed25519          → générer une paire de clés (publique + privée)\nssh-copy-id awa@serveur        → copier sa clé publique sur le serveur distant",
+     "lang": "Terminal",
+     "title": "Les commandes SSH essentielles"
+    },
+    {
+     "type": "choice",
+     "q": "Pourquoi une authentification par **clé SSH** est-elle recommandée plutôt qu'un simple mot de passe en production ?",
+     "options": [
+      "Une clé ne peut pas être devinée par force brute, contrairement à un mot de passe même complexe",
+      "Les clés sont plus rapides à taper",
+      "Il n'y a en réalité aucune différence de sécurité"
+     ],
+     "answer": 0,
+     "explain": "Une clé SSH est une donnée cryptographique de plusieurs centaines de bits : impossible à deviner par essais successifs, contrairement à un mot de passe."
+    },
+    {
+     "type": "say",
+     "text": "Une clé SSH va toujours par **paire** : une clé **privée** (jamais partagée, reste sur ta machine) et une clé **publique** (copiée sur le serveur distant, dans `~/.ssh/authorized_keys`)."
+    },
+    {
+     "type": "choice",
+     "q": "Que ne faut-il **jamais** faire avec une clé SSH privée ?",
+     "options": [
+      "La copier sur le serveur distant",
+      "L'envoyer par email ou la partager avec quelqu'un d'autre",
+      "La générer avec ssh-keygen"
+     ],
+     "answer": 1,
+     "explain": "La clé privée reste exclusivement sur la machine du propriétaire. Seule la clé **publique** se copie sur les serveurs distants."
+    },
+    {
+     "type": "code",
+     "sql": "# Dans /etc/ssh/sshd_config, sur le serveur :\nPasswordAuthentication no      → interdit la connexion par mot de passe\nPermitRootLogin no              → interdit la connexion directe en root",
+     "lang": "Terminal",
+     "title": "Durcir la configuration côté serveur"
+    },
+    {
+     "type": "exercise",
+     "q": "Dans `/etc/ssh/sshd_config`, quelle ligne interdit toute connexion SSH directe en tant que `root` ?",
+     "hints": [
+      "Trois mots en anglais : Permit, Root, Login."
+     ],
+     "accept": [
+      "PermitRootLogin  no"
+     ],
+     "solution": "PermitRootLogin no",
+     "explain": "Forcer les administrateurs à se connecter avec leur propre compte puis `sudo` (plutôt qu'en root direct) laisse une trace nominative de chaque action.",
+     "placeholder": "Écris la ligne de configuration ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "say",
+     "text": "🏁 Clé publique/privée, `PasswordAuthentication no`, `PermitRootLogin no` : trois réflexes qui ferment les portes d'entrée les plus exploitées sur un serveur exposé."
+    }
+   ]
+  },
+  {
+   "id": "pare-feu",
+   "title": "Le pare-feu : filtrer avant d'ouvrir",
+   "emoji": "🧱",
+   "minutes": 9,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Un pare-feu (*firewall*) décide, port par port, quel trafic a le droit d'entrer ou de sortir d'une machine. Par défaut, un serveur bien configuré **refuse tout**, puis autorise explicitement ce qui est nécessaire."
+    },
+    {
+     "type": "code",
+     "sql": "ufw status              → afficher l'état et les règles actives\nufw allow 22/tcp          → autoriser le port 22 (SSH)\nufw allow 80,443/tcp      → autoriser HTTP et HTTPS\nufw deny 23/tcp           → bloquer explicitement un port (ex. telnet)\nufw enable                → activer le pare-feu",
+     "lang": "Terminal",
+     "title": "ufw, le pare-feu simplifié d'Ubuntu/Debian"
+    },
+    {
+     "type": "choice",
+     "q": "Quelle est la bonne philosophie par défaut d'un pare-feu de production ?",
+     "options": [
+      "Tout autoriser, puis bloquer au cas par cas",
+      "Tout refuser par défaut, puis autoriser explicitement ce qui est nécessaire",
+      "Désactiver le pare-feu, il ralentit le serveur"
+     ],
+     "answer": 1,
+     "explain": "« Tout refuser, puis autoriser » (*deny by default*) garantit qu'un service oublié reste fermé — plutôt qu'ouvert par accident."
+    },
+    {
+     "type": "exercise",
+     "q": "Quelle commande ufw autorise le trafic entrant sur le port 443 (HTTPS) ?",
+     "hints": [
+      "ufw allow <port>/tcp"
+     ],
+     "accept": [
+      "ufw allow 443"
+     ],
+     "solution": "ufw allow 443/tcp",
+     "explain": "`ufw allow 443/tcp` ouvre explicitement le port HTTPS, sans toucher aux autres règles existantes.",
+     "placeholder": "Écris la commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "choice",
+     "q": "`telnet` fait transiter les mots de passe en clair sur le réseau. Que faire, au-delà de bloquer son port au pare-feu ?",
+     "options": [
+      "Rien d'autre, bloquer le port suffit largement",
+      "Désinstaller purement et simplement le paquet telnet (apt-get purge telnet)",
+      "Changer le port par défaut de telnet"
+     ],
+     "answer": 1,
+     "explain": "Un pare-feu réduit le risque, mais ne remplace jamais la suppression d'un protocole non chiffré qui n'a rien à faire sur un serveur de production."
+    },
+    {
+     "type": "say",
+     "text": "🏁 Le pare-feu filtre ce qui peut entrer, le service SSH sécurisé contrôle qui peut s'y connecter — les deux sont complémentaires, ni l'un ni l'autre ne suffit seul."
+    }
+   ]
+  },
+  {
+   "id": "defi-final",
+   "title": "Défi final",
+   "emoji": "🏆",
+   "minutes": 6,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Défi final ! Cinq situations de diagnostic réseau et de sécurisation d'accès distant."
+    },
+    {
+     "type": "exercise",
+     "q": "**Défi 1/5** - Quelle commande affiche les interfaces réseau et leurs adresses IP ?",
+     "hints": ["ip, puis le mot anglais pour adresse."],
+     "accept": [],
+     "solution": "ip addr show",
+     "explain": "`ip addr show`.",
+     "placeholder": "Écris la commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "choice",
+     "q": "**Défi 2/5** - `ping` échoue vers la passerelle locale elle-même. Où se situe le problème le plus probable ?",
+     "options": [
+      "Le DNS, forcément",
+      "Une couche plus basse : câble, carte réseau, interface désactivée",
+      "Un pare-feu mal configuré sur un service distant"
+     ],
+     "answer": 1,
+     "explain": "Si même la passerelle locale ne répond pas, le problème est en dessous du réseau applicatif : interface, câble, ou configuration IP locale."
+    },
+    {
+     "type": "exercise",
+     "q": "**Défi 3/5** - Quelle commande liste les ports en écoute avec leur programme associé ?",
+     "hints": ["Remplace netstat, options -tulpn."],
+     "accept": ["netstat -tulpn"],
+     "solution": "ss -tulpn",
+     "explain": "`ss -tulpn`.",
+     "placeholder": "Écris la commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "choice",
+     "q": "**Défi 4/5** - Pourquoi désactiver `PasswordAuthentication` dans `sshd_config` renforce la sécurité ?",
+     "options": [
+      "Ça accélère la connexion",
+      "Ça supprime la possibilité de deviner un mot de passe par force brute, seule une clé valide fonctionne",
+      "Ça n'a aucun effet réel sur la sécurité"
+     ],
+     "answer": 1,
+     "explain": "Sans mot de passe possible, aucune attaque par force brute sur mot de passe ne peut aboutir : seule la clé privée correspondante permet de se connecter."
+    },
+    {
+     "type": "choice",
+     "q": "**Défi 5/5 (boss)** - Un service tourne, écoute sur le bon port, mais la connexion externe échoue toujours. Tu as déjà vérifié IP, passerelle et DNS. Que vérifies-tu en dernier ?",
+     "options": [
+      "Le pare-feu (ufw status / iptables -L)",
+      "La couleur du câble réseau",
+      "Rien, c'est forcément un problème insoluble"
+     ],
+     "answer": 0,
+     "explain": "Dernière étape de la méthode : un pare-feu qui bloque silencieusement le port produit exactement ce symptôme."
+    },
+    {
+     "type": "say",
+     "text": "🎓 **Bravo !** Tu sais diagnostiquer une panne réseau du bas vers le haut, sécuriser un accès SSH par clé, et filtrer le trafic avec un pare-feu. De quoi exposer un serveur sans trembler."
+    }
+   ]
+  }
+ ]
+}

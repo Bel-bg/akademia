@@ -1,0 +1,186 @@
+{
+  "id": "quantique-ethique-anonymisation",
+  "order": 10,
+  "title": "Préparer l'avenir : post-quantique, éthique et anonymisation pour l'ANSSI Bénin",
+  "ticket": "CRY-1010",
+  "priority": "Normale",
+  "client": "Direction d'une agence publique (cadre ANSSI/APDP)",
+  "minutes": 30,
+  "level": "Avancé",
+  "chapters": [
+    "1-2-cadre-benin",
+    "10-1-quantique-blockchain-zkp",
+    "10-2-anonymisation-ethique"
+  ],
+  "teaser": "Une agence publique veut anticiper la menace quantique et publier un jeu de données « anonymisé ». Les deux dossiers atterrissent sur ton bureau le même jour.",
+  "dialogue": [
+    "{user}, une agence publique me consulte sur deux sujets très différents, mais qui tombent le même jour.",
+    "D'abord : faut-il déjà s'inquiéter de l'ordinateur quantique pour leurs systèmes actuels ? Et c'est quoi, au juste, cette histoire de preuve à divulgation nulle de connaissance dont tout le monde parle ?",
+    "Ensuite : ils veulent publier un jeu de données « anonymisé » pour la recherche. Je veux que tu vérifies si c'est vraiment anonyme, avant que ça parte en ligne.",
+    "Et en toile de fond : le cadre légal béninois (APDP, PSSIE) qui s'applique à tout ça."
+  ],
+  "outro": "La menace quantique est évaluée sereinement, le jeu de données retravaillé avant publication, et le cadre légal rappelé à l'agence. Un dossier bouclé sur deux fronts à la fois.",
+  "context": [
+    "Une agence publique béninoise consulte sur deux sujets de fin de cours : l'impact de la cryptographie post-quantique sur ses systèmes, et la publication prévue d'un jeu de données présenté comme « anonymisé ».",
+    "Tu dois évaluer la menace réelle des algorithmes quantiques, expliquer des notions connexes (blockchain, preuves à divulgation nulle de connaissance), vérifier le niveau d'anonymisation du jeu de données, et rappeler le cadre légal applicable au Bénin."
+  ],
+  "objectives": [
+    "Distinguer l'impact de l'algorithme de Shor et de l'algorithme de Grover",
+    "Expliquer le principe d'une preuve à divulgation nulle de connaissance (ZKP)",
+    "Calculer le niveau de k-anonymat d'un jeu de données",
+    "Situer le rôle de l'APDP et de la PSSIE dans le cadre béninois"
+  ],
+  "reference": [
+    {
+      "title": "Menace quantique",
+      "sql": "Shor : factorise et casse le logarithme discret en temps polynomial → casse RSA, DH, ECC. Grover : accélère la recherche exhaustive, réduisant de moitié la sécurité effective d'une clé symétrique (recherche en racine carrée du temps)."
+    },
+    {
+      "title": "k-anonymat",
+      "sql": "Un jeu de données est k-anonyme si chaque combinaison de quasi-identifiants (âge, ville, sexe…) regroupe au moins k individus indiscernables entre eux."
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Shor contre RSA/ECC",
+      "task": "L'algorithme de **Shor**, exécuté sur un ordinateur quantique suffisamment puissant, menace directement quels algorithmes ?",
+      "options": [
+        "RSA, Diffie-Hellman et ECC : il factorise de grands nombres et résout le logarithme discret en temps polynomial, cassant leur hypothèse de difficulté",
+        "AES uniquement",
+        "Les fonctions de hachage uniquement",
+        "Aucun algorithme actuel, Shor est purement théorique et sans application"
+      ],
+      "answer": 0,
+      "explain": "La sécurité de RSA repose sur la difficulté de factoriser ; celle de DH/ECC sur la difficulté du logarithme discret. Shor résout ces deux problèmes en temps polynomial sur un ordinateur quantique assez grand — ce qui n'existe pas encore à l'échelle nécessaire, mais motive dès aujourd'hui la transition vers la cryptographie post-quantique."
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Grover contre AES",
+      "task": "L'algorithme de **Grover** menace-t-il AES de la même façon que Shor menace RSA ?",
+      "options": [
+        "Non : Grover accélère la recherche exhaustive d'une clé symétrique, ce qui divise par deux la sécurité effective en bits (AES-128 devient comparable à une sécurité de 64 bits) — on compense en doublant la taille de clé (AES-256)",
+        "Oui, Grover casse AES exactement comme Shor casse RSA, aucune parade n'existe",
+        "Non, Grover n'a aucun effet sur la cryptographie symétrique",
+        "Grover ne concerne que les fonctions de hachage, jamais le chiffrement"
+      ],
+      "answer": 0,
+      "explain": "Grover offre une accélération quadratique de la recherche exhaustive, pas une cassure totale comme Shor. C'est pourquoi les recommandations post-quantiques pour le chiffrement symétrique se limitent en général à doubler la taille de clé (AES-256 au lieu d'AES-128), sans changer d'algorithme."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Preuve à divulgation nulle de connaissance",
+      "task": "Que permet une **preuve à divulgation nulle de connaissance** (Zero-Knowledge Proof) ?",
+      "options": [
+        "Prouver à quelqu'un que l'on connaît un secret (ou qu'une affirmation est vraie), sans jamais révéler le secret lui-même ni aucune information supplémentaire",
+        "Chiffrer un message deux fois plus vite qu'AES",
+        "Remplacer complètement le besoin d'authentification",
+        "Garantir qu'un message n'a jamais été lu par personne d'autre"
+      ],
+      "answer": 0,
+      "explain": "Exemple classique : prouver que l'on connaît le mot de passe d'un compte sans jamais le transmettre, même chiffré. Les ZKP sont aujourd'hui utilisées notamment dans certaines blockchains pour valider des transactions sans révéler leur contenu."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "k-anonymat du jeu de données",
+      "task": "L'agence veut publier ce jeu de données « anonymisé » (ville, tranche d'âge, sexe). Calcule son niveau de **k-anonymat**.",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Extrait du jeu de données",
+          "columns": [
+            "N°",
+            "Ville",
+            "Tranche d'âge",
+            "Sexe"
+          ],
+          "rows": [
+            [
+              "1",
+              "Cotonou",
+              "20-29",
+              "F"
+            ],
+            [
+              "2",
+              "Cotonou",
+              "20-29",
+              "F"
+            ],
+            [
+              "3",
+              "Cotonou",
+              "20-29",
+              "M"
+            ],
+            [
+              "4",
+              "Porto-Novo",
+              "30-39",
+              "F"
+            ],
+            [
+              "5",
+              "Porto-Novo",
+              "30-39",
+              "F"
+            ],
+            [
+              "6",
+              "Cotonou",
+              "20-29",
+              "F"
+            ]
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "id": "k",
+          "label": "Niveau de **k-anonymat** du jeu de données (plus petit groupe)",
+          "answer": 1
+        }
+      ],
+      "solution": "Groupes par quasi-identifiants : (Cotonou, 20-29, F) → 3 individus ; (Cotonou, 20-29, M) → 1 individu ; (Porto-Novo, 30-39, F) → 2 individus. Le plus petit groupe compte 1 individu : k = 1.",
+      "explain": "Un k de 1 signifie qu'au moins une ligne (ici l'individu n°3, seul homme de Cotonou 20-29) est ré-identifiable de façon unique dès que l'on recoupe ces trois critères avec une autre source. Ce jeu de données n'est PAS anonyme au sens strict : il faudrait généraliser (regrouper des tranches d'âge plus larges) ou supprimer des lignes trop singulières avant publication."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "Le cadre légal béninois",
+      "task": "Au Bénin, quelle autorité est chargée de la protection des données à caractère personnel, et pourrait être concernée par la publication de ce jeu de données ?",
+      "options": [
+        "L'APDP (Autorité de Protection des Données Personnelles)",
+        "L'ANSSI française, qui a autorité directe sur le Bénin",
+        "Aucune autorité spécifique n'existe au Bénin pour ce sujet",
+        "Uniquement un tribunal international"
+      ],
+      "answer": 0,
+      "explain": "L'APDP est l'autorité béninoise de référence pour la protection des données personnelles, dans le cadre du Code du numérique. Un jeu de données mal anonymisé (k trop faible) peut constituer un traitement de données personnelles non conforme, même présenté comme « anonymisé »."
+    },
+    {
+      "id": "s6",
+      "kind": "choice",
+      "title": "Et la PSSIE dans tout ça ?",
+      "task": "La PSSIE (Politique de Sécurité des Systèmes d'Information de l'État) encadre quoi, concrètement, pour une agence publique comme celle-ci ?",
+      "options": [
+        "Les règles et bonnes pratiques de sécurité que les systèmes d'information de l'État doivent respecter (gouvernance, protection des données, gestion des risques)",
+        "Uniquement le choix des fournisseurs de matériel informatique",
+        "Elle ne s'applique qu'aux entreprises privées, jamais à l'État",
+        "Elle remplace entièrement le besoin d'une politique de mots de passe"
+      ],
+      "answer": 0,
+      "explain": "La PSSIE fixe le cadre de gouvernance de la sécurité des systèmes d'information publics : c'est le document de référence auquel une agence publique doit se conformer pour tout projet impliquant des données sensibles, y compris une publication de données « anonymisées »."
+    }
+  ],
+  "debrief": [
+    "Shor casse RSA, DH et ECC en temps polynomial sur un ordinateur quantique suffisant ; Grover ne fait qu'accélérer la recherche exhaustive sur le symétrique (on double la taille de clé en réponse).",
+    "Une preuve à divulgation nulle de connaissance prouve un fait sans rien révéler de plus.",
+    "Le k-anonymat mesure la taille du plus petit groupe indiscernable dans un jeu de données ; k=1 signifie une ré-identification possible.",
+    "Au Bénin, l'APDP encadre la protection des données personnelles, et la PSSIE la sécurité des systèmes d'information de l'État."
+  ]
+}

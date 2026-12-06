@@ -10,6 +10,9 @@ export interface PublicProfile {
   level: number;
   streak: number;
   created_at: string;
+  /** Personnage de profil équipé et palier de badges : visibles par tout le monde (voir CustomAvatar). */
+  character_id?: string | null;
+  badge_tier?: number;
 }
 
 export interface DirectMessage {
@@ -32,14 +35,18 @@ function client() {
   return supabase;
 }
 
+// Colonnes `character_id`/`badge_tier` potentiellement absentes tant que la migration n'a pas été appliquée
+// (voir CHANGELOG) : on retombe alors sur l'ancien select, sans les cosmétiques.
+const PROFILE_COLUMNS = 'id, username, xp, level, streak, created_at, character_id, badge_tier';
+const PROFILE_COLUMNS_FALLBACK = 'id, username, xp, level, streak, created_at';
+
 export async function getPublicProfile(userId: string): Promise<PublicProfile | null> {
-  const { data, error } = await client()
-    .from('profiles')
-    .select('id, username, xp, level, streak, created_at')
-    .eq('id', userId)
-    .maybeSingle();
-  if (error) throw error;
-  return data as PublicProfile | null;
+  const full = await client().from('profiles').select(PROFILE_COLUMNS).eq('id', userId).maybeSingle();
+  const res = full.error
+    ? await client().from('profiles').select(PROFILE_COLUMNS_FALLBACK).eq('id', userId).maybeSingle()
+    : full;
+  if (res.error) throw res.error;
+  return res.data as PublicProfile | null;
 }
 
 export async function getConversations(userId: string): Promise<ConversationPreview[]> {
@@ -75,10 +82,10 @@ export async function getConversations(userId: string): Promise<ConversationPrev
 
   const partnerIds = [...latestByPartner.keys()];
   if (!partnerIds.length) return [];
-  const { data: profiles, error: profileError } = await client()
-    .from('profiles')
-    .select('id, username, xp, level, streak, created_at')
-    .in('id', partnerIds);
+  const full = await client().from('profiles').select(PROFILE_COLUMNS).in('id', partnerIds);
+  const { data: profiles, error: profileError } = full.error
+    ? await client().from('profiles').select(PROFILE_COLUMNS_FALLBACK).in('id', partnerIds)
+    : full;
   if (profileError) throw profileError;
 
   const profileById = new Map((profiles ?? []).map((profile) => [profile.id, profile as PublicProfile]));

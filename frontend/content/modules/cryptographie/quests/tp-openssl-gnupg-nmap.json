@@ -1,0 +1,143 @@
+{
+  "id": "tp-openssl-gnupg-nmap",
+  "order": 11,
+  "title": "TP pratique : boîte à outils OpenSSL, GnuPG et SSH pour l'incubateur ENEAM",
+  "ticket": "CRY-1011",
+  "priority": "Normale",
+  "client": "Incubateur numérique ENEAM",
+  "minutes": 30,
+  "level": "Fondamental",
+  "chapters": [
+    "a-tp-pratique"
+  ],
+  "teaser": "La théorie, c'est fait. L'incubateur veut maintenant un script de référence avec les vraies commandes, prêtes à copier-coller.",
+  "dialogue": [
+    "{user}, l'incubateur ENEAM veut un script de référence regroupant les commandes essentielles vues en cours : clés RSA, signature, GnuPG, SSH.",
+    "Pas de théorie cette fois : des commandes exactes, que n'importe quel étudiant pourra réutiliser tel quel dans son projet.",
+    "Écris-les avec moi, puis on termine sur deux ou trois réflexes à ne jamais oublier (scan réseau, hygiène des clés privées)."
+  ],
+  "outro": "Le script de référence est prêt, versionné, et distribué à toute la promotion. Chacun sait maintenant où retrouver la bonne commande au bon moment.",
+  "context": [
+    "L'incubateur numérique ENEAM veut un script de référence regroupant les commandes pratiques vues en cours (annexe A du support), pour que les étudiants n'aient plus à les chercher à chaque projet.",
+    "Tu dois rédiger ces commandes toi-même (pas de copier-coller depuis le cours), puis répondre à quelques questions de bon sens sur leur usage."
+  ],
+  "objectives": [
+    "Générer une paire de clés RSA et l'utiliser pour signer/vérifier un document avec OpenSSL",
+    "Chiffrer et signer un fichier avec GnuPG, et générer une clé SSH Ed25519",
+    "Choisir la bonne option nmap pour une détection de version de service",
+    "Rappeler le cadre légal d'un scan réseau",
+    "Appliquer une bonne hygiène de gestion des clés privées"
+  ],
+  "reference": [
+    {
+      "title": "RSA avec OpenSSL",
+      "sql": "openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out cle_privee.pem ; openssl pkey -in cle_privee.pem -pubout -out cle_publique.pem ; openssl dgst -sha256 -sign/-verify pour signer/vérifier."
+    },
+    {
+      "title": "GnuPG et SSH",
+      "sql": "gpg --encrypt --armor -r destinataire@mail fichier ; gpg --armor --detach-sign fichier ; ssh-keygen -t ed25519 pour une clé SSH moderne."
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "config",
+      "title": "Clé RSA, signature et vérification",
+      "task": "Écris, dans l'ordre, les commandes OpenSSL pour : générer une clé privée RSA 2048 bits (`cle_privee.pem`), en extraire la clé publique (`cle_publique.pem`), signer `document.txt` avec SHA-256 (sortie `sig.bin`), puis vérifier cette signature.",
+      "filename": "tp_rsa.sh",
+      "template": "#!/bin/bash\n# TODO : écris ici les 4 commandes OpenSSL demandées\n",
+      "review": [
+        {
+          "label": "Génération de la clé privée RSA 2048 bits",
+          "pattern": "openssl genpkey -algorithm rsa -pkeyopt rsa_keygen_bits:2048 -out cle_privee\\.pem"
+        },
+        {
+          "label": "Extraction de la clé publique",
+          "pattern": "openssl pkey -in cle_privee\\.pem -pubout -out cle_publique\\.pem"
+        },
+        {
+          "label": "Signature SHA-256 du document",
+          "pattern": "openssl dgst -sha256 -sign cle_privee\\.pem -out sig\\.bin document\\.txt"
+        },
+        {
+          "label": "Vérification de la signature",
+          "pattern": "openssl dgst -sha256 -verify cle_publique\\.pem -signature sig\\.bin document\\.txt"
+        }
+      ],
+      "solution": "#!/bin/bash\nopenssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out cle_privee.pem\nopenssl pkey -in cle_privee.pem -pubout -out cle_publique.pem\nopenssl dgst -sha256 -sign cle_privee.pem -out sig.bin document.txt\nopenssl dgst -sha256 -verify cle_publique.pem -signature sig.bin document.txt\n",
+      "explain": "Ce sont exactement les quatre commandes de la section A.3 du support : génération de clé, extraction de la partie publique, signature et vérification. Si quelqu'un modifie `document.txt` après la signature, la dernière commande répond « Verification failure »."
+    },
+    {
+      "id": "s2",
+      "kind": "config",
+      "title": "GnuPG et clé SSH",
+      "task": "Écris la commande GnuPG pour chiffrer `fichier.txt` à destination de `destinataire@mail`, la commande pour signer ce même fichier en détaché, puis la commande pour générer une clé SSH moderne (Ed25519).",
+      "filename": "tp_gpg_ssh.sh",
+      "template": "#!/bin/bash\n# TODO : écris ici les 3 commandes demandées\n",
+      "review": [
+        {
+          "label": "Chiffrement GnuPG pour un destinataire",
+          "pattern": "gpg --encrypt --armor -r destinataire@mail fichier\\.txt"
+        },
+        {
+          "label": "Signature détachée GnuPG",
+          "pattern": "gpg --armor --detach-sign fichier\\.txt"
+        },
+        {
+          "label": "Génération d'une clé SSH Ed25519",
+          "pattern": "ssh-keygen -t ed25519"
+        }
+      ],
+      "solution": "#!/bin/bash\ngpg --encrypt --armor -r destinataire@mail fichier.txt\ngpg --armor --detach-sign fichier.txt\nssh-keygen -t ed25519 -C \"etudiant@eneam\"\n",
+      "explain": "gpg --encrypt chiffre pour un destinataire précis (sa clé publique doit être importée au préalable) ; --detach-sign produit une signature séparée du fichier original. ssh-keygen -t ed25519 génère aujourd'hui la paire de clés SSH recommandée, plus courte et plus rapide que RSA à sécurité équivalente."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Scanner un service",
+      "task": "Pour détecter la **version** des services qui écoutent sur les ports ouverts d'une machine de test, quelle commande nmap utiliser ?",
+      "options": [
+        "nmap -sV cible",
+        "nmap -O cible",
+        "nmap --traceroute cible",
+        "nmap -sL cible"
+      ],
+      "answer": 0,
+      "explain": "-sV déclenche la détection de version des services (bannières, empreintes de réponses). -O tente de deviner le système d'exploitation ; -sL liste seulement les cibles sans les scanner ; --traceroute trace le chemin réseau."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Le cadre légal d'un scan",
+      "task": "Un étudiant veut s'entraîner avec nmap sur le réseau Wi-Fi public d'un café, « juste pour apprendre ». Que faut-il lui répondre ?",
+      "options": [
+        "Scanner un système sans autorisation écrite préalable est une infraction (Code du numérique béninois) : il doit utiliser sa propre machine ou un laboratoire dédié, jamais un réseau qui ne lui appartient pas",
+        "C'est autorisé tant qu'il ne modifie aucun fichier",
+        "C'est autorisé uniquement la nuit",
+        "Aucune règle ne s'applique à un simple scan de ports"
+      ],
+      "answer": 0,
+      "explain": "Même un scan « passif » en apparence (sans exploitation) peut être poursuivi s'il est réalisé sans autorisation. La bonne pratique : une machine virtuelle personnelle, un réseau de laboratoire isolé, ou une autorisation écrite explicite du propriétaire du système testé."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "Hygiène des clés privées",
+      "task": "Un étudiant de l'incubateur a accidentellement poussé `cle_privee.pem` dans un dépôt Git **public**. Quelle est la bonne réaction ?",
+      "options": [
+        "Considérer la clé comme définitivement compromise (même après l'avoir supprimée du dépôt, elle reste dans l'historique Git) : en générer une nouvelle immédiatement et révoquer/remplacer partout l'ancienne clé publique associée",
+        "Supprimer juste le fichier et faire un nouveau commit, l'ancienne clé reste utilisable sans risque",
+        "Changer uniquement le nom du fichier",
+        "Ne rien faire, un dépôt public n'est consulté par personne"
+      ],
+      "answer": 0,
+      "explain": "Un `git rm` ne supprime pas l'historique : la clé reste récupérable dans les commits précédents, potentiellement déjà indexée par des robots qui scannent GitHub en continu à la recherche de clés privées. La seule réponse sûre est de considérer la clé comme grillée et d'en régénérer une nouvelle."
+    }
+  ],
+  "debrief": [
+    "openssl genpkey / pkey / dgst -sign / dgst -verify couvrent génération de clé, extraction de la clé publique, signature et vérification.",
+    "gpg --encrypt --armor -r et gpg --armor --detach-sign couvrent le chiffrement et la signature avec GnuPG ; ssh-keygen -t ed25519 génère la clé SSH recommandée aujourd'hui.",
+    "nmap -sV détecte la version des services ; un scan sans autorisation écrite reste une infraction, même « juste pour apprendre ».",
+    "Une clé privée poussée sur un dépôt public, même supprimée ensuite, doit être considérée comme compromise et remplacée."
+  ]
+}

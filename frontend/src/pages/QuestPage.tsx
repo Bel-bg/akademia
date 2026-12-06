@@ -20,7 +20,7 @@ import { NetSim } from '@/lib/netsim';
 import type { StepVerdict } from '@/lib/questChecks';
 import { newSession } from '@/lib/sqlRuntime';
 import type { Quest, QuestStep, Summary } from '@/lib/types';
-import { initialState, runLine } from '@/lib/vshell';
+import { encodeNanoSaveEvent, initialState, isNanoSaveEvent, nanoTargetFromOutput, replayShellEvent, runLine, writeVirtualFile } from '@/lib/vshell';
 import type { ShellState } from '@/lib/vshell';
 import { useAuth } from '@/state/AuthContext';
 import { useStore } from '@/state/Store';
@@ -96,6 +96,7 @@ function QuestRunner() {
   const results = useRef<StmtResult[]>([]);
   const shell = useRef<ShellState | null>(null);
   const shellCmds = useRef<{ cmd: string; error: boolean }[]>([]);
+  const shellPersistence = useRef<string[]>([]);
   const net = useRef<NetSim | null>(null);
   const netCmds = useRef<{ dev: string; cmd: string; error: boolean }[]>([]);
   const [netDev, setNetDev] = useState('');
@@ -141,7 +142,8 @@ function QuestRunner() {
       if (quest.steps.some((s) => s.kind === 'shell')) {
         let st = initialState(name.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'agent');
         for (const h of quest.setupShell ?? []) st = runLine(st, h).state;
-        if (saved?.accepted) for (const h of saved.history) st = runLine(st, h).state;
+        shellPersistence.current = saved?.accepted ? saved.history ?? [] : [];
+        for (const h of shellPersistence.current) st = replayShellEvent(st, h).state;
         shell.current = st;
       }
       if (quest.net) {
@@ -155,7 +157,7 @@ function QuestRunner() {
       if (saved?.accepted && saved.step < quest.steps.length) {
         setCode(saved.code ?? {});
         setStepIdx(saved.step);
-        setCmds(saved.history ?? []);
+        setCmds((saved.history ?? []).filter((item) => !isNanoSaveEvent(item)));
         setTense(true);
         setPhase('mission');
         setBubble(`Content de te revoir, ${name}. Reprenons à l’étape ${saved.step + 1}.`);
@@ -221,23 +223,38 @@ function QuestRunner() {
 
   const executeShell = (line: string) => {
     const st = shell.current;
-    if (!st) return;
+    if (!st) return undefined;
     const prompt = `$ ${line.trim()}`;
     const { state: next, output, error } = runLine(st, line);
+    const nanoPath = nanoTargetFromOutput(output);
     shell.current = next;
     shellCmds.current.push({ cmd: line.trim(), error });
     if (output === '\u0000CLEAR\u0000') {
       setLog([]);
     } else {
       const entries: LogEntry[] = [{ id: nid.current++, kind: 'cmd', text: prompt }];
-      if (output) entries.push({ id: nid.current++, kind: error ? 'error' : 'text', text: output });
+      if (output && !nanoPath) entries.push({ id: nid.current++, kind: error ? 'error' : 'text', text: output });
       setLog((l) => [...l, ...entries]);
     }
     const cmdHistory = [...cmds, line.trim()];
     setCmds(cmdHistory);
     cue(error ? 'ko' : 'type');
-    save({ history: cmdHistory });
+    shellPersistence.current = [...shellPersistence.current, line.trim()];
+    save({ history: shellPersistence.current });
     tick((n) => n + 1);
+    return nanoPath ?? undefined;
+  };
+
+  const saveNano = (path: string, content: string): string | null => {
+    const st = shell.current;
+    if (!st) return 'Le terminal n’est pas disponible.';
+    const result = writeVirtualFile(st, path, content);
+    if (result.error) return result.output;
+    shell.current = result.state;
+    shellPersistence.current = [...shellPersistence.current, encodeNanoSaveEvent(path, content)];
+    save({ history: shellPersistence.current });
+    tick((n) => n + 1);
+    return null;
   };
 
   const executeNet = (dev: string, line: string) => {
@@ -260,7 +277,11 @@ function QuestRunner() {
 
   const solved = (v: StepVerdict) => {
     setVerdict(v); setStepDone(true); setAlert((a) => Math.max(0, a - 20)); cue('ok'); say(pick(GOOD));
-    save({ step: stepIdx + 1, code, history: session.current ? session.current.history.slice(baseline.current) : cmds });
+    save({
+      step: stepIdx + 1,
+      code,
+      history: session.current ? session.current.history.slice(baseline.current) : step?.kind === 'shell' ? shellPersistence.current : cmds,
+    });
   };
   const failed = (v: StepVerdict | null) => {
     setVerdict(v); setFails((f) => f + 1); cue('ko'); say(pick(BAD));
@@ -409,7 +430,7 @@ function QuestRunner() {
               <SqlConsole session={session.current} user={name} log={log} history={cmds} onExecute={execute} disabled={stepDone || traced} />
             )}
             {step.kind === 'shell' && shell.current && (
-              <ShellConsole state={shell.current} log={log} history={cmds} onExecute={executeShell} disabled={stepDone || traced} />
+              <ShellConsole state={shell.current} log={log} history={cmds} onExecute={executeShell} onSaveNano={saveNano} disabled={stepDone || traced} />
             )}
             {step.kind === 'cli' && net.current && (
               <NetConsole sim={net.current} devices={step.devices} active={netDev || step.devices[0]} onSelect={setNetDev} logs={netLogs} history={netHist} onExecute={executeNet} onNote={noteNet} disabled={stepDone || traced} />

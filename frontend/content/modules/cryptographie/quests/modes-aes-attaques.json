@@ -1,0 +1,169 @@
+{
+  "id": "modes-aes-attaques",
+  "order": 5,
+  "title": "Un fichier chiffré qui ne devrait pas se reconnaître lui-même",
+  "ticket": "CRY-1005",
+  "priority": "Haute",
+  "client": "ArchiBénin (cabinet d'archivage numérique)",
+  "minutes": 30,
+  "level": "Intermédiaire",
+  "chapters": [
+    "5-1-blocs-flux-des-aes",
+    "5-2-modes-attaques"
+  ],
+  "teaser": "Deux fichiers chiffrés avec le même algorithme, mais l'un d'eux laisse deviner sa structure rien qu'en regardant les octets chiffrés.",
+  "dialogue": [
+    "{user}, ArchiBénin chiffre ses archives scannées avec AES, mais un stagiaire a remarqué un motif bizarre dans un des fichiers chiffrés.",
+    "Ils utilisent le même algorithme (AES) mais probablement pas le même mode opératoire selon les fichiers — et ça change tout.",
+    "Regarde les blocs chiffrés, dis-moi lequel est mal protégé, et explique-leur pourquoi en termes simples.",
+    "Ensuite, un point rapide sur le padding et sur ce qu'apporte un mode comme GCM."
+  ],
+  "outro": "Le fichier à risque est identifié, le mode fautif expliqué, et ArchiBénin migre tout vers AES-GCM dès ce mois-ci.",
+  "context": [
+    "ArchiBénin numérise et chiffre des archives administratives. Certains fichiers ont été chiffrés avec un mode opératoire mal choisi, ce qui laisse deviner des informations sur leur contenu sans même les déchiffrer.",
+    "Tu dois identifier le problème, l'expliquer simplement à une équipe non spécialiste, puis recommander un mode moderne."
+  ],
+  "objectives": [
+    "Distinguer chiffrement par blocs et par flux, structure de Feistel et SPN",
+    "Reconnaître la signature d'un chiffrement en mode ECB",
+    "Comprendre l'apport de l'authentification (AEAD) d'un mode comme GCM",
+    "Calculer la taille d'un fichier chiffré avec padding PKCS7",
+    "Recommander un mode opératoire moderne"
+  ],
+  "reference": [
+    {
+      "title": "Modes opératoires",
+      "sql": "ECB : chaque bloc chiffré indépendamment (motifs visibles si blocs clairs identiques). CBC : chaque bloc est XORé avec le chiffré précédent (ou l'IV). CTR : transforme le chiffrement par blocs en chiffrement par flux. GCM : CTR + authentification (AEAD)."
+    },
+    {
+      "title": "Padding PKCS7",
+      "sql": "On complète le dernier bloc jusqu'à la taille du bloc (16 octets pour AES) ; si le message fait déjà une taille multiple du bloc, on ajoute un bloc de padding complet."
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "DES et AES : deux structures différentes",
+      "task": "DES repose sur un schéma de **Feistel**, AES sur un **réseau de substitution-permutation (SPN)**. Quelle affirmation est correcte ?",
+      "options": [
+        "Dans un Feistel, la moitié du bloc n'est jamais transformée directement à chaque tour (elle échange juste sa place), alors qu'un SPN transforme tout le bloc à chaque tour via substitutions (S-box) et permutations",
+        "DES et AES utilisent exactement le même algorithme, seule la taille de clé change",
+        "AES ne peut chiffrer que des blocs de 64 bits",
+        "Un réseau de Feistel ne peut pas être déchiffré"
+      ],
+      "answer": 0,
+      "explain": "Un atout du Feistel : le déchiffrement réutilise exactement la même structure que le chiffrement (inversion triviale de l'ordre des sous-clés). AES (SPN) traite tout le bloc de 128 bits à chaque tour avec des S-box (substitution) et des permutations/diffusions (ShiftRows, MixColumns)."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Le fichier suspect",
+      "task": "Voici un extrait (en hexadécimal) des blocs chiffrés de deux fichiers, chacun chiffré avec AES-128 (blocs de 16 octets = 32 caractères hexa), à partir d'une archive qui contient de longues zones de remplissage identiques (des pages blanches scannées).",
+      "artifact": [
+        {
+          "kind": "table",
+          "title": "Blocs chiffrés successifs",
+          "columns": [
+            "N° de bloc",
+            "Fichier A (hexa)",
+            "Fichier B (hexa)"
+          ],
+          "rows": [
+            [
+              "1",
+              "3a7c1f9e4b0d2a6c8e1f3b5d7a9c0e2f",
+              "9f2e7a1c4d8b0f3e6a9c2d5f8b1e4a70"
+            ],
+            [
+              "2",
+              "0e5b8d2f4a7c9e1b3d6f8a0c2e4b6d80",
+              "4c6f9a2d5e8b1f4a7c0e3b6d9f2a5c81"
+            ],
+            [
+              "3",
+              "3a7c1f9e4b0d2a6c8e1f3b5d7a9c0e2f",
+              "2a5d8f1c4e7b0a3d6f9c2e5b8a1d4f72"
+            ],
+            [
+              "4",
+              "f1a3c5e7092b4d6f81a3c5e7092b4d6f",
+              "3a7c1f9e4b0d2a6c8e1f3b5d7a9c0e2f"
+            ],
+            [
+              "5",
+              "3a7c1f9e4b0d2a6c8e1f3b5d7a9c0e2f",
+              "6d9f2a5c8e1b4d7a0f3c6e9b2a5d8f13"
+            ]
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "id": "fichier",
+          "label": "Quel fichier (A ou B) a été chiffré en mode **ECB** ?",
+          "answer": "A"
+        }
+      ],
+      "solution": "Dans le fichier A, les blocs 1, 3 et 5 sont rigoureusement identiques : seul le mode ECB chiffre deux blocs clairs identiques en deux blocs chiffrés identiques. Le fichier B ne présente aucune répétition, malgré probablement le même contenu source répétitif.",
+      "explain": "En ECB, chaque bloc est chiffré indépendamment avec la même clé : un bloc clair répété (page blanche, zéros de remplissage) donne toujours le même bloc chiffré, ce qui trahit la structure du document sans même le déchiffrer. CBC (ou CTR/GCM) chaîne chaque bloc à l'état précédent : deux blocs clairs identiques donnent des blocs chiffrés différents."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Ce qu'apporte GCM",
+      "task": "Par rapport à CBC, quel avantage **supplémentaire** apporte le mode **GCM** ?",
+      "options": [
+        "Il fournit une authentification intégrée (AEAD) : toute modification du chiffré est détectée, pas seulement la confidentialité",
+        "Il ne nécessite aucune clé",
+        "Il chiffre deux fois plus vite sans aucune contrepartie de sécurité",
+        "Il remplace complètement le besoin d'une clé secrète"
+      ],
+      "answer": 0,
+      "explain": "GCM (Galois/Counter Mode) combine un chiffrement en mode compteur (CTR) avec un code d'authentification (GMAC) : c'est un mode AEAD (Authenticated Encryption with Associated Data). Il protège à la fois la confidentialité et l'intégrité — CBC seul ne protège que la confidentialité, et est vulnérable aux attaques par oracle de padding si mal implémenté."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Calcul du padding",
+      "task": "Un document ArchiBénin fait **37 octets**. Il est chiffré en AES-128 avec padding **PKCS7** (blocs de 16 octets). Quelle est la taille totale du fichier chiffré ?",
+      "fields": [
+        {
+          "id": "taille",
+          "label": "Taille totale après padding",
+          "answer": 48,
+          "unit": "octets"
+        },
+        {
+          "id": "pad",
+          "label": "Nombre d'octets de padding ajoutés",
+          "answer": 11,
+          "unit": "octets"
+        }
+      ],
+      "solution": "37 octets ne sont pas un multiple de 16. Le prochain multiple de 16 est 48 (3 blocs). On ajoute donc 48 - 37 = 11 octets de padding (chacun valant 0x0B en PKCS7).",
+      "explain": "PKCS7 complète toujours le dernier bloc, même si le message est déjà un multiple de la taille de bloc (on ajoute alors un bloc entier de padding) : ceci afin que le déchiffrement sache toujours sans ambiguïté combien d'octets retirer à la fin."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "Recommandation finale",
+      "task": "Pour chiffrer de nouvelles archives aujourd'hui, quel mode recommandes-tu à ArchiBénin ?",
+      "options": [
+        "AES-GCM (ou AES-CTR avec un HMAC séparé) : authentification intégrée, pas de motifs visibles, pas de vulnérabilité de padding",
+        "AES-ECB, plus simple à implémenter",
+        "DES-CBC, pour rester compatible avec d'anciens systèmes",
+        "Aucun mode particulier, tous sont équivalents en pratique"
+      ],
+      "answer": 0,
+      "explain": "AES-GCM est aujourd'hui le choix par défaut recommandé (c'est le mode utilisé par TLS 1.3) : il évite à la fois les motifs visibles d'ECB, les attaques de padding de CBC, et ajoute une authentification native des données."
+    }
+  ],
+  "debrief": [
+    "Feistel (DES) ne transforme qu'une moitié du bloc par tour ; SPN (AES) transforme tout le bloc via substitutions et permutations.",
+    "ECB chiffre chaque bloc indépendamment : deux blocs clairs identiques donnent deux blocs chiffrés identiques — un motif qui trahit la structure du document.",
+    "CBC chaîne les blocs (IV + XOR), mais reste vulnérable aux attaques d'oracle de padding si mal implémenté.",
+    "Le padding PKCS7 complète toujours le dernier bloc, quitte à ajouter un bloc entier si le message est déjà de la bonne taille.",
+    "GCM (AEAD) est le choix recommandé aujourd'hui : confidentialité et intégrité dans un seul mode."
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "id": "schema-librairie",
+  "order": 1,
+  "title": "Mise en place du schéma de la Librairie Centrale",
+  "ticket": "BDD2-101",
+  "priority": "Normale",
+  "client": "Librairie Centrale de Cotonou",
+  "minutes": 30,
+  "level": "Fondamental",
+  "chapters": [
+    "4-1-sql-ddl"
+  ],
+  "context": [
+    "La Librairie Centrale de Cotonou numérise enfin son catalogue, jusque-là tenu sur un cahier. {user}, tu es stagiaire en informatique de gestion et on te confie la création de la base.",
+    "Consigne du gérant : chaque auteur doit exister avant qu'on lui rattache un livre, aucun livre ne doit avoir de prix négatif ou nul, et le titre d'un livre est obligatoire. Tu travailles dans une console SQL connectée à une base vide."
+  ],
+  "objectives": [
+    "Créer une table avec clé primaire et contrainte UNIQUE",
+    "Créer une table liée par une clé étrangère",
+    "Protéger une colonne avec une contrainte CHECK",
+    "Insérer des données dans le bon ordre (parent avant enfant)",
+    "Faire évoluer une table existante avec ALTER TABLE"
+  ],
+  "reference": [
+    {
+      "title": "Créer une table",
+      "sql": "CREATE TABLE t (\n  id  INT PRIMARY KEY,\n  nom VARCHAR(40) NOT NULL UNIQUE\n);"
+    },
+    {
+      "title": "Contrainte CHECK et clé étrangère",
+      "sql": "prix DECIMAL(10,2) CHECK (prix > 0),\nauteur_id INT REFERENCES auteurs(id)"
+    },
+    {
+      "title": "Modifier une table",
+      "sql": "ALTER TABLE t ADD colonne VARCHAR(20);"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "sql",
+      "title": "Table des auteurs",
+      "task": "Crée la table **auteurs** : `id` (INT, clé primaire) et `nom` (VARCHAR(50), obligatoire et unique — deux auteurs ne peuvent pas porter le même nom dans ce catalogue).",
+      "hints": [
+        "Une colonne se déclare ainsi : nom puis type, puis ses contraintes.",
+        "L'unicité se déclare avec UNIQUE, le caractère obligatoire avec NOT NULL.",
+        "CREATE TABLE auteurs (id INT ..., nom VARCHAR(50) ...);"
+      ],
+      "checks": [
+        {
+          "t": "table",
+          "label": "La table AUTEURS existe avec ID (entier) et NOM (texte, obligatoire)",
+          "name": "auteurs",
+          "columns": [
+            { "name": "id", "type": "int" },
+            { "name": "nom", "type": "varchar", "notNull": true }
+          ]
+        },
+        { "t": "table", "label": "ID est la clé primaire", "name": "auteurs", "pk": ["id"] },
+        { "t": "table", "label": "NOM est unique", "name": "auteurs", "unique": [["nom"]] }
+      ],
+      "solution": "CREATE TABLE auteurs (\n  id  INT PRIMARY KEY,\n  nom VARCHAR(50) NOT NULL UNIQUE\n);",
+      "explain": "PRIMARY KEY impose l'unicité et interdit les valeurs NULL sur id, mais ne génère aucune valeur à l'insertion : c'est toi (ou l'application) qui fournira chaque identifiant."
+    },
+    {
+      "id": "s2",
+      "kind": "sql",
+      "title": "Table des livres",
+      "task": "Crée la table **livres** : `id` (INT, clé primaire), `titre` (VARCHAR(80), obligatoire), `prix` (DECIMAL(10,2), strictement positif) et `auteur_id` (INT) qui référence **auteurs**.",
+      "hints": [
+        "L'auteur doit exister avant de pouvoir être référencé : c'est pourquoi tu as créé auteurs en premier.",
+        "Règle métier sur le prix : CHECK (prix > 0).",
+        "Clé étrangère : auteur_id INT REFERENCES auteurs(id)."
+      ],
+      "checks": [
+        {
+          "t": "table",
+          "label": "La table LIVRES existe avec ID, TITRE (obligatoire), PRIX et AUTEUR_ID",
+          "name": "livres",
+          "columns": [
+            { "name": "id", "type": "int" },
+            { "name": "titre", "type": "varchar", "notNull": true },
+            { "name": "prix", "type": "decimal" },
+            { "name": "auteur_id", "type": "int" }
+          ]
+        },
+        { "t": "table", "label": "ID est la clé primaire", "name": "livres", "pk": ["id"] },
+        {
+          "t": "table",
+          "label": "AUTEUR_ID référence AUTEURS",
+          "name": "livres",
+          "fks": [{ "cols": ["auteur_id"], "ref": "auteurs" }]
+        },
+        { "t": "table", "label": "Le prix est protégé par une contrainte CHECK", "name": "livres", "checks": 1 }
+      ],
+      "solution": "CREATE TABLE livres (\n  id        INT PRIMARY KEY,\n  titre     VARCHAR(80) NOT NULL,\n  prix      DECIMAL(10,2) CHECK (prix > 0),\n  auteur_id INT REFERENCES auteurs(id)\n);",
+      "explain": "Les contraintes déplacent les règles métier dans la base : aucune application, script ou saisie manuelle ne pourra y déroger. Créer une table qui référence une table absente échoue toujours : la table parente doit exister en premier."
+    },
+    {
+      "id": "s3",
+      "kind": "sql",
+      "title": "Premier jeu de données",
+      "task": "Insère l'auteur `1` « Florent Couao-Zotti », puis le livre `1` « Si la cour du roi est un marigot… » à 3500, écrit par cet auteur. Valide le tout.",
+      "hints": [
+        "Insère d'abord l'auteur, puis le livre : l'ordre des INSERT suit l'ordre des dépendances.",
+        "INSERT INTO livres (id, titre, prix, auteur_id) VALUES (...);",
+        "Sans COMMIT, les autres sessions ne voient pas tes données."
+      ],
+      "checks": [
+        {
+          "t": "query",
+          "label": "L'auteur 1 existe",
+          "sql": "SELECT COUNT(*) FROM auteurs WHERE id = 1",
+          "scalar": 1
+        },
+        {
+          "t": "query",
+          "label": "Le livre 1 existe, à 3500, rattaché à l'auteur 1",
+          "sql": "SELECT COUNT(*) FROM livres WHERE id = 1 AND prix = 3500 AND auteur_id = 1",
+          "scalar": 1
+        },
+        { "t": "committed", "label": "Les données sont validées (COMMIT)" }
+      ],
+      "solution": "INSERT INTO auteurs (id, nom) VALUES (1, 'Florent Couao-Zotti');\nINSERT INTO livres (id, titre, prix, auteur_id) VALUES (1, 'Si la cour du roi est un marigot...', 3500, 1);\nCOMMIT;",
+      "explain": "Une contrainte FOREIGN KEY vérifie, à chaque INSERT dans livres, que la valeur d'auteur_id existe déjà dans auteurs. Insérer le livre avant l'auteur aurait échoué."
+    },
+    {
+      "id": "s4",
+      "kind": "sql",
+      "title": "Un essai qui doit échouer",
+      "task": "Le gérant veut être sûr que la contrainte de prix fonctionne. Essaie d'insérer le livre `2` « Test gratuit » à **0 franc**, toujours pour l'auteur 1 — cette tentative doit être refusée par la base.",
+      "hints": [
+        "Lance l'INSERT tel quel : ce n'est pas à toi de l'empêcher, c'est à la contrainte CHECK de le faire.",
+        "Si la base ne renvoie aucune erreur, relis ta contrainte CHECK de l'étape 2."
+      ],
+      "checks": [
+        {
+          "t": "error",
+          "label": "La base a refusé l'insertion (contrainte CHECK violée)",
+          "code": "ORA-02290"
+        },
+        {
+          "t": "query",
+          "label": "Le livre 2 n'a pas été créé : la contrainte CHECK a bloqué l'insertion",
+          "sql": "SELECT COUNT(*) FROM livres WHERE id = 2",
+          "scalar": 0
+        }
+      ],
+      "solution": "INSERT INTO livres (id, titre, prix, auteur_id) VALUES (2, 'Test gratuit', 0, 1);",
+      "explain": "La contrainte CHECK (prix > 0) s'applique à chaque ligne insérée ou modifiée, pas seulement à la création de la table : elle protège la donnée pour toute la vie de la table."
+    },
+    {
+      "id": "s5",
+      "kind": "sql",
+      "title": "Faire évoluer la table en production",
+      "task": "Le gérant veut maintenant suivre le stock. Ajoute à **livres** la colonne `stock` (INT), obligatoire, valant **0** par défaut. Le livre déjà présent doit avoir un stock de 0.",
+      "hints": [
+        "ALTER TABLE livres ADD colonne TYPE DEFAULT valeur NOT NULL;",
+        "DEFAULT s'écrit avant NOT NULL.",
+        "Un ajout de colonne obligatoire sur une table non vide exige une valeur par défaut."
+      ],
+      "checks": [
+        {
+          "t": "table",
+          "label": "La colonne STOCK (entier, obligatoire) existe dans LIVRES",
+          "name": "livres",
+          "columns": [{ "name": "stock", "type": "int", "notNull": true }]
+        },
+        {
+          "t": "query",
+          "label": "La ligne existante a reçu la valeur par défaut 0",
+          "sql": "SELECT stock FROM livres WHERE id = 1",
+          "scalar": 0
+        }
+      ],
+      "solution": "ALTER TABLE livres ADD stock INT DEFAULT 0 NOT NULL;",
+      "explain": "Sans DEFAULT, la base refuserait d'ajouter une colonne NOT NULL à une table qui contient déjà des lignes, faute de savoir quoi y mettre pour celles-ci."
+    },
+    {
+      "id": "s6",
+      "kind": "choice",
+      "title": "Revue de conception",
+      "task": "Un camarade te demande pourquoi on ne met pas directement `auteur_id` comme deuxième clé primaire de `livres`, « pour être sûr qu'il y soit toujours ». Que lui réponds-tu ?",
+      "options": [
+        "Une PRIMARY KEY identifie une ligne de façon unique ; mettre auteur_id dedans empêcherait un même auteur d'avoir plusieurs livres. La contrainte NOT NULL (implicite via REFERENCES + une contrainte NOT NULL explicite si on veut l'obliger) suffit à garantir sa présence sans ce problème",
+        "Il a raison, il faut toujours mettre toutes les clés étrangères dans la clé primaire",
+        "Ça ne changerait rien du tout",
+        "C'est impossible techniquement en SQL"
+      ],
+      "answer": 0,
+      "explain": "La clé primaire sert à identifier une ligne de façon unique au sein de SA table, pas à garantir la présence d'une relation. Confondre les deux est une erreur classique de modélisation : ici, un même auteur doit pouvoir écrire plusieurs livres, donc auteur_id ne peut pas faire partie de la clé primaire de livres (il n'est même pas unique dans cette table)."
+    }
+  ],
+  "debrief": [
+    "Créer les tables parents avant les tables enfants : une clé étrangère vérifie que la valeur référencée existe déjà.",
+    "PRIMARY KEY garantit l'unicité et l'absence de NULL, mais ne numérote rien toute seule.",
+    "CHECK protège une règle métier à chaque ligne insérée ou modifiée, pas seulement à la création.",
+    "Ajouter une colonne NOT NULL à une table déjà peuplée exige une valeur DEFAULT."
+  ],
+  "teaser": "Un stagiaire, une librairie, un cahier à numériser.",
+  "dialogue": [
+    "Bienvenue à la Librairie Centrale, {user}. Tout notre catalogue est encore sur un cahier à spirale.",
+    "On veut passer à une vraie base de données avant la rentrée universitaire : plus d'erreurs de prix, plus de livre sans auteur.",
+    "Une console SQL est ouverte sur une base vide. À toi de construire les fondations.",
+    "Prends ton temps : mieux vaut un schéma solide qu'un cahier numérisé à la va-vite."
+  ],
+  "outro": "Catalogue en place, règles vérifiées. Le gérant peut enfin arrêter de chercher ses prix au crayon."
+}

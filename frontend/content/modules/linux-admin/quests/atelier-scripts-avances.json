@@ -1,0 +1,137 @@
+{
+ "id": "atelier-scripts-avances",
+ "moduleId": "linux-admin",
+ "order": 30,
+ "title": "Atelier · Scripts Bash avancés",
+ "ticket": "LQ-BASH-08",
+ "priority": "Haute",
+ "client": "Équipe automatisation",
+ "minutes": 20,
+ "level": "Avancé",
+ "chapters": ["5-1-scripts-bash"],
+ "teaser": "Quatre scripts doivent être complétés. Évite les relances destructrices et protège les fichiers temporaires.",
+ "dialogue": ["Le HTML propose plusieurs projets de scripts ligne par ligne.", "Reconstitue les choix importants, puis vérifie arguments, permissions et robustesse."],
+ "outro": "Les projets ex2 à ex5 sont compris et les scripts sont plus sûrs à relancer.",
+ "context": ["Cette mission rassemble les activités interactives de scripts shell, les scripts robustes et les projets ex2, ex3, ex4 et ex5 du HTML."],
+ "objectives": ["Construire des scripts relançables", "Utiliser variables, paramètres et boucles", "Gérer les erreurs et nettoyer les fichiers temporaires"],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Éviter de recréer un dossier",
+   "task": "Dans ex2, quelle ligne crée `Ex2` seulement si le dossier n'existe pas déjà ?",
+   "options": ["`[ -d Ex2 ] || mkdir Ex2`", "`mkdir Ex2 && [ -d Ex2 ]`", "`rm -r Ex2 || mkdir Ex2`", "`touch Ex2`"],
+   "answer": 0,
+   "explain": "`-d` teste l'existence du dossier ; `||` lance `mkdir` seulement si le test échoue."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Créer une série de fichiers",
+   "task": "Quelle structure crée plusieurs fichiers depuis une liste de noms ?",
+   "options": ["`for n in Un Deux Trois; do echo \"$n fichier\" > \"$n\"; done`", "`if n in Un Deux Trois; mkdir n`", "`while rm Un Deux Trois`", "`uniq Un Deux Trois`"],
+   "answer": 0,
+   "explain": "La boucle `for` exécute le corps pour chaque valeur de la liste."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Nommer un dossier avec la date",
+   "task": "Quelle affectation produit une date compacte `AAAAMMJJ` dans la variable `D` ?",
+   "options": ["`D=$(date +%Y%m%d)`", "`D=date`", "`D=$(date)`", "`D=$$`"],
+   "answer": 0,
+   "explain": "La substitution `$(...)` place la sortie de `date` dans la variable."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Donner un identifiant au rapport",
+   "task": "Dans le projet ex3, que représente `$$` dans `Gros_fichier.$$` ?",
+   "options": ["Le PID du shell courant", "Le premier argument", "Le nombre de paramètres", "Le code de retour"],
+   "answer": 0,
+   "explain": "`$$` est le PID du shell courant et permet de distinguer les fichiers produits."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Concaténer avant le nettoyage",
+   "task": "Quelle ligne produit `Gros_fichier.$$` à partir des fichiers de `Ex2` ?",
+   "options": ["`cat Ex2/* > Gros_fichier.$$`", "`rm Ex2/* > Gros_fichier.$$`", "`uniq Ex2/* >> Ex2`", "`mv Gros_fichier.$$ Ex2/*`"],
+   "answer": 0,
+   "explain": "Concatène d'abord les contenus ; supprime ensuite les sources si le projet le demande."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Filtrer les fichiers lisibles",
+   "task": "Dans une sortie `ls -l`, quel motif garde les fichiers ordinaires dont le propriétaire a le droit de lecture ?",
+   "options": ["`ls -l | grep \"^-r\"`", "`ls -l | grep \"^-.w\"`", "`ls -l | grep \"^d\"`", "`ls -l | grep \"^--x\"`"],
+   "answer": 0,
+   "explain": "`^-r` vise un fichier ordinaire (`-`) dont le premier droit du propriétaire est `r`."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Filtrer les fichiers modifiables",
+   "task": "Quel motif identifie les fichiers ordinaires dont le propriétaire a le droit d'écriture ?",
+   "options": ["`ls -l | grep \"^-.w\"`", "`ls -l | grep \"^-r\"`", "`ls -l | grep \"^d\"`", "`ls -l | grep \"^l\"`"],
+   "answer": 0,
+   "explain": "Après le type `-`, le troisième caractère correspond au droit `w` du propriétaire."
+  },
+  {
+   "id": "s8",
+   "kind": "choice",
+   "title": "Valider les arguments",
+   "task": "Dans ex5, comment vérifier que le script a reçu exactement un paramètre ?",
+   "options": ["`[ $# -eq 1 ]`", "`[ $1 -eq 1 ]`", "`[ $$ -eq 1 ]`", "`[ $? -eq 1 ]`"],
+   "answer": 0,
+   "explain": "`$#` contient le nombre de paramètres positionnels ; `$1` contient la première valeur."
+  },
+  {
+   "id": "s9",
+   "kind": "choice",
+   "title": "Calculer une table",
+   "task": "Quelle expression calcule le produit du paramètre `$1` par la variable `i` ?",
+   "options": ["`$(($1 * i))`", "`$($1 * i)`", "`$1 * i`", "`[ $1 * i ]`"],
+   "answer": 0,
+   "explain": "`$((...))` réalise une expansion arithmétique en Bash."
+  },
+  {
+   "id": "s10",
+   "kind": "choice",
+   "title": "Arrêter après une erreur",
+   "task": "Que fait `set -euo pipefail` dans un script Bash ?",
+   "options": ["Active plusieurs protections contre les erreurs, variables non définies et échecs de pipeline", "Désactive les erreurs et continue", "Exécute le script en root", "Supprime tous les fichiers temporaires"],
+   "answer": 0,
+   "explain": "Ces options rendent les échecs plus visibles et évitent de poursuivre silencieusement."
+  },
+  {
+   "id": "s11",
+   "kind": "choice",
+   "title": "Nettoyer à la sortie",
+   "task": "Quand une commande enregistrée avec `trap 'nettoyage' EXIT` s'exécute-t-elle ?",
+   "options": ["À la sortie du script", "Avant chaque commande", "Toutes les minutes", "Uniquement après un redémarrage"],
+   "answer": 0,
+   "explain": "`trap ... EXIT` permet notamment de supprimer un fichier temporaire quelle que soit la manière dont le script se termine."
+  },
+  {
+   "id": "s12",
+   "kind": "choice",
+   "title": "Protéger les noms avec espaces",
+   "task": "Pourquoi écrire `\"$f\"` plutôt que `$f` dans une commande ?",
+   "options": ["Pour éviter que les espaces du nom soient interprétés comme des séparateurs d'arguments", "Pour exécuter la commande plus vite", "Pour rendre la variable globale", "Pour masquer les erreurs"],
+   "answer": 0,
+   "explain": "Les guillemets préservent la valeur de la variable comme un seul argument."
+  },
+  {
+   "id": "s13",
+   "kind": "choice",
+   "title": "Vérifier un script",
+   "task": "Quel outil peut analyser statiquement un script shell et signaler des erreurs fréquentes ?",
+   "options": ["`shellcheck`", "`chmod`", "`cron`", "`tar`"],
+   "answer": 0,
+   "explain": "ShellCheck repère de nombreux pièges courants dans les scripts shell."
+  }
+ ],
+ "debrief": ["Rends les scripts relançables et vérifie les paramètres avant d'agir.", "Utilise `set -euo pipefail`, des guillemets et `trap` lorsque c'est approprié.", "Le HTML proposait quatre projets ligne par ligne ; les étapes en reprennent les décisions essentielles sans exécuter un script non vérifié."]
+}

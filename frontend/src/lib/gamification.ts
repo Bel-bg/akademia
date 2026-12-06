@@ -124,6 +124,24 @@ export function evaluateBadges(s: UserState, ctx: Ctx): string[] {
   return BADGES.filter((b) => !s.badges[b.id] && b.check(s, ctx)).map((b) => b.id);
 }
 
+const BADGE_TIER_RANK: Record<Rarity, number> = { commun: 1, rare: 2, épique: 3, légendaire: 4 };
+
+/**
+ * Palier cosmétique du profil (0 à 4) : le rang de rareté le plus élevé parmi les badges déjà obtenus.
+ * Cumulatif — un palier supérieur affiche aussi les symboles des paliers inférieurs (voir CustomAvatar).
+ * Doit rester synchronisé avec `badgeTierFromBadges` côté backend (progressionService.js), qui calcule la
+ * même chose pour dénormaliser le palier des AUTRES utilisateurs (classement, messages).
+ */
+export function badgeTier(s: UserState): 0 | 1 | 2 | 3 | 4 {
+  let max = 0;
+  for (const id of Object.keys(s.badges)) {
+    const badge = badgeById(id);
+    if (!badge) continue;
+    max = Math.max(max, BADGE_TIER_RANK[badge.rarity]);
+  }
+  return max as 0 | 1 | 2 | 3 | 4;
+}
+
 export const RARITY_STYLE: Record<Rarity, string> = {
   commun: 'from-slate-400 to-slate-500',
   rare: 'from-sky-400 to-blue-600',

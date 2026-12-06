@@ -1,0 +1,76 @@
+{
+  "id": "economie-generale-ig1",
+  "title": "Économie générale",
+  "subtitle": "Agents, courants de pensée et politiques économiques · ENEAM · IG1",
+  "description": "Un parcours de première année sur les notions économiques fondamentales, les agents et les flux, les grandes écoles de pensée, les théories de la valeur et les analyses keynésienne et nouvelle classique. Il couvre les notions recensées dans la partie Économie générale du recueil d'épreuves IG1, avec des explications et sujets d'entraînement originaux.",
+  "emoji": "📊",
+  "color": "#2F855A",
+  "level": "Licence 1",
+  "estimatedHours": 9,
+  "cursus": ["IG1"],
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 · Concepts et circuit économique",
+      "chapters": ["1-1-fondements", "1-2-agents-flux"]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 · Histoire de la pensée économique",
+      "chapters": ["1-3-ecoles-de-pensee"]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 · Valeur et analyses macroéconomiques",
+      "chapters": ["1-4-valeur-equilibre", "1-5-keynes-nouveaux-classiques"]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "1-1-fondements",
+      "number": "1.1",
+      "title": "Fondements de l'analyse économique",
+      "summary": "Rareté, besoins, biens économiques, échanges, systèmes économiques et choix.",
+      "minutes": 10,
+      "file": "1-1-fondements.md"
+    },
+    {
+      "id": "1-2-agents-flux",
+      "number": "1.2",
+      "title": "Agents, opérations et circuit économique",
+      "summary": "Rôles des agents, flux réels et monétaires, circuit et distinction entre stocks et flux.",
+      "minutes": 10,
+      "file": "1-2-agents-flux.md"
+    },
+    {
+      "id": "1-3-ecoles-de-pensee",
+      "number": "1.3",
+      "title": "Des mercantilistes aux écoles classiques",
+      "summary": "Mercantilisme, physiocratie, économie classique, état stationnaire de Ricardo et école historique.",
+      "minutes": 12,
+      "file": "1-3-ecoles-de-pensee.md"
+    },
+    {
+      "id": "1-4-valeur-equilibre",
+      "number": "1.4",
+      "title": "Valeur, capital et équilibre",
+      "summary": "Conceptions classique, néoclassique et marxiste de la valeur, capital chez Marx et équilibre partiel.",
+      "minutes": 12,
+      "file": "1-4-valeur-equilibre.md"
+    },
+    {
+      "id": "1-5-keynes-nouveaux-classiques",
+      "number": "1.5",
+      "title": "Keynes et les nouveaux classiques",
+      "summary": "Demande effective, politique budgétaire, efficacité marginale du capital et anticipations.",
+      "minutes": 12,
+      "file": "1-5-keynes-nouveaux-classiques.md"
+    }
+  ],
+  "features": {
+    "quiz": true,
+    "blitz": true,
+    "exams": true,
+    "flashcards": true
+  }
+}

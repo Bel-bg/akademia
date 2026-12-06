@@ -1,0 +1,127 @@
+{
+  "id": "reception-commande-ama-mode",
+  "order": 2,
+  "title": "Réceptionner la commande côté serveur",
+  "ticket": "WEB2-102",
+  "priority": "Normale",
+  "client": "Boutique Ama Mode",
+  "minutes": 32,
+  "level": "Fondamental",
+  "chapters": [
+    "2-1-php-introduction",
+    "2-2-php-variables-types",
+    "2-3-php-controle-fonctions",
+    "2-4-php-formulaires"
+  ],
+  "context": [
+    "Le contrôle JavaScript de la mission précédente bloque bien les fiches incomplètes, mais la gérante veut maintenant un vrai script PHP qui réceptionne la commande, applique une remise selon la quantité, et affiche un récapitulatif propre — sans jamais faire confiance aveuglément à ce qui arrive du formulaire.",
+    "{user}, le serveur tourne sous un environnement LAMP classique. Le formulaire envoie `nom`, `qte` et un tableau `competences[]` renommé ici `options[]` pour les emballages cadeaux cochés par le client."
+  ],
+  "objectives": [
+    "Distinguer les superglobales $_POST, $_GET et $_REQUEST",
+    "Sécuriser un affichage avec htmlspecialchars",
+    "Écrire une fonction avec un paramètre par défaut",
+    "Enchaîner des conditions avec if / elseif / else",
+    "Savoir quand utiliser include plutôt que require"
+  ],
+  "reference": [
+    { "title": "Lire une saisie", "sql": "$nom = htmlspecialchars($_POST[\"nom\"] ?? \"\");" },
+    { "title": "Fonction avec valeur par défaut", "sql": "function f($a, $b = 0) { return $a + $b; }" },
+    { "title": "Tableau de cases cochées", "sql": "$options = $_POST[\"options\"] ?? [];" }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Quelle superglobale pour ce formulaire ?",
+      "task": "Le formulaire de commande utilise `method=\"post\"`. Un développeur propose de lire les champs avec `$_REQUEST` « pour que ça marche dans tous les cas ». Que lui réponds-tu ?",
+      "options": [
+        "$_POST suffit et est préférable : $_REQUEST mélange GET, POST et les cookies, ce qui peut faire accepter une donnée qu'on croyait venir uniquement du formulaire",
+        "$_REQUEST est obligatoire dès qu'un formulaire contient plus de deux champs",
+        "$_GET et $_POST sont strictement identiques, peu importe le choix"
+      ],
+      "answer": 0,
+      "explain": "$_REQUEST agrège $_GET, $_POST et $_COOKIE : un attaquant pourrait injecter une valeur via l'URL ou un cookie portant le même nom que le champ attendu. Avec method=\"post\", lire $_POST directement est plus prévisible et plus sûr."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Une case non cochée",
+      "task": "Le client ne coche aucune case d'emballage cadeau. Avec `$options = $_POST[\"options\"] ?? [];`, que vaut `$options`, et que renvoie `count($options)` ?",
+      "fields": [
+        { "id": "options", "label": "Valeur de **$options**", "answer": "[]", "accept": ["tableau vide", "un tableau vide"] },
+        { "id": "count", "label": "Valeur de **count($options)**", "answer": "0" }
+      ],
+      "solution": "$options vaut un tableau vide [], car $_POST[\"options\"] n'existe pas du tout quand aucune case n'est cochée ; l'opérateur ?? fournit alors la valeur par défaut []. count([]) vaut 0.",
+      "explain": "Une case à cocher non cochée n'est pas envoyée par le navigateur : la clé est absente de $_POST, pas simplement vide. C'est pourquoi on utilise toujours ?? [] plutôt que de supposer que la clé existe."
+    },
+    {
+      "id": "s3",
+      "kind": "config",
+      "title": "Calculer la remise",
+      "task": "Écris la fonction `remise($montant, $seuil = 50)` : si `$montant` est strictement supérieur à `$seuil * 2`, elle renvoie 0.10 (10 %) ; sinon si `$montant` est strictement supérieur à `$seuil`, elle renvoie 0.05 (5 %) ; sinon elle renvoie 0.",
+      "filename": "remise.php",
+      "template": "function remise($montant, $seuil = 50) {\n  // TODO\n}\n",
+      "review": [
+        { "label": "La fonction déclare un paramètre par défaut pour $seuil", "pattern": "function\\s+remise\\s*\\(\\s*\\$montant\\s*,\\s*\\$seuil\\s*=\\s*50\\s*\\)" },
+        { "label": "Le seuil le plus haut (2×) est testé avant le seuil simple", "pattern": "if\\s*\\(\\s*\\$montant\\s*>\\s*\\$seuil\\s*\\*\\s*2\\s*\\)" },
+        { "label": "Le deuxième cas utilise elseif", "pattern": "elseif\\s*\\(\\s*\\$montant\\s*>\\s*\\$seuil\\s*\\)" },
+        { "label": "Un cas par défaut renvoie 0", "pattern": "else\\s*\\{[^}]*return\\s+0" }
+      ],
+      "solution": "function remise($montant, $seuil = 50) {\n  if ($montant > $seuil * 2) {\n    return 0.10;\n  } elseif ($montant > $seuil) {\n    return 0.05;\n  } else {\n    return 0;\n  }\n}",
+      "explain": "L'ordre des conditions compte : il faut tester le seuil le plus élevé en premier, sinon un montant de 150 (avec seuil=50) serait intercepté par la condition > 50 avant d'atteindre la condition > 100, et recevrait la mauvaise remise."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Appeler la fonction avec sa valeur par défaut",
+      "task": "On appelle `remise(120)` sans préciser de deuxième argument. Quelle valeur de `$seuil` est utilisée, et que renvoie l'appel ?",
+      "fields": [
+        { "id": "seuil", "label": "Valeur utilisée pour **$seuil**", "answer": "50" },
+        { "id": "resultat", "label": "Valeur renvoyée par **remise(120)**", "answer": "0.1", "accept": ["0.10", "10%", "0.1 (10%)"] }
+      ],
+      "solution": "$seuil prend sa valeur par défaut, 50, car aucun deuxième argument n'est fourni. 120 > 50*2 (100) est vrai : la fonction renvoie 0.10.",
+      "explain": "Un paramètre avec valeur par défaut ne devient obligatoire que si on en ajoute un autre après lui sans valeur par défaut. Ici, un seul argument suffit à l'appel."
+    },
+    {
+      "id": "s5",
+      "kind": "config",
+      "title": "Afficher le récapitulatif sans risque",
+      "task": "Écris la ligne qui affiche le nom du client reçu en POST, en le neutralisant pour éviter qu'une saisie contenant une balise HTML ne s'exécute dans la page.",
+      "filename": "recap.php",
+      "template": "// TODO : afficher le nom de façon sûre\n",
+      "review": [
+        { "label": "La valeur est neutralisée avec htmlspecialchars", "pattern": "htmlspecialchars\\s*\\(\\s*\\$_post\\[[\"']nom[\"']\\]" },
+        { "label": "Le résultat est affiché avec echo", "pattern": "echo" }
+      ],
+      "solution": "echo htmlspecialchars($_POST[\"nom\"]);",
+      "explain": "Sans htmlspecialchars, un client qui saisirait <script>…</script> comme nom verrait ce code s'exécuter dans la page de tous ceux qui consultent le récapitulatif : c'est une faille XSS, pas une injection SQL, mais la logique de défense est la même (ne jamais faire confiance à une saisie affichée telle quelle)."
+    },
+    {
+      "id": "s6",
+      "kind": "choice",
+      "title": "include ou require ?",
+      "task": "Le script de récapitulatif a besoin d'une fonction `formatPrix()` définie dans `utils.php`. Sans ce fichier, la page n'a strictement aucun sens à s'afficher. Quelle instruction choisir ?",
+      "options": [
+        "require \"utils.php\"; — une erreur fatale arrête tout de suite le script si le fichier manque",
+        "include \"utils.php\"; — un simple avertissement, le reste du script continue même sans la fonction",
+        "include_once \"utils.php\"; — pour tolérer l'absence du fichier sans aucun message"
+      ],
+      "answer": 0,
+      "explain": "require arrête le script avec une erreur fatale si le fichier est introuvable : c'est le bon choix quand la suite du script dépend absolument de ce fichier. include se contente d'un avertissement et laisse le script continuer — risqué ici, puisque formatPrix() serait appelée sans être définie."
+    }
+  ],
+  "debrief": [
+    "$_POST, $_GET et $_REQUEST ne sont pas interchangeables : $_REQUEST mélange plusieurs sources et affaiblit la prévisibilité d'un contrôle.",
+    "Une case à cocher non sélectionnée n'envoie aucune clé : toujours prévoir ?? [] ou isset().",
+    "Un paramètre de fonction avec valeur par défaut ne devient obligatoire que s'il précède un autre paramètre sans valeur par défaut.",
+    "htmlspecialchars() avant tout affichage d'une saisie protège contre l'injection de HTML/JavaScript (XSS).",
+    "require arrête le script si le fichier manque ; include se contente d'un avertissement et continue."
+  ],
+  "teaser": "Le formulaire filtre déjà les fiches vides ; reste à les traiter sans rien laisser passer côté serveur.",
+  "dialogue": [
+    "{user}, le formulaire bloque bien les fiches incomplètes maintenant, merci !",
+    "Il me faut le script qui reçoit la commande : qu'il calcule la remise selon la quantité, et qu'il affiche un récapitulatif propre, sans planter si un client écrit n'importe quoi dans le champ nom."
+  ],
+  "outro": "Script de réception livré : remise calculée, affichage sécurisé, plus aucune surprise venant d'un formulaire mal rempli."
+}

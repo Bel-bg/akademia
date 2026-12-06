@@ -60,6 +60,7 @@ export default function InstallPwaModal() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isApple, setIsApple] = useState(false);
   const [installed, setInstalled] = useState(false);
+  const [showManualGuide, setShowManualGuide] = useState(false);
 
   useEffect(() => {
     // Si l'application tourne déjà en mode autonome (installée), pas de modale
@@ -121,22 +122,30 @@ export default function InstallPwaModal() {
 
   const handleInstallClick = async () => {
     if (deferredPrompt) {
-      await deferredPrompt.prompt();
-      const choice = await deferredPrompt.userChoice;
-      if (choice.outcome === 'accepted') {
-        fireConfetti(true);
-        setIsOpen(false);
+      try {
+        await deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          fireConfetti(true);
+          setIsOpen(false);
+        }
+      } catch {
+        // Le navigateur a refusé de relancer l'invite (déjà consommée, par ex.) :
+        // on bascule sur le guide manuel plutôt que de rester silencieux.
       }
       setDeferredPrompt(null);
     } else {
-      // Cas générique ou iOS déjà expliqué
-      setIsOpen(false);
+      // Pas d'invite native disponible (déjà utilisée, ou le navigateur ne l'a
+      // jamais proposée) : on montre comment installer à la main plutôt que
+      // de refermer la modale sans rien dire à l'étudiant.
+      setShowManualGuide(true);
     }
   };
 
   const handleDismiss = () => {
     markDismissed();
     setIsOpen(false);
+    setShowManualGuide(false);
   };
 
   if (installed || !isOpen) return null;
@@ -166,55 +175,89 @@ export default function InstallPwaModal() {
             Accède à tes cours, tes révisions et la Battle hebdomadaire en un clic, directement depuis ton écran d'accueil.
           </p>
 
-          {/* Guide spécifique pour iOS / Safari */}
-          {isApple ? (
+          {/* Guide spécifique pour iOS / Safari, ou guide manuel Android/Chrome
+              quand le navigateur ne propose pas d'invite native (ou plus) */}
+          {isApple || showManualGuide ? (
             <div className="mt-4 w-full space-y-2.5 rounded-2xl border border-line/80 bg-soft/60 p-3.5 text-left">
-              <div className="flex items-center gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-card font-display text-xs font-extrabold text-brand shadow-card">
-                  1
-                </span>
-                <span className="text-xs font-bold text-ink">
-                  Appuie sur le bouton <b>Partager</b>{' '}
-                  <span className="inline-flex items-center justify-center rounded-lg bg-card px-1.5 py-0.5 align-middle shadow-sm">
-                    <svg
-                      className="h-4 w-4 text-brand inline-block"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
-                      />
-                    </svg>
-                  </span>{' '}
-                  au bas de Safari.
-                </span>
-              </div>
+              {isApple ? (
+                <>
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-card font-display text-xs font-extrabold text-brand shadow-card">
+                      1
+                    </span>
+                    <span className="text-xs font-bold text-ink">
+                      Appuie sur le bouton <b>Partager</b>{' '}
+                      <span className="inline-flex items-center justify-center rounded-lg bg-card px-1.5 py-0.5 align-middle shadow-sm">
+                        <svg
+                          className="h-4 w-4 text-brand inline-block"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+                          />
+                        </svg>
+                      </span>{' '}
+                      au bas de Safari.
+                    </span>
+                  </div>
 
-              <div className="flex items-center gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-card font-display text-xs font-extrabold text-brand shadow-card">
-                  2
-                </span>
-                <span className="text-xs font-bold text-ink">
-                  Fais défiler et sélectionne <b>« Sur l'écran d'accueil »</b>{' '}
-                  <span className="inline-flex items-center justify-center rounded-lg bg-card px-1.5 py-0.5 align-middle shadow-sm">
-                    <Plus size={14} className="text-brand inline-block" />
-                  </span>
-                  .
-                </span>
-              </div>
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-card font-display text-xs font-extrabold text-brand shadow-card">
+                      2
+                    </span>
+                    <span className="text-xs font-bold text-ink">
+                      Fais défiler et sélectionne <b>« Sur l'écran d'accueil »</b>{' '}
+                      <span className="inline-flex items-center justify-center rounded-lg bg-card px-1.5 py-0.5 align-middle shadow-sm">
+                        <Plus size={14} className="text-brand inline-block" />
+                      </span>
+                      .
+                    </span>
+                  </div>
 
-              <div className="flex items-center gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-card font-display text-xs font-extrabold text-brand shadow-card">
-                  3
-                </span>
-                <span className="text-xs font-bold text-ink">
-                  Touche <b>« Ajouter »</b> en haut à droite. C'est installé !
-                </span>
-              </div>
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-card font-display text-xs font-extrabold text-brand shadow-card">
+                      3
+                    </span>
+                    <span className="text-xs font-bold text-ink">
+                      Touche <b>« Ajouter »</b> en haut à droite. C'est installé !
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-card font-display text-xs font-extrabold text-brand shadow-card">
+                      1
+                    </span>
+                    <span className="text-xs font-bold text-ink">
+                      Ouvre le menu <b>⋮</b> (trois points) en haut à droite de ton navigateur.
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-card font-display text-xs font-extrabold text-brand shadow-card">
+                      2
+                    </span>
+                    <span className="text-xs font-bold text-ink">
+                      Touche <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-card font-display text-xs font-extrabold text-brand shadow-card">
+                      3
+                    </span>
+                    <span className="text-xs font-bold text-ink">
+                      Confirme : Akademia apparaît sur ton écran d'accueil, comme une vraie application.
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
           ) : (
             /* Avantages pour Android / Desktop */
@@ -242,7 +285,7 @@ export default function InstallPwaModal() {
 
           {/* Boutons d'action */}
           <div className="mt-5 flex w-full flex-col gap-2">
-            {isApple ? (
+            {isApple || showManualGuide ? (
               <button
                 type="button"
                 onClick={handleDismiss}

@@ -1,0 +1,356 @@
+{
+ "id": "cron-journaux",
+ "order": 11,
+ "title": "Planifier des tâches et lire les journaux",
+ "tagline": "cron, crontab et la syntaxe à 5 champs, puis les journaux système (syslog, journalctl) : automatiser sans surveiller, et comprendre ce qui s'est passé après coup.",
+ "emoji": "🗓️",
+ "color": "#CA8A04",
+ "level": "Intermédiaire",
+ "minutes": 45,
+ "pitch": [
+  "Salut, moi c'est encore **Nimbo** ☁️. Un bon administrateur ne reste pas devant son écran à attendre minuit pour lancer une sauvegarde.",
+  "**cron** exécute des commandes tout seul, à heure fixe, sans que personne n'ait besoin d'être connecté. On apprend sa syntaxe à 5 champs, on écrit et on vérifie de vraies tâches planifiées dans le terminal.",
+  "Mais planifier sans **surveiller** est dangereux : une tâche peut échouer silencieusement. On verra donc où Linux range ses journaux (`/var/log`, `journalctl`), et comment les lire pour comprendre ce qui s'est vraiment passé.",
+  "À la fin : tu sais automatiser ET vérifier que ça a marché."
+ ],
+ "benefits": [
+  "Écrire une ligne crontab correcte, sans hésiter sur l'ordre des champs",
+  "Planifier, lister et modifier de vraies tâches dans le terminal",
+  "Savoir où Linux range ses journaux et comment les consulter",
+  "Distinguer une tâche planifiée invisible d'une tâche qui a vraiment échoué"
+ ],
+ "lessons": [
+  {
+   "id": "pourquoi-planifier",
+   "title": "Pourquoi planifier une tâche",
+   "emoji": "⏰",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Imagine : une sauvegarde à lancer chaque nuit à 2h, un nettoyage de fichiers temporaires chaque dimanche, une vérification d'espace disque toutes les heures. Personne ne va rester éveillé pour taper ça à la main."
+    },
+    {
+     "type": "say",
+     "text": "Sous Linux, le démon **cron** tourne en permanence en arrière-plan et exécute des commandes à des horaires que tu définis, dans un fichier appelé **crontab** (*cron table*)."
+    },
+    {
+     "type": "choice",
+     "q": "Quel est l'intérêt principal de cron par rapport à exécuter une commande toi-même ?",
+     "options": [
+      "Il rend la commande plus rapide",
+      "Il exécute la commande automatiquement, même quand personne n'est connecté",
+      "Il corrige automatiquement les erreurs de la commande"
+     ],
+     "answer": 1,
+     "explain": "cron ne rend rien plus rapide ni plus fiable en soi : il se contente de lancer la commande à l'heure prévue, connecté ou non."
+    },
+    {
+     "type": "code",
+     "sql": "crontab -l     → afficher TES tâches planifiées\ncrontab -e     → éditer TES tâches planifiées (ouvre un éditeur)\ncrontab -r     → supprimer TOUTES tes tâches planifiées (prudence !)",
+     "lang": "Terminal",
+     "title": "Les trois commandes de base"
+    },
+    {
+     "type": "choice",
+     "q": "Que fait `crontab -r` ?",
+     "options": [
+      "Elle redémarre cron",
+      "Elle supprime toutes tes tâches planifiées, sans confirmation",
+      "Elle affiche l'aide de crontab"
+     ],
+     "answer": 1,
+     "explain": "`-r` (*remove*) efface TOUTE la crontab de l'utilisateur, d'un coup, sans demander de confirmer. À utiliser avec prudence."
+    },
+    {
+     "type": "say",
+     "text": "Chaque utilisateur a sa propre crontab. `root` a la sienne (pour les tâches système), chaque utilisateur normal a la sienne (pour ses propres tâches)."
+    },
+    {
+     "type": "say",
+     "text": "🏁 cron exécute des commandes à l'heure dite, sans supervision humaine. `crontab -l` pour lister, `-e` pour éditer, `-r` pour tout supprimer. Passons à la syntaxe."
+    }
+   ]
+  },
+  {
+   "id": "syntaxe-crontab",
+   "title": "La syntaxe à 5 champs",
+   "emoji": "🧩",
+   "minutes": 10,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Une ligne crontab a toujours la même forme : 5 champs de temps, puis la commande à exécuter."
+    },
+    {
+     "type": "code",
+     "sql": "*     *     *     *     *     commande\n│     │     │     │     │\n│     │     │     │     └─ jour de la semaine (0-6, 0=dimanche)\n│     │     │     └─────── mois (1-12)\n│     │     └───────────── jour du mois (1-31)\n│     └─────────────────── heure (0-23)\n└───────────────────────── minute (0-59)",
+     "lang": "Terminal",
+     "title": "Les 5 champs (toujours dans cet ordre)"
+    },
+    {
+     "type": "say",
+     "text": "Un `*` (astérisque) signifie « à chaque fois » pour ce champ. Donc `* * * * * commande` exécute la commande... toutes les minutes, 24h/24 !"
+    },
+    {
+     "type": "choice",
+     "q": "Que signifie un `*` dans un champ de la crontab ?",
+     "options": [
+      "Ce champ est désactivé",
+      "« à chaque valeur possible » pour ce champ",
+      "Une erreur de syntaxe"
+     ],
+     "answer": 1,
+     "explain": "`*` veut dire « toutes les minutes », « toutes les heures », etc. selon le champ où il se trouve."
+    },
+    {
+     "type": "code",
+     "sql": "0 2 * * *      df -h              → tous les jours à 2h00 pile\n*/15 * * * *   check.sh           → toutes les 15 minutes\n0 9 * * 1      rapport.sh         → tous les lundis à 9h00\n0 0 1 * *      archive.sh         → le 1er de chaque mois à minuit",
+     "lang": "Terminal",
+     "title": "Exemples à mémoriser"
+    },
+    {
+     "type": "exercise",
+     "q": "Écris la ligne crontab qui lance `backup.sh` **tous les jours à 3h00 du matin**.",
+     "hints": [
+      "Minute = 0, heure = 3, les trois autres champs restent « à chaque fois »."
+     ],
+     "accept": [
+      "0  3  *  *  *  backup.sh"
+     ],
+     "solution": "0 3 * * * backup.sh",
+     "explain": "Minute `0`, heure `3`, et `*` pour jour du mois, mois, jour de la semaine : ça donne tous les jours à 3h00 pile.",
+     "placeholder": "Écris la ligne crontab ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "choice",
+     "q": "Que signifie `0 0 1 * *` ?",
+     "options": [
+      "Toutes les heures, le 1er de chaque mois",
+      "À minuit, le 1er jour de chaque mois",
+      "À minuit, chaque lundi"
+     ],
+     "answer": 1,
+     "explain": "Minute `0`, heure `0` = minuit ; jour du mois `1` = le premier du mois ; mois et jour de semaine à `*`."
+    },
+    {
+     "type": "exercise",
+     "q": "Une tâche doit tourner **toutes les heures, pile** (à chaque heure ronde). Quelle valeur pour le champ « minute » ?",
+     "hints": [
+      "Il faut que ça tombe exactement sur l'heure, donc minute = 0."
+     ],
+     "accept": [],
+     "solution": "0",
+     "explain": "`0 * * * *` : minute 0 de chaque heure, donc toutes les heures pile (1h00, 2h00, 3h00…).",
+     "placeholder": "Réponds en un chiffre…",
+     "caseSensitive": false
+    },
+    {
+     "type": "say",
+     "text": "🏁 5 champs, toujours dans le même ordre (minute, heure, jour du mois, mois, jour de semaine), et `*` = « à chaque fois ». Place à la pratique."
+    }
+   ]
+  },
+  {
+   "id": "atelier-cron",
+   "title": "Atelier pratique : planifier pour de vrai",
+   "emoji": "🧰",
+   "minutes": 10,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Assez de théorie : tu vas planifier de vraies tâches dans un terminal simulé, et vérifier qu'elles sont bien enregistrées."
+    },
+    {
+     "type": "terminal",
+     "intro": "Objectif : vérifier l'état actuel, puis planifier une vérification d'espace disque chaque nuit.",
+     "missions": [
+      {
+       "prompt": "Avant toute chose, vérifie s'il existe déjà des tâches planifiées pour toi.",
+       "hint": "crontab -l",
+       "explain": "`crontab -l` affiche la crontab actuelle (souvent vide au départ) — toujours le premier réflexe avant de modifier quoi que ce soit.",
+       "check": { "commandPattern": "^crontab +-l$" }
+      },
+      {
+       "prompt": "Planifie une vérification d'espace disque (`df -h`) chaque nuit à 2h00, en écrivant directement la ligne dans la crontab.",
+       "hint": "echo \"0 2 * * * df -h\" | crontab -",
+       "explain": "`crontab -` lit une ligne depuis l'entrée standard (ici, ce que produit `echo`) et la place dans ta crontab — une façon rapide de planifier sans ouvrir d'éditeur.",
+       "check": { "commandPattern": "^echo\\s+\"?0\\s+2\\s+\\*\\s+\\*\\s+\\*\\s+df\\s+-h\"?\\s*\\|\\s*crontab\\s+-$" }
+      },
+      {
+       "prompt": "Vérifie que la tâche a bien été enregistrée.",
+       "hint": "crontab -l",
+       "explain": "`crontab -l` doit maintenant afficher la ligne que tu viens d'ajouter : c'est la seule façon fiable de confirmer qu'une planification a pris effet.",
+       "check": { "commandPattern": "^crontab +-l$" }
+      }
+     ]
+    },
+    {
+     "type": "say",
+     "text": "Dans la vraie vie, tu referais exactement ce réflexe : planifier, puis **toujours** relire avec `crontab -l` pour confirmer. Une tâche mal planifiée qui ne tourne jamais est un des bugs les plus silencieux qui soient."
+    },
+    {
+     "type": "choice",
+     "q": "Après avoir planifié une tâche avec `crontab -e` ou en pipant dans `crontab -`, quel est le réflexe immédiat à avoir ?",
+     "options": [
+      "Redémarrer la machine",
+      "Vérifier avec crontab -l que la ligne est bien là",
+      "Rien, cron ne peut pas se tromper"
+     ],
+     "answer": 1,
+     "explain": "Une faute de frappe dans la syntaxe peut rendre une ligne crontab silencieusement invalide ou inactive : on vérifie toujours après coup."
+    }
+   ]
+  },
+  {
+   "id": "journaux-systeme",
+   "title": "Où Linux range ses journaux",
+   "emoji": "📜",
+   "minutes": 10,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Planifier une tâche, c'est bien. Savoir ce qui s'est **vraiment** passé si elle échoue, c'est indispensable. Linux garde une trace de presque tout dans ses journaux."
+    },
+    {
+     "type": "code",
+     "sql": "/var/log/syslog      → journal général du système (Debian/Ubuntu)\n/var/log/auth.log    → tentatives de connexion, sudo, authentification\n/var/log/dpkg.log    → historique des installations de paquets\njournalctl           → lit les journaux gérés par systemd (plus moderne)",
+     "lang": "Terminal",
+     "title": "Les journaux classiques"
+    },
+    {
+     "type": "choice",
+     "q": "Tu veux savoir si quelqu'un a essayé de se connecter en SSH cette nuit. Quel fichier regarder en priorité ?",
+     "options": [
+      "/var/log/dpkg.log",
+      "/var/log/auth.log",
+      "/etc/hostname"
+     ],
+     "answer": 1,
+     "explain": "`/var/log/auth.log` trace les connexions, tentatives de sudo et authentifications — le bon réflexe pour un incident de sécurité."
+    },
+    {
+     "type": "code",
+     "sql": "journalctl                 → tous les journaux, du plus ancien au plus récent\njournalctl -u ssh           → uniquement les journaux du service ssh\njournalctl -xe               → les plus récents, avec explications détaillées\njournalctl --since \"1 hour ago\"  → uniquement la dernière heure",
+     "lang": "Terminal",
+     "title": "journalctl, le journal moderne"
+    },
+    {
+     "type": "exercise",
+     "q": "Quelle commande affiche uniquement les journaux du service `nginx`, les plus récents en premier avec le détail des erreurs ?",
+     "hints": [
+      "Deux options : -u pour le service, -xe pour les détails récents."
+     ],
+     "accept": [
+      "journalctl -xe -u nginx"
+     ],
+     "solution": "journalctl -u nginx -xe",
+     "explain": "`-u nginx` filtre sur ce service, `-xe` affiche les messages les plus récents avec leurs explications détaillées.",
+     "placeholder": "Écris la commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "say",
+     "text": "Dernier réflexe utile : écrire une note dans un fichier pour garder une trace de ce que tu as observé, même dans ce terminal simulé où `journalctl` n'existe pas réellement."
+    },
+    {
+     "type": "terminal",
+     "intro": "Tu viens de consulter (mentalement) les journaux et tu veux garder une trace écrite de ton observation.",
+     "missions": [
+      {
+       "prompt": "Ajoute la ligne `0 2 * * * OK` à la fin du fichier `/var/log/syslog`, sans écraser son contenu existant.",
+       "hint": "echo \"0 2 * * * OK\" >> /var/log/syslog",
+       "explain": "`>>` **ajoute** à la fin d'un fichier sans effacer ce qu'il contenait déjà — à l'inverse de `>` qui écrase tout. Pour un journal, c'est `>>` qu'il faut toujours utiliser.",
+       "check": { "fileContains": { "path": "/var/log/syslog", "value": "0 2 * * * OK" } }
+      },
+      {
+       "prompt": "Relis le contenu de ce journal pour confirmer.",
+       "hint": "cat /var/log/syslog",
+       "explain": "`cat` affiche tout le fichier : c'est là que tu confirmerais, sur un vrai serveur, qu'une tâche planifiée s'est bien exécutée (ou qu'elle a échoué, si une erreur y apparaît).",
+       "check": { "commandPattern": "^cat +/?var/log/syslog$" }
+      }
+     ]
+    },
+    {
+     "type": "say",
+     "text": "🏁 `/var/log/syslog`, `/var/log/auth.log`, `journalctl -u <service> -xe` : avec ça, tu sais où chercher quand une tâche planifiée n'a pas fait ce qu'elle devait."
+    }
+   ]
+  },
+  {
+   "id": "defi-final",
+   "title": "Défi final",
+   "emoji": "🏆",
+   "minutes": 7,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Défi final ! Cinq questions pour vérifier que planification et journaux n'ont plus de secret."
+    },
+    {
+     "type": "exercise",
+     "q": "**Défi 1/5** - Écris la ligne crontab qui lance `verif.sh` **toutes les 30 minutes**.",
+     "hints": [
+      "Le champ minute accepte une notation « */N »."
+     ],
+     "accept": [
+      "*/30  *  *  *  *  verif.sh"
+     ],
+     "solution": "*/30 * * * * verif.sh",
+     "explain": "`*/30` dans le champ minute = toutes les 30 minutes (donc à :00 et :30 de chaque heure).",
+     "placeholder": "Écris la ligne crontab ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "exercise",
+     "q": "**Défi 2/5** - Quelle commande affiche la crontab actuelle de l'utilisateur connecté ?",
+     "hints": ["Trois lettres suffisent après « crontab »."],
+     "accept": [],
+     "solution": "crontab -l",
+     "explain": "`crontab -l` liste les tâches planifiées de l'utilisateur courant.",
+     "placeholder": "Écris la commande ici…",
+     "caseSensitive": true
+    },
+    {
+     "type": "choice",
+     "q": "**Défi 3/5** - Une ligne crontab `0 9 * * 1-5 rapport.sh` s'exécute :",
+     "options": [
+      "Tous les jours à 9h",
+      "Du lundi au vendredi à 9h",
+      "Le 1er et le 5 de chaque mois à 9h"
+     ],
+     "answer": 1,
+     "explain": "`1-5` dans le champ jour de la semaine = du lundi (1) au vendredi (5) : un classique pour des tâches « jours ouvrés »."
+    },
+    {
+     "type": "exercise",
+     "q": "**Défi 4/5** - Quel fichier consulter en priorité pour savoir si quelqu'un a tenté de se connecter en SSH sans succès ?",
+     "hints": ["Le mot « authentification » en anglais abrégé."],
+     "accept": [
+      "/var/log/auth.log"
+      ],
+     "solution": "/var/log/auth.log",
+     "explain": "`/var/log/auth.log` centralise les tentatives de connexion et d'authentification.",
+     "placeholder": "Écris le chemin complet ici…",
+     "caseSensitive": false
+    },
+    {
+     "type": "choice",
+     "q": "**Défi 5/5 (boss)** - Une tâche crontab censée tourner chaque nuit ne semble avoir aucun effet depuis une semaine. Que fais-tu en premier ?",
+     "options": [
+      "Je redémarre tout le serveur, ça va forcément résoudre le problème",
+      "Je vérifie d'abord avec crontab -l que la ligne existe et a la bonne syntaxe, puis je regarde les journaux",
+      "Je recrée un nouvel utilisateur et je recommence tout"
+     ],
+     "answer": 1,
+     "explain": "Méthode avant brutalité : on vérifie d'abord ce qui est réellement planifié, puis on cherche la trace de l'exécution (ou de son échec) dans les journaux."
+    },
+    {
+     "type": "say",
+     "text": "🎓 **Bravo !** Tu sais planifier une vraie tâche cron, lire sa syntaxe à 5 champs sans hésiter, et retrouver une trace dans les journaux système. De quoi automatiser sans perdre le contrôle."
+    }
+   ]
+  }
+ ]
+}

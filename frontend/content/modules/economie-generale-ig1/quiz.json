@@ -1,0 +1,164 @@
+[
+  {
+    "id": "eco-q001",
+    "chapter": "1-1-fondements",
+    "difficulty": 1,
+    "q": "Pourquoi la rareté oblige-t-elle à faire des choix économiques ?",
+    "options": ["Parce que les ressources sont limitées par rapport aux usages possibles", "Parce que tous les biens ont le même prix", "Parce que les besoins sont toujours satisfaits", "Parce que les échanges sont interdits"],
+    "answer": 0,
+    "explain": "Les ressources étant limitées, les affecter à un usage empêche de les utiliser simultanément pour un autre."
+  },
+  {
+    "id": "eco-q002",
+    "chapter": "1-1-fondements",
+    "difficulty": 1,
+    "q": "Qu'est-ce qu'un bien économique ?",
+    "options": ["Un bien nécessairement gratuit", "Un bien utile dont la disponibilité mobilise des ressources limitées", "Un bien produit uniquement par l'État", "Un bien sans coût d'opportunité"],
+    "answer": 1,
+    "explain": "Un bien économique est utile et relativement rare; sa production ou son accès mobilise des ressources."
+  },
+  {
+    "id": "eco-q003",
+    "chapter": "1-1-fondements",
+    "difficulty": 2,
+    "q": "Quelle distinction oppose principalement un bien marchand à un service non marchand ?",
+    "options": ["Le bien marchand est vendu sur un marché à un prix", "Le service non marchand est toujours inutile", "Le bien marchand n'utilise aucune ressource", "Le service non marchand est toujours importé"],
+    "answer": 0,
+    "explain": "Le caractère marchand renvoie à la vente sur un marché; un service non marchand est fourni gratuitement ou à un prix peu significatif par rapport à son coût."
+  },
+  {
+    "id": "eco-q004",
+    "chapter": "1-2-agents-flux",
+    "difficulty": 1,
+    "q": "Quel rôle est typiquement associé aux ménages dans le circuit économique ?",
+    "options": ["Consommer et offrir du travail", "Émettre toutes les règles du marché", "Produire tous les biens publics", "Fixer seuls les prix mondiaux"],
+    "answer": 0,
+    "explain": "Dans le circuit simplifié, les ménages consomment et peuvent offrir leur travail aux entreprises."
+  },
+  {
+    "id": "eco-q005",
+    "chapter": "1-2-agents-flux",
+    "difficulty": 1,
+    "q": "Comment distingue-t-on un flux d'un stock ?",
+    "options": ["Le flux se mesure sur une période; le stock à un instant", "Le stock se mesure toujours en monnaie", "Le flux ne concerne que les biens", "Il n'existe aucune différence"],
+    "answer": 0,
+    "explain": "Un flux est mesuré pendant une durée, tandis qu'un stock est évalué à une date donnée."
+  },
+  {
+    "id": "eco-q006",
+    "chapter": "1-2-agents-flux",
+    "difficulty": 2,
+    "q": "Dans un achat payé par un ménage à une entreprise, quel est le flux monétaire ?",
+    "options": ["Le bien livré par l'entreprise", "Le paiement du ménage à l'entreprise", "Le travail fourni par l'entreprise", "Le besoin du ménage"],
+    "answer": 1,
+    "explain": "Le paiement est un flux monétaire; le bien livré en sens inverse est un flux réel."
+  },
+  {
+    "id": "eco-q007",
+    "chapter": "1-3-ecoles-de-pensee",
+    "difficulty": 1,
+    "q": "Quel thème les mercantilistes mettent-ils particulièrement en avant ?",
+    "options": ["Le commerce, l'accumulation et la puissance de l'État", "L'absence de tout échange", "La production agricole comme unique source de richesse", "Les anticipations rationnelles"],
+    "answer": 0,
+    "explain": "Les mercantilistes associent la puissance de l'État à l'accumulation des richesses et à la maîtrise des échanges."
+  },
+  {
+    "id": "eco-q008",
+    "chapter": "1-3-ecoles-de-pensee",
+    "difficulty": 1,
+    "q": "Quel secteur les physiocrates placent-ils au centre de la création du produit net ?",
+    "options": ["L'agriculture", "La publicité", "Les banques centrales", "Les télécommunications"],
+    "answer": 0,
+    "explain": "La physiocratie accorde une place centrale à l'agriculture et à la production d'un produit net."
+  },
+  {
+    "id": "eco-q009",
+    "chapter": "1-3-ecoles-de-pensee",
+    "difficulty": 2,
+    "q": "Dans le modèle de Ricardo, quel mécanisme peut contribuer à l'état stationnaire ?",
+    "options": ["La baisse des profits qui freine l'accumulation", "La disparition de toute consommation", "La hausse permanente des terres les plus fertiles", "L'interdiction des salaires"],
+    "answer": 0,
+    "explain": "Dans son raisonnement, la pression sur les profits liée à la répartition et aux rendements peut freiner l'accumulation."
+  },
+  {
+    "id": "eco-q010",
+    "chapter": "1-3-ecoles-de-pensee",
+    "difficulty": 2,
+    "q": "Quelle critique l'école historique adresse-t-elle à certaines analyses classiques ?",
+    "options": ["Elles peuvent être trop abstraites et insuffisamment ancrées dans l'histoire", "Elles étudient trop les institutions et les contextes", "Elles refusent toute théorie", "Elles ne s'intéressent qu'à la comptabilité"],
+    "answer": 0,
+    "explain": "L'école historique insiste sur le contexte, les institutions et l'observation des économies concrètes."
+  },
+  {
+    "id": "eco-q011",
+    "chapter": "1-4-valeur-equilibre",
+    "difficulty": 2,
+    "q": "Quel élément les approches classiques mettent-elles notamment en avant pour analyser la valeur et les prix à long terme ?",
+    "options": ["Le travail et les conditions de production", "Le hasard uniquement", "La publicité seulement", "La monnaie sans production"],
+    "answer": 0,
+    "explain": "Les classiques étudient la production et le travail nécessaire pour expliquer la valeur et la répartition."
+  },
+  {
+    "id": "eco-q012",
+    "chapter": "1-4-valeur-equilibre",
+    "difficulty": 2,
+    "q": "Quels éléments l'approche néoclassique mobilise-t-elle pour expliquer les choix et les prix ?",
+    "options": ["Utilité, rareté et décisions à la marge", "Uniquement l'accumulation de métaux", "Seulement les coutumes historiques", "Uniquement le travail non rémunéré"],
+    "answer": 0,
+    "explain": "L'approche néoclassique met l'accent sur l'utilité, la rareté et les décisions marginales des agents."
+  },
+  {
+    "id": "eco-q013",
+    "chapter": "1-4-valeur-equilibre",
+    "difficulty": 2,
+    "q": "Dans l'analyse de Marx, que désigne la plus-value ?",
+    "options": ["La valeur produite au-delà de la valeur de la force de travail et appropriée par le capital", "Le prix d'un bien public", "La totalité des salaires versés", "La quantité de monnaie détenue par un ménage"],
+    "answer": 0,
+    "explain": "La plus-value est, chez Marx, la valeur créée au-delà de la valeur de la force de travail et appropriée par le détenteur du capital."
+  },
+  {
+    "id": "eco-q014",
+    "chapter": "1-4-valeur-equilibre",
+    "difficulty": 2,
+    "q": "Que fait une analyse en équilibre partiel ?",
+    "options": ["Étudie un marché en maintenant certains autres facteurs inchangés", "Étudie simultanément toutes les économies du monde", "Ignore systématiquement les prix", "Étudie uniquement les stocks"],
+    "answer": 0,
+    "explain": "L'équilibre partiel isole un marché et raisonne souvent toutes choses égales par ailleurs."
+  },
+  {
+    "id": "eco-q015",
+    "chapter": "1-5-keynes-nouveaux-classiques",
+    "difficulty": 1,
+    "q": "Quel mécanisme Keynes souligne-t-il pour expliquer la production et l'emploi à court terme ?",
+    "options": ["La demande globale anticipée", "La quantité d'or seulement", "L'équilibre automatique de chaque ménage", "Le nombre de frontières"],
+    "answer": 0,
+    "explain": "Dans l'analyse keynésienne, la demande anticipée influence les décisions de production et d'emploi."
+  },
+  {
+    "id": "eco-q016",
+    "chapter": "1-5-keynes-nouveaux-classiques",
+    "difficulty": 2,
+    "q": "Dans une récession marquée par une demande insuffisante, quelle action correspond à une politique budgétaire de soutien ?",
+    "options": ["Augmenter certaines dépenses publiques ou réduire certains prélèvements", "Réduire toute dépense et augmenter tous les impôts", "Interdire l'investissement privé", "Fixer la météo économique"],
+    "answer": 0,
+    "explain": "Une politique budgétaire de soutien peut chercher à renforcer la demande par les dépenses ou les prélèvements, selon le contexte."
+  },
+  {
+    "id": "eco-q017",
+    "chapter": "1-5-keynes-nouveaux-classiques",
+    "difficulty": 2,
+    "q": "À quoi renvoie l'efficacité marginale du capital chez Keynes ?",
+    "options": ["Au rendement anticipé d'un investissement supplémentaire", "Au salaire moyen d'une branche", "Au nombre de banques dans un pays", "Au taux d'usure d'une machine déjà abandonnée"],
+    "answer": 0,
+    "explain": "Elle mesure le rendement anticipé d'un investissement supplémentaire et intervient dans la décision d'investir."
+  },
+  {
+    "id": "eco-q018",
+    "chapter": "1-5-keynes-nouveaux-classiques",
+    "difficulty": 2,
+    "q": "Quel thème caractérise particulièrement l'analyse des nouveaux classiques ?",
+    "options": ["Les anticipations des agents et leur réaction aux politiques annoncées", "L'agriculture comme seule activité productive", "L'absence de décisions individuelles", "L'interdiction de l'équilibre"],
+    "answer": 0,
+    "explain": "Les nouveaux classiques accordent une place importante aux anticipations et aux décisions individuelles."
+  }
+]

@@ -1,0 +1,83 @@
+{
+ "id": "inodes-archives",
+ "moduleId": "linux-admin",
+ "order": 27,
+ "title": "Défis · Inodes, liens et archives",
+ "ticket": "LQ-FS-05",
+ "priority": "Normale",
+ "client": "Équipe stockage",
+ "minutes": 12,
+ "level": "Intermédiaire",
+ "chapters": ["1-3-fichiers", "5-2-sauvegarde"],
+ "teaser": "Un nom de fichier n'est pas le fichier : inspecte les liens et prépare une archive fiable.",
+ "dialogue": ["Avant de déplacer les données, distingue les noms, les inodes et les archives.", "Choisis les outils adaptés à la sauvegarde."],
+ "outro": "Les fichiers et leurs métadonnées sont compris ; les archives sont prêtes à être vérifiées.",
+ "context": ["Cette activité adapte les défis Inodes et archives du HTML, intégrés à Commandes de base."],
+ "objectives": ["Expliquer le rôle d'un inode", "Distinguer liens physiques et symboliques", "Créer, lister et extraire une archive"],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Lire les métadonnées",
+   "task": "Quelle information n'est pas stockée dans l'inode d'un fichier ?",
+   "options": ["Les permissions", "La taille", "Le nom du fichier", "Le propriétaire"],
+   "answer": 2,
+   "explain": "Le répertoire associe les noms aux numéros d'inode."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Créer un lien physique",
+   "task": "Quelle affirmation décrit un hard link ?",
+   "options": ["Un second nom pour le même inode, sur le même système de fichiers", "Un raccourci vers une URL", "Une copie automatiquement synchronisée", "Un lien qui traverse toujours les systèmes de fichiers"],
+   "answer": 0,
+   "explain": "Les deux noms référencent le même inode ; le lien physique ne traverse pas les systèmes de fichiers."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Anticiper un lien symbolique cassé",
+   "task": "Que devient un lien symbolique si sa cible est supprimée ?",
+   "options": ["Il devient cassé", "Il se transforme en lien physique", "Il restaure la cible", "Il reste une copie complète"],
+   "answer": 0,
+   "explain": "Le lien symbolique contient une référence à un chemin ; il ne conserve pas le contenu de la cible."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Créer une archive gzip",
+   "task": "Que fait `tar czf sauvegarde.tgz dossier/` ?",
+   "options": ["Crée une archive tar compressée avec gzip", "Extrait une archive", "Liste les fichiers d'une archive", "Supprime le dossier"],
+   "answer": 0,
+   "explain": "`c` crée, `z` utilise gzip et `f` indique le nom du fichier archive."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Inspecter avant extraction",
+   "task": "Quelle commande liste le contenu de `sauvegarde.tgz` sans l'extraire ?",
+   "options": ["`tar tzf sauvegarde.tgz`", "`tar czf sauvegarde.tgz`", "`tar xzf sauvegarde.tgz`", "`gzip -d sauvegarde.tgz`"],
+   "answer": 0,
+   "explain": "`t` liste les membres de l'archive ; `x` les extrait."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Synchroniser efficacement",
+   "task": "Quel outil copie un répertoire en ne transférant que les différences utiles ?",
+   "options": ["`rsync`", "`touch`", "`chmod`", "`uniq`"],
+   "answer": 0,
+   "explain": "`rsync -av source/ destination/` compare les contenus et synchronise les fichiers."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Examiner un inode",
+   "task": "Quelles commandes permettent d'observer le numéro d'inode ou les métadonnées d'un fichier ?",
+   "options": ["`ls -i` et `stat`", "`df` et `free`", "`grep` et `wc`", "`apt` et `dpkg`"],
+   "answer": 0,
+   "explain": "`ls -i` affiche le numéro d'inode et `stat` détaille les métadonnées."
+  }
+ ],
+ "debrief": ["Un inode contient les métadonnées mais pas le nom.", "Un lien physique partage un inode ; un lien symbolique pointe vers un chemin.", "Vérifie le contenu d'une archive avant de l'extraire."]
+}

@@ -1,0 +1,130 @@
+{
+  "id": "transactions-integrite",
+  "order": 3,
+  "title": "Transactions et intégrité des données",
+  "tagline": "Enregistrer une opération complète, valider au bon moment et annuler sans laisser de données incohérentes.",
+  "emoji": "🔄",
+  "color": "#0B7285",
+  "level": "Intermédiaire",
+  "minutes": 24,
+  "pitch": [
+    "Une commande peut toucher plusieurs tables : la commande elle-même et le stock du produit. Si une seule modification réussit, la base devient incohérente.",
+    "Tu vas apprendre à traiter ces modifications comme une seule opération avec une transaction, puis à choisir entre `COMMIT` et `ROLLBACK`."
+  ],
+  "benefits": [
+    "Expliquer l'atomicité avec un exemple métier",
+    "Encadrer plusieurs modifications avec une transaction",
+    "Valider les opérations réussies avec COMMIT",
+    "Annuler les opérations non validées avec ROLLBACK"
+  ],
+  "lessons": [
+    {
+      "id": "pourquoi-transaction",
+      "title": "Une opération, un seul résultat",
+      "emoji": "🧩",
+      "minutes": 7,
+      "steps": [
+        {
+          "type": "say",
+          "text": "La boutique enregistre une commande de trois articles et doit aussi diminuer le stock. Ces deux changements forment une seule opération métier : soit ils réussissent ensemble, soit aucun ne doit rester appliqué."
+        },
+        {
+          "type": "choice",
+          "q": "La commande est insérée, mais la mise à jour du stock échoue. Quel est le risque si chaque instruction est validée séparément ?",
+          "options": [
+            "La commande peut exister sans que le stock ait été diminué",
+            "La base annule automatiquement toutes les instructions précédentes",
+            "Il n'y a aucun risque : les deux tables sont toujours synchronisées"
+          ],
+          "answer": 0,
+          "explain": "Sans transaction, une instruction peut rester enregistrée alors qu'une autre échoue. La commande et le stock ne représentent alors plus la même réalité."
+        },
+        {
+          "type": "say",
+          "text": "Une transaction regroupe les changements liés. En MySQL, `START TRANSACTION` ouvre le bloc ; on valide l'ensemble avec `COMMIT` ou on annule les changements encore en attente avec `ROLLBACK`. Une transaction ne remplace pas les contraintes : les deux se complètent."
+        },
+        {
+          "type": "code",
+          "title": "Le cycle d'une transaction",
+          "lang": "sql",
+          "sql": "START TRANSACTION;\nUPDATE produits SET stock = stock - 3 WHERE id = 1;\nINSERT INTO commandes (produit_id, quantite) VALUES (1, 3);\n\n-- Si tout est correct :\nCOMMIT;\n\n-- En cas de problème avant validation :\nROLLBACK;"
+        }
+      ]
+    },
+    {
+      "id": "valider-ou-annuler",
+      "title": "Choisir entre COMMIT et ROLLBACK",
+      "emoji": "✅",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "`COMMIT` rend les changements définitifs. Après ce point, un `ROLLBACK` ne peut plus les récupérer. On vérifie donc les résultats avant de valider."
+        },
+        {
+          "type": "choice",
+          "q": "Tu as commencé une transaction et diminué le stock, mais tu constates que le produit sélectionné est incorrect. Tu n'as pas encore validé. Que fais-tu ?",
+          "options": [
+            "Exécuter ROLLBACK, puis recommencer avec le bon produit",
+            "Exécuter COMMIT pour enregistrer l'erreur avant de la corriger",
+            "Fermer la page : la base devinera qu'il faut annuler"
+          ],
+          "answer": 0,
+          "explain": "Tant que les modifications ne sont pas validées, `ROLLBACK` annule la transaction. Fermer une page ne garantit pas le résultat attendu : il faut gérer explicitement la transaction."
+        },
+        {
+          "type": "code",
+          "title": "Contrôler avant la validation",
+          "lang": "sql",
+          "sql": "START TRANSACTION;\nUPDATE produits\nSET stock = stock - 2\nWHERE id = 1 AND stock >= 2;\n\nSELECT stock FROM produits WHERE id = 1;\n-- Vérifier aussi que la commande correspond.\n-- Si tout est cohérent : COMMIT;\n-- Sinon : ROLLBACK;"
+        },
+        {
+          "type": "exercise",
+          "q": "Une transaction est ouverte. Tu veux rendre définitives les modifications après avoir vérifié le stock et la commande. Quelle instruction SQL écris-tu ?",
+          "hints": [
+            "C'est l'instruction qui valide la transaction.",
+            "Elle commence par COM..."
+          ],
+          "accept": [
+            "COMMIT;"
+          ],
+          "solution": "COMMIT;",
+          "explain": "`COMMIT` confirme les changements en attente. Il faut le lancer seulement après les vérifications nécessaires."
+        }
+      ]
+    },
+    {
+      "id": "transactions-et-contraintes",
+      "title": "Transactions et contraintes travaillent ensemble",
+      "emoji": "🛡️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une transaction protège un ensemble de changements, tandis qu'une contrainte protège une règle sur les données. Par exemple, `CHECK (stock >= 0)` refuse un stock négatif, même si une requête applicative oublie de vérifier la quantité."
+        },
+        {
+          "type": "code",
+          "title": "Une règle garantie par la base",
+          "lang": "sql",
+          "sql": "CREATE TABLE produits (\n  id    INT PRIMARY KEY,\n  nom   VARCHAR(80) NOT NULL,\n  stock INT NOT NULL CHECK (stock >= 0)\n);"
+        },
+        {
+          "type": "choice",
+          "q": "Quel mécanisme empêche directement l'enregistrement d'un stock négatif ?",
+          "options": [
+            "La contrainte CHECK dans la base",
+            "Le nom de la transaction",
+            "Un COMMIT lancé après l'UPDATE"
+          ],
+          "answer": 0,
+          "explain": "La contrainte `CHECK` est évaluée par la base lors de l'insertion ou de la modification. `COMMIT` valide une transaction, mais ne définit pas la règle métier."
+        },
+        {
+          "type": "say",
+          "text": "À retenir : les contraintes empêchent les états interdits ; les transactions rendent cohérents les changements qui doivent réussir ensemble. Après un `ROLLBACK`, contrôle à nouveau l'état de la base avant de recommencer."
+        }
+      ]
+    }
+  ]
+}

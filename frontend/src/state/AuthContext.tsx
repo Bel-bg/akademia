@@ -14,6 +14,7 @@ import {
 import { supabase, cloudEnabled } from '@/data/supabase';
 import { disablePush } from '@/data/push';
 import { defaultState, normalizeAnnee, normalizeFiliere, normalizeState } from '@/lib/progress';
+import { flushActivity } from '@/lib/activity';
 import { identityOf } from '@/lib/cursus';
 import type { ProgrammeId } from '@/lib/cursus';
 import type { AnneeId, BackendThemeId, FiliereId, UserState } from '@/lib/types';
@@ -521,6 +522,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
 
       async signOut() {
+        await flushActivity();
         try {
           await disablePush();
         } catch {

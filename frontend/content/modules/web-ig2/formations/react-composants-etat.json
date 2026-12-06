@@ -1,0 +1,139 @@
+{
+  "id": "react-composants-etat",
+  "order": 3,
+  "title": "Construire une interface avec React",
+  "tagline": "Découper l'interface en composants, faire circuler les données et réagir aux actions de l'utilisateur.",
+  "emoji": "⚛️",
+  "color": "#5F3DC4",
+  "level": "Intermédiaire",
+  "minutes": 28,
+  "pitch": [
+    "React permet de construire une interface à partir de petits composants réutilisables. Les données reçues viennent des props ; les informations qui évoluent dans le composant vivent dans son state.",
+    "Tu vas relier ces notions dans un mini-catalogue : afficher des produits, gérer un panier et produire des éléments de liste avec une clé stable."
+  ],
+  "benefits": [
+    "Écrire un composant fonctionnel et du JSX",
+    "Transmettre des données avec les props",
+    "Mettre à jour un état avec useState",
+    "Afficher une collection avec map et une clé stable"
+  ],
+  "lessons": [
+    {
+      "id": "composants-props",
+      "title": "Composants et props",
+      "emoji": "🧱",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un composant React est une fonction qui retourne une partie de l'interface en JSX. On le nomme avec une majuscule, puis on le réutilise comme une balise : `<CarteProduit />`."
+        },
+        {
+          "type": "code",
+          "title": "Recevoir des données par props",
+          "lang": "javascript",
+          "sql": "function CarteProduit({ produit }) {\n  return (\n    <article>\n      <h2>{produit.nom}</h2>\n      <p>{produit.prix} F</p>\n    </article>\n  );\n}\n\n// Dans le parent :\n<CarteProduit produit={article} />"
+        },
+        {
+          "type": "choice",
+          "q": "Une carte reçoit le produit depuis son composant parent. Où se trouve cette donnée ?",
+          "options": [
+            "Dans les props de la carte",
+            "Dans le state local, automatiquement",
+            "Dans le DOM virtuel, qui la rend modifiable par l'enfant"
+          ],
+          "answer": 0,
+          "explain": "Les props sont les données transmises par le parent. Le composant enfant les lit pour afficher son contenu, mais ne les modifie pas directement."
+        },
+        {
+          "type": "exercise",
+          "q": "Écris un composant fonctionnel `Badge` qui reçoit la prop `texte` et l'affiche dans un élément `<span>`.",
+          "hints": [
+            "Le nom du composant commence par une majuscule.",
+            "Tu peux récupérer la prop avec `function Badge({ texte })`."
+          ],
+          "accept": [
+            "function Badge({ texte }) { return <span>{texte}</span>; }"
+          ],
+          "solution": "function Badge({ texte }) {\n  return <span>{texte}</span>;\n}",
+          "explain": "Le parent transmet `texte` comme prop ; `Badge` la lit et retourne du JSX. Un composant React doit commencer par une majuscule."
+        }
+      ]
+    },
+    {
+      "id": "state-evenements",
+      "title": "State et interactions",
+      "emoji": "🛒",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Quand une donnée doit changer après un clic, elle appartient souvent au state. `useState` fournit la valeur actuelle et une fonction de mise à jour ; React réaffiche alors le composant."
+        },
+        {
+          "type": "code",
+          "title": "Un compteur interactif",
+          "lang": "javascript",
+          "sql": "import { useState } from \"react\";\n\nfunction Compteur() {\n  const [nombre, setNombre] = useState(0);\n  return <button onClick={() => setNombre(nombre + 1)}>{nombre}</button>;\n}"
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi faut-il appeler `setNombre` au lieu de modifier directement `nombre` ?",
+          "options": [
+            "La fonction de mise à jour informe React qu'il faut recalculer l'affichage",
+            "React interdit toute variable numérique dans un composant",
+            "La fonction transforme automatiquement le nombre en prop"
+          ],
+          "answer": 0,
+          "explain": "Le state est géré par React. Sa fonction de mise à jour planifie un nouveau rendu ; une réaffectation ordinaire d'une variable ne mettrait pas l'interface à jour."
+        },
+        {
+          "type": "exercise",
+          "q": "Écris la ligne qui déclare un state `selection` initialisé à 0, avec sa fonction `setSelection`.",
+          "hints": [
+            "Utilise la forme `[valeur, fonction] = useState(valeurInitiale)`.",
+            "La valeur initiale demandée est le nombre 0."
+          ],
+          "accept": [
+            "const [selection, setSelection] = useState(0);"
+          ],
+          "solution": "const [selection, setSelection] = useState(0);",
+          "explain": "`useState(0)` initialise la valeur à zéro et fournit `setSelection` pour la mettre à jour."
+        }
+      ]
+    },
+    {
+      "id": "listes-et-cles",
+      "title": "Afficher des listes de façon fiable",
+      "emoji": "📋",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Pour transformer un tableau de données en éléments d'interface, on utilise souvent `map`. Chaque élément rendu dans une liste doit recevoir une `key` stable, généralement l'identifiant de la donnée."
+        },
+        {
+          "type": "code",
+          "title": "Une liste de produits",
+          "lang": "javascript",
+          "sql": "function ListeProduits({ produits }) {\n  return (\n    <ul>\n      {produits.map((produit) => (\n        <li key={produit.id}>{produit.nom}</li>\n      ))}\n    </ul>\n  );\n}"
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi utiliser `produit.id` comme `key` ?",
+          "options": [
+            "Pour que React puisse reconnaître chaque élément de façon stable entre les rendus",
+            "Pour rendre le texte du produit invisible",
+            "Pour convertir automatiquement la liste en state"
+          ],
+          "answer": 0,
+          "explain": "Une clé stable aide React à suivre les éléments ajoutés, retirés ou déplacés. L'index de tableau peut être trompeur si l'ordre change."
+        },
+        {
+          "type": "say",
+          "text": "Tu as maintenant les trois briques du mini-catalogue : props pour recevoir les produits, state pour gérer les interactions et `map` avec une clé stable pour afficher les articles."
+        }
+      ]
+    }
+  ]
+}

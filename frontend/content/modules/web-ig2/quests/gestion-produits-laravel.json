@@ -1,0 +1,155 @@
+{
+  "id": "gestion-produits-laravel",
+  "order": 5,
+  "title": "Mettre en place le catalogue Laravel",
+  "ticket": "WEB2-105",
+  "priority": "Normale",
+  "client": "Boutique Ama Mode",
+  "minutes": 30,
+  "level": "Intermédiaire",
+  "chapters": [
+    "4-2-laravel"
+  ],
+  "context": [
+    "La boutique veut un petit espace de gestion pour créer et afficher les produits de son catalogue.",
+    "{user}, prépare le schéma avec une migration, relie les URLs au contrôleur, puis valide les données avant de les afficher dans une vue Blade."
+  ],
+  "objectives": [
+    "Décrire une table Laravel avec une migration",
+    "Relier les actions CRUD avec une route de ressource",
+    "Valider une saisie côté serveur avant son enregistrement",
+    "Afficher une valeur dans Blade avec l'interpolation échappée"
+  ],
+  "reference": [
+    {
+      "title": "Migration",
+      "sql": "Schema::create('produits', function (Blueprint $table) {\n  $table->id();\n  $table->string('nom');\n  $table->decimal('prix', 10, 2);\n});"
+    },
+    {
+      "title": "Route de ressource",
+      "sql": "Route::resource('produits', ProduitController::class);"
+    },
+    {
+      "title": "Validation avant création",
+      "sql": "$validated = $request->validate([...]);\nProduit::create($validated);"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "config",
+      "title": "Créer la migration des produits",
+      "task": "Dans `create_produits_table.php`, crée la table `produits` avec un identifiant, un nom texte et un prix décimal. Ajoute aussi les timestamps Laravel.",
+      "filename": "create_produits_table.php",
+      "template": "Schema::create('produits', function (Blueprint $table) {\n  // TODO : déclarer les colonnes\n});\n",
+      "review": [
+        {
+          "label": "La migration crée la table produits",
+          "pattern": "Schema::create\\(\\s*[\"']produits[\"']"
+        },
+        {
+          "label": "La table possède un identifiant",
+          "pattern": "\\$table->id\\s*\\(\\s*\\)"
+        },
+        {
+          "label": "La table possède un nom texte",
+          "pattern": "\\$table->string\\s*\\(\\s*[\"']nom[\"']"
+        },
+        {
+          "label": "La table possède un prix décimal",
+          "pattern": "\\$table->decimal\\s*\\(\\s*[\"']prix[\"']"
+        },
+        {
+          "label": "Les timestamps sont présents",
+          "pattern": "\\$table->timestamps\\s*\\(\\s*\\)"
+        }
+      ],
+      "solution": "Schema::create('produits', function (Blueprint $table) {\n  $table->id();\n  $table->string('nom');\n  $table->decimal('prix', 10, 2);\n  $table->timestamps();\n});",
+      "explain": "La migration décrit la structure à créer. `id()` ajoute une clé primaire, tandis que `timestamps()` ajoute les dates de création et de mise à jour conventionnelles de Laravel."
+    },
+    {
+      "id": "s2",
+      "kind": "config",
+      "title": "Déclarer les routes du CRUD",
+      "task": "Dans `routes/web.php`, déclare les routes de ressource `produits` associées à `ProduitController`. Laravel générera les routes usuelles d'index, création, enregistrement, modification et suppression.",
+      "filename": "routes/web.php",
+      "template": "// TODO : déclarer les routes de la ressource produits\n",
+      "review": [
+        {
+          "label": "Les routes utilisent Route::resource",
+          "pattern": "Route::resource\\s*\\("
+        },
+        {
+          "label": "La ressource est nommée produits",
+          "pattern": "Route::resource\\s*\\(\\s*[\"']produits[\"']"
+        },
+        {
+          "label": "Le contrôleur ProduitController est associé",
+          "pattern": "ProduitController::class"
+        }
+      ],
+      "solution": "use App\\Http\\Controllers\\ProduitController;\n\nRoute::resource('produits', ProduitController::class);",
+      "explain": "`Route::resource` relie les actions CRUD conventionnelles aux méthodes correspondantes du contrôleur. La classe doit être importée dans le fichier de routes."
+    },
+    {
+      "id": "s3",
+      "kind": "config",
+      "title": "Valider avant d'enregistrer",
+      "task": "Dans `ProduitController.php`, valide les champs `nom` (obligatoire, texte, maximum 100 caractères) et `prix` (obligatoire, numérique et au moins égal à 0), puis crée le produit à partir du tableau validé.",
+      "filename": "ProduitController.php",
+      "template": "public function store(Request $request)\n{\n  // TODO : valider puis enregistrer les champs\n}\n",
+      "review": [
+        {
+          "label": "La validation du nom est présente",
+          "pattern": "[\"']nom[\"']\\s*=>\\s*\\[[\\s\\S]*[\"']required[\"'][\\s\\S]*[\"']string[\"'][\\s\\S]*[\"']max:100[\"']"
+        },
+        {
+          "label": "La validation du prix est présente",
+          "pattern": "[\"']prix[\"']\\s*=>\\s*\\[[\\s\\S]*[\"']required[\"'][\\s\\S]*[\"']numeric[\"'][\\s\\S]*[\"']min:0[\"']"
+        },
+        {
+          "label": "Le modèle crée le produit à partir des données validées",
+          "pattern": "Produit::create\\s*\\(\\s*\\$validated\\s*\\)"
+        }
+      ],
+      "solution": "public function store(Request $request)\n{\n  $validated = $request->validate([\n    'nom' => ['required', 'string', 'max:100'],\n    'prix' => ['required', 'numeric', 'min:0'],\n  ]);\n\n  Produit::create($validated);\n  return redirect()->route('produits.index');\n}",
+      "explain": "La validation serveur s'applique aux données reçues avant leur persistance. Le modèle doit autoriser les attributs assignés en masse, par exemple avec une propriété `$fillable` adaptée."
+    },
+    {
+      "id": "s4",
+      "kind": "config",
+      "title": "Afficher le nom dans Blade",
+      "task": "Dans `resources/views/produits/index.blade.php`, parcours la collection `$produits` et affiche le nom de chaque produit dans un élément de liste avec l'interpolation Blade standard.",
+      "filename": "index.blade.php",
+      "template": "<ul>\n  <!-- TODO : parcourir produits et afficher chaque nom -->\n</ul>\n",
+      "review": [
+        {
+          "label": "La collection est parcourue avec @foreach",
+          "pattern": "@foreach\\s*\\(\\s*\\$produits\\s+as\\s+\\$produit\\s*\\)"
+        },
+        {
+          "label": "Le nom est affiché avec l'interpolation Blade échappée",
+          "pattern": "\\{\\{\\s*\\$produit->nom\\s*\\}\\}"
+        },
+        {
+          "label": "La boucle se termine avec @endforeach",
+          "pattern": "@endforeach"
+        }
+      ],
+      "solution": "<ul>\n  @foreach ($produits as $produit)\n    <li>{{ $produit->nom }}</li>\n  @endforeach\n</ul>",
+      "explain": "La double accolade Blade échappe la valeur affichée. La boucle produit un élément de liste par produit transmis à la vue."
+    }
+  ],
+  "debrief": [
+    "Les migrations versionnent et rendent reproductibles les changements du schéma.",
+    "Les routes de ressource associent les actions CRUD aux méthodes conventionnelles d'un contrôleur.",
+    "Le serveur valide les données avant l'enregistrement ; la validation navigateur ne suffit pas.",
+    "La vue Blade présente les données avec l'interpolation échappée standard."
+  ],
+  "teaser": "Un catalogue maintenable, de la requête HTTP jusqu'à la vue.",
+  "dialogue": [
+    "Bonjour {user}, le catalogue de la boutique doit pouvoir être géré depuis un espace simple.",
+    "Pose les fondations Laravel : schéma, routes, validation et affichage des produits."
+  ],
+  "outro": "Le CRUD du catalogue suit maintenant les responsabilités Laravel, de la base à l'affichage."
+}

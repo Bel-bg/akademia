@@ -10,3 +10,8 @@ dist
 .netlify
 backend/data/
 frontend/public/search-index.json
+frontend/public/cours/
+frontend/public/confidentialite/
+frontend/public/sitemap.xml
+frontend/public/robots.txt
+backend/.controls.json

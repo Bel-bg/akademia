@@ -97,6 +97,18 @@ async function markRead(userId, ids) {
   });
 }
 
+/**
+ * Supprime des notifications de la boîte d'un utilisateur. Sans `ids` (ou tableau vide),
+ * supprime toute la boîte de cet utilisateur (« tout supprimer »).
+ */
+async function deleteForUser(userId, ids) {
+  if (!storageConfigured() || !UUID.test(userId)) return;
+  const q = new URLSearchParams({ user_id: `eq.${userId}` });
+  const wanted = Array.isArray(ids) ? cleanIds(ids) : [];
+  if (wanted.length) q.set('id', `in.(${wanted.join(',')})`);
+  await db(`/rest/v1/notifications?${q}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+}
+
 // ---------------------------------------------------------------- Classement
 
 async function notifyOvertaken(userIds, username) {
@@ -255,6 +267,7 @@ const REMINDERS = [
     { title: 'Dernier petit coucou de Nimbo 👋', body: 'Quand tu seras prêt à réviser, on sera là. Ton compte et ta progression sont toujours au chaud.' },
   ],
 ];
+const STUDY_SPRINT_HOURS = [8, 17, 21];
 
 function pickReminder(stage, userId, username) {
   const pool = REMINDERS[Math.min(Math.max(stage, 0), REMINDERS.length - 1)];
@@ -339,10 +352,103 @@ async function runInactivityReminders(nowMs = Date.now()) {
   return { checked: subscribed.size, sent };
 }
 
+function sprintLocalParts(nowMs, timeZone) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(new Date(nowMs));
+    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return { date: `${values.year}-${values.month}-${values.day}`, hour: Number(values.hour) };
+  } catch {
+    return null;
+  }
+}
+
+function studySprintReminderKey(sprint, nowMs) {
+  if (!sprint || sprint.status !== 'active') return null;
+  const local = sprintLocalParts(nowMs, sprint.timeZone);
+  if (!local || !STUDY_SPRINT_HOURS.includes(local.hour)) return null;
+  if (local.date < sprint.startDate || local.date > sprint.endDate) return null;
+  const key = `${local.date}:${String(local.hour).padStart(2, '0')}`;
+  return { key, ...local };
+}
+
+async function runStudySprintReminders(nowMs = Date.now()) {
+  if (!storageConfigured()) return { skipped: 'storage' };
+  let rows;
+  try {
+    rows = await db('/rest/v1/user_state?select=user_id,state&limit=5000');
+  } catch (error) {
+    console.warn('[notifications] rappels sprint indisponibles :', error.message);
+    return { skipped: 'migration' };
+  }
+  let sent = 0;
+  for (const row of rows || []) {
+    const state = row?.state;
+    if (!row?.user_id || !state || typeof state !== 'object') continue;
+    for (const [moduleId, sprint] of Object.entries(state.studySprints || {})) {
+      const due = studySprintReminderKey(sprint, nowMs);
+      if (!due) continue;
+      const module = contentService.getModule(moduleId);
+      if (!module) continue;
+      const planned = Object.values(sprint.plan || {}).flat();
+      const read = new Set(state.chaptersRead?.[moduleId] || []);
+      const pendingToday = Object.entries(sprint.plan || {})
+        .filter(([date]) => date <= due.date)
+        .flatMap(([, ids]) => ids)
+        .filter((id) => !read.has(id)).length;
+      const pendingTotal = planned.filter((id) => !read.has(id)).length;
+      if (!pendingTotal) continue;
+      const readCount = module.chapters.filter((chapter) => read.has(chapter.id)).length;
+      const body = pendingToday
+        ? `${pendingToday} chapitre${pendingToday > 1 ? 's' : ''} au programme aujourd’hui. Ta progression : ${readCount}/${module.chapters.length} chapitres.`
+        : `Ton sprint continue aujourd’hui. Ta progression : ${readCount}/${module.chapters.length} chapitres.`;
+      const tag = `sprint-${moduleId}-${due.key.replace(':', '-')}`;
+      let reservation;
+      try {
+        reservation = await db('/rest/v1/study_sprint_reminders?on_conflict=user_id,module_id,reminder_key', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
+          body: JSON.stringify({ user_id: row.user_id, module_id: moduleId, reminder_key: due.key }),
+        });
+      } catch (error) {
+        console.warn('[notifications] table des rappels sprint indisponible :', error.message);
+        return { skipped: 'migration', sent };
+      }
+      if (!Array.isArray(reservation) || reservation.length === 0) continue;
+
+      const result = await notifyUsers([row.user_id], {
+        kind: 'reminder',
+        title: `Sprint de révision · ${module.title}`,
+        body,
+        url: `/sprints?module=${encodeURIComponent(moduleId)}`,
+        tag,
+      });
+      if (!result.inbox && !result.push) {
+        const query = new URLSearchParams({
+          user_id: `eq.${row.user_id}`,
+          module_id: `eq.${moduleId}`,
+          reminder_key: `eq.${due.key}`,
+        });
+        await db(`/rest/v1/study_sprint_reminders?${query}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+        continue;
+      }
+      sent += 1;
+    }
+  }
+  return { checked: (rows || []).length, sent };
+}
+
 async function runScheduledJobs(nowMs = Date.now()) {
   const content = await announceNewContent().catch((e) => ({ error: e.message }));
   const reminders = await runInactivityReminders(nowMs).catch((e) => ({ error: e.message }));
-  return { content, reminders };
+  const studySprints = await runStudySprintReminders(nowMs).catch((e) => ({ error: e.message }));
+  return { content, reminders, studySprints };
 }
 
 module.exports = {
@@ -350,6 +456,7 @@ module.exports = {
   announcementsFor,
   audienceIds,
   climbMessage,
+  deleteForUser,
   diffContent,
   inQuietHours,
   listForUser,
@@ -360,7 +467,9 @@ module.exports = {
   pickReminder,
   reminderDecision,
   runInactivityReminders,
+  runStudySprintReminders,
   runScheduledJobs,
+  studySprintReminderKey,
   snapshotContent,
   storageConfigured,
 };

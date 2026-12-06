@@ -1,0 +1,122 @@
+{
+ "id": "tp6-processus-planification",
+ "moduleId": "linux-admin",
+ "order": 17,
+ "title": "TP6 · Processus et planification",
+ "ticket": "TP-LINUX-06",
+ "priority": "Haute",
+ "client": "Atelier systèmes",
+ "minutes": 12,
+ "level": "Intermédiaire",
+ "chapters": ["3-1-processus", "3-3-planification-journaux"],
+ "teaser": "Repère les processus actifs et distingue les tâches ponctuelles des tâches récurrentes.",
+ "dialogue": [
+  "{user}, nous devons vérifier une tâche qui tourne trop longtemps et préparer une planification.",
+  "Observe les processus avant d'agir et garde en tête la différence entre arrêt propre et arrêt forcé.",
+  "Ensuite, choisis le bon outil de planification."
+ ],
+ "outro": "Tu sais observer les processus et choisir entre jobs, at et cron selon le besoin.",
+ "context": [
+  "Le terminal simulé montre un instantané de processus ; les questions couvrent aussi les travaux d'arrière-plan et les commandes de planification."
+ ],
+ "objectives": [
+  "Lister les processus avec ps",
+  "Distinguer SIGTERM de SIGKILL",
+  "Planifier une tâche cron récurrente",
+  "Distinguer cron d'une exécution ponctuelle avec at"
+ ],
+ "reference": [
+  { "title": "Lister et arrêter un processus", "sql": "ps\nkill -15 4821\nkill -9 4821" },
+  { "title": "Cron à 3 h tous les jours", "sql": "0 3 * * * /home/awa/nettoie.sh" },
+  { "title": "Travaux du shell", "sql": "sleep 300 &\njobs\nfg\nbg" }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "shell",
+   "title": "Observer les processus",
+   "task": "Affiche la liste des processus actifs avant de prendre une décision.",
+   "hints": ["ps"],
+   "checks": [{ "t": "ran", "label": "ps a été exécuté", "pattern": "^ps$" }],
+   "solution": "ps",
+   "explain": "`ps` fournit un instantané des processus ; commence par observer avant d'intervenir."
+  },
+  {
+   "id": "s2",
+   "kind": "shell",
+   "title": "Demander un arrêt propre",
+   "task": "Envoie le signal SIGTERM au processus `4821`.",
+   "hints": ["kill -15 4821"],
+   "checks": [{ "t": "ran", "label": "SIGTERM a été envoyé au PID 4821", "pattern": "^kill +-15 +4821$" }],
+   "solution": "kill -15 4821",
+   "explain": "SIGTERM demande au processus de s'arrêter proprement et de fermer ses ressources."
+  },
+  {
+   "id": "s3",
+   "kind": "shell",
+   "title": "Forcer l'arrêt si nécessaire",
+   "task": "Si le processus ignore SIGTERM, envoie-lui SIGKILL.",
+   "hints": ["kill -9 4821"],
+   "checks": [{ "t": "ran", "label": "SIGKILL a été envoyé au PID 4821", "pattern": "^kill +-9 +4821$" }],
+   "solution": "kill -9 4821",
+   "explain": "SIGKILL est brutal et ne peut pas être intercepté ; réserve-le aux processus qui ne répondent pas à SIGTERM."
+  },
+  {
+   "id": "s4",
+   "kind": "shell",
+   "title": "Planifier le nettoyage quotidien",
+   "task": "Planifie `/home/awa/nettoie.sh` tous les jours à 3 h avec la crontab de l'utilisateur courant.",
+   "hints": ["echo \"0 3 * * * /home/awa/nettoie.sh\" | crontab -"],
+   "checks": [{ "t": "cronContains", "label": "La tâche quotidienne est planifiée à 3 h", "pattern": "^0 3 \\* \\* \\* /home/awa/nettoie\\.sh$" }],
+   "solution": "echo \"0 3 * * * /home/awa/nettoie.sh\" | crontab -",
+   "explain": "Les cinq champs cron sont minute, heure, jour du mois, mois et jour de semaine. `0 3 * * *` signifie tous les jours à 03:00."
+  },
+  {
+   "id": "s5",
+   "kind": "shell",
+   "title": "Vérifier la crontab",
+   "task": "Affiche les tâches planifiées pour confirmer l'enregistrement.",
+   "hints": ["crontab -l"],
+   "checks": [{ "t": "ran", "label": "La crontab a été consultée", "pattern": "^crontab +-l$" }],
+   "solution": "crontab -l",
+   "explain": "Vérifie toujours une planification après l'avoir écrite ; une erreur de champ peut décaler son exécution."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Choisir entre at et cron",
+   "task": "Tu dois lancer une commande une seule fois dans dix minutes. Quel outil correspond à ce besoin ?",
+   "options": ["cron", "at now + 10 minutes", "crontab -r", "jobs"],
+   "answer": 1,
+   "explain": "`at` programme une exécution ponctuelle ; cron sert aux tâches répétées."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Lancer en arrière-plan",
+   "task": "Quelle séquence lance une commande en arrière-plan puis affiche les travaux du shell ?",
+   "options": ["sleep 300 & puis jobs", "jobs puis sleep 300", "sleep 300 | kill", "fg puis crontab"],
+   "answer": 0,
+   "explain": "Le suffixe `&` lance une commande en arrière-plan ; `jobs` liste les travaux gérés par ce shell."
+  },
+  {
+   "id": "s8",
+   "kind": "choice",
+   "title": "Survivre à la déconnexion",
+   "task": "Que permet `nohup commande &` lorsqu'on ferme le terminal ?",
+   "options": [
+    "Le processus peut continuer malgré la déconnexion",
+    "Le processus est arrêté immédiatement",
+    "Le processus est planifié chaque minute",
+    "Le processus devient un service systemd"
+   ],
+   "answer": 0,
+   "explain": "`nohup` ignore le signal de déconnexion ; associé à `&`, il permet à une commande de continuer en arrière-plan."
+  }
+ ],
+ "debrief": [
+  "Observe avec `ps` avant d'intervenir.",
+  "SIGTERM est la demande d'arrêt propre ; SIGKILL est un dernier recours.",
+  "Cron répète une tâche selon un calendrier ; `at` la lance une seule fois."
+ ]
+}

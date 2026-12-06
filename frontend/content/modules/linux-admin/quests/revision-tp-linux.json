@@ -1,0 +1,221 @@
+{
+ "id": "revision-tp-linux",
+ "moduleId": "linux-admin",
+ "order": 22,
+ "title": "Révision · Examen blanc Linux",
+ "ticket": "REV-LINUX-01",
+ "priority": "Normale",
+ "client": "Préparation aux TP",
+ "minutes": 18,
+ "level": "Intermédiaire",
+ "chapters": [
+  "a-installation",
+  "1-2-shell-arborescence",
+  "1-3-fichiers",
+  "1-4-texte-redirections",
+  "1-5-vim",
+  "2-1-utilisateurs",
+  "2-2-permissions",
+  "3-1-processus",
+  "3-3-planification-journaux",
+  "5-1-scripts-bash"
+ ],
+ "teaser": "Vérifie les réflexes essentiels des TP Linux avant l'évaluation.",
+ "dialogue": [
+  "{user}, l'évaluation couvre l'installation, le shell, les droits, les processus et les scripts.",
+  "Lis chaque consigne jusqu'au bout : « sans écraser », « en arrière-plan » ou « en root » changent la commande.",
+  "C'est parti pour la révision."
+ ],
+ "outro": "Les notions des TP1 à TP7 sont révisées ; relis les chapitres associés aux questions manquées.",
+ "context": [
+  "Cette révision rassemble les notions clés des TP Linux du fichier fourni.",
+  "Les commandes proposées sont des exemples à connaître ; les opérations de disque et les fonctions système sont évaluées en choix plutôt qu'exécutées dans le terminal simulé."
+ ],
+ "objectives": [
+  "Réviser les chemins, la création de répertoires et les liens",
+  "Choisir la bonne redirection et le bon filtre",
+  "Comprendre les permissions et la gestion des comptes",
+  "Distinguer les signaux, les planifications et les paramètres Bash"
+ ],
+ "reference": [
+  { "title": "Aide-mémoire", "sql": "TP2 : cd, mkdir, cp, mv, ln, vi\nTP3 : find, grep, sort, uniq, wc, cut, tr, tee, redirections\nTP4/5 : useradd, usermod -aG, chmod\nTP6 : ps, kill, jobs, at, cron\nTP7 : shebang, chmod +x, $1, $# et boucles" }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Vérifier une image ISO",
+   "task": "À quoi sert la somme de contrôle d'une image ISO ?",
+   "options": ["Vérifier son intégrité", "La compresser", "La chiffrer", "La graver"],
+   "answer": 0,
+   "explain": "Elle permet de détecter un téléchargement incomplet ou corrompu."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Créer une arborescence",
+   "task": "Quelle commande crée `a/b/c` ainsi que les répertoires parents absents ?",
+   "options": ["mkdir -p a/b/c", "mkdir -r a/b/c", "touch a/b/c", "cd a/b/c"],
+   "answer": 0,
+   "explain": "L'option `-p` crée les répertoires parents nécessaires."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Copier ou déplacer",
+   "task": "Quelle différence décrit correctement `cp` et `mv` ?",
+   "options": ["`cp` duplique ; `mv` déplace ou renomme", "`mv` duplique ; `cp` supprime", "Les deux suppriment la source", "Il n'y a aucune différence"],
+   "answer": 0,
+   "explain": "`cp` conserve l'original ; `mv` change son emplacement ou son nom."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Copier une ligne dans vi",
+   "task": "En mode commande, quelle séquence copie la ligne puis la colle ?",
+   "options": ["dd puis x", "yy puis p", "pp puis yy", ":copy puis :paste"],
+   "answer": 1,
+   "explain": "`yy` copie la ligne courante et `p` la colle après le curseur."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Choisir une redirection",
+   "task": "Quelle différence existe entre `>` et `>>` ?",
+   "options": ["`>` crée ou écrase ; `>>` ajoute à la fin", "`>` ajoute ; `>>` écrase", "Les deux lisent un fichier", "`>>` envoie les erreurs uniquement"],
+   "answer": 0,
+   "explain": "Utilise `>>` lorsque tu dois conserver le contenu existant."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Fusionner les flux",
+   "task": "Que fait `commande 2>&1` ?",
+   "options": ["Envoie STDERR vers la destination de STDOUT", "Ignore les erreurs", "Double la sortie normale", "Lit l'entrée clavier"],
+   "answer": 0,
+   "explain": "Le descripteur 2 (erreurs) est redirigé vers le descripteur 1 (sortie standard)."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Comprendre uniq",
+   "task": "Pourquoi utilise-t-on souvent `sort` avant `uniq` ?",
+   "options": ["`uniq` ne supprime que les doublons adjacents", "`sort` est obligatoire pour lire un fichier", "`uniq` trie automatiquement", "Pour convertir les lignes en nombres"],
+   "answer": 0,
+   "explain": "Le tri rapproche les lignes identiques afin que `uniq` puisse les détecter."
+  },
+  {
+   "id": "s8",
+   "kind": "choice",
+   "title": "Lire passwd",
+   "task": "Que contient généralement le septième champ de `/etc/passwd` ?",
+   "options": ["Le shell de connexion", "Le répertoire personnel", "L'UID", "Le mot de passe haché"],
+   "answer": 0,
+   "explain": "Les champs sont login, marqueur de mot de passe, UID, GID, commentaire, répertoire personnel et shell."
+  },
+  {
+   "id": "s9",
+   "kind": "choice",
+   "title": "Lire chmod 640",
+   "task": "Quels droits correspond à `chmod 640 fichier` ?",
+   "options": ["rw-r-----", "rwxr-x---", "rw-rw----", "r--r--r--"],
+   "answer": 0,
+   "explain": "6 = lecture et écriture, 4 = lecture, 0 = aucun droit."
+  },
+  {
+   "id": "s10",
+   "kind": "choice",
+   "title": "Ajouter un groupe",
+   "task": "Quelle option de `usermod` ajoute un groupe secondaire sans remplacer les autres ?",
+   "options": ["-a avec -G", "-g seul", "-r", "-m"],
+   "answer": 0,
+   "explain": "`usermod -aG groupe utilisateur` ajoute le groupe à la liste existante."
+  },
+  {
+   "id": "s11",
+   "kind": "choice",
+   "title": "Comprendre SUID",
+   "task": "Que permet le bit SUID sur un exécutable ?",
+   "options": ["L'exécution avec les droits du propriétaire du fichier", "Le masquage du fichier", "L'interdiction de suppression", "L'exécution automatique à chaque démarrage"],
+   "answer": 0,
+   "explain": "SUID change l'identité effective du programme pendant son exécution."
+  },
+  {
+   "id": "s12",
+   "kind": "choice",
+   "title": "Identifier PID 1",
+   "task": "Quel est généralement le premier processus utilisateur, ancêtre des autres ?",
+   "options": ["init ou systemd (PID 1)", "bash", "sshd", "cron"],
+   "answer": 0,
+   "explain": "init ou systemd porte le PID 1 et adopte les processus orphelins."
+  },
+  {
+   "id": "s13",
+   "kind": "choice",
+   "title": "Choisir un signal",
+   "task": "Quel signal envoie `kill PID` par défaut ?",
+   "options": ["SIGTERM (15)", "SIGKILL (9)", "SIGHUP (1)", "SIGINT (2)"],
+   "answer": 0,
+   "explain": "Par défaut, `kill` envoie SIGTERM, qui demande un arrêt propre."
+  },
+  {
+   "id": "s14",
+   "kind": "choice",
+   "title": "Suspendre un travail",
+   "task": "Quelle séquence suspend une commande au premier plan puis la relance en arrière-plan ?",
+   "options": ["Ctrl+Z puis bg", "Ctrl+C puis fg", "Ctrl+D puis bg", "kill -9 puis jobs"],
+   "answer": 0,
+   "explain": "Ctrl+Z suspend le travail ; `bg` le reprend en arrière-plan."
+  },
+  {
+   "id": "s15",
+   "kind": "choice",
+   "title": "Écrire une tâche cron",
+   "task": "Quelle expression lance une commande chaque jour à 03:00 ?",
+   "options": ["0 3 * * * commande", "3 0 * * * commande", "* 3 * * * commande", "0 0 3 * * commande"],
+   "answer": 0,
+   "explain": "Les champs sont minute, heure, jour du mois, mois, jour de la semaine."
+  },
+  {
+   "id": "s16",
+   "kind": "choice",
+   "title": "Distinguer at et cron",
+   "task": "Quelle affirmation est exacte ?",
+   "options": ["`at` est ponctuel ; cron est récurrent", "`at` est récurrent ; cron est ponctuel", "Les deux ne servent qu'au démarrage", "Aucun ne lance de commande"],
+   "answer": 0,
+   "explain": "`at` programme une exécution unique ; une crontab définit des répétitions."
+  },
+  {
+   "id": "s17",
+   "kind": "choice",
+   "title": "Écrire un script Bash",
+   "task": "Quelle ligne doit normalement se trouver au début d'un script Bash exécutable ?",
+   "options": ["#!/bin/bash", "#bash", "!/bin/sh/", "//bash"],
+   "answer": 0,
+   "explain": "Le shebang `#!/bin/bash` sélectionne l'interpréteur Bash."
+  },
+  {
+   "id": "s18",
+   "kind": "choice",
+   "title": "Compter les arguments",
+   "task": "Quelle variable donne le nombre de paramètres positionnels d'un script ?",
+   "options": ["$#", "$0", "$?", "$$"],
+   "answer": 0,
+   "explain": "`$#` compte les arguments ; `$0` donne le nom du script, `$?` le dernier code de retour et `$$` le PID du shell."
+  },
+  {
+   "id": "s19",
+   "kind": "choice",
+   "title": "Calculer une expression",
+   "task": "Quelle syntaxe calcule `7*3` en Bash ?",
+   "options": ["$((7*3))", "$(7*3)", "{7*3}", "[7*3]"],
+   "answer": 0,
+   "explain": "`$(( ))` réalise une expansion arithmétique."
+  }
+ ],
+ "debrief": [
+  "Lis précisément les consignes : « sans écraser », « en arrière-plan » et « une seule fois » désignent des options différentes.",
+  "Choisis le signal le moins brutal adapté, et vérifie le résultat après une modification.",
+  "Pour Bash, retiens le shebang, les paramètres positionnels et l'expansion arithmétique."
+ ]
+}

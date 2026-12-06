@@ -1,0 +1,164 @@
+{
+  "id": "echange-diffie-hellman-elgamal",
+  "order": 4,
+  "title": "Un échange de clé intercepté : audit pour la coopérative AgroLink",
+  "ticket": "CRY-1004",
+  "priority": "Haute",
+  "client": "AgroLink (plateforme agricole)",
+  "minutes": 35,
+  "level": "Intermédiaire",
+  "chapters": [
+    "6-2-diffie-hellman-elgamal",
+    "6-3-ecc-hybride-enveloppe"
+  ],
+  "teaser": "AgroLink veut comprendre comment deux de leurs serveurs se mettent d'accord sur une clé secrète sans jamais l'envoyer sur le réseau. Et si quelqu'un écoutait ?",
+  "dialogue": [
+    "{user}, AgroLink a deux serveurs (un à Cotonou, un à Parakou) qui doivent se mettre d'accord sur une clé secrète partagée, sur un réseau public.",
+    "Leur administrateur a entendu parler de Diffie-Hellman, mais veut être sûr de comprendre le mécanisme avant de le déployer — et surtout, ses limites.",
+    "On va rejouer l'échange à la main, avec de petits nombres, puis regarder ce qui se passerait si quelqu'un écoutait, ou pire, s'interposait.",
+    "Ensuite, un petit détour par ElGamal, qui repose sur la même idée mais sert à chiffrer directement."
+  ],
+  "outro": "L'échange de clé est compris, le risque d'interception sans authentification identifié, et ElGamal démystifié. AgroLink va coupler ça avec des certificats pour éviter toute mauvaise surprise.",
+  "context": [
+    "AgroLink connecte des coopératives agricoles à des acheteurs via une plateforme numérique. Deux de leurs serveurs doivent échanger une clé secrète sur Internet, un canal par définition non sécurisé.",
+    "Tu dois faire comprendre à leur équipe comment Diffie-Hellman résout ce problème, pourquoi il reste vulnérable sans authentification, et comment ElGamal s'en inspire pour chiffrer directement un message."
+  ],
+  "objectives": [
+    "Expliquer le problème que résout Diffie-Hellman",
+    "Calculer un échange de clé Diffie-Hellman",
+    "Identifier la vulnérabilité à l'attaque de l'homme du milieu (MITM)",
+    "Chiffrer et déchiffrer un message avec ElGamal",
+    "Expliquer l'intérêt du chiffrement hybride et de l'enveloppe numérique"
+  ],
+  "reference": [
+    {
+      "title": "Diffie-Hellman",
+      "sql": "Paramètres publics p (premier) et g (générateur). Secret d'Alice a, secret de Bob b. Alice envoie A = g^a mod p, Bob envoie B = g^b mod p. Clé partagée : K = B^a mod p = A^b mod p."
+    },
+    {
+      "title": "ElGamal",
+      "sql": "Clé privée x, clé publique y = g^x mod p. Chiffrement avec un aléa k : c1 = g^k mod p, c2 = m × y^k mod p. Déchiffrement : m = c2 × (c1^x)⁻¹ mod p."
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Le problème résolu par Diffie-Hellman",
+      "task": "Quel problème précis Diffie-Hellman permet-il de résoudre ?",
+      "options": [
+        "Se mettre d'accord sur une clé secrète partagée en échangeant uniquement des informations publiques, sur un canal non sécurisé",
+        "Chiffrer directement un fichier volumineux plus vite qu'AES",
+        "Vérifier l'identité d'un serveur à l'aide d'un certificat",
+        "Compresser un message avant de le chiffrer"
+      ],
+      "answer": 0,
+      "explain": "Avant Diffie-Hellman (1976), il fallait un canal déjà sécurisé pour échanger une clé secrète. DH permet de construire un secret partagé à partir d'échanges publics, en s'appuyant sur la difficulté du logarithme discret."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Calcul des valeurs publiques",
+      "task": "Paramètres publics : **p = 23**, **g = 5**. Alice choisit le secret **a = 6**, Bob choisit le secret **b = 15**. Calcule ce que chacun envoie sur le réseau.",
+      "fields": [
+        {
+          "id": "A",
+          "label": "Alice envoie : A = g^a mod p = 5⁶ mod 23",
+          "answer": 8
+        },
+        {
+          "id": "B",
+          "label": "Bob envoie : B = g^b mod p = 5¹⁵ mod 23",
+          "answer": 19
+        }
+      ],
+      "solution": "5⁶ mod 23 = 15625 mod 23 = 8. 5¹⁵ mod 23 = 19 (par exponentiation modulaire rapide).",
+      "explain": "A et B transitent en clair sur le réseau : ce ne sont pas les secrets. Un attaquant qui les intercepte ne peut pas en retrouver a ou b facilement (problème du logarithme discret)."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "La clé partagée",
+      "task": "Calcule la clé secrète finale, telle que la calcule Alice (avec B et son propre secret a).",
+      "fields": [
+        {
+          "id": "K",
+          "label": "K = B^a mod p = 19⁶ mod 23",
+          "answer": 2
+        }
+      ],
+      "solution": "19⁶ mod 23 = 2. Bob, de son côté, calcule A^b mod 23 = 8¹⁵ mod 23 = 2 : même résultat, sans que la clé 2 n'ait jamais circulé sur le réseau.",
+      "explain": "C'est la magie de Diffie-Hellman : (g^a)^b ≡ (g^b)^a (mod p), donc Alice et Bob arrivent au même nombre par deux chemins différents, sans jamais s'échanger a, b, ni K directement."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "La faille sans authentification",
+      "task": "Diffie-Hellman « nu » (sans authentification) reste vulnérable à quelle attaque ?",
+      "options": [
+        "L'homme du milieu (MITM) : un attaquant s'interpose, négocie une clé avec Alice et une autre avec Bob, en se faisant passer pour l'autre partie",
+        "La force brute sur la clé AES finale",
+        "Le rejeu d'un vieux message chiffré",
+        "Le débordement de tampon (buffer overflow)"
+      ],
+      "answer": 0,
+      "explain": "Sans moyen de vérifier qui envoie réellement A et B (un certificat, une signature), un attaquant peut mener deux échanges DH distincts, un avec chaque victime, et déchiffrer/rechiffrer tout le trafic entre elles sans qu'elles s'en aperçoivent. C'est pourquoi TLS combine toujours DH/ECDHE avec une authentification par certificat."
+    },
+    {
+      "id": "s5",
+      "kind": "fields",
+      "title": "ElGamal : chiffrer directement",
+      "task": "Avec les mêmes paramètres (p=23, g=5), Bob a maintenant une clé privée **x = 6** et publie **y = g^x mod p = 8**. Alice veut chiffrer **m = 10** en choisissant un aléa **k = 3**. Calcule le chiffré (c1, c2).",
+      "fields": [
+        {
+          "id": "c1",
+          "label": "c1 = g^k mod p = 5³ mod 23",
+          "answer": 10
+        },
+        {
+          "id": "c2",
+          "label": "c2 = m × y^k mod p = (10 × 8³) mod 23",
+          "answer": 14
+        }
+      ],
+      "solution": "c1 = 5³ mod 23 = 125 mod 23 = 10. y^k = 8³ mod 23 = 6. c2 = (10 × 6) mod 23 = 60 mod 23 = 14.",
+      "explain": "ElGamal utilise le même problème difficile (logarithme discret) que Diffie-Hellman, mais pour chiffrer directement un message plutôt que pour établir une clé partagée. Chaque chiffrement utilise un aléa k différent : chiffrer deux fois le même message donne deux chiffrés différents."
+    },
+    {
+      "id": "s6",
+      "kind": "fields",
+      "title": "ElGamal : déchiffrer",
+      "task": "Bob reçoit (c1=10, c2=14) et déchiffre avec sa clé privée x=6.",
+      "fields": [
+        {
+          "id": "m",
+          "label": "Message déchiffré m",
+          "answer": 10
+        }
+      ],
+      "solution": "Bob calcule c1^x mod p = 10⁶ mod 23 = 6, puis son inverse modulo 23 (6⁻¹ ≡ 4 mod 23), puis m = c2 × 4 mod 23 = 14 × 4 mod 23 = 56 mod 23 = 10.",
+      "explain": "Seul celui qui connaît x peut calculer c1^x et donc retrouver m : c'est exactement le même secret partagé que dans Diffie-Hellman (g^(k·x)), utilisé ici pour masquer m par multiplication plutôt que pour dériver une clé symétrique."
+    },
+    {
+      "id": "s7",
+      "kind": "choice",
+      "title": "Enveloppe numérique",
+      "task": "Dans une **enveloppe numérique**, pourquoi chiffre-t-on le document avec AES puis la clé AES (courte) avec RSA/ElGamal/ECC, plutôt que l'inverse ?",
+      "options": [
+        "Parce que le chiffrement asymétrique est lent et limité en taille : on l'utilise uniquement sur la petite clé de session, jamais sur le document complet",
+        "Parce que AES ne peut chiffrer que des clés, jamais des documents",
+        "Parce que la loi l'exige dans tous les pays",
+        "Parce que ça évite d'avoir besoin d'une clé publique"
+      ],
+      "answer": 0,
+      "explain": "L'enveloppe numérique combine les deux mondes : AES (rapide, symétrique) pour le volume, RSA/ElGamal/ECC (lent, asymétrique mais pratique pour l'échange de clé) pour protéger la petite clé de session. C'est le même principe qu'en TLS."
+    }
+  ],
+  "debrief": [
+    "Diffie-Hellman permet d'établir une clé secrète partagée en échangeant uniquement des valeurs publiques, grâce à la difficulté du logarithme discret.",
+    "La relation (g^a)^b ≡ (g^b)^a (mod p) donne à Alice et Bob le même secret par deux calculs différents.",
+    "Sans authentification, DH est vulnérable à l'homme du milieu : TLS le combine toujours avec un certificat.",
+    "ElGamal applique la même idée pour chiffrer directement un message, avec un aléa différent à chaque chiffrement.",
+    "L'enveloppe numérique (chiffrement hybride) réserve l'asymétrique à la clé de session, et le symétrique au volume de données."
+  ]
+}

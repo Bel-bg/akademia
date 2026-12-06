@@ -1,0 +1,96 @@
+{
+ "id": "tp1-installation-ubuntu",
+ "moduleId": "linux-admin",
+ "order": 13,
+ "title": "TP1 · Installer Ubuntu",
+ "ticket": "TP-LINUX-01",
+ "priority": "Normale",
+ "client": "Atelier systèmes",
+ "minutes": 6,
+ "level": "Débutant",
+ "chapters": ["a-installation"],
+ "teaser": "Avant de toucher au disque, vérifie les étapes de l'installation.",
+ "dialogue": [
+  "{user}, on prépare une installation Ubuntu sur un poste de test.",
+  "Quelques vérifications évitent une image corrompue ou un effacement accidentel.",
+  "Tu peux guider l'installation ?"
+ ],
+ "outro": "Installation préparée : tu sais tester Ubuntu sans risque et préserver l'existant.",
+ "context": [
+  "Ce TP reprend le parcours d'installation Ubuntu : vérifier l'image, tester en session live, choisir le partitionnement et créer le compte administrateur.",
+  "Les questions décrivent une installation réelle ; aucune modification de disque n'est effectuée par le terminal simulé."
+ ],
+ "objectives": [
+  "Vérifier l'intégrité de l'image ISO",
+  "Comprendre l'utilité d'une session live",
+  "Choisir un partitionnement qui préserve les données",
+  "Comprendre le rôle du compte créé à l'installation"
+ ],
+ "reference": [
+  { "title": "Contrôle avant installation", "sql": "Vérifier la somme de contrôle de l'image ISO" },
+  { "title": "Essai sans installation", "sql": "Démarrer en session live" }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "choice",
+   "title": "Contrôler l'image ISO",
+   "task": "Pourquoi vérifier la somme de contrôle de l'image ISO téléchargée ?",
+   "options": [
+    "Pour accélérer la gravure",
+    "Pour vérifier qu'elle est complète et n'a pas été corrompue",
+    "Pour chiffrer l'image",
+    "Pour activer l'installation"
+   ],
+   "answer": 1,
+   "explain": "La somme de contrôle permet de détecter une image incomplète ou altérée avant de l'utiliser."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Tester le matériel",
+   "task": "Que permet la session « Essayer Ubuntu » ?",
+   "options": [
+    "Tester Ubuntu et le matériel sans modifier le disque",
+    "Formater automatiquement le disque",
+    "Supprimer le système déjà installé",
+    "Modifier le BIOS"
+   ],
+   "answer": 0,
+   "explain": "La session live permet d'essayer le système ; les changements ne sont pas installés sur le disque."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Préserver Windows",
+   "task": "Quel choix conserve Windows et ses données sur le même poste ?",
+   "options": [
+    "Effacer le disque",
+    "Installer Ubuntu à côté du système existant",
+    "Formater toutes les partitions",
+    "Supprimer le chargeur de démarrage"
+   ],
+   "answer": 1,
+   "explain": "L'installation en double démarrage conserve les deux systèmes et permet de choisir lequel lancer."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Compte administrateur",
+   "task": "Quel est le rôle du compte créé pendant l'installation Ubuntu ?",
+   "options": [
+    "Un compte invité sans privilèges",
+    "Un compte utilisateur pouvant administrer ponctuellement avec sudo",
+    "Un accès direct permanent au compte root",
+    "Un compte sans authentification"
+   ],
+   "answer": 1,
+   "explain": "Ubuntu privilégie un compte ordinaire qui élève ponctuellement ses privilèges avec sudo plutôt qu'une connexion directe en root."
+  }
+ ],
+ "debrief": [
+  "Vérifie l'image ISO avant de l'utiliser et teste le matériel en session live.",
+  "Le partitionnement est une étape critique : choisis explicitement une option qui préserve les données si tu conserves l'ancien système.",
+  "Sous Ubuntu, l'administration passe généralement par sudo depuis un compte utilisateur."
+ ]
+}

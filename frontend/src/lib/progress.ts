@@ -3,8 +3,9 @@
  * Facile à tester et indépendante du stockage (local ou Supabase).
  */
 import { BADGES, Ctx, XP, evaluateBadges, levelFromXp } from './gamification';
-import type { AnneeId, Attempt, AttemptKind, BackendThemeId, FiliereId, Formation, ReviewItem, Summary, UserState, XpLine, Quest } from './types';
+import type { AnneeId, Attempt, AttemptKind, BackendThemeId, FiliereId, Formation, ReviewItem, StudySprint, Summary, UserState, XpLine, Quest } from './types';
 import { addDays, diffDays, todayKey, uid } from './utils';
+import { makeSprintPlan } from './studySprints';
 
 /** 1, 2 ou 3 ; toute autre valeur (ou absence) = 3ᵉ année, pour les comptes existants. */
 export { normalizeAnneeValue as normalizeAnnee } from './cursus';
@@ -23,8 +24,9 @@ export function defaultState(): UserState {
   return {
     v: 1, filiere: null, theme: 'ciel', xp: 0, streak: 0, bestStreak: 0, lastActive: null,
     daily: { date: todayKey(), xp: 0 }, dailyGoal: XP.dailyGoal,
-    chaptersRead: {}, formations: {}, quests: {}, attempts: [], badges: {}, review: {}, chapterStats: {}, examBest: {},
+    chaptersRead: {}, formations: {}, quests: {}, studySprints: {}, archivedModules: {}, attempts: [], badges: {}, review: {}, chapterStats: {}, examBest: {},
     counters: { quizzes: 0, perfectQuizzes: 0, blitzBest: 0, maxCombo: 0, cardsKnown: 0, exams: 0, formations: 0, quests: 0 },
+    characterId: null,
   };
 }
 
@@ -41,6 +43,9 @@ export function normalizeState(raw: unknown): UserState {
     counters: { ...d.counters, ...(r.counters ?? {}) },
     chaptersRead: r.chaptersRead ?? {}, formations: r.formations ?? {}, quests: r.quests ?? {}, attempts: r.attempts ?? [], badges: r.badges ?? {},
     review: r.review ?? {}, chapterStats: r.chapterStats ?? {}, examBest: r.examBest ?? {},
+    studySprints: r.studySprints && typeof r.studySprints === 'object' && !Array.isArray(r.studySprints) ? r.studySprints : {},
+    archivedModules: r.archivedModules && typeof r.archivedModules === 'object' && !Array.isArray(r.archivedModules) ? r.archivedModules : {},
+    characterId: r.characterId ?? null,
   };
 }
 
@@ -54,6 +59,74 @@ export function applySetFiliere(s: UserState, filiere: FiliereId): { state: User
     },
     summary: null,
   };
+}
+
+// Palier à atteindre, jamais « dépensé » : équiper un personnage ne retire aucune XP (voir lib/characters.ts).
+export function applySetCharacter(s: UserState, characterId: string): { state: UserState; summary: Summary | null } {
+  return { state: { ...s, characterId }, summary: null };
+}
+
+function validDateKey(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+export function applyStartStudySprint(
+  s: UserState,
+  ctx: Ctx,
+  moduleId: string,
+  startDate: string,
+  endDate: string,
+  timeZone: string,
+): { state: UserState; summary: Summary | null } {
+  const module = ctx.modules.find((item) => item.id === moduleId);
+  if (!module) throw new Error('Module introuvable.');
+  if (s.archivedModules[moduleId]) throw new Error('Restaure ce module avant de créer un sprint.');
+  if (!validDateKey(startDate) || !validDateKey(endDate) || endDate < startDate) {
+    throw new Error('La date de fin doit être aujourd’hui ou ultérieure.');
+  }
+  const days = (Date.parse(`${endDate}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) / 86_400_000;
+  if (days > 365) throw new Error('Un sprint ne peut pas dépasser un an.');
+  try {
+    new Intl.DateTimeFormat('fr-FR', { timeZone });
+  } catch {
+    throw new Error('Fuseau horaire invalide.');
+  }
+  const now = new Date().toISOString();
+  const sprints = { ...s.studySprints };
+  const otherActive = Object.values(sprints).find((sprint) => sprint.status === 'active' && sprint.moduleId !== moduleId);
+  if (otherActive) sprints[otherActive.moduleId] = { ...otherActive, status: 'cancelled', cancelledAt: now };
+  const sprint: StudySprint = {
+    moduleId,
+    startDate,
+    endDate,
+    timeZone,
+    plan: makeSprintPlan(module.chapters, s.chaptersRead[moduleId] ?? [], startDate, endDate),
+    status: 'active',
+    createdAt: now,
+  };
+  return { state: { ...s, studySprints: { ...sprints, [moduleId]: sprint } }, summary: null };
+}
+
+export function applyCompleteStudySprint(s: UserState, moduleId: string): { state: UserState; summary: Summary | null } {
+  const sprint = s.studySprints[moduleId];
+  if (!sprint || sprint.status !== 'active') throw new Error('Aucun sprint actif pour ce module.');
+  return {
+    state: {
+      ...s,
+      studySprints: { ...s.studySprints, [moduleId]: { ...sprint, status: 'completed', completedAt: new Date().toISOString() } },
+      archivedModules: { ...s.archivedModules, [moduleId]: new Date().toISOString() },
+    },
+    summary: null,
+  };
+}
+
+export function applyRestoreModule(s: UserState, ctx: Ctx, moduleId: string): { state: UserState; summary: Summary | null } {
+  if (!ctx.modules.some((module) => module.id === moduleId)) throw new Error('Module introuvable.');
+  const archivedModules = { ...s.archivedModules };
+  delete archivedModules[moduleId];
+  return { state: { ...s, archivedModules }, summary: null };
 }
 
 export function isFresh(s: UserState): boolean {

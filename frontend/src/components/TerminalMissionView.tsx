@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { CoachBubble, UserBubble } from './CoachBubble';
 import { fireConfetti } from './Celebrations';
+import { NanoEditor } from './quest/NanoEditor';
 import type { TerminalMission } from '@/lib/types';
-import { evaluateCheck, initialState, promptOf, runLine, type ShellState } from '@/lib/vshell';
+import { evaluateCheck, getEntry, initialState, nanoTargetFromOutput, promptOf, runLine, writeVirtualFile, type ShellState } from '@/lib/vshell';
 
 type Line = { prompt: string; cmd: string; output: string; error: boolean };
 type Result = { ok: boolean; picked?: number; tries: number; text?: string };
@@ -25,6 +26,7 @@ export function TerminalMissionView({
   const [shell, setShell] = useState<ShellState>(() => initialState());
   const [history, setHistory] = useState<Line[]>([]);
   const [input, setInput] = useState('');
+  const [nanoPath, setNanoPath] = useState<string | null>(null);
   const [missionIdx, setMissionIdx] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [triesThisMission, setTriesThisMission] = useState(0);
@@ -44,9 +46,11 @@ export function TerminalMissionView({
     if (!cmd.trim()) return;
     const promptText = promptOf(shell);
     const res = runLine(shell, cmd);
-    setHistory((h) => [...h, { prompt: promptText, cmd, output: res.output, error: res.error }]);
+    const openedNanoPath = nanoTargetFromOutput(res.output);
+    setHistory((h) => [...h, { prompt: promptText, cmd, output: openedNanoPath ? '' : res.output, error: res.error }]);
     setShell(res.state);
     setInput('');
+    if (openedNanoPath) setNanoPath(openedNanoPath);
 
     const passed = mission && evaluateCheck(mission.check, res.state);
     const tries = triesThisMission + 1;
@@ -69,6 +73,14 @@ export function TerminalMissionView({
       }, 1100);
     }
   };
+
+  const saveNano = (path: string, content: string): string | null => {
+    const res = writeVirtualFile(shell, path, content);
+    if (res.error) return res.output;
+    setShell(res.state);
+    return null;
+  };
+  const nanoEntry = nanoPath ? getEntry(shell, nanoPath) : null;
 
   return (
     <div className="bubble-in space-y-2.5">
@@ -128,6 +140,15 @@ export function TerminalMissionView({
             )}
             <div ref={bottomRef} />
           </div>
+          {nanoPath && (
+            <NanoEditor
+              key={nanoPath}
+              path={nanoPath}
+              initialContent={nanoEntry?.kind === 'file' ? nanoEntry.content : ''}
+              onSave={saveNano}
+              onClose={() => setNanoPath(null)}
+            />
+          )}
         </div>
       </div>
 

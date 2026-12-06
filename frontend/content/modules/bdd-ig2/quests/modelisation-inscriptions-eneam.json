@@ -1,0 +1,130 @@
+{
+  "id": "modelisation-inscriptions-eneam",
+  "order": 3,
+  "title": "Modéliser les inscriptions aux UE d'un institut",
+  "ticket": "BDD2-103",
+  "priority": "Haute",
+  "client": "Cellule informatique d'un institut universitaire",
+  "minutes": 35,
+  "level": "Intermédiaire",
+  "chapters": [
+    "1-2-concepts-mcd",
+    "1-3-dependances-fonctionnelles",
+    "1-4-construire-mcd",
+    "2-1-relationnel-mldr",
+    "2-2-normalisation",
+    "3-1-algebre-relationnelle"
+  ],
+  "context": [
+    "Un institut universitaire veut remplacer son tableur d'inscriptions par une vraie base. {user}, on te confie l'étude : avant d'écrire la moindre ligne de SQL, il faut un MCD juste.",
+    "Règles de gestion recueillies auprès de la scolarité : un étudiant est inscrit à au moins une UE (unité d'enseignement) et peut en suivre plusieurs ; une UE accueille zéro ou plusieurs étudiants ; chaque inscription donne lieu à une note. Un étudiant appartient à une seule filière, dès son inscription ; une filière regroupe zéro ou plusieurs étudiants. Une UE est proposée par un seul enseignant ; un enseignant propose zéro ou plusieurs UE."
+  ],
+  "objectives": [
+    "Distinguer une CIF d'une CIM à partir des cardinalités",
+    "Placer une clé étrangère issue d'une CIF",
+    "Écrire la DFED correcte d'un attribut porté par une association",
+    "Décomposer une relation non normalisée jusqu'en 3FN",
+    "Relier une question en langage courant à une opération d'algèbre relationnelle"
+  ],
+  "reference": [
+    { "title": "CIF / CIM", "sql": "CIF : au moins une patte à cardinalité max 1 → pas de table, l'identifiant migre.\nCIM : toutes les pattes à cardinalité max N → devient une table, peut porter des attributs." },
+    { "title": "Test de la DFED", "sql": "Pour A → C : existe-t-il B tel que A → B et B → C ? Si oui, transitive (à éliminer) ; sinon DFED à garder." },
+    { "title": "Formes normales", "sql": "1FN : clé + attributs atomiques.\n2FN : 1FN + dépend de TOUTE la clé.\n3FN : 2FN + pas de dépendance entre deux attributs non clés." },
+    { "title": "Algèbre → SQL", "sql": "Projection π → SELECT DISTINCT. Sélection σ → WHERE. Jointure ⋈ → produit + égalité des clés. Division ÷ → questions en « tous »." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "CIF ou CIM ?",
+      "task": "Trois associations ressortent de l'étude : **INSCRIRE** (Étudiant 1,N — 0,N UE), **APPARTENIR** (Étudiant 1,1 — 0,N Filière), **PROPOSER** (UE 1,1 — 0,N Enseignant). Laquelle devient une **table à part entière** ?",
+      "options": [
+        "INSCRIRE, car ses deux pattes ont une cardinalité maximale de N (CIM)",
+        "APPARTENIR, car un étudiant n'a qu'une seule filière",
+        "PROPOSER, car une UE n'a qu'un seul enseignant",
+        "Aucune : les trois associations se traduisent toujours par des clés étrangères"
+      ],
+      "answer": 0,
+      "explain": "Une CIM (Contrainte d'Intégrité Multiple) exige que toutes les pattes aient une cardinalité maximale N : c'est le cas d'INSCRIRE (1,N et 0,N). Dès qu'une patte a un maximum à 1, c'est une CIF : pas de table, l'identifiant migre du côté « 1 »."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Placer la clé étrangère d'APPARTENIR",
+      "task": "APPARTENIR est une CIF (Étudiant 1,1 — 0,N Filière) : un étudiant a toujours **exactement une** filière, une filière a **plusieurs** étudiants. Quel attribut migre, et dans quelle entité ?",
+      "fields": [
+        { "id": "attribut", "label": "**Attribut** qui migre (l'identifiant de l'entité côté « N »)", "answer": "CodeFil" },
+        { "id": "entite", "label": "**Entité** qui le reçoit comme clé étrangère", "answer": "Etudiant", "accept": ["Étudiant", "ETUDIANT"] }
+      ],
+      "solution": "L'identifiant CodeFil migre dans ETUDIANT, qui devient ETUDIANT(NumEtu, NomEtu, …, #CodeFil).",
+      "explain": "Dans une CIF, l'identifiant de l'entité porteuse du côté « 0,N » (ici Filière) migre vers l'entité côté « 1,1 » (ici Étudiant), qui ne peut en avoir qu'une seule à la fois : c'est exactement l'inverse de l'intuition « la filière contient des étudiants »."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "La DFED de la note",
+      "task": "La **note** obtenue par un étudiant dépend-elle du seul numéro d'étudiant `NumEtu`, du seul code d'UE `CodeUE`, ou des deux ensemble ? Écris la DFED correcte (source déterminante, puis cible).",
+      "fields": [
+        { "id": "source", "label": "**Source** de la DF (le ou les attributs déterminants)", "answer": "NumEtu, CodeUE", "accept": ["CodeUE, NumEtu"] },
+        { "id": "cible", "label": "**Cible** de la DF (l'attribut déterminé)", "answer": "Note" }
+      ],
+      "solution": "NumEtu, CodeUE → Note.",
+      "explain": "Écrire NumEtu → Note serait faux : un même étudiant a plusieurs notes, une par UE. Écrire CodeUE → Note le serait tout autant : une UE a une note différente par étudiant. Seul le couple (NumEtu, CodeUE) détermine une note unique — exactement comme NumLoc, NumVeh → KmDeb dans l'exemple de location de véhicules."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Normaliser une extraction à plat",
+      "task": "Un collègue a produit cette relation à plat pour un premier test : `INSCRIPTION(NumEtu, NomEtu, CodeFil, LibFil, CodeUE, LibUE, CodeEns, NomEns, Note)` avec pour clé `(NumEtu, CodeUE)`. Quelle décomposition en 3FN est correcte ?",
+      "options": [
+        "ETUDIANT(NumEtu, NomEtu, #CodeFil) · FILIERE(CodeFil, LibFil) · UE(CodeUE, LibUE, #CodeEns) · ENSEIGNANT(CodeEns, NomEns) · INSCRIT(#NumEtu, #CodeUE, Note)",
+        "ETUDIANT(NumEtu, NomEtu, CodeFil, LibFil) · UE(CodeUE, LibUE, CodeEns, NomEns, Note)",
+        "INSCRIPTION(NumEtu, NomEtu, CodeFil, LibFil, CodeUE, LibUE, CodeEns, NomEns, Note) laissée telle quelle, car la clé composée suffit à garantir la 3FN",
+        "ETUDIANT(NumEtu, NomEtu) · FILIERE(CodeFil, LibFil) · UE(CodeUE, LibUE) · ENSEIGNANT(CodeEns, NomEns) · INSCRIT(#NumEtu, #CodeUE, #CodeFil, #CodeEns, Note)"
+      ],
+      "answer": 0,
+      "explain": "Chaque source de DFED devient une relation : NumEtu → NomEtu, #CodeFil (Étudiant) ; CodeFil → LibFil (Filière) ; CodeUE → LibUE, #CodeEns (UE) ; CodeEns → NomEns (Enseignant) ; (NumEtu, CodeUE) → Note (Inscrit, qui ne porte que la clé composée et la note). L'option 2 garde des dépendances transitives (LibFil dépend de CodeFil, pas de NumEtu) ; l'option 4 fait migrer CodeFil et CodeEns jusque dans INSCRIT alors qu'ils n'y ont rien à faire."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "De l'énoncé à la requête",
+      "task": "Avec `ETUDIANT(NumEtu, NomEtu, PrenomEtu, #CodeFil, Age)` et `FILIERE(CodeFil, LibFil)`, quelle requête affiche correctement les **noms et prénoms des étudiants de la filière 'GI' âgés de plus de 20 ans**, sans doublon ?",
+      "options": [
+        "SELECT DISTINCT e.NomEtu, e.PrenomEtu FROM ETUDIANT e JOIN FILIERE f ON f.CodeFil = e.CodeFil WHERE f.LibFil = 'GI' AND e.Age > 20",
+        "SELECT NomEtu, PrenomEtu FROM ETUDIANT WHERE Age > 20 OR CodeFil = 'GI'",
+        "SELECT e.NomEtu, e.PrenomEtu FROM ETUDIANT e, FILIERE f WHERE f.LibFil = 'GI'",
+        "SELECT DISTINCT NomEtu FROM ETUDIANT WHERE Age > 20"
+      ],
+      "answer": 0,
+      "explain": "C'est exactement π(NomEtu, PrenomEtu)(σ(LibFil='GI' ∧ Age>20)(ETUDIANT ⋈ FILIERE)) : une jointure (produit + égalité des clés), une sélection sur les deux conditions réunies par ET, puis une projection sans doublon (DISTINCT). L'option 3 oublie la condition de jointure (produit cartésien faux) ; l'option 2 utilise OR au lieu de AND."
+    },
+    {
+      "id": "s6",
+      "kind": "choice",
+      "title": "Repérer une division",
+      "task": "Laquelle de ces questions nécessiterait une **division** (÷) plutôt qu'une simple jointure ou un simple regroupement ?",
+      "options": [
+        "Quels étudiants sont inscrits à **toutes** les UE obligatoires de leur filière ?",
+        "Quel est le nom de l'étudiant numéro 12 ?",
+        "Combien d'étudiants sont inscrits à l'UE 'Bases de données' ?",
+        "Quelles UE sont proposées par l'enseignant Kpossou ?"
+      ],
+      "answer": 0,
+      "explain": "La division répond précisément aux questions en « tous » : elle donne les valeurs d'une relation associées à **toutes** les valeurs d'une autre (ici, tous les étudiants couvrant l'intégralité d'un ensemble d'UE). Les trois autres questions se résolvent par une sélection, un comptage ou une jointure simple."
+    }
+  ],
+  "debrief": [
+    "CIF (au moins une patte à cardinalité max 1) : pas de table, l'identifiant migre vers l'entité côté « 1 ». CIM (toutes les pattes à max N) : devient une table, peut porter des attributs.",
+    "Un attribut porté par une association à clé composée dépend du couple entier, jamais d'une seule des deux parties (NumEtu, CodeUE → Note, pas NumEtu → Note).",
+    "Normaliser, c'est faire de chaque source de DFED une relation : la source devient la clé, les cibles les attributs, et les identifiants d'autres relations deviennent des clés étrangères.",
+    "Toute requête SQL se retrouve dans l'algèbre relationnelle : jointure (⋈) pour relier, sélection (σ, WHERE) pour filtrer, projection (π, SELECT DISTINCT) pour choisir les colonnes, division (÷) pour les questions en « tous »."
+  ],
+  "teaser": "Un tableur d'inscriptions à remplacer avant la rentrée.",
+  "dialogue": [
+    "{user}, la scolarité gère encore les inscriptions aux UE sur un tableur partagé — doublons, erreurs de filière, notes écrasées par erreur.",
+    "Avant de parler SQL, il faut une étude propre : quelles entités, quelles associations, quelles cardinalités.",
+    "J'ai recueilli les règles de gestion auprès du secrétariat. À toi de les transformer en modèle, puis en relations normalisées."
+  ],
+  "outro": "Étude validée par la scolarité. Le script SQL de la prochaine mission pourra s'appuyer dessus sans rien reprendre."
+}

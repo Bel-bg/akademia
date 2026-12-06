@@ -1,0 +1,76 @@
+{
+  "id": "analyse-mathematique-ig1",
+  "title": "Analyse mathématique",
+  "subtitle": "Limites, dérivées, intégrales et équations différentielles · ENEAM · IG1",
+  "description": "Un parcours de révision sur l'analyse d'une fonction réelle, les dérivées, les fonctions de plusieurs variables et la différentiabilité, les intégrales impropres et les équations différentielles linéaires. Il reprend les thèmes observés dans la partie Analyse du recueil d'épreuves IG1, avec des exemples et exercices inédits.",
+  "emoji": "📈",
+  "color": "#0B7285",
+  "level": "Licence 1",
+  "estimatedHours": 10,
+  "cursus": ["IG1"],
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 · Fonctions d'une variable",
+      "chapters": ["1-1-limites-continuite", "1-2-derivees"]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 · Fonctions de plusieurs variables",
+      "chapters": ["1-3-analyse-plusieurs-variables"]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 · Intégration et équations différentielles",
+      "chapters": ["1-4-integrales", "1-5-equations-differentielles"]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "1-1-limites-continuite",
+      "number": "1.1",
+      "title": "Limites et continuité",
+      "summary": "Limites en un point et à l'infini, formes indéterminées simples, continuité et prolongement.",
+      "minutes": 10,
+      "file": "1-1-limites-continuite.md"
+    },
+    {
+      "id": "1-2-derivees",
+      "number": "1.2",
+      "title": "Dérivées et étude de fonctions",
+      "summary": "Règles de dérivation, tangente, variations, points critiques et extrema.",
+      "minutes": 12,
+      "file": "1-2-derivees.md"
+    },
+    {
+      "id": "1-3-analyse-plusieurs-variables",
+      "number": "1.3",
+      "title": "Fonctions de plusieurs variables",
+      "summary": "Domaines, dérivées partielles, gradient et différentiabilité.",
+      "minutes": 12,
+      "file": "1-3-analyse-plusieurs-variables.md"
+    },
+    {
+      "id": "1-4-integrales",
+      "number": "1.4",
+      "title": "Primitives et intégrales impropres",
+      "summary": "Primitives, calcul d'intégrales définies et critères de convergence des intégrales impropres.",
+      "minutes": 12,
+      "file": "1-4-integrales.md"
+    },
+    {
+      "id": "1-5-equations-differentielles",
+      "number": "1.5",
+      "title": "Équations différentielles linéaires",
+      "summary": "Équations homogènes du second ordre à coefficients constants et recherche d'une solution particulière.",
+      "minutes": 12,
+      "file": "1-5-equations-differentielles.md"
+    }
+  ],
+  "features": {
+    "quiz": true,
+    "blitz": true,
+    "exams": true,
+    "flashcards": true
+  }
+}

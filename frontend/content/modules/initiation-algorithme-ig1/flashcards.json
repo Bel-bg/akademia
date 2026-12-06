@@ -1,0 +1,74 @@
+[
+  {
+    "id": "algo-f001",
+    "front": "Qu'est-ce qu'un algorithme ?",
+    "back": "Une suite finie et ordonnée d'instructions qui transforme des données d'entrée en résultats.",
+    "tag": "Bases"
+  },
+  {
+    "id": "algo-f002",
+    "front": "Variable et constante",
+    "back": "Une variable peut changer de valeur pendant l'exécution ; une constante représente une valeur fixe.",
+    "tag": "Bases"
+  },
+  {
+    "id": "algo-f003",
+    "front": "Affectation `x ← expression`",
+    "back": "Évalue l'expression puis enregistre le résultat dans x ; ce n'est pas un test d'égalité.",
+    "tag": "Instructions"
+  },
+  {
+    "id": "algo-f004",
+    "front": "Opérateurs DIV et MOD",
+    "back": "Pour des entiers a et b non nul, a DIV b donne le quotient entier et a MOD b le reste.",
+    "tag": "Instructions"
+  },
+  {
+    "id": "algo-f005",
+    "front": "Condition `SI ... ALORS ... SINON`",
+    "back": "Choisit les instructions à exécuter selon que la condition est vraie ou fausse.",
+    "tag": "Conditions"
+  },
+  {
+    "id": "algo-f006",
+    "front": "Comparer `>` et `>=`",
+    "back": "`>` exclut la borne ; `>=` inclut la borne.",
+    "tag": "Conditions"
+  },
+  {
+    "id": "algo-f007",
+    "front": "Quand choisir la boucle POUR ?",
+    "back": "Lorsque le nombre de répétitions ou l'intervalle de parcours est connu.",
+    "tag": "Boucles"
+  },
+  {
+    "id": "algo-f008",
+    "front": "Quand choisir TANT QUE ?",
+    "back": "Lorsque la répétition dépend d'une condition testée avant le corps ; celui-ci peut ne pas s'exécuter.",
+    "tag": "Boucles"
+  },
+  {
+    "id": "algo-f009",
+    "front": "Rôle d'une sentinelle",
+    "back": "Marquer la fin d'une saisie ; elle n'est pas incluse parmi les données traitées.",
+    "tag": "Boucles"
+  },
+  {
+    "id": "algo-f010",
+    "front": "Initialiser un minimum ou un maximum",
+    "back": "Pour un tableau non vide, utiliser la première valeur plutôt qu'une constante arbitraire.",
+    "tag": "Tableaux"
+  },
+  {
+    "id": "algo-f011",
+    "front": "Fonction ou procédure ?",
+    "back": "Une fonction retourne une valeur ; une procédure réalise une action sans valeur de retour attendue.",
+    "tag": "Sous-programmes"
+  },
+  {
+    "id": "algo-f012",
+    "front": "Cas de base de la factorielle",
+    "back": "0! = 1. Pour n ≥ 1, n! = n × (n-1)!.",
+    "tag": "Sous-programmes"
+  }
+]

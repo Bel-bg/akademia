@@ -1,0 +1,140 @@
+{
+ "id": "tp4-utilisateurs-droits",
+ "moduleId": "linux-admin",
+ "order": 16,
+ "title": "TP4/5 · Utilisateurs et droits",
+ "ticket": "TP-LINUX-04",
+ "priority": "Haute",
+ "client": "Atelier systèmes",
+ "minutes": 14,
+ "level": "Intermédiaire",
+ "chapters": ["2-1-utilisateurs", "2-2-permissions", "2-3-sudo-pam"],
+ "teaser": "Crée des comptes de test et applique le principe du moindre privilège.",
+ "dialogue": [
+  "{user}, nous préparons les comptes d'un nouvel environnement de test.",
+  "Crée les groupes et comptes nécessaires, puis vérifie leurs permissions.",
+  "Attention à ne pas retirer les appartenances déjà en place."
+ ],
+ "outro": "Comptes et dossiers de test sont configurés avec des droits cohérents.",
+ "context": [
+  "Les commandes d'administration sont précédées de `sudo` dans les exemples de ce TP.",
+  "Les permissions sont indiquées en octal : lecture vaut 4, écriture 2 et exécution 1."
+ ],
+ "objectives": [
+  "Créer des groupes et comptes avec leur répertoire personnel",
+  "Ajouter un utilisateur à un groupe sans écraser ses appartenances",
+  "Appliquer des permissions adaptées aux fichiers et répertoires",
+  "Comprendre SUID, umask et les droits sur les répertoires"
+ ],
+ "reference": [
+  { "title": "Créer un groupe et un utilisateur", "sql": "sudo groupadd G1\nsudo useradd -m -G G1 u1" },
+  { "title": "Ajouter un groupe secondaire", "sql": "sudo groupadd G2\nsudo usermod -aG G2 u1" },
+  { "title": "Permissions courantes", "sql": "chmod 444 fichier\nchmod 700 dossier\nchmod 711 dossier" }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "shell",
+   "title": "Créer le groupe principal",
+   "task": "Crée le groupe `G1` avec les droits d'administration.",
+   "hints": ["sudo groupadd G1"],
+   "checks": [{ "t": "ran", "label": "Le groupe G1 a été créé", "pattern": "^sudo +groupadd +G1$" }],
+   "solution": "sudo groupadd G1",
+   "explain": "`groupadd` crée le groupe auquel les comptes pourront ensuite être rattachés."
+  },
+  {
+   "id": "s2",
+   "kind": "shell",
+   "title": "Créer le compte u1",
+   "task": "Crée `u1` avec son répertoire personnel et ajoute-le au groupe `G1`.",
+   "hints": ["sudo useradd -m -G G1 u1"],
+   "checks": [
+    { "t": "userExists", "label": "L'utilisateur u1 existe", "name": "u1" },
+    { "t": "userInGroup", "label": "u1 appartient à G1", "name": "u1", "group": "G1" }
+   ],
+   "solution": "sudo useradd -m -G G1 u1",
+   "explain": "`-m` crée le répertoire personnel et `-G` attribue un groupe secondaire."
+  },
+  {
+   "id": "s3",
+   "kind": "shell",
+   "title": "Ajouter un groupe secondaire",
+   "task": "Crée `G2`, puis ajoute `u1` à ce groupe sans lui retirer `G1`.",
+   "hints": ["sudo groupadd G2", "sudo usermod -aG G2 u1"],
+   "checks": [
+    { "t": "userInGroup", "label": "u1 appartient à G2", "name": "u1", "group": "G2" },
+    { "t": "userInGroup", "label": "u1 appartient toujours à G1", "name": "u1", "group": "G1" }
+   ],
+   "solution": "sudo groupadd G2\nsudo usermod -aG G2 u1",
+   "explain": "`-aG` ajoute le groupe secondaire ; `-G` sans `-a` peut remplacer les groupes secondaires existants."
+  },
+  {
+   "id": "s4",
+   "kind": "shell",
+   "title": "Créer un fichier en lecture seule",
+   "task": "Crée `lecture.txt` puis rends-le lisible par tous, sans autoriser l'écriture.",
+   "hints": ["touch ~/lecture.txt", "chmod 444 ~/lecture.txt"],
+   "checks": [{ "t": "fileMode", "label": "lecture.txt a le mode 444", "path": "~/lecture.txt", "value": "444" }],
+   "solution": "touch ~/lecture.txt\nchmod 444 ~/lecture.txt",
+   "explain": "`444` correspond à `r--r--r--` : chaque classe peut lire, aucune ne peut écrire."
+  },
+  {
+   "id": "s5",
+   "kind": "shell",
+   "title": "Protéger un dossier privé",
+   "task": "Crée `Secret` et réserve tous ses droits à son propriétaire avec le mode `700`.",
+   "hints": ["mkdir ~/Secret", "chmod 700 ~/Secret"],
+   "checks": [{ "t": "fileMode", "label": "Secret a le mode 700", "path": "~/Secret", "value": "700" }],
+   "solution": "mkdir ~/Secret\nchmod 700 ~/Secret",
+   "explain": "`700` donne tous les droits au propriétaire et aucun au groupe ou aux autres."
+  },
+  {
+   "id": "s6",
+   "kind": "shell",
+   "title": "Autoriser la traversée sans listage",
+   "task": "Crée `Connaisseurs` avec le mode `711` : les autres peuvent traverser le dossier, mais pas en lister le contenu.",
+   "hints": ["mkdir ~/Connaisseurs", "chmod 711 ~/Connaisseurs"],
+   "checks": [{ "t": "fileMode", "label": "Connaisseurs a le mode 711", "path": "~/Connaisseurs", "value": "711" }],
+   "solution": "mkdir ~/Connaisseurs\nchmod 711 ~/Connaisseurs",
+   "explain": "Sur un répertoire, `x` autorise la traversée ; `r` autorise le listage. `711` retire donc le droit de listage aux autres."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Comprendre SUID",
+   "task": "Pourquoi l'exécutable `passwd` peut-il mettre à jour des informations protégées comme `/etc/shadow` ?",
+   "options": [
+    "Il s'exécute avec les droits de son propriétaire grâce au bit SUID",
+    "Il est toujours lancé par le noyau sans contrôle",
+    "Le fichier `/etc/shadow` est lisible par tous",
+    "Le bit sticky autorise l'écriture"
+   ],
+   "answer": 0,
+   "explain": "SUID fait exécuter un programme avec les droits du propriétaire du fichier, souvent root pour `passwd`."
+  },
+  {
+   "id": "s8",
+   "kind": "choice",
+   "title": "Calculer avec umask",
+   "task": "Avec `umask 022`, quels droits obtient généralement un nouveau fichier ordinaire ?",
+   "options": ["644", "755", "666", "600"],
+   "answer": 0,
+   "explain": "Les fichiers partent généralement de 666 ; retirer le masque 022 donne 644. Les répertoires partent de 777 et obtiennent 755."
+  },
+  {
+   "id": "s9",
+   "kind": "shell",
+   "title": "Définir un mot de passe",
+   "task": "Attribue un mot de passe au compte de test `u1`.",
+   "hints": ["sudo passwd u1"],
+   "checks": [{ "t": "ran", "label": "Le mot de passe de u1 a été défini", "pattern": "^sudo +passwd +u1$" }],
+   "solution": "sudo passwd u1",
+   "explain": "La commande `passwd` permet de définir ou changer le mot de passe d'un compte."
+  }
+ ],
+ "debrief": [
+  "Utilise `usermod -aG` pour ajouter un groupe sans remplacer la liste existante.",
+  "Les modes `444`, `700` et `711` correspondent à des politiques d'accès différentes.",
+  "Un répertoire nécessite `x` pour être traversé ; SUID modifie l'identité effective d'un programme."
+ ]
+}

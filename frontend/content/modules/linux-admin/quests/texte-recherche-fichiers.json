@@ -1,0 +1,84 @@
+{
+ "id": "texte-recherche-fichiers",
+ "moduleId": "linux-admin",
+ "order": 26,
+ "title": "Défis · Recherche et traitement de texte",
+ "ticket": "LQ-TEXT-04",
+ "priority": "Normale",
+ "client": "Cellule d'investigation",
+ "minutes": 15,
+ "level": "Intermédiaire",
+ "chapters": ["1-3-fichiers", "1-4-texte-redirections"],
+ "teaser": "Retrouve les bonnes lignes et transforme les données sans modifier les sources.",
+ "dialogue": ["Les journaux et fichiers de comptes contiennent les indices.", "Utilise la recherche et les filtres pour extraire l'information utile."],
+ "outro": "Les données sont filtrées sans altérer les fichiers originaux.",
+ "context": ["Les activités viennent des sections Commandes de base et Texte et recherche du HTML."],
+ "objectives": ["Différencier recherche par nom et recherche dans le contenu", "Extraire et compter des champs", "Utiliser sed, xargs et awk à bon escient"],
+ "setupShell": ["echo root:x:0:0:root:/root:/bin/bash > /etc/passwd"],
+ "steps": [
+  {
+   "id": "s1",
+   "kind": "shell",
+   "title": "Retrouver le compte root",
+   "task": "Affiche la ligne de `/etc/passwd` qui commence par `root:`.",
+   "checks": [{"t": "ran", "label": "La recherche cible le début de la ligne root", "pattern": "grep.*root.*passwd"}],
+   "solution": "grep '^root:' /etc/passwd",
+   "explain": "`grep` filtre le contenu ; l'ancre `^` impose le début de ligne."
+  },
+  {
+   "id": "s2",
+   "kind": "choice",
+   "title": "Choisir entre find et grep",
+   "task": "Quel outil cherche des fichiers dont le nom se termine par `.conf` ?",
+   "options": ["`find /etc -name '*.conf'`", "`grep -r '*.conf' /etc`", "`wc -l /etc`", "`cut -f 1 /etc`"],
+   "answer": 0,
+   "explain": "`find` filtre les chemins et les métadonnées ; `grep` cherche dans le contenu."
+  },
+  {
+   "id": "s3",
+   "kind": "choice",
+   "title": "Extraire le premier champ",
+   "task": "Quelle commande extrait les logins du fichier `/etc/passwd` ?",
+   "options": ["`cut -d: -f1 /etc/passwd`", "`cut -d: -f7 /etc/passwd`", "`wc -l /etc/passwd`", "`sort -n /etc/passwd`"],
+   "answer": 0,
+   "explain": "`-d:` définit le séparateur et `-f1` sélectionne le premier champ."
+  },
+  {
+   "id": "s4",
+   "kind": "choice",
+   "title": "Compter les occurrences",
+   "task": "Comment compter les contacts par ville à partir du troisième champ d'un CSV séparé par des points-virgules ?",
+   "options": ["`cut -d';' -f3 contacts.csv | sort | uniq -c`", "`uniq -c contacts.csv`", "`wc -c contacts.csv`", "`grep -c ';' contacts.csv`"],
+   "answer": 0,
+   "explain": "`cut` extrait la colonne, `sort` regroupe les valeurs identiques et `uniq -c` les compte."
+  },
+  {
+   "id": "s5",
+   "kind": "choice",
+   "title": "Remplacer sans modifier la source",
+   "task": "Quelle commande remplace `Cotonou` par `Porto-Novo` dans la sortie, sans modifier `contacts.csv` ?",
+   "options": ["`sed 's/Cotonou/Porto-Novo/g' contacts.csv`", "`sed -i 's/Cotonou/Porto-Novo/g' contacts.csv`", "`mv Cotonou Porto-Novo`", "`chmod Cotonou Porto-Novo`"],
+   "answer": 0,
+   "explain": "Sans `-i`, sed transforme le flux de sortie sans réécrire le fichier source."
+  },
+  {
+   "id": "s6",
+   "kind": "choice",
+   "title": "Passer des chemins en arguments",
+   "task": "À quoi sert `xargs` dans `find . -name '*.txt' | xargs wc -l` ?",
+   "options": ["Il transforme les lignes reçues en arguments de `wc`", "Il trie les fichiers", "Il remplace les noms par leur contenu", "Il efface les fichiers"],
+   "answer": 0,
+   "explain": "`xargs` construit une commande en utilisant les éléments de l'entrée standard comme arguments."
+  },
+  {
+   "id": "s7",
+   "kind": "choice",
+   "title": "Éviter l'expansion prématurée",
+   "task": "Pourquoi écrire `-name '*.txt'` avec des guillemets dans une commande `find` ?",
+   "options": ["Pour que le shell ne développe pas le joker avant `find`", "Pour activer les couleurs", "Pour trier les résultats", "Pour rendre le fichier exécutable"],
+   "answer": 0,
+   "explain": "Les guillemets transmettent le motif tel quel à `find`."
+  }
+ ],
+ "debrief": ["`find` cherche des chemins ; `grep` cherche dans le texte.", "`cut`, `sort`, `uniq`, `sed` et `xargs` se combinent selon la forme des données.", "Sans `sed -i`, le fichier d'origine reste intact."]
+}

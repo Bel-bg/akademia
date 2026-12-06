@@ -16,6 +16,8 @@ const {
   normalizeState,
   themeForFiliere,
   computeBattleScores,
+  getBattleWeekBounds,
+  badgeTierFromBadges,
 } = require('./progressionService');
 const cursus = require('./cursus');
 
@@ -209,6 +211,7 @@ function createInitialDb() {
     users: {},
     sessions: {},
     battleHistory: [],
+    battleBaselines: null,
     messages: [],
     actionReceipts: {},
   };
@@ -225,6 +228,7 @@ function loadDb() {
         users: raw.users || initial.users,
         sessions: raw.sessions || initial.sessions,
         battleHistory: Array.isArray(raw.battleHistory) ? raw.battleHistory : [],
+        battleBaselines: raw.battleBaselines && typeof raw.battleBaselines === 'object' ? raw.battleBaselines : null,
         messages: Array.isArray(raw.messages) ? raw.messages : [],
         actionReceipts: raw.actionReceipts || {},
       };
@@ -816,6 +820,8 @@ async function verifyAccessToken(accessToken) {
           (user.email ? user.email.split('@')[0] : 'Étudiant'),
         ...identity,
         user_metadata: user.user_metadata,
+        // Dossier de modération (avertissements) : lu tel que Supabase le renvoie, jamais exposé tel quel par l'API.
+        moderation: user.app_metadata?.moderation || null,
       };
     } catch {
       return null;
@@ -942,6 +948,11 @@ async function saveProgress(accessToken, userId, state) {
         xp: normalized.xp,
         level: levelFromXp(normalized.xp),
         streak: normalized.streak,
+        // Dénormalisé depuis le state privé pour être visible par tout le monde (classement, messages…) :
+        // voir CustomAvatar côté front. `character_id`/`badge_tier` peuvent ne pas encore exister en base
+        // (migration non appliquée) : on retombe alors sur le patch sans ces deux champs.
+        character_id: normalized.characterId ?? null,
+        badge_tier: badgeTierFromBadges(normalized.badges),
         ...(!profile.filiere && normalized.filiere ? { filiere: normalized.filiere } : {}),
         updated_at: now,
       };
@@ -952,12 +963,21 @@ async function saveProgress(accessToken, userId, state) {
           body: JSON.stringify(patchBody),
         });
       } catch {
-        const { filiere: _omit, ...fallbackPatch } = patchBody;
-        await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, accessToken, {
-          method: 'PATCH',
-          headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify(fallbackPatch),
-        });
+        const { character_id: _omitChar, badge_tier: _omitTier, ...withoutCosmetics } = patchBody;
+        try {
+          await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, accessToken, {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: JSON.stringify(withoutCosmetics),
+          });
+        } catch {
+          const { filiere: _omit, ...fallbackPatch } = withoutCosmetics;
+          await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, accessToken, {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: JSON.stringify(fallbackPatch),
+          });
+        }
       }
     } else {
       const authUser = await verifyAccessToken(accessToken);
@@ -998,6 +1018,8 @@ async function saveProgress(accessToken, userId, state) {
   user.xp = normalized.xp;
   user.level = levelFromXp(normalized.xp);
   user.streak = normalized.streak;
+  user.characterId = normalized.characterId ?? null;
+  user.badgeTier = badgeTierFromBadges(normalized.badges);
   user.updatedAt = new Date().toISOString();
   saveDb(db);
   return normalized;
@@ -1135,6 +1157,10 @@ async function getLeaderboard(accessToken, limit = 50, filter = {}) {
       xp,
       level: r.level ?? levelFromXp(xp),
       streak: r.streak ?? 0,
+      // Personnage et palier de badges équipés : visibles par tout le monde (voir CustomAvatar côté front).
+      // Peuvent être absents si `character_id`/`badge_tier` ne sont pas encore migrés en base.
+      characterId: r.character_id ?? null,
+      badgeTier: r.badge_tier ?? 0,
     };
   };
 
@@ -1144,31 +1170,40 @@ async function getLeaderboard(accessToken, limit = 50, filter = {}) {
     try {
       const where = wanted ? `&programme=eq.${wanted.programme}&annee=eq.${wanted.annee}` : '';
       rows = await supabaseRequest(
-        `/rest/v1/profiles?select=id,username,filiere,programme,annee,xp,level,streak${where}&${order}&limit=${safeLimit}`,
+        `/rest/v1/profiles?select=id,username,filiere,programme,annee,xp,level,streak,character_id,badge_tier${where}&${order}&limit=${safeLimit}`,
         accessToken,
       );
     } catch {
-      // Colonne `programme` pas encore migrée : tout le monde est en IG. Une autre filière renvoie donc une liste vide.
-      if (wanted && wanted.programme !== cursus.DEFAULT_PROGRAMME) return [];
       try {
-        const where = wanted ? `&annee=eq.${wanted.annee}` : '';
+        // Colonnes `character_id`/`badge_tier` pas encore migrées : classement sans les cosmétiques.
+        const where = wanted ? `&programme=eq.${wanted.programme}&annee=eq.${wanted.annee}` : '';
         rows = await supabaseRequest(
-          `/rest/v1/profiles?select=id,username,filiere,annee,xp,level,streak${where}&${order}&limit=${safeLimit}`,
+          `/rest/v1/profiles?select=id,username,filiere,programme,annee,xp,level,streak${where}&${order}&limit=${safeLimit}`,
           accessToken,
         );
       } catch {
-        // Colonne `annee` absente aussi : tout le monde est en IG3.
-        if (wanted && wanted.annee !== 3) return [];
+        // Colonne `programme` pas encore migrée : tout le monde est en IG. Une autre filière renvoie donc une liste vide.
+        if (wanted && wanted.programme !== cursus.DEFAULT_PROGRAMME) return [];
         try {
+          const where = wanted ? `&annee=eq.${wanted.annee}` : '';
           rows = await supabaseRequest(
-            `/rest/v1/profiles?select=id,username,filiere,xp,level,streak&${order}&limit=${safeLimit}`,
+            `/rest/v1/profiles?select=id,username,filiere,annee,xp,level,streak${where}&${order}&limit=${safeLimit}`,
             accessToken,
           );
         } catch {
-          rows = await supabaseRequest(
-            `/rest/v1/profiles?select=id,username,xp,level,streak&${order}&limit=${safeLimit}`,
-            accessToken,
-          );
+          // Colonne `annee` absente aussi : tout le monde est en IG3.
+          if (wanted && wanted.annee !== 3) return [];
+          try {
+            rows = await supabaseRequest(
+              `/rest/v1/profiles?select=id,username,filiere,xp,level,streak&${order}&limit=${safeLimit}`,
+              accessToken,
+            );
+          } catch {
+            rows = await supabaseRequest(
+              `/rest/v1/profiles?select=id,username,xp,level,streak&${order}&limit=${safeLimit}`,
+              accessToken,
+            );
+          }
         }
       }
     }
@@ -1186,6 +1221,8 @@ async function getLeaderboard(accessToken, limit = 50, filter = {}) {
         filiere: u.state?.filiere ?? u.filiere,
         xp: u.state?.xp ?? u.xp ?? 0,
         streak: u.state?.streak ?? u.streak ?? 0,
+        character_id: u.characterId ?? null,
+        badge_tier: u.badgeTier ?? 0,
       }),
     )
     .filter((u) => !wanted || (u.programme === wanted.programme && u.annee === wanted.annee))
@@ -1220,7 +1257,34 @@ async function getBattleData(referenceDate = new Date(), _anneeInput = 3) {
           xp: p.xp ?? 0,
         };
       }
-      const currentBattle = computeBattleScores(usersMap, referenceDate, annee);
+      // Même logique que pour le stockage local : l'XP de la Battle repart de zéro chaque semaine, sans
+      // jamais toucher à l'XP de profil. Si la table `battle_baselines` n'existe pas encore côté Supabase,
+      // on retombe silencieusement sur l'ancien comportement (score = XP totale) plutôt que de faire
+      // planter la Battle — voir le message renvoyé à l'utilisateur pour la migration SQL à appliquer.
+      const bounds = getBattleWeekBounds(referenceDate);
+      let baselines = {};
+      try {
+        const rows =
+          (await supabaseRequest(`/rest/v1/battle_baselines?select=user_id,xp&week_id=eq.${bounds.id}`, null)) || [];
+        baselines = Object.fromEntries(rows.map((r) => [r.user_id, Number(r.xp) || 0]));
+        const missing = Object.keys(usersMap).filter((id) => baselines[id] === undefined);
+        if (missing.length) {
+          const toInsert = missing.map((id) => ({ user_id: id, week_id: bounds.id, xp: usersMap[id].xp }));
+          try {
+            await supabaseRequest('/rest/v1/battle_baselines', null, {
+              method: 'POST',
+              headers: { Prefer: 'resolution=ignore-duplicates' },
+              body: JSON.stringify(toInsert),
+            });
+          } catch {
+            /* best effort : au pire, un utilisateur voit son XP de la semaine recalculé au prochain appel */
+          }
+          for (const id of missing) baselines[id] = usersMap[id].xp;
+        }
+      } catch {
+        baselines = {}; // table absente : chaque xp sera traitée comme sa propre baseline (delta = 0), voir computeBattleScores
+      }
+      const currentBattle = computeBattleScores(usersMap, referenceDate, annee, baselines);
 
       let history = [];
       try {
@@ -1282,7 +1346,23 @@ async function getBattleData(referenceDate = new Date(), _anneeInput = 3) {
   if (!Array.isArray(db.battleHistory)) {
     db.battleHistory = [];
   }
-  const currentBattle = computeBattleScores(db.users, referenceDate, annee);
+  const bounds = getBattleWeekBounds(referenceDate);
+  // L'XP de la Battle repart de zéro chaque semaine : on fige l'XP de chaque utilisateur au début de la
+  // semaine (`battleBaselines`), sans jamais toucher à son XP de profil. Un nouvel utilisateur (ou un
+  // utilisateur jamais vu depuis le début de cette semaine) obtient pour baseline son XP courant, pour
+  // que son compteur de Battle démarre bien à zéro et non avec tout son historique.
+  if (!db.battleBaselines || db.battleBaselines.weekId !== bounds.id) {
+    db.battleBaselines = { weekId: bounds.id, xp: {} };
+  }
+  let baselinesDirty = false;
+  for (const [id, u] of Object.entries(db.users || {})) {
+    if (db.battleBaselines.xp[id] === undefined) {
+      db.battleBaselines.xp[id] = Number(u.state?.xp ?? u.xp) || 0;
+      baselinesDirty = true;
+    }
+  }
+  if (baselinesDirty) saveDb(db);
+  const currentBattle = computeBattleScores(db.users, referenceDate, annee, db.battleBaselines.xp);
 
   if (currentBattle.isFinished) {
     const existingIdx = db.battleHistory.findIndex((b) => b.id === currentBattle.id);
@@ -1474,12 +1554,14 @@ async function listUsersForAdmin() {
       supabaseRequest('/auth/v1/admin/users?per_page=1000', null).catch(() => null),
     ]);
     const stateById = new Map((states || []).map((r) => [r.user_id, r]));
-    const emailById = new Map(((authList && authList.users) || []).map((u) => [u.id, u.email]));
+    const authById = new Map(((authList && authList.users) || []).map((u) => [u.id, u]));
     return (profiles || []).map((p) => {
       const st = stateById.get(p.id);
       return {
         id: p.id,
-        email: emailById.get(p.id) || null,
+        email: authById.get(p.id)?.email || null,
+        bannedUntil: authById.get(p.id)?.banned_until || null,
+        moderation: authById.get(p.id)?.app_metadata?.moderation || null,
         username: p.username,
         filiere: p.filiere,
         programme: p.programme ?? cursus.DEFAULT_PROGRAMME,
@@ -1498,8 +1580,56 @@ async function listUsersForAdmin() {
   }
 }
 
+// Suspension d'un compte via l'API d'administration Supabase (ban_duration). hours = 0 → réactivation.
+async function setUserBan(userId, hours, moderation) {
+  const cfg = getSupabaseConfig();
+  if (!cfg || !cfg.serviceRoleKey) {
+    const error = new Error('Suspension indisponible : clé de service Supabase non configurée.');
+    error.status = 503;
+    throw error;
+  }
+  return supabaseRequest(`/auth/v1/admin/users/${encodeURIComponent(userId)}`, null, {
+    method: 'PUT',
+    body: JSON.stringify({
+      ban_duration: hours > 0 ? `${Math.round(hours)}h` : 'none',
+      // app_metadata n'est modifiable que par le serveur : l'élève ne peut ni modifier ni effacer son dossier de modération.
+      ...(moderation ? { app_metadata: { moderation } } : {}),
+    }),
+  });
+}
+
+// Dossier de modération (avertissements, motifs) : stocké dans app_metadata, jamais modifiable par l'élève.
+async function setUserModeration(userId, moderation) {
+  const cfg = getSupabaseConfig();
+  if (!cfg || !cfg.serviceRoleKey) {
+    const error = new Error('Modération indisponible : clé de service Supabase non configurée.');
+    error.status = 503;
+    throw error;
+  }
+  return supabaseRequest(`/auth/v1/admin/users/${encodeURIComponent(userId)}`, null, {
+    method: 'PUT',
+    body: JSON.stringify({ app_metadata: { moderation } }),
+  });
+}
+
+// E-mail de réinitialisation de mot de passe envoyé par Supabase (l'administrateur ne voit ni ne choisit jamais de mot de passe).
+async function requestPasswordReset(email) {
+  return supabaseRequest('/auth/v1/recover', null, { method: 'POST', body: JSON.stringify({ email }) });
+}
+
+// Suppression définitive : les tables liées (profil, progression, messages, notifications) tombent en cascade.
+async function deleteAuthUser(userId) {
+  return supabaseRequest(`/auth/v1/admin/users/${encodeURIComponent(userId)}`, null, { method: 'DELETE' });
+}
+
 module.exports = {
+  supabaseRequest,
+  getSupabaseConfig,
   listUsersForAdmin,
+  setUserBan,
+  setUserModeration,
+  requestPasswordReset,
+  deleteAuthUser,
   addPostComment,
   deleteConversationForParticipants,
   deleteMessageForParticipants,

@@ -17,6 +17,13 @@ const pushService = require('./services/pushService');
 const notificationService = require('./services/notificationService');
 const cursus = require('./services/cursus');
 const adminService = require('./services/adminService');
+const controlService = require('./services/controlService');
+const adminUserService = require('./services/adminUserService');
+const warningService = require('./services/warningService');
+const analyticsService = require('./services/analyticsService');
+const partnerService = require('./services/partnerService');
+const kvStore = require('./services/kvStore');
+const activityService = require('./services/activityService');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -45,6 +52,8 @@ app.use(express.json({ limit: '2mb' }));
 const limiter = (windowMs, limit, message, extra = {}) =>
   rateLimit({ windowMs, limit, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: message }, ...extra });
 app.use('/api', limiter(60 * 1000, 300, 'Trop de requêtes, réessayez dans une minute.', { skip: (req) => req.path === '/health' }));
+// Maintenance, lecture seule, inscriptions fermées : pilotés depuis le Centre de contrôle.
+app.use('/api', controlService.gate);
 const authLimiter = limiter(15 * 60 * 1000, 20, 'Trop de tentatives, réessayez dans quelques minutes.');
 const writeLimiter = limiter(60 * 1000, 60, 'Vous publiez trop vite, patientez un instant.');
 app.use((req, _res, next) => {
@@ -114,6 +123,92 @@ app.get('/api/admin/stats', adminLimiter, requireAdmin, async (_req, res, next) 
   }
 });
 
+// État public (bannière, maintenance) lu par l'application ; aucune donnée d'administration.
+app.get('/api/status', (_req, res) => {
+  res.set('Cache-Control', 'no-store').json(controlService.publicStatus());
+});
+
+app.get('/api/admin/controls', adminLimiter, requireAdmin, (_req, res) => {
+  res.json({ controls: controlService.get(), audit: controlService.getAudit(60) });
+});
+
+app.patch('/api/admin/controls', adminLimiter, requireAdmin, (req, res, next) => {
+  try {
+    const controls = controlService.update(req.body || {});
+    res.json({ controls, audit: controlService.getAudit(60) });
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
+    return next(error);
+  }
+});
+
+app.post('/api/admin/broadcast', adminLimiter, requireAdmin, async (req, res, next) => {
+  const title = typeof req.body?.title === 'string' ? req.body.title.trim().slice(0, 80) : '';
+  const body = typeof req.body?.body === 'string' ? req.body.body.trim().slice(0, 240) : '';
+  const url = typeof req.body?.url === 'string' && /^\/(?!\/)[\w\-/?=&%.#]*$/.test(req.body.url) ? req.body.url : '/';
+  if (!title || !body) return res.status(400).json({ error: 'Un titre et un message sont requis.' });
+  try {
+    const users = await progressService.listUsersForAdmin();
+    if (!users) return res.status(503).json({ error: 'Diffusion indisponible : clé de service Supabase non configurée.' });
+    const ids = users.map((u) => u.id).filter(Boolean);
+    const result = await notificationService.notifyUsers(ids, { kind: 'announce', title, body, url });
+    controlService.log('diffusion', `« ${title} » envoyée à ${ids.length} compte(s) (boîte ${result.inbox}, push ${result.push})`);
+    res.json({ recipients: ids.length, ...result });
+  } catch (error) {
+    next(error);
+  }
+});
+
+const adminRoute = (handler) => async (req, res, next) => {
+  try {
+    res.json(await handler(req));
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
+    return next(error);
+  }
+};
+app.get('/api/admin/users', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.queryUsers(req.query)));
+app.get('/api/admin/users/export.csv', adminLimiter, requireAdmin, async (_req, res, next) => {
+  try {
+    const csv = await adminUserService.exportCsv();
+    res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="akademia-comptes.csv"', 'Cache-Control': 'no-store' }).send(csv);
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
+    return next(error);
+  }
+});
+app.post('/api/admin/users/bulk', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.bulk(req.body?.ids, req.body?.action, req.body?.params || {})));
+app.get('/api/admin/users/:id', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.getUser(req.params.id)));
+app.post('/api/admin/users/:id/suspend', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.suspend(req.params.id, req.body?.days, { reason: req.body?.reason })));
+app.post('/api/admin/users/:id/ban', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.ban(req.params.id, req.body?.reason)));
+app.post('/api/admin/users/:id/warn', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.warn(req.params.id, req.body?.reason)));
+app.post('/api/admin/users/:id/clear-warnings', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.clearWarnings(req.params.id)));
+app.patch('/api/admin/users/:id', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.updateProfile(req.params.id, req.body || {})));
+app.post('/api/admin/users/:id/reset-progress', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.resetProgress(req.params.id)));
+app.post('/api/admin/users/:id/password-reset', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.sendPasswordReset(req.params.id)));
+app.post('/api/admin/users/:id/notify', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.notifyUser(req.params.id, req.body || {})));
+app.delete('/api/admin/users/:id', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.deleteUser(req.params.id, req.body?.confirm)));
+app.post('/api/admin/users/:id/xp', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.grantXp(req.params.id, req.body?.amount)));
+
+app.get('/api/admin/analytics', adminLimiter, requireAdmin, adminRoute((req) => analyticsService.report(req.query.days)));
+app.get('/api/admin/activity', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.activityOverview(req.query.days)));
+app.get('/api/admin/activity/:id', adminLimiter, requireAdmin, adminRoute((req) => adminUserService.activityJournal(req.params.id, req.query.days)));
+app.get('/api/admin/partners', adminLimiter, requireAdmin, adminRoute(async () => ({ partners: await partnerService.list(), storage: kvStore.status() })));
+app.post('/api/admin/partners', adminLimiter, requireAdmin, adminRoute(async (req) => {
+  const created = await partnerService.create(req.body || {});
+  controlService.log('partenaire', `Campagne « ${created.name} » créée (${created.placement})`);
+  return created;
+}));
+app.patch('/api/admin/partners/:id', adminLimiter, requireAdmin, adminRoute(async (req) => {
+  const updated = await partnerService.update(req.params.id, req.body || {});
+  controlService.log('partenaire', `Campagne « ${updated.name} » modifiée`);
+  return updated;
+}));
+app.delete('/api/admin/partners/:id', adminLimiter, requireAdmin, adminRoute(async (req) => {
+  const gone = await partnerService.remove(req.params.id);
+  controlService.log('partenaire', `Campagne « ${gone.name} » supprimée`);
+  return gone;
+}));
 app.get('/admin', adminLimiter, requireAdmin, async (_req, res, next) => {
   try {
     const stats = await adminService.getAdminStats();
@@ -306,13 +401,70 @@ app.patch('/api/me', requireUser, async (req, res, next) => {
   }
 });
 
+// ---- Audience (sans cookie) et emplacements « Partenaire » ----
+// Le navigateur envoie un simple texte (sendBeacon) : pas de requête préliminaire CORS à gérer.
+app.post('/api/analytics/hit', express.text({ type: '*/*', limit: '1kb' }), async (req, res) => {
+  try {
+    let body = req.body;
+    if (typeof body === 'string') body = JSON.parse(body);
+    if (req.get('DNT') !== '1') await analyticsService.record({ path: body?.path, ip: req.ip, ua: req.get('user-agent') || '' });
+  } catch {
+    /* mesure d'audience : on n'échoue jamais pour l'élève */
+  }
+  res.status(204).end();
+});
+app.get('/api/partners/slot', async (req, res, next) => {
+  try {
+    const partner = await partnerService.pick(String(req.query.placement || ''), { ua: req.get('user-agent') || '' });
+    res.set('Cache-Control', 'no-store').json({ partner });
+  } catch (error) {
+    next(error);
+  }
+});
+app.get('/api/partners/:id/click', async (req, res, next) => {
+  try {
+    const url = adminUserService.UUID.test(req.params.id) ? await partnerService.click(req.params.id, { ua: req.get('user-agent') || '' }) : null;
+    if (!url) return res.status(404).json({ error: 'Lien indisponible.' });
+    return res.set('Cache-Control', 'no-store').redirect(302, url);
+  } catch (error) {
+    return next(error);
+  }
+});
+
+// Journal d'activité : le navigateur envoie par lots les pages visitées et le temps actif passé dessus.
+// L'identifiant du compte vient toujours du jeton vérifié, jamais du contenu de la requête.
+app.post('/api/me/activity', requireUser, async (req, res, next) => {
+  try {
+    await activityService.record(req.auth.user.id, req.body?.visits);
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Avertissements de modération à afficher en plein écran à l'élève concerné.
+app.get('/api/me/warnings', requireUser, (req, res) => {
+  res.set('Cache-Control', 'no-store').json({ warnings: warningService.pending(req.auth.user.moderation) });
+});
+app.post('/api/me/warnings/ack', requireUser, async (req, res, next) => {
+  try {
+    const ids = Array.isArray(req.body?.ids) ? req.body.ids.slice(0, 20).map(String) : null;
+    res.json({ warnings: await warningService.acknowledge(req.auth.user.id, req.auth.user.moderation, ids) });
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.get('/api/leaderboard', requireUser, async (req, res, next) => {
   try {
+    const key = JSON.stringify([req.query.limit, req.query.classe, req.query.annee]);
     res.json(
-      await progressService.getLeaderboard(req.auth.accessToken, req.query.limit, {
-        classe: req.query.classe,
-        annee: req.query.annee,
-      }),
+      await controlService.leaderboardSnapshot(key, () =>
+        progressService.getLeaderboard(req.auth.accessToken, req.query.limit, {
+          classe: req.query.classe,
+          annee: req.query.annee,
+        }),
+      ),
     );
   } catch (error) {
     next(error);
@@ -365,6 +517,15 @@ app.get('/api/notifications', requireUser, async (req, res, next) => {
 app.post('/api/notifications/read', requireUser, writeLimiter, async (req, res, next) => {
   try {
     await notificationService.markRead(req.auth.user.id, req.body?.ids);
+    res.json({ ok: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.delete('/api/notifications', requireUser, writeLimiter, async (req, res, next) => {
+  try {
+    await notificationService.deleteForUser(req.auth.user.id, req.body?.ids);
     res.json({ ok: true });
   } catch (error) {
     next(error);

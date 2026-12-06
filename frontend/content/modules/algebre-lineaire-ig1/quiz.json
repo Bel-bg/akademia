@@ -1,0 +1,128 @@
+[
+  {
+    "id": "ali-q001",
+    "chapter": "1-1-matrices",
+    "difficulty": 1,
+    "q": "La matrice A a 2 lignes et 3 colonnes, et B a 3 lignes et 4 colonnes. Quelle est la taille de AB ?",
+    "options": ["2 × 4", "3 × 3", "4 × 2", "Le produit n'existe pas"],
+    "answer": 0,
+    "explain": "Les dimensions intérieures (3 et 3) coïncident ; le résultat conserve le nombre de lignes de A et de colonnes de B : 2 × 4."
+  },
+  {
+    "id": "ali-q002",
+    "chapter": "1-1-matrices",
+    "difficulty": 1,
+    "q": "Quand le produit AB est-il défini ?",
+    "options": ["Quand A et B ont la même taille", "Quand le nombre de colonnes de A égale le nombre de lignes de B", "Quand A est carrée", "Quand B est symétrique"],
+    "answer": 1,
+    "explain": "Pour multiplier une matrice m × n par une matrice r × p, il faut n = r."
+  },
+  {
+    "id": "ali-q003",
+    "chapter": "1-1-matrices",
+    "difficulty": 2,
+    "q": "Quelle affirmation sur le produit matriciel est toujours vraie ?",
+    "options": ["AB = BA", "AB est défini si et seulement si BA l'est", "Le produit est associatif lorsque les dimensions permettent les calculs", "Le produit de deux matrices non nulles est toujours non nul"],
+    "answer": 2,
+    "explain": "Le produit matriciel est associatif, mais n'est généralement pas commutatif. Des matrices non nulles peuvent aussi avoir un produit nul."
+  },
+  {
+    "id": "ali-q004",
+    "chapter": "1-1-matrices",
+    "difficulty": 2,
+    "q": "Quelle propriété caractérise une matrice symétrique ?",
+    "options": ["A² = A", "Aᵀ = A", "A⁻¹ = A", "Tous ses coefficients sont positifs"],
+    "answer": 1,
+    "explain": "Une matrice carrée est symétrique lorsqu'elle est égale à sa transposée."
+  },
+  {
+    "id": "ali-q005",
+    "chapter": "1-2-systemes-gauss",
+    "difficulty": 1,
+    "q": "Laquelle de ces opérations de lignes conserve l'ensemble des solutions d'un système ?",
+    "options": ["Multiplier une ligne par zéro", "Ajouter à une ligne un multiple d'une autre ligne", "Supprimer une ligne sans vérifier si elle est redondante", "Modifier seulement les coefficients, pas le second membre"],
+    "answer": 1,
+    "explain": "L'ajout d'un multiple d'une autre ligne est une opération élémentaire réversible. Les mêmes opérations s'appliquent à toute la ligne, second membre compris."
+  },
+  {
+    "id": "ali-q006",
+    "chapter": "1-2-systemes-gauss",
+    "difficulty": 2,
+    "q": "Après échelonnement, une ligne devient [0  0 | 4]. Que peut-on conclure ?",
+    "options": ["Le système a une unique solution", "Le système n'a aucune solution", "Les deux inconnues sont libres", "La matrice des coefficients est l'identité"],
+    "answer": 1,
+    "explain": "Cette ligne représente 0 = 4, une contradiction : le système est incompatible."
+  },
+  {
+    "id": "ali-q007",
+    "chapter": "1-2-systemes-gauss",
+    "difficulty": 2,
+    "q": "Pour obtenir l'inverse d'une matrice inversible A par Gauss-Jordan, quelle matrice réduit-on ?",
+    "options": ["[A | 0]", "[I | A]", "[A | I]", "[Aᵀ | I]"],
+    "answer": 2,
+    "explain": "On applique les mêmes opérations de lignes à [A | I] jusqu'à obtenir [I | A⁻¹]."
+  },
+  {
+    "id": "ali-q008",
+    "chapter": "1-3-espaces-vectoriels",
+    "difficulty": 1,
+    "q": "Quel critère suffit pour vérifier qu'une partie F d'un espace vectoriel est un sous-espace ?",
+    "options": ["F est finie", "Pour tous u,v dans F et tous a,b, au+bv appartient à F", "F contient au moins deux vecteurs non nuls", "F est formée de vecteurs de même longueur"],
+    "answer": 1,
+    "explain": "La stabilité par toute combinaison linéaire garantit notamment que le vecteur nul appartient à F et que F est stable par addition et multiplication scalaire."
+  },
+  {
+    "id": "ali-q009",
+    "chapter": "1-3-espaces-vectoriels",
+    "difficulty": 1,
+    "q": "Une base d'un espace vectoriel est une famille :",
+    "options": ["Libre et génératrice", "Liée et génératrice", "Libre mais ne contenant aucun vecteur", "Dont tous les vecteurs sont égaux"],
+    "answer": 0,
+    "explain": "Une base est à la fois linéairement indépendante et capable d'engendrer tout l'espace."
+  },
+  {
+    "id": "ali-q010",
+    "chapter": "1-3-espaces-vectoriels",
+    "difficulty": 2,
+    "q": "Le plan x+y+z=0 est un sous-espace de R³. Quelle est sa dimension ?",
+    "options": ["0", "1", "2", "3"],
+    "answer": 2,
+    "explain": "Une équation linéaire indépendante dans R³ définit un plan passant par l'origine, de dimension 2."
+  },
+  {
+    "id": "ali-q011",
+    "chapter": "1-4-valeurs-propres-formes",
+    "difficulty": 1,
+    "q": "Un vecteur propre v associé à λ vérifie :",
+    "options": ["Av = 0 pour tout λ", "Av = λv avec v non nul", "A + v = λ", "Aᵀv = 0 uniquement"],
+    "answer": 1,
+    "explain": "La relation Av = λv définit un vecteur propre, qui doit être non nul."
+  },
+  {
+    "id": "ali-q012",
+    "chapter": "1-4-valeurs-propres-formes",
+    "difficulty": 2,
+    "q": "Si les colonnes de P sont des vecteurs propres de A et D contient les valeurs propres correspondantes, alors :",
+    "options": ["A = P + D", "A = PDP⁻¹", "A = P⁻¹D", "A = D + P⁻¹"],
+    "answer": 1,
+    "explain": "La relation AP = PD entraîne A = PDP⁻¹ lorsque P est inversible, c'est-à-dire lorsque les vecteurs propres forment une base."
+  },
+  {
+    "id": "ali-q013",
+    "chapter": "1-4-valeurs-propres-formes",
+    "difficulty": 3,
+    "q": "Quel est le vecteur propre de A = [[2,1],[1,2]] associé à λ = 1 ?",
+    "options": ["(1,1)", "(1,-1)", "(0,1)", "(1,0)"],
+    "answer": 1,
+    "explain": "A(1,-1) = (1,-1), donc (1,-1) est bien un vecteur propre associé à 1."
+  },
+  {
+    "id": "ali-q014",
+    "chapter": "1-4-valeurs-propres-formes",
+    "difficulty": 3,
+    "q": "Pour q(x,y)=2x²+2xy+2y², quelle expression obtient-on dans une base orthonormale de vecteurs propres de [[2,1],[1,2]] ?",
+    "options": ["u²+3v²", "3u²+v²", "2u²+2v²", "3u²-v²"],
+    "answer": 1,
+    "explain": "Les valeurs propres sont 3 et 1 ; dans les coordonnées propres correspondantes, q=3u²+v²."
+  }
+]
