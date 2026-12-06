@@ -5,6 +5,11 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.44.1] — 2026-12-06
+
+### Corrigé
+- **Rendu des formules mathématiques (LaTeX / KaTeX) et des citations dans le lecteur de cours.** Les expressions mathématiques inline et en bloc (y compris dans les listes et les encarts illustrés) sont désormais rendues proprement via `remark-math` et `rehype-katex`, avec défilement horizontal sur mobile, compatibilité avec les émojis animés et le sommaire de chapitre, et mise en forme des citations (`blockquote`).
+
 ## [1.44.0] — 2026-12-06
 
 ### Ajouté

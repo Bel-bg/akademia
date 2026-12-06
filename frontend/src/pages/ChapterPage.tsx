@@ -17,6 +17,12 @@ interface Head {
   level: number;
 }
 
+function headingText(el: Element): string {
+  const clone = el.cloneNode(true) as Element;
+  clone.querySelectorAll('.katex-mathml').forEach((n) => n.remove());
+  return (clone.textContent ?? '').replace(/\s+/g, ' ').trim();
+}
+
 export default function ChapterPage() {
   const { moduleId, chapterId } = useParams();
   const m = getModule(moduleId);
@@ -53,7 +59,7 @@ export default function ChapterPage() {
     if (text === null || !body.current) return;
     const hs = Array.from(body.current.querySelectorAll('h2, h3'))
       .filter((h) => h.id)
-      .map((h) => ({ id: h.id, text: h.textContent ?? '', level: h.tagName === 'H2' ? 2 : 3 }));
+      .map((h) => ({ id: h.id, text: headingText(h), level: h.tagName === 'H2' ? 2 : 3 }));
     setHeads(hs);
   }, [text]);
 
