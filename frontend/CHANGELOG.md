@@ -5,6 +5,12 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.44.0] — 2026-12-06
+
+### Ajouté
+- **Suppression des notifications.** Chaque notification a maintenant une icône de suppression, et un bouton « Tout supprimer » permet de vider la boîte en un geste.
+- **La pastille de la cloche revient à 0 dès l'ouverture de la page Notifications**, sans avoir à ouvrir chaque notification une par une pour qu'elle se marque comme lue.
+
 ## [1.43.0] — 2026-12-05
 
 ### Ajouté
