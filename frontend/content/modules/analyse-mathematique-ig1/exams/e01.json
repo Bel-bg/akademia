@@ -1,0 +1,88 @@
+{
+  "n": 1,
+  "title": "Épreuve d'entraînement · Analyse mathématique IG1",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Limites et dérivation",
+      "points": 5,
+      "intro": "Justifie les transformations avant de donner tes résultats.",
+      "questions": [
+        {
+          "id": "ana-e01-p1-q1",
+          "q": "Calcule la limite de (x² - 9)/(x - 3) lorsque x tend vers 3.",
+          "points": 2,
+          "a": "On factorise x² - 9 = (x - 3)(x + 3). Pour x différent de 3, le quotient vaut x + 3 ; sa limite en 3 est 6."
+        },
+        {
+          "id": "ana-e01-p1-q2",
+          "q": "Pour f(x)=x³-3x, calcule f'(x), puis donne les abscisses des points critiques.",
+          "points": 3,
+          "a": "f'(x)=3x²-3=3(x-1)(x+1). Les points critiques sont x=-1 et x=1."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Fonctions de plusieurs variables",
+      "points": 5,
+      "intro": "On considère h(x,y)=x²y+3y.",
+      "questions": [
+        {
+          "id": "ana-e01-p2-q1",
+          "q": "Détermine le domaine de g(x,y)=√(9-x²-y²).",
+          "points": 2,
+          "a": "Le radicand doit être positif ou nul : 9-x²-y² ≥ 0. Le domaine est le disque fermé x²+y² ≤ 9."
+        },
+        {
+          "id": "ana-e01-p2-q2",
+          "q": "Calcule les dérivées partielles de h, puis leurs valeurs au point (1,1).",
+          "points": 3,
+          "a": "∂h/∂x=2xy et ∂h/∂y=x²+3. Au point (1,1), elles valent respectivement 2 et 4."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Intégrales",
+      "points": 5,
+      "intro": "Détaille le calcul et indique si l'intégrale impropre converge.",
+      "questions": [
+        {
+          "id": "ana-e01-p3-q1",
+          "q": "Calcule ∫[0,2] (3x²+2x) dx.",
+          "points": 3,
+          "a": "Une primitive est x³+x². Donc l'intégrale vaut (2³+2²)-(0³+0²)=12."
+        },
+        {
+          "id": "ana-e01-p3-q2",
+          "q": "Étudie la convergence et calcule ∫[1,+∞[ 1/x³ dx.",
+          "points": 2,
+          "a": "Le critère de Riemann garantit la convergence car 3>1. Une primitive est -1/(2x²), donc l'intégrale vaut 1/2."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · Équations différentielles",
+      "points": 5,
+      "intro": "Résous les équations en faisant apparaître l'équation caractéristique ou l'identification des coefficients.",
+      "questions": [
+        {
+          "id": "ana-e01-p4-q1",
+          "q": "Donne la solution générale de y''+4y=0.",
+          "points": 3,
+          "a": "L'équation caractéristique r²+4=0 a les racines ±2i. La solution générale est y(t)=C₁cos(2t)+C₂sin(2t)."
+        },
+        {
+          "id": "ana-e01-p4-q2",
+          "q": "Vérifie qu'une solution particulière de y''+4y=t² est yₚ(t)=t²/4-1/8.",
+          "points": 2,
+          "a": "yₚ''=1/2. Alors yₚ''+4yₚ=1/2+t²-1/2=t² : c'est bien une solution particulière."
+        }
+      ]
+    }
+  ]
+}

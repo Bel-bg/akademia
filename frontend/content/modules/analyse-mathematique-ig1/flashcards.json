@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ana-f001",
+    "front": "Continuité de f en a",
+    "back": "f(a) est définie et lim(x→a) f(x) = f(a).",
+    "tag": "Limites"
+  },
+  {
+    "id": "ana-f002",
+    "front": "Que faire devant une forme 0/0 ?",
+    "back": "Ne pas conclure : transformer l'expression, par exemple en factorisant, puis recalculer la limite.",
+    "tag": "Limites"
+  },
+  {
+    "id": "ana-f003",
+    "front": "Équation de la tangente à f au point d'abscisse a",
+    "back": "y = f(a) + f'(a)(x-a).",
+    "tag": "Dérivation"
+  },
+  {
+    "id": "ana-f004",
+    "front": "Signe de f' et variations",
+    "back": "f' positive : f croît. f' négative : f décroît. Il faut étudier le signe de part et d'autre d'un point critique pour conclure à un extremum.",
+    "tag": "Dérivation"
+  },
+  {
+    "id": "ana-f005",
+    "front": "Dérivée d'un produit uv",
+    "back": "(uv)' = u'v + uv'.",
+    "tag": "Dérivation"
+  },
+  {
+    "id": "ana-f006",
+    "front": "Dérivée partielle par rapport à x",
+    "back": "On dérive par rapport à x en traitant les autres variables comme des constantes.",
+    "tag": "Plusieurs variables"
+  },
+  {
+    "id": "ana-f007",
+    "front": "Gradient d'une fonction f(x,y)",
+    "back": "∇f = (∂f/∂x, ∂f/∂y).",
+    "tag": "Plusieurs variables"
+  },
+  {
+    "id": "ana-f008",
+    "front": "Lien entre différentiabilité et continuité",
+    "back": "La différentiabilité en un point implique la continuité en ce point ; la réciproque est fausse en général.",
+    "tag": "Plusieurs variables"
+  },
+  {
+    "id": "ana-f009",
+    "front": "Théorème fondamental de l'intégration",
+    "back": "Si F est une primitive de f, alors ∫[a,b] f(x) dx = F(b)-F(a).",
+    "tag": "Intégration"
+  },
+  {
+    "id": "ana-f010",
+    "front": "Convergence de ∫[1,+∞[ 1/xᵖ dx",
+    "back": "L'intégrale converge exactement lorsque p > 1.",
+    "tag": "Intégration"
+  },
+  {
+    "id": "ana-f011",
+    "front": "Équation caractéristique de y''+ay'+by=0",
+    "back": "r²+ar+b=0.",
+    "tag": "Équations différentielles"
+  },
+  {
+    "id": "ana-f012",
+    "front": "Forme de la solution d'une équation différentielle non homogène",
+    "back": "Solution générale de l'homogène associée + une solution particulière de l'équation complète.",
+    "tag": "Équations différentielles"
+  }
+]
