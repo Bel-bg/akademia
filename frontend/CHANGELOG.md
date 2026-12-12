@@ -5,6 +5,8 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.62.0] — 2026-12-12
+
 ### Ajouté
 - **Nouveau chapitre « Virtualisation et conteneurisation » (Réseaux avancés, IG3)** : hyperviseurs type 1/type 2, pile KVM/QEMU/libvirt (virsh, virt-install, virt-manager…), approfondissement Docker (images, volumes, docker-compose), et gestion de cluster de virtualisation avec Ganeti et Proxmox. 9 nouvelles questions de quiz.
 
