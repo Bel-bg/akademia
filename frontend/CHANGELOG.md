@@ -5,6 +5,8 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.64.0] — 2026-12-12
+
 ### Ajouté
 - **4 nouvelles formations pour le module « Réseaux avancés »** : « RAID et LVM », « Vim, sed, awk et crontab », « Virtualisation et conteneurisation » et « Programmation Bash », chacune avec 4 leçons interactives (cours, questions, exercice).
 - **2 nouvelles quêtes pour le module « Réseaux avancés »** : « Stockage et virtualisation pour le Centre des Impôts de Parakou » (RAID 5, chaîne LVM, isolation par VM, /boot hors LVM) et « Automatisation shell pour le réseau de cybercafés Clic-Bénin » (sed, awk, crontab, script bash sécurisé).
