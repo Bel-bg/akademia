@@ -5,6 +5,8 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.63.0] — 2026-12-12
+
 ### Ajouté
 - **Nouveau chapitre « Programmation Bash » (Réseaux avancés, IG3)** : les commandes `find` et `xargs`, variables et arguments positionnels, sous-exécution et arithmétique, structures de contrôle (if/case), boucles (for/while/until) et fonctions (portée avec `local`). 8 nouvelles questions de quiz — le module compte désormais 34 chapitres.
 
