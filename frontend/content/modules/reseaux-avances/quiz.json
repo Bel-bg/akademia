@@ -7488,5 +7488,131 @@
     ],
     "answer": 1,
     "explain": "Un tableau associatif indexé par la valeur à compter (ex. a[$2]++) permet de cumuler des occurrences, puis de les parcourir avec une boucle `for (i in a)`."
+  },
+  {
+    "id": "rx-q536",
+    "chapter": "7-3-virtualisation-conteneurs",
+    "difficulty": 1,
+    "q": "Quelle est la couche logicielle qui permet à plusieurs systèmes d'exploitation de partager un même serveur physique ?",
+    "options": [
+      "Le conteneur",
+      "L'hyperviseur",
+      "Le noyau Linux",
+      "Le pare-feu"
+    ],
+    "answer": 1,
+    "explain": "L'hyperviseur émule le matériel et répartit les ressources entre les machines virtuelles invitées."
+  },
+  {
+    "id": "rx-q537",
+    "chapter": "7-3-virtualisation-conteneurs",
+    "difficulty": 2,
+    "q": "Qu'est-ce qui distingue un hyperviseur de type 1 d'un hyperviseur de type 2 ?",
+    "options": [
+      "Le type 1 s'exécute directement sur le matériel, le type 2 à l'intérieur d'un OS hôte",
+      "Le type 1 virtualise uniquement Linux, le type 2 uniquement Windows",
+      "Le type 2 est toujours plus rapide que le type 1",
+      "Il n'y a pas de différence, ce sont des synonymes"
+    ],
+    "answer": 0,
+    "explain": "Type 1 (natif/bare metal, ex. KVM, Proxmox, Xen, ESXi, Hyper-V) s'exécute directement sur le matériel ; type 2 (hébergé, ex. VirtualBox, VMware Workstation) s'exécute comme une application à l'intérieur d'un OS existant."
+  },
+  {
+    "id": "rx-q538",
+    "chapter": "7-3-virtualisation-conteneurs",
+    "difficulty": 2,
+    "q": "Dans la pile de virtualisation Linux, quel rôle joue QEMU ?",
+    "options": [
+      "Il transforme le noyau Linux en hyperviseur de type 1",
+      "Il émule le matériel (architecture, disque, réseau) et accélère l'exécution via KVM",
+      "Il uniformise l'administration de plusieurs hyperviseurs",
+      "Il gère uniquement les conteneurs Docker"
+    ],
+    "answer": 1,
+    "explain": "QEMU émule diverses architectures et périphériques ; KVM (module noyau) accélère cette émulation en s'appuyant sur les instructions de virtualisation matérielle du processeur."
+  },
+  {
+    "id": "rx-q539",
+    "chapter": "7-3-virtualisation-conteneurs",
+    "difficulty": 2,
+    "q": "À quoi sert libvirt ?",
+    "options": [
+      "À émuler le matériel d'une VM",
+      "À fournir une API/démon qui uniformise l'administration de plusieurs hyperviseurs (KVM, Xen, VMware...)",
+      "À remplacer Docker pour la conteneurisation",
+      "À chiffrer le disque d'une machine virtuelle"
+    ],
+    "answer": 1,
+    "explain": "libvirt est la couche d'abstraction sur laquelle s'appuient virsh, virt-manager, virt-install, etc., pour piloter différents hyperviseurs avec les mêmes outils."
+  },
+  {
+    "id": "rx-q540",
+    "chapter": "7-3-virtualisation-conteneurs",
+    "difficulty": 1,
+    "q": "Quelle commande `virsh` arrête immédiatement une VM (extinction brutale, équivalent d'un débranchement) ?",
+    "options": [
+      "virsh shutdown vm1",
+      "virsh destroy vm1",
+      "virsh reboot vm1",
+      "virsh undefine vm1"
+    ],
+    "answer": 1,
+    "explain": "'virsh destroy' force l'extinction immédiate du domaine, contrairement à 'shutdown' qui demande un arrêt propre au système invité."
+  },
+  {
+    "id": "rx-q541",
+    "chapter": "7-3-virtualisation-conteneurs",
+    "difficulty": 2,
+    "q": "Pourquoi un conteneur Docker démarre-t-il beaucoup plus vite qu'une machine virtuelle ?",
+    "options": [
+      "Parce qu'il n'a pas de système de fichiers",
+      "Parce qu'il partage le noyau de l'hôte au lieu d'émuler un matériel complet",
+      "Parce qu'il n'a pas besoin de réseau",
+      "Parce qu'il tourne uniquement en mémoire RAM"
+    ],
+    "answer": 1,
+    "explain": "Un conteneur isole un processus (espaces de noms, cgroups) tout en partageant le noyau de l'hôte, contrairement à une VM qui émule un matériel complet et démarre un OS entier."
+  },
+  {
+    "id": "rx-q542",
+    "chapter": "7-3-virtualisation-conteneurs",
+    "difficulty": 1,
+    "q": "À quoi sert un volume Docker ?",
+    "options": [
+      "À limiter le CPU alloué à un conteneur",
+      "À stocker des données de façon persistante, indépendamment du cycle de vie du conteneur",
+      "À créer une nouvelle image Docker",
+      "À relier deux conteneurs sur le même réseau"
+    ],
+    "answer": 1,
+    "explain": "Un volume stocke des données en dehors du système de fichiers éphémère du conteneur, pour qu'elles survivent à sa suppression."
+  },
+  {
+    "id": "rx-q543",
+    "chapter": "7-3-virtualisation-conteneurs",
+    "difficulty": 2,
+    "q": "À quoi sert docker-compose ?",
+    "options": [
+      "À compresser les images Docker",
+      "À décrire et démarrer ensemble plusieurs conteneurs liés (réseaux, volumes) depuis un seul fichier YAML",
+      "À remplacer un hyperviseur de type 1",
+      "À chiffrer les volumes Docker"
+    ],
+    "answer": 1,
+    "explain": "docker-compose définit, dans un fichier YAML, un ensemble de conteneurs, leurs réseaux et leurs volumes, pour les lancer d'une seule commande ('docker compose up')."
+  },
+  {
+    "id": "rx-q544",
+    "chapter": "7-3-virtualisation-conteneurs",
+    "difficulty": 3,
+    "q": "Quelle est la différence essentielle entre Ganeti/Proxmox et un simple hyperviseur comme KVM ?",
+    "options": [
+      "Ganeti et Proxmox ne supportent pas KVM",
+      "Ganeti et Proxmox ajoutent une couche de gestion de cluster (plusieurs hôtes, haute disponibilité, migration) par-dessus un hyperviseur",
+      "Ganeti et Proxmox sont des conteneurs, pas des hyperviseurs",
+      "Ils n'ont aucune différence"
+    ],
+    "answer": 1,
+    "explain": "KVM/QEMU virtualisent un seul hôte ; Ganeti et Proxmox gèrent un parc de serveurs en grappe (cluster), avec migration de VM entre hôtes et haute disponibilité."
   }
 ]
