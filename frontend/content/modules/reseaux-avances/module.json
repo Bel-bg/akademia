@@ -2,7 +2,7 @@
   "id": "reseaux-avances",
   "title": "Réseaux avancés",
   "subtitle": "Adressage, subnetting, routage, OSPF, VLAN, NAT · ENEAM",
-  "description": "Cours complet de réseaux : modèles OSI/TCP-IP, IPv4/IPv6, subnetting et VLSM, résumé de routes, routage statique et OSPF, VLAN, DHCP, DNS, NAT, ACL, Linux, Docker, services réseau (SSH, bastion, VPN, supervision Prometheus/Grafana), RAID et LVM, Vim/sed/awk/crontab, virtualisation KVM/Docker, avec exercices corrigés et 30 épreuves dont plusieurs sujets réels.",
+  "description": "Cours complet de réseaux : modèles OSI/TCP-IP, IPv4/IPv6, subnetting et VLSM, résumé de routes, routage statique et OSPF, VLAN, DHCP, DNS, NAT, ACL, Linux, Docker, services réseau (SSH, bastion, VPN, supervision Prometheus/Grafana), RAID et LVM, Vim/sed/awk/crontab, virtualisation KVM/Docker, programmation Bash, avec exercices corrigés et 30 épreuves dont plusieurs sujets réels.",
   "emoji": "🌐",
   "color": "#1C7ED6",
   "level": "Licence 3",
@@ -83,7 +83,8 @@
       "chapters": [
         "7-1-raid-lvm",
         "7-2-vim-sed-awk-crontab",
-        "7-3-virtualisation-conteneurs"
+        "7-3-virtualisation-conteneurs",
+        "7-4-programmation-bash"
       ]
     },
     {
@@ -351,6 +352,14 @@
       "summary": "Hyperviseurs type 1/2, KVM/QEMU/libvirt, Docker (images, volumes, docker-compose), Ganeti et Proxmox.",
       "minutes": 10,
       "file": "7-3-virtualisation-conteneurs.md"
+    },
+    {
+      "id": "7-4-programmation-bash",
+      "number": "7.4",
+      "title": "Programmation Bash",
+      "summary": "find et xargs, variables et arguments, sous-exécution et arithmétique, structures de contrôle, boucles et fonctions.",
+      "minutes": 10,
+      "file": "7-4-programmation-bash.md"
     },
     {
       "id": "a-etude-de-cas",

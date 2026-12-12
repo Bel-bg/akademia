@@ -7614,5 +7614,117 @@
     ],
     "answer": 1,
     "explain": "KVM/QEMU virtualisent un seul hôte ; Ganeti et Proxmox gèrent un parc de serveurs en grappe (cluster), avec migration de VM entre hôtes et haute disponibilité."
+  },
+  {
+    "id": "rx-q545",
+    "chapter": "7-4-programmation-bash",
+    "difficulty": 1,
+    "q": "Que fait `find ~/ -name 'core*' -exec rm {} \\;` ?",
+    "options": [
+      "Affiche les fichiers commençant par 'core'",
+      "Supprime chaque fichier trouvé commençant par 'core'",
+      "Renomme les fichiers trouvés",
+      "Compte les fichiers commençant par 'core'"
+    ],
+    "answer": 1,
+    "explain": "-exec rm {} \\; exécute la commande rm sur chaque fichier trouvé, {} étant remplacé par son chemin complet."
+  },
+  {
+    "id": "rx-q546",
+    "chapter": "7-4-programmation-bash",
+    "difficulty": 2,
+    "q": "Pourquoi utiliser `xargs` plutôt que `-exec` de find pour traiter une longue liste de fichiers ?",
+    "options": [
+      "xargs est le seul à pouvoir utiliser grep",
+      "xargs construit une commande unique à partir de l'entrée standard, souvent plus rapide et plus robuste qu'un -exec répété pour chaque fichier",
+      "xargs ne fonctionne qu'avec rm",
+      "Il n'y a aucune différence de performance"
+    ],
+    "answer": 1,
+    "explain": "xargs regroupe les éléments reçus pour lancer la commande moins de fois (au lieu d'une exécution séparée par fichier avec -exec), ce qui la rend en général plus rapide sur de grandes listes."
+  },
+  {
+    "id": "rx-q547",
+    "chapter": "7-4-programmation-bash",
+    "difficulty": 1,
+    "q": "Dans un script bash, que représente `$1` ?",
+    "options": [
+      "Le nom du script",
+      "Le premier argument passé au script",
+      "Le code de retour de la dernière commande",
+      "Le nombre total d'arguments"
+    ],
+    "answer": 1,
+    "explain": "$1, $2... désignent les arguments positionnels ; $0 est le nom du script, $# le nombre d'arguments."
+  },
+  {
+    "id": "rx-q548",
+    "chapter": "7-4-programmation-bash",
+    "difficulty": 2,
+    "q": "Que fait la syntaxe `$(commande)` en bash ?",
+    "options": [
+      "Elle exécute la commande en arrière-plan",
+      "Elle capture la sortie de la commande (sous-exécution) pour l'utiliser, par exemple dans une variable",
+      "Elle calcule une expression arithmétique",
+      "Elle teste une condition"
+    ],
+    "answer": 1,
+    "explain": "$(commande) est la sous-exécution : la sortie de la commande remplace l'expression, par exemple `fichiers=$(ls /var/log)`."
+  },
+  {
+    "id": "rx-q549",
+    "chapter": "7-4-programmation-bash",
+    "difficulty": 2,
+    "q": "Quelle syntaxe permet de calculer une expression arithmétique entière en bash ?",
+    "options": [
+      "$[expression]",
+      "$(expression)",
+      "$((expression))",
+      "{{expression}}"
+    ],
+    "answer": 2,
+    "explain": "La double parenthèse $(( expression )) effectue une évaluation arithmétique entière, par exemple total=$((3 + 4 * 2))."
+  },
+  {
+    "id": "rx-q550",
+    "chapter": "7-4-programmation-bash",
+    "difficulty": 2,
+    "q": "Quelle structure de contrôle bash est l'équivalent d'un `switch` (comparaison à plusieurs motifs) ?",
+    "options": [
+      "if/elif/else",
+      "for",
+      "case/esac",
+      "while"
+    ],
+    "answer": 2,
+    "explain": "case compare une valeur à plusieurs motifs, avec `*` comme motif par défaut, et se termine par `esac`."
+  },
+  {
+    "id": "rx-q551",
+    "chapter": "7-4-programmation-bash",
+    "difficulty": 2,
+    "q": "Quelle est la différence entre une boucle `while` et une boucle `until` en bash ?",
+    "options": [
+      "Elles sont strictement identiques",
+      "while répète tant que la condition est vraie, until répète jusqu'à ce qu'elle devienne vraie (logique inversée)",
+      "until ne fonctionne qu'avec des fichiers",
+      "while ne peut pas contenir de sleep"
+    ],
+    "answer": 1,
+    "explain": "while continue tant que sa condition reste vraie ; until continue tant que sa condition reste FAUSSE, et s'arrête dès qu'elle devient vraie."
+  },
+  {
+    "id": "rx-q552",
+    "chapter": "7-4-programmation-bash",
+    "difficulty": 3,
+    "q": "À quoi sert le mot-clé `local` à l'intérieur d'une fonction bash ?",
+    "options": [
+      "À rendre la fonction plus rapide",
+      "À limiter la portée d'une variable à l'intérieur de la fonction, pour éviter de modifier une variable globale par mégarde",
+      "À déclarer une fonction récursive",
+      "À importer une variable d'environnement"
+    ],
+    "answer": 1,
+    "explain": "Sans 'local', une variable modifiée dans une fonction reste modifiée globalement après son exécution — une source classique de bugs en script shell."
   }
 ]
