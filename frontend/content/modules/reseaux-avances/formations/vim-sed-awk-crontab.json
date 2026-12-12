@@ -1,0 +1,247 @@
+{
+  "id": "vim-sed-awk-crontab",
+  "order": 12,
+  "title": "Vim, sed, awk et crontab : la boîte à outils de l'admin",
+  "tagline": "Éditer, filtrer et planifier en ligne de commande, sans jamais quitter le clavier.",
+  "emoji": "⌨️",
+  "color": "#65A30D",
+  "level": "Intermédiaire",
+  "minutes": 36,
+  "pitch": [
+    "Salut ! Aujourd'hui : **« Vim, sed, awk et crontab »** ⌨️.",
+    "Un administrateur passe sa vie à éditer des fichiers de configuration, filtrer des journaux, et planifier des tâches automatiques. Ces quatre outils sont son clavier et sa montre.",
+    "On attaque Vim (et ses modes qui déroutent tout le monde au début), puis sed (ligne par ligne), puis awk (champ par champ), puis crontab (planification).",
+    "Chaque leçon est interactive, avec des questions et un exercice à la fin."
+  ],
+  "benefits": [
+    "Éditer un fichier avec Vim sans se faire piéger par ses modes",
+    "Filtrer et remplacer du texte ligne par ligne avec sed",
+    "Extraire et calculer des colonnes avec awk",
+    "Planifier des tâches automatiques avec crontab"
+  ],
+  "lessons": [
+    {
+      "id": "vim-modes",
+      "title": "Vim : un éditeur modal",
+      "emoji": "📝",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Vim est un éditeur **modal** : les touches changent de signification selon le mode actif. Mode **normal** (déplacement, commandes dd/yy/p) au démarrage, mode **insertion** (`i`, `a`, `o`) pour taper du texte, mode **ex** (`:`) pour les commandes sur le fichier entier."
+        },
+        {
+          "type": "code",
+          "title": "Quitter Vim",
+          "sql": "ZZ      # enregistrer et quitter (mode normal)\n:x      # enregistrer et quitter\n:q      # quitter (si rien n'a changé)\n:q!     # quitter SANS enregistrer",
+          "lang": "vim"
+        },
+        {
+          "type": "choice",
+          "q": "Quelle touche fait passer du mode normal au mode insertion ?",
+          "options": [
+            "Échap",
+            "i",
+            ":",
+            "R"
+          ],
+          "answer": 1,
+          "explain": "La touche 'i' insère du texte avant le curseur et bascule en mode insertion."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle commande Vim quitte SANS enregistrer les modifications ?",
+          "options": [
+            ":wq",
+            ":q!",
+            ":x",
+            "ZZ"
+          ],
+          "answer": 1,
+          "explain": "':q!' force la sortie en annulant toute modification non enregistrée."
+        },
+        {
+          "type": "exercise",
+          "q": "Dans quel mode de Vim les touches sont-elles interprétées comme des commandes (dd, yy, p) plutôt que comme du texte ?",
+          "hints": [
+            "C'est le mode actif à l'ouverture du fichier."
+          ],
+          "accept": [
+            "normal",
+            "mode normal",
+            "le mode normal"
+          ],
+          "solution": "Le mode normal",
+          "explain": "Le mode normal (interactif) interprète les touches comme des commandes d'édition."
+        }
+      ]
+    },
+    {
+      "id": "sed-filtrage",
+      "title": "sed : l'éditeur de flux",
+      "emoji": "🔎",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**sed** applique des transformations **ligne par ligne** à un flux de texte. Sa commande la plus connue : `s/ancien/nouveau/`, pour une substitution."
+        },
+        {
+          "type": "code",
+          "title": "Commandes sed de base",
+          "sql": "sed 's/ancien/nouveau/' fichier      # remplace la 1ère occurrence de chaque ligne\nsed 's/ancien/nouveau/g' fichier     # remplace TOUTES les occurrences (g = global)\nsed -i 's/ancien/nouveau/' fichier   # -i : modifie le fichier directement\nsed -n '1,10p' fichier               # affiche seulement les lignes 1 à 10\nsed '/motif/d' fichier               # supprime les lignes contenant motif",
+          "lang": "bash"
+        },
+        {
+          "type": "choice",
+          "q": "Quelle option de sed modifie directement le fichier passé en argument ?",
+          "options": [
+            "-n",
+            "-e",
+            "-i",
+            "-f"
+          ],
+          "answer": 2,
+          "explain": "'-i' (in-place) réécrit directement le fichier au lieu d'afficher le résultat sur la sortie standard."
+        },
+        {
+          "type": "choice",
+          "q": "Que fait `sed -n '1,10p' fichier` ?",
+          "options": [
+            "Supprime les lignes 1 à 10",
+            "Affiche uniquement les lignes 1 à 10",
+            "Remplace les lignes 1 à 10",
+            "Compte les lignes"
+          ],
+          "answer": 1,
+          "explain": "-n désactive l'affichage automatique ; combiné à '1,10p' (print), seules les lignes 1 à 10 sont affichées."
+        },
+        {
+          "type": "exercise",
+          "q": "Écris la commande sed qui remplace TOUTES les occurrences de 'http' par 'https' dans le fichier config.txt, en modifiant le fichier directement.",
+          "hints": [
+            "Il faut combiner -i (modification directe) et le suffixe g (toutes les occurrences).",
+            "Syntaxe : sed -i 's/.../.../g' fichier"
+          ],
+          "accept": [
+            "sed -i 's/http/https/g' config.txt",
+            "sed -i \"s/http/https/g\" config.txt"
+          ],
+          "solution": "sed -i 's/http/https/g' config.txt",
+          "explain": "-i modifie le fichier directement, et le suffixe /g remplace toutes les occurrences de chaque ligne, pas seulement la première."
+        }
+      ]
+    },
+    {
+      "id": "awk-champs",
+      "title": "awk : filtrer par champs",
+      "emoji": "📊",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Différence clé : **sed agit sur les lignes**, **awk agit sur les champs**. awk découpe chaque ligne en champs (séparés par défaut par des espaces) et exécute des instructions pour chaque ligne qui correspond à un motif."
+        },
+        {
+          "type": "code",
+          "title": "Commandes awk de base",
+          "sql": "awk '{ print $1 }' fichier                 # affiche le 1er champ\nawk -F: '{ print $1, $3 }' /etc/passwd     # -F change le séparateur\nawk '$3 > 100 { print $0 }' fichier        # filtre sur le 3e champ\nawk '{ total += $2 } END { print total }' fichier   # cumule, affiche à la fin",
+          "lang": "bash"
+        },
+        {
+          "type": "choice",
+          "q": "En awk, que représente la variable NR ?",
+          "options": [
+            "Le nombre de champs",
+            "Le séparateur de champ",
+            "Le numéro de la ligne courante",
+            "Le dernier champ"
+          ],
+          "answer": 2,
+          "explain": "NR (Number of Record) est le numéro de la ligne en cours de traitement."
+        },
+        {
+          "type": "choice",
+          "q": "Quel bloc awk s'exécute une seule fois, APRÈS la lecture de tout le fichier ?",
+          "options": [
+            "BEGIN",
+            "END",
+            "MAIN",
+            "FINAL"
+          ],
+          "answer": 1,
+          "explain": "Le bloc END s'exécute une fois toutes les lignes traitées, souvent pour afficher un cumul."
+        },
+        {
+          "type": "exercise",
+          "q": "Écris la commande awk qui affiche le 1er et le 3e champ de /etc/passwd, sachant que ce fichier utilise ':' comme séparateur.",
+          "hints": [
+            "Utilise l'option -F pour changer le séparateur de champ.",
+            "print $1, $3 affiche deux champs séparés par une virgule."
+          ],
+          "accept": [
+            "awk -F: '{ print $1, $3 }' /etc/passwd",
+            "awk -F : '{print $1, $3}' /etc/passwd"
+          ],
+          "solution": "awk -F: '{ print $1, $3 }' /etc/passwd",
+          "explain": "-F: fixe le séparateur de champ à ':' (celui du fichier /etc/passwd), puis on affiche les champs 1 et 3."
+        }
+      ]
+    },
+    {
+      "id": "crontab-planification",
+      "title": "crontab : planifier des tâches",
+      "emoji": "⏰",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**crontab** exécute une commande à intervalles réguliers, selon 5 champs : minute, heure, jour du mois, mois, jour de la semaine."
+        },
+        {
+          "type": "code",
+          "title": "Syntaxe crontab",
+          "sql": "minute  heure  jour-du-mois  mois  jour-de-semaine   commande\n  *       *         *          *         *\n 0-59   0-23       1-31      1-12      0-7 (0 et 7 = dimanche)\n\n*/2 dans le champ heure  →  toutes les 2 heures\n1-6 dans le champ jour   →  du lundi au samedi",
+          "lang": "text"
+        },
+        {
+          "type": "choice",
+          "q": "Combien de champs compte une ligne crontab avant la commande à exécuter ?",
+          "options": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "answer": 2,
+          "explain": "5 champs : minute, heure, jour du mois, mois, jour de la semaine."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle est la fréquence minimale native d'exécution d'une tâche cron ?",
+          "options": [
+            "1 fois par seconde",
+            "1 fois par minute",
+            "1 fois par heure",
+            "1 fois par jour"
+          ],
+          "answer": 1,
+          "explain": "cron ne descend pas sous la minute ; pour exécuter plus souvent, on enchaîne la commande avec des `sleep` à l'intérieur d'une même minute."
+        },
+        {
+          "type": "exercise",
+          "q": "Écris la ligne crontab qui exécute /usr/local/bin/sauvegarde.sh tous les jours à 2h du matin.",
+          "hints": [
+            "Le champ minute doit valoir 0, le champ heure doit valoir 2.",
+            "Les autres champs (jour, mois, jour de semaine) restent '*' puisqu'on veut tous les jours."
+          ],
+          "accept": [
+            "0 2 * * * /usr/local/bin/sauvegarde.sh"
+          ],
+          "solution": "0 2 * * * /usr/local/bin/sauvegarde.sh",
+          "explain": "minute=0, heure=2, et '*' pour jour/mois/jour-de-semaine signifie « tous les jours, à 2h00 »."
+        }
+      ]
+    }
+  ]
+}

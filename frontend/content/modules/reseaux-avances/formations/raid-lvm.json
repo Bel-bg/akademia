@@ -1,0 +1,246 @@
+{
+  "id": "raid-lvm",
+  "order": 11,
+  "title": "RAID et LVM : le stockage qui ne perd rien",
+  "tagline": "Disques, partitions, tolérance de panne et volumes redimensionnables à chaud.",
+  "emoji": "💾",
+  "color": "#B45309",
+  "level": "Intermédiaire",
+  "minutes": 35,
+  "pitch": [
+    "Salut ! Aujourd'hui : **« RAID et LVM »** 💾.",
+    "Derrière chaque serveur de fichiers, chaque base de données, il y a un choix de stockage : comment partitionner, comment survivre à la panne d'un disque, comment agrandir un volume sans tout réinstaller.",
+    "On part des partitions (MBR/GPT), on compare les niveaux de RAID avec un vrai arbitrage capacité/tolérance de panne, puis on apprend le vocabulaire et les réflexes du LVM (PV, VG, LV, snapshots).",
+    "Chaque leçon est interactive, avec des questions et un exercice à la fin."
+  ],
+  "benefits": [
+    "Choisir le bon système de partitionnement et le bon système de fichiers",
+    "Arbitrer entre les niveaux de RAID selon le besoin (vitesse, capacité, tolérance de panne)",
+    "Maîtriser le vocabulaire LVM (PV/VG/LV) et ses cas d'usage",
+    "Comprendre pourquoi /boot reste hors LVM"
+  ],
+  "lessons": [
+    {
+      "id": "disques-partitions",
+      "title": "Disques et partitions",
+      "emoji": "🧱",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un disque (`/dev/sda`) se découpe en **partitions**. Deux systèmes existent : **MBR**, historique, limité à 4 partitions primaires et aux disques ≤ 2 To ; **GPT**, moderne, jusqu'à 128 partitions, requis par l'UEFI et sans limite pratique de taille."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle est la limite du MBR en nombre de partitions primaires ?",
+          "options": [
+            "2",
+            "4",
+            "16",
+            "128"
+          ],
+          "answer": 1,
+          "explain": "Le MBR est limité à 4 partitions primaires (ou 3 primaires + 1 étendue contenant des partitions logiques)."
+        },
+        {
+          "type": "code",
+          "title": "Formater une partition",
+          "sql": "mkfs.ext4 /dev/sdb1    # formate en ext4\nmkfs.xfs /dev/sdb1     # formate en xfs\nresize2fs /dev/sdb1    # agrandit un système de fichiers ext2/3/4 existant",
+          "lang": "bash"
+        },
+        {
+          "type": "choice",
+          "q": "Quel système de fichiers vit uniquement en RAM et perd son contenu au redémarrage ?",
+          "options": [
+            "ext4",
+            "tmpfs",
+            "xfs",
+            "NTFS"
+          ],
+          "answer": 1,
+          "explain": "tmpfs est un pseudo-système de fichiers en mémoire vive, souvent utilisé pour /tmp."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel système de partitionnement choisir pour un disque de 8 To ?",
+          "hints": [
+            "Le MBR est limité à 2 To.",
+            "Pense au successeur du MBR."
+          ],
+          "accept": [
+            "GPT",
+            "gpt"
+          ],
+          "solution": "GPT",
+          "explain": "Au-delà de 2 To, seul **GPT** peut adresser l'intégralité du disque."
+        }
+      ]
+    },
+    {
+      "id": "raid-niveaux",
+      "title": "RAID : quel niveau choisir ?",
+      "emoji": "🛡️",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le **RAID** regroupe plusieurs disques pour gagner en performance et/ou en tolérance de panne. RAID 0 = vitesse seule, aucune sécurité. RAID 1 = miroir, sécurité simple mais on perd la moitié de la capacité. RAID 5/6 = bon compromis capacité/sécurité. RAID 10 = le meilleur des deux mondes, au prix du nombre de disques."
+        },
+        {
+          "type": "choice",
+          "q": "Quel niveau de RAID n'apporte AUCUNE tolérance de panne ?",
+          "options": [
+            "RAID 0",
+            "RAID 1",
+            "RAID 5",
+            "RAID 10"
+          ],
+          "answer": 0,
+          "explain": "RAID 0 (striping pur) n'a aucune redondance : la panne d'un seul disque fait tout perdre."
+        },
+        {
+          "type": "choice",
+          "q": "Combien de disques en panne simultanée un RAID 6 peut-il supporter ?",
+          "options": [
+            "0",
+            "1",
+            "2",
+            "La moitié"
+          ],
+          "answer": 2,
+          "explain": "RAID 6 utilise deux blocs de parité : il tolère la perte simultanée de 2 disques."
+        },
+        {
+          "type": "code",
+          "title": "Capacité utile par niveau (n disques)",
+          "sql": "RAID 0  : n disques (100%)      — aucune tolérance de panne\nRAID 1  : 1 disque (50%)        — tolère 1 panne\nRAID 5  : n-1 disques           — tolère 1 panne\nRAID 6  : n-2 disques           — tolère 2 pannes\nRAID 10 : n/2 disques (50%)     — tolère 1 panne par paire miroir",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Pour un serveur de fichiers avec 5 disques de 2 To, quel niveau de RAID offre le meilleur compromis capacité/tolérance de panne ?",
+          "hints": [
+            "RAID 5 avec 5 disques donne (n-1)=4 disques utiles.",
+            "RAID 1 perdrait 50% de la capacité, bien plus que RAID 5."
+          ],
+          "accept": [
+            "RAID 5",
+            "raid5",
+            "raid 5"
+          ],
+          "solution": "RAID 5",
+          "explain": "RAID 5 avec 5 disques offre 4 disques utiles (8 To) tout en tolérant la panne d'un disque — meilleur rendement qu'un RAID 1."
+        }
+      ]
+    },
+    {
+      "id": "lvm-vocabulaire",
+      "title": "Le vocabulaire LVM",
+      "emoji": "🧩",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le **LVM** ajoute une couche d'abstraction entre les disques et les systèmes de fichiers. Chaîne : disque physique → **PV** (`pvcreate`) → **VG** (`vgcreate`) → **LV** (`lvcreate`) → système de fichiers (`mkfs`)."
+        },
+        {
+          "type": "code",
+          "title": "Créer la chaîne LVM",
+          "sql": "pvcreate /dev/sdb1          # prépare la partition pour LVM\nvgcreate vg_data /dev/sdb1  # crée un groupe de volumes\nlvcreate -L 20G -n lv_var vg_data   # découpe un volume logique de 20 Go\nmkfs.ext4 /dev/vg_data/lv_var",
+          "lang": "bash"
+        },
+        {
+          "type": "choice",
+          "q": "Dans le vocabulaire LVM, qu'est-ce qu'un VG ?",
+          "options": [
+            "Une partition préparée pour LVM",
+            "Un groupe de volumes qui rassemble un ou plusieurs PV",
+            "Un cliché instantané d'un LV",
+            "Un système de fichiers"
+          ],
+          "answer": 1,
+          "explain": "VG = Volume Group : il regroupe un ou plusieurs PV en un même pool d'espace disque."
+        },
+        {
+          "type": "choice",
+          "q": "Quel est le principal avantage du LVM par rapport au partitionnement classique ?",
+          "options": [
+            "Il est plus rapide à lire/écrire",
+            "Il permet de redimensionner un volume à chaud, sans réinstallation",
+            "Il remplace le besoin de RAID",
+            "Il supprime le besoin d'un système de fichiers"
+          ],
+          "answer": 1,
+          "explain": "Le LVM permet d'agrandir (ou réorganiser) l'espace disque sans redémarrer ni réinstaller."
+        },
+        {
+          "type": "exercise",
+          "q": "Dans la chaîne LVM, quel élément se trouve directement entre le PV et le LV ?",
+          "hints": [
+            "C'est le pool d'espace disque regroupant un ou plusieurs PV."
+          ],
+          "accept": [
+            "VG",
+            "vg",
+            "le VG",
+            "volume group"
+          ],
+          "solution": "VG",
+          "explain": "Chaîne complète : disque → PV → **VG** → LV → système de fichiers."
+        }
+      ]
+    },
+    {
+      "id": "lvm-pratique",
+      "title": "LVM en pratique : /boot, snapshots",
+      "emoji": "🧰",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Pourquoi garde-t-on toujours un `/boot` séparé, hors LVM ? Parce que **GRUB** (le chargeur de démarrage) ne sait généralement pas lire un volume LVM avant d'avoir chargé le noyau : `/boot` doit rester en ext4 classique."
+        },
+        {
+          "type": "code",
+          "title": "Schéma typique d'installation avec LVM",
+          "sql": "/dev/sda1  →  /boot          (ext4, hors LVM)\n/dev/sda2  →  PV LVM\n               └─ VG \"system\"\n                    ├─ LV root  →  /\n                    ├─ LV var   →  /var\n                    └─ LV swap  →  swap",
+          "lang": "text"
+        },
+        {
+          "type": "choice",
+          "q": "Quelle fonctionnalité du LVM permet de figer l'état d'un volume avant une mise à jour risquée ?",
+          "options": [
+            "Le striping",
+            "Le snapshot",
+            "Le resize2fs",
+            "Le fsck"
+          ],
+          "answer": 1,
+          "explain": "Un snapshot LVM fige l'état d'un LV à un instant T, permettant de revenir en arrière en cas de problème."
+        },
+        {
+          "type": "code",
+          "title": "Agrandir un LV à chaud",
+          "sql": "lvextend -L +10G /dev/vg_data/lv_var   # ajoute 10 Go au volume logique\nresize2fs /dev/vg_data/lv_var          # agrandit le système de fichiers ext4 en conséquence",
+          "lang": "bash"
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi conserve-t-on une partition /boot séparée, hors LVM, lors d'une installation Linux avec LVM ?",
+          "hints": [
+            "Pense à ce qui doit lire /boot AVANT que le noyau (et donc le module LVM) ne soit chargé.",
+            "C'est le chargeur de démarrage qui est en cause."
+          ],
+          "accept": [
+            "GRUB ne sait pas lire LVM",
+            "grub",
+            "le chargeur de demarrage ne lit pas lvm avant de charger le noyau",
+            "parce que grub ne sait pas lire lvm avant de charger le noyau"
+          ],
+          "solution": "Parce que GRUB ne sait généralement pas lire un volume LVM avant d'avoir chargé le noyau",
+          "explain": "GRUB doit pouvoir lire /boot en clair (ext4 classique) pour charger le noyau ; la couche LVM n'est montée qu'après."
+        }
+      ]
+    }
+  ]
+}

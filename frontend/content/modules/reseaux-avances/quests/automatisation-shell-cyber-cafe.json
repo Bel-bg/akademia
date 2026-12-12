@@ -1,0 +1,115 @@
+{
+  "id": "automatisation-shell-cyber-cafe",
+  "order": 13,
+  "title": "Automatisation shell pour le réseau de cybercafés Clic-Bénin",
+  "ticket": "ADM-7205",
+  "priority": "Normale",
+  "client": "Clic-Bénin (réseau de cybercafés)",
+  "minutes": 25,
+  "level": "Intermédiaire",
+  "chapters": [
+    "7-2-vim-sed-awk-crontab",
+    "7-4-programmation-bash"
+  ],
+  "teaser": "Dix cybercafés, des journaux de connexion qui s'entassent, et un gérant qui édite ses fichiers de configuration à la main chaque semaine. Il est temps d'automatiser.",
+  "dialogue": [
+    "{user}, le réseau de cybercafés Clic-Bénin gère dix points de vente. Chaque serveur local écrit un journal de connexions clients, et personne ne le surveille jamais.",
+    "Le gérant veut trois choses : corriger rapidement un fichier de configuration mal écrit, extraire les clients qui dépassent un certain temps de connexion depuis les journaux, et que tout ça se nettoie et se sauvegarde tout seul, chaque nuit, sans qu'il ait à y penser.",
+    "Vim, sed, awk et crontab : c'est exactement leur travail. Et pour que ça tienne dans la durée, il faut un vrai script, pas une ligne de commande tapée à la main.",
+    "Allons-y."
+  ],
+  "outro": "Le fichier de configuration est corrigé, le rapport des clients à dépassement de temps sort tout seul, et la sauvegarde nocturne tourne désormais sans intervention. Le gérant peut enfin dormir.",
+  "context": [
+    "Fichier de configuration `/etc/clic-benin/tarifs.conf` contenant une ligne erronée à corriger.",
+    "Journal de connexions `/var/log/clic-benin/connexions.log`, format : `poste;client;minutes;montant` séparé par des points-virgules.",
+    "Besoin d'une sauvegarde automatique nocturne du dossier de configuration."
+  ],
+  "objectives": [
+    "Corriger un fichier de configuration directement en ligne de commande avec sed",
+    "Extraire les clients dépassant un seuil de minutes avec awk",
+    "Planifier une sauvegarde automatique nocturne avec crontab",
+    "Protéger un script de sauvegarde avec un test d'existence de dossier"
+  ],
+  "reference": [
+    {
+      "title": "sed",
+      "sql": "sed -i 's/ancien/nouveau/g' fichier   # remplace toutes les occurrences, directement dans le fichier"
+    },
+    {
+      "title": "awk",
+      "sql": "awk -F';' '$3 > seuil { print $0 }' fichier   # filtre les lignes où le 3e champ dépasse un seuil"
+    },
+    {
+      "title": "crontab",
+      "sql": "minute heure jour-du-mois mois jour-semaine commande"
+    },
+    {
+      "title": "Test bash",
+      "sql": "[ -d dossier ] || mkdir dossier   # crée le dossier seulement s'il n'existe pas déjà"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Corriger le fichier de configuration",
+      "task": "Le fichier /etc/clic-benin/tarifs.conf contient partout l'ancien tarif 'tarif=100' au lieu du nouveau 'tarif=150'. Quelle commande corrige TOUTES les occurrences, directement dans le fichier, sans ouvrir d'éditeur ?",
+      "options": [
+        "sed 's/tarif=100/tarif=150/' /etc/clic-benin/tarifs.conf",
+        "sed -i 's/tarif=100/tarif=150/g' /etc/clic-benin/tarifs.conf",
+        "awk '{ print $1 }' /etc/clic-benin/tarifs.conf",
+        "vim /etc/clic-benin/tarifs.conf"
+      ],
+      "answer": 1,
+      "explain": "-i modifie le fichier directement (sans -i, sed affiche seulement le résultat sans rien changer), et /g remplace TOUTES les occurrences de chaque ligne, pas seulement la première."
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Extraire les clients à dépassement",
+      "task": "Le journal /var/log/clic-benin/connexions.log a le format `poste;client;minutes;montant`. Quelle commande affiche les lignes où le client a dépassé 120 minutes ?",
+      "options": [
+        "sed '/120/d' connexions.log",
+        "awk -F';' '$3 > 120 { print $0 }' connexions.log",
+        "grep 120 connexions.log",
+        "find connexions.log -mtime -120"
+      ],
+      "answer": 1,
+      "explain": "-F';' fixe le séparateur de champ, et $3 > 120 filtre sur le 3e champ (minutes) : awk est l'outil adapté pour filtrer par colonne avec une condition numérique, pas sed ni grep."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Planifier la sauvegarde nocturne",
+      "task": "Le gérant veut que /usr/local/bin/sauvegarde-clic.sh s'exécute automatiquement tous les jours à 3h du matin. Quelle ligne crontab fait ça ?",
+      "options": [
+        "0 3 * * * /usr/local/bin/sauvegarde-clic.sh",
+        "3 0 * * * /usr/local/bin/sauvegarde-clic.sh",
+        "* 3 0 * * /usr/local/bin/sauvegarde-clic.sh",
+        "0 3 1 * * /usr/local/bin/sauvegarde-clic.sh"
+      ],
+      "answer": 0,
+      "explain": "Le premier champ est la minute (0), le second l'heure (3) : 'tous les jours à 3h00' s'écrit avec '*' pour le jour, le mois et le jour de semaine."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Sécuriser le script de sauvegarde",
+      "task": "Dans sauvegarde-clic.sh, avant de copier les fichiers, le script doit créer le dossier de destination `/backup/clic-benin` SEULEMENT s'il n'existe pas déjà (pour ne pas écraser une sauvegarde en cours). Quelle ligne fait exactement ça ?",
+      "options": [
+        "mkdir /backup/clic-benin",
+        "rm -r /backup/clic-benin && mkdir /backup/clic-benin",
+        "[ -d /backup/clic-benin ] || mkdir /backup/clic-benin",
+        "touch /backup/clic-benin"
+      ],
+      "answer": 2,
+      "explain": "[ -d dossier ] teste l'existence du dossier ; || (OU logique) ne lance mkdir QUE si le test échoue, c'est-à-dire si le dossier n'existe pas encore."
+    }
+  ],
+  "debrief": [
+    "sed -i avec /g corrige un fichier de configuration en une seule commande, sans ouvrir d'éditeur — utile pour un déploiement sur plusieurs serveurs.",
+    "awk filtre par colonne avec une condition numérique (NR, $3, etc.), là où sed et grep ne savent raisonner que ligne par ligne ou motif par motif.",
+    "crontab planifie une tâche par 5 champs (minute, heure, jour du mois, mois, jour de semaine) ; '*' signifie « à chaque valeur possible ».",
+    "Un script relançable teste toujours l'état du système avant d'agir (ici, l'existence d'un dossier) pour éviter d'écraser un travail déjà en cours."
+  ]
+}

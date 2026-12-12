@@ -1,0 +1,110 @@
+{
+  "id": "stockage-virtualisation-centre-impots",
+  "order": 12,
+  "title": "Stockage et virtualisation pour le Centre des Impôts de Parakou",
+  "ticket": "ADM-7102",
+  "priority": "Haute",
+  "client": "Centre des Impôts de Parakou",
+  "minutes": 25,
+  "level": "Intermédiaire",
+  "chapters": [
+    "7-1-raid-lvm",
+    "7-3-virtualisation-conteneurs"
+  ],
+  "teaser": "Un seul serveur, trois services critiques, et aucun plan de secours si un disque lâche. Le directeur veut dormir tranquille.",
+  "dialogue": [
+    "{user}, le Centre des Impôts de Parakou fait tourner sa comptabilité, son serveur de fichiers et son application de guichet sur UN SEUL serveur physique, sur UN SEUL disque.",
+    "Le directeur a eu une alerte SMART ce matin : un des disques neufs qu'on vient d'installer montre déjà des signes de fatigue. Il veut un plan qui tienne la route, pas du bricolage.",
+    "Deux choses à régler : comment organiser le stockage pour survivre à la panne d'un disque, et comment séparer les trois services pour que la panne de l'un n'emporte pas les autres.",
+    "On a 5 disques de 2 To neufs à disposition. À toi de jouer."
+  ],
+  "outro": "Le Centre a maintenant un stockage tolérant aux pannes et trois services isolés dans leurs propres machines virtuelles. Le prochain disque qui faiblira ne mettra plus personne au chômage technique.",
+  "context": [
+    "Serveur physique unique, 5 disques de 2 To neufs disponibles. Trois services à héberger : comptabilité (base de données), serveur de fichiers, application de guichet.",
+    "Aucune tolérance de panne actuellement : les trois services tournent directement sur l'OS hôte, sur une seule partition."
+  ],
+  "objectives": [
+    "Choisir un niveau de RAID adapté à 5 disques pour un serveur de fichiers d'entreprise",
+    "Comprendre pourquoi isoler chaque service dans sa propre machine virtuelle",
+    "Distinguer hyperviseur de type 1 et de type 2 pour ce cas d'usage",
+    "Savoir pourquoi /boot reste hors LVM même sur un serveur virtualisé"
+  ],
+  "reference": [
+    {
+      "title": "Niveaux de RAID (n disques)",
+      "sql": "RAID 0  : n disques, AUCUNE tolérance de panne\nRAID 1  : 1 disque utile (50%), tolère 1 panne\nRAID 5  : n-1 disques utiles, tolère 1 panne\nRAID 6  : n-2 disques utiles, tolère 2 pannes\nRAID 10 : n/2 disques utiles, tolère 1 panne par paire"
+    },
+    {
+      "title": "Chaîne LVM",
+      "sql": "disque → pvcreate (PV) → vgcreate (VG) → lvcreate (LV) → mkfs"
+    },
+    {
+      "title": "Hyperviseurs",
+      "sql": "Type 1 (bare metal) : KVM, Proxmox, Xen, ESXi, Hyper-V\nType 2 (hébergé)    : VirtualBox, VMware Workstation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Choisir le niveau de RAID",
+      "task": "Avec 5 disques de 2 To destinés à un serveur de fichiers d'entreprise (données importantes, mais budget limité pour ne pas sacrifier trop de capacité), quel niveau de RAID est le meilleur compromis ?",
+      "options": [
+        "RAID 0 : maximise la capacité (10 To), aucune tolérance de panne",
+        "RAID 1 : tolère 1 panne, mais ne garde que 2 disques utiles sur 5 (gaspille 3 disques)",
+        "RAID 5 : tolère 1 panne et garde 4 disques utiles (8 To)",
+        "RAID 10 : tolère 1 panne par paire, mais seulement 2,5 disques utiles sur 5"
+      ],
+      "answer": 2,
+      "explain": "RAID 5 avec 5 disques offre (n-1)=4 disques utiles (8 To) tout en tolérant la panne d'un disque — le meilleur rendement capacité/tolérance pour ce budget de disques."
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Construire la chaîne LVM par-dessus le RAID",
+      "task": "Le RAID logiciel (mdadm) crée un périphérique /dev/md0. Pour pouvoir redimensionner les volumes plus tard sans tout réinstaller, dans quel ordre faut-il construire la chaîne LVM à partir de /dev/md0 ?",
+      "options": [
+        "mkfs directement sur /dev/md0, sans LVM",
+        "pvcreate /dev/md0 → vgcreate → lvcreate → mkfs sur chaque LV",
+        "vgcreate d'abord, puis pvcreate, puis lvcreate",
+        "lvcreate directement sur /dev/md0, sans PV ni VG"
+      ],
+      "answer": 1,
+      "explain": "/dev/md0 (le RAID) sert de PV (pvcreate), regroupé dans un VG (vgcreate), dans lequel on découpe un LV par service (lvcreate), avant de formater chaque LV."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Isoler les trois services",
+      "task": "Pour que la panne ou le plantage d'un des trois services (comptabilité, fichiers, guichet) n'affecte pas les deux autres, quelle approche est la plus adaptée sur ce serveur physique unique ?",
+      "options": [
+        "Les laisser tous les trois tourner directement sur l'OS hôte, comme avant",
+        "Créer une machine virtuelle par service, avec un hyperviseur de type 1 (KVM par exemple)",
+        "Installer un hyperviseur de type 2 (VirtualBox) à l'intérieur d'un Windows de bureau",
+        "Créer trois comptes utilisateurs Linux différents"
+      ],
+      "answer": 1,
+      "explain": "Un hyperviseur de type 1 (KVM) sur le serveur physique permet de créer une VM isolée par service : le plantage de l'une n'affecte pas les autres. Un hyperviseur de type 2 ajouterait une couche inutile sur un serveur dédié."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "La partition /boot",
+      "task": "En installant chaque VM avec LVM pour pouvoir redimensionner les disques virtuels plus tard, pourquoi faut-il quand même garder une petite partition /boot séparée, hors LVM ?",
+      "options": [
+        "Pour gagner de l'espace disque",
+        "Parce que GRUB ne sait généralement pas lire un volume LVM avant d'avoir chargé le noyau",
+        "Parce que LVM ne supporte pas ext4",
+        "Ce n'est pas nécessaire, c'est une légende"
+      ],
+      "answer": 1,
+      "explain": "GRUB doit pouvoir lire /boot en clair (ext4 classique) pour charger le noyau ; la couche LVM n'est montée qu'après, par le noyau déjà chargé."
+    }
+  ],
+  "debrief": [
+    "RAID 5 est souvent le meilleur compromis capacité/tolérance de panne pour un serveur de fichiers d'entreprise avec un nombre modéré de disques.",
+    "LVM se construit par-dessus le RAID (le périphérique RAID sert de PV), ce qui garde la souplesse de redimensionnement tout en gardant la tolérance de panne du RAID.",
+    "Isoler chaque service dans sa propre VM (hyperviseur de type 1 sur un serveur dédié) limite l'impact d'une panne logicielle à un seul service.",
+    "/boot reste hors LVM, en ext4 classique, parce que GRUB doit pouvoir le lire avant que le noyau (et donc le module LVM) ne soit chargé."
+  ]
+}
