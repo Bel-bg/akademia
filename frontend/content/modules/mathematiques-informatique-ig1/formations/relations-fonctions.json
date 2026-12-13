@@ -1,0 +1,186 @@
+{
+  "id": "relations-fonctions",
+  "order": 2,
+  "title": "Relations et fonctions",
+  "tagline": "Propriétés des relations, équivalence, ordre, et les trois visages d'une fonction : injective, surjective, bijective.",
+  "emoji": "🔗",
+  "color": "#2563EB",
+  "level": "Intermédiaire",
+  "minutes": 28,
+  "pitch": [
+    "Bienvenue dans **« Relations et fonctions »** 🔗.",
+    "Une relation binaire généralise l'idée de fonction : au lieu d'associer à chaque élément une seule image, elle permet des liens plus libres, classés selon quatre propriétés.",
+    "Deux combinaisons comptent particulièrement : réflexive + symétrique + transitive donne une relation d'**équivalence** (qui partitionne en classes) ; réflexive + antisymétrique + transitive donne une relation d'**ordre**.",
+    "On termine par les fonctions injectives, surjectives et bijectives — un classique de toute épreuve."
+  ],
+  "benefits": [
+    "Tester si une relation est réflexive, symétrique, antisymétrique ou transitive",
+    "Reconnaître une relation d'équivalence et déterminer ses classes",
+    "Distinguer ordre total et ordre partiel",
+    "Déterminer si une fonction est injective, surjective, bijective"
+  ],
+  "lessons": [
+    {
+      "id": "proprietes-relations",
+      "title": "Les quatre propriétés d'une relation",
+      "emoji": "🧩",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une relation binaire sur E peut être **réflexive** (x R x pour tout x), **symétrique** (x R y ⇒ y R x), **antisymétrique** (x R y et y R x ⇒ x=y), ou **transitive** (x R y et y R z ⇒ x R z)."
+        },
+        {
+          "type": "exercise",
+          "q": "Sur E={1,2,3,4}, on définit x R y si « x divise y ». 1 R 4 est-il vrai ?",
+          "hints": [
+            "1 divise tout entier."
+          ],
+          "accept": [
+            "oui",
+            "vrai"
+          ],
+          "solution": "Oui (1 divise 4)",
+          "explain": "1 divise tout entier, donc 1 R 4 est vrai (et plus généralement 1 R y pour tout y)."
+        },
+        {
+          "type": "choice",
+          "q": "La relation « diviser » sur les entiers positifs est-elle symétrique ?",
+          "options": [
+            "Non : 2 divise 4 mais 4 ne divise pas 2",
+            "Oui, toujours",
+            "Seulement pour les nombres premiers"
+          ],
+          "answer": 0,
+          "explain": "La symétrie exige que x R y entraîne y R x. 2 divise 4 (2 R 4) mais 4 ne divise pas 2 : la relation n'est pas symétrique."
+        },
+        {
+          "type": "say",
+          "text": "Une relation peut être antisymétrique sans être symétrique, et réciproquement : les deux propriétés ne sont **pas** opposées, elles peuvent coexister (c'est le cas de l'égalité) ou être toutes deux absentes."
+        }
+      ]
+    },
+    {
+      "id": "equivalence-ordre",
+      "title": "Relation d'équivalence et relation d'ordre",
+      "emoji": "⚖️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**Réflexive + symétrique + transitive = relation d'équivalence**, qui partitionne E en classes d'équivalence (deux classes sont identiques ou disjointes). **Réflexive + antisymétrique + transitive = relation d'ordre**, total si deux éléments sont toujours comparables, partielle sinon."
+        },
+        {
+          "type": "exercise",
+          "q": "Sur Z, la relation « avoir le même reste modulo 3 » définit combien de classes d'équivalence ?",
+          "hints": [
+            "Les restes possibles dans une division par 3 sont 0, 1, 2."
+          ],
+          "accept": [
+            "3"
+          ],
+          "solution": "3 classes (reste 0, reste 1, reste 2)",
+          "explain": "Une congruence modulo n définit toujours exactement n classes, correspondant aux n restes possibles de la division euclidienne."
+        },
+        {
+          "type": "choice",
+          "q": "La relation d'inclusion ⊆ sur P(E) est-elle un ordre total ou partiel ?",
+          "options": [
+            "Partiel : deux parties quelconques ne sont pas toujours comparables",
+            "Total : deux parties sont toujours comparables",
+            "Ce n'est pas une relation d'ordre"
+          ],
+          "answer": 0,
+          "explain": "Avec A={1,2} et B={2,3}, ni A⊆B ni B⊆A : ces deux parties ne sont pas comparables. ⊆ est donc un ordre partiel (mais c'est bien réflexif, antisymétrique et transitif)."
+        },
+        {
+          "type": "exercise",
+          "q": "La relation ≤ sur R est-elle un ordre total ou partiel ?",
+          "hints": [
+            "Deux réels quelconques peuvent-ils toujours être comparés ?"
+          ],
+          "accept": [
+            "total",
+            "ordre total"
+          ],
+          "solution": "Ordre total",
+          "explain": "Pour deux réels x et y quelconques, on a toujours x≤y ou y≤x : ils sont toujours comparables, donc ≤ est un ordre total."
+        }
+      ]
+    },
+    {
+      "id": "injection-surjection-bijection",
+      "title": "Injective, surjective, bijective",
+      "emoji": "🎯",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**Injective** : des éléments distincts ont des images distinctes. **Surjective** : tout élément de l'arrivée a au moins un antécédent. **Bijective** : les deux à la fois — chaque élément de l'arrivée a exactement un antécédent, et la fonction admet alors une réciproque."
+        },
+        {
+          "type": "exercise",
+          "q": "f : N → N définie par f(n) = n². Est-elle injective ?",
+          "hints": [
+            "Deux entiers naturels distincts peuvent-ils avoir le même carré ?"
+          ],
+          "accept": [
+            "oui",
+            "oui injective"
+          ],
+          "solution": "Oui, elle est injective",
+          "explain": "Pour n ≠ n' dans N (donc tous deux positifs ou nuls), n² ≠ n'² : des entrées distinctes donnent des carrés distincts."
+        },
+        {
+          "type": "choice",
+          "q": "Cette même fonction f(n) = n² de N dans N est-elle surjective ?",
+          "options": [
+            "Non : 2 n'est le carré d'aucun entier naturel",
+            "Oui, tout entier naturel est un carré",
+            "Seulement pour les entiers pairs"
+          ],
+          "answer": 0,
+          "explain": "2 n'a pas d'antécédent par f dans N (il n'existe pas d'entier naturel dont le carré vaut 2) : f n'est pas surjective, donc pas bijective sur ces ensembles."
+        },
+        {
+          "type": "exercise",
+          "q": "Pour prouver qu'une fonction est bijective, quelles sont les deux propriétés à établir séparément ?",
+          "hints": [
+            "Reprends la définition de bijective."
+          ],
+          "accept": [
+            "injectivite et surjectivite",
+            "injective et surjective"
+          ],
+          "solution": "L'injectivité et la surjectivité",
+          "explain": "Bijective = injective ET surjective : il faut prouver les deux séparément (souvent f(x)=f(x')⇒x=x' pour l'injectivité, et résoudre f(x)=y pour la surjectivité)."
+        }
+      ]
+    },
+    {
+      "id": "defi-relations-fonctions",
+      "title": "Défi : relations et fonctions",
+      "emoji": "🏆",
+      "minutes": 3,
+      "steps": [
+        {
+          "type": "exercise",
+          "q": "Une relation est réflexive, antisymétrique et transitive, mais pas totale. De quel type de relation s'agit-il ?",
+          "hints": [
+            "Relis les trois propriétés qui définissent une relation d'ordre."
+          ],
+          "accept": [
+            "relation d'ordre partiel",
+            "ordre partiel"
+          ],
+          "solution": "Une relation d'ordre partielle",
+          "explain": "Réflexive + antisymétrique + transitive = relation d'ordre. Sans la comparabilité totale de tous les éléments, c'est un ordre partiel (comme ⊆ sur P(E))."
+        },
+        {
+          "type": "say",
+          "text": "Relations et fonctions maîtrisées : ce vocabulaire reviendra constamment en bases de données (clés, relations entre tables) et en algorithmique."
+        }
+      ]
+    }
+  ]
+}
