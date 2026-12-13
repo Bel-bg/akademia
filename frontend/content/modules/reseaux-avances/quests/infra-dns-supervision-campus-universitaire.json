@@ -1,0 +1,103 @@
+{
+  "id": "infra-dns-supervision-campus-universitaire",
+  "order": 17,
+  "title": "Infrastructure DNS et supervision d'un campus universitaire",
+  "ticket": "RSX-3117",
+  "priority": "Normale",
+  "client": "Campus universitaire IFRI",
+  "minutes": 36,
+  "level": "Avancé",
+  "chapters": [
+    "6-3-dhcp-dhcpv6-ntp",
+    "6-4-dns-approfondi",
+    "6-5-partage-fichiers-supervision"
+  ],
+  "teaser": "Un campus universitaire veut un DNS fiable et signé, une distribution IPv6 propre, et une supervision qui alerte avant la panne.",
+  "dialogue": [
+    "{user}, le campus IFRI gère plusieurs bâtiments, des centaines de postes, et un unique serveur DNS qui n'a jamais été sécurisé ni supervisé.",
+    "Le responsable informatique veut trois choses : un DNS maître/esclave avec DNSSEC, une distribution IPv6 propre aux étudiants, et une supervision qui le prévienne AVANT que les utilisateurs se plaignent.",
+    "Il a aussi un vieux serveur de fichiers partagé en SAMBA, exposé n'importe comment — à corriger au passage.",
+    "On compte sur toi pour mettre tout ça d'équerre."
+  ],
+  "outro": "Le campus dispose maintenant d'un DNS signé (DNSSEC) en maître/esclave, d'une distribution IPv6 cohérente, d'un partage SAMBA correctement cloisonné, et d'une supervision Prometheus/Grafana qui détecte les pannes avant les utilisateurs.",
+  "context": [
+    "Un seul serveur DNS existant (bind9), sans DNSSEC, sans esclave. Les étudiants doivent recevoir une adresse IPv6 et des options réseau automatiquement.",
+    "Un serveur SAMBA expose actuellement ses ports sans restriction. Aucune supervision n'existe sur l'infrastructure."
+  ],
+  "objectives": [
+    "Choisir le bon mode IPv6 (SLAAC, DHCPv6 sans état, avec état) pour un réseau étudiant",
+    "Décrire la chaîne de confiance DNSSEC (ZSK, KSK, DS)",
+    "Sécuriser l'exposition d'un serveur SAMBA",
+    "Comprendre le modèle pull de Prometheus et le rôle de Grafana"
+  ],
+  "debrief": [
+    "Pour un réseau étudiant qui a seulement besoin d'une adresse et d'une route, SLAAC seul suffit ; dès qu'il faut distribuer des options (DNS, domaine) sans gérer de baux, le mode sans état est préférable.",
+    "DNSSEC repose sur une chaîne de confiance ZSK → KSK → DS : la ZSK signe les enregistrements, la KSK signe la ZSK, et le DS (publié chez le parent) ancre toute la confiance.",
+    "SAMBA (445, 137-139) ne doit jamais être exposé sur Internet : ces ports ont servi de vecteur à des rançongiciels comme WannaCry.",
+    "Prometheus interroge lui-même (pull) chaque machine via node_exporter ; Grafana s'y connecte comme source de données pour visualiser l'état de l'infrastructure avant qu'un incident ne survienne."
+  ],
+  "reference": [
+    {
+      "title": "Les trois modes IPv6",
+      "sql": "SLAAC : routeur seul\nDHCPv6 sans état : routeur + options (DNS, domaine)\nDHCPv6 avec état : DHCPv6 attribue aussi l'adresse"
+    },
+    {
+      "title": "Chaîne de confiance DNSSEC",
+      "sql": "ZSK signe les enregistrements (RRSIG)\n  KSK signe la ZSK\n    DS (chez le parent) ancre la KSK"
+    }
+  ],
+  "steps": [
+    {
+      "id": "mode-ipv6-etudiants",
+      "kind": "choice",
+      "title": "Quel mode IPv6 pour les étudiants",
+      "task": "Le réseau étudiant doit distribuer une adresse IPv6, une route par défaut, ET les mêmes serveurs DNS pour tout le monde — sans avoir besoin de réserver d'adresse précise par étudiant. Quel mode IPv6 choisir ?",
+      "options": [
+        "DHCPv6 sans état : le routeur gère l'adresse (via RA), et DHCPv6 ne sert qu'à distribuer les options comme les serveurs DNS",
+        "DHCPv6 avec état, pour réserver une adresse fixe par étudiant",
+        "SLAAC seul, sans aucun DHCPv6"
+      ],
+      "answer": 0,
+      "explain": "Dès qu'il faut distribuer des options supplémentaires (ici les serveurs DNS) sans avoir besoin de réserver une adresse par équipement, le mode DHCPv6 sans état (routeur + DHCPv6 pour les options uniquement) est exactement adapté."
+    },
+    {
+      "id": "chaine-dnssec",
+      "kind": "choice",
+      "title": "Activer DNSSEC sur le DNS du campus",
+      "task": "Après avoir généré la ZSK et la KSK et signé la zone, quel fichier contient l'enregistrement DS à transmettre au gestionnaire du domaine (le registrar) ?",
+      "options": [
+        "dsset-<nom-de-domaine>, généré automatiquement par dnssec-signzone",
+        "named.conf.local",
+        "/etc/resolv.conf"
+      ],
+      "answer": 0,
+      "explain": "dnssec-signzone génère le fichier de zone signé (db.exemple.signed) ET le fichier dsset-<domaine>, qui contient l'enregistrement DS à envoyer au registrar pour ancrer la chaîne de confiance chez le parent."
+    },
+    {
+      "id": "samba-securise",
+      "kind": "choice",
+      "title": "Sécuriser le serveur de fichiers SAMBA",
+      "task": "Le serveur SAMBA du campus est actuellement accessible depuis Internet sur les ports 445 et 137-139. Quelle est la bonne correction ?",
+      "options": [
+        "Bloquer ces ports vers Internet et ne les autoriser que depuis le réseau interne du campus",
+        "Changer uniquement le mot de passe de l'administrateur SAMBA",
+        "Passer SAMBA sur le port 443 pour le confondre avec du HTTPS"
+      ],
+      "answer": 0,
+      "explain": "Le partage de fichiers SAMBA/NetBIOS ne doit jamais être exposé sur Internet, quel que soit le mot de passe choisi : ces ports ont historiquement servi de vecteur à des rançongiciels comme WannaCry. Il faut restreindre l'accès au réseau interne."
+    },
+    {
+      "id": "supervision-pull",
+      "kind": "choice",
+      "title": "Mettre en place la supervision",
+      "task": "Pour que Prometheus puisse collecter les métriques de chaque serveur du campus, que faut-il installer et activer sur CHAQUE machine à surveiller ?",
+      "options": [
+        "node_exporter (port 9100), qui expose les métriques que Prometheus va interroger lui-même en HTTP",
+        "Grafana, installé sur chaque machine individuellement",
+        "Rien : Prometheus détecte automatiquement toutes les machines du réseau"
+      ],
+      "answer": 0,
+      "explain": "Prometheus fonctionne en mode pull : il interroge activement chaque cible. Pour cela, chaque machine surveillée doit exposer ses métriques via node_exporter (port 9100), déclaré ensuite dans prometheus.yml."
+    }
+  ]
+}

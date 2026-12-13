@@ -1,0 +1,198 @@
+{
+  "id": "services-linux-fondements",
+  "order": 16,
+  "title": "Services réseau Linux : les fondements",
+  "tagline": "Sockets, systemd, Netplan, puis DHCP/DHCPv6/NTP vus côté serveur — le socle avant d'installer le moindre service.",
+  "emoji": "🐧",
+  "color": "#334155",
+  "level": "Intermédiaire",
+  "minutes": 30,
+  "pitch": [
+    "Bienvenue dans **« Services réseau Linux : les fondements »** 🐧.",
+    "Avant d'installer un DNS, un VPN ou une supervision, il faut maîtriser le socle côté serveur : comment une application communique (socket), comment Linux gère ses services (systemd), comment on configure le réseau (Netplan/Debian), et comment DHCP/DHCPv6/NTP tournent réellement en production.",
+    "Rien de théorique ici : chaque notion vient avec sa commande ou son fichier de configuration exact.",
+    "C'est le chapitre-pivot avant tout le reste de la Partie 6 : accès distant, DNS approfondi, partage et supervision."
+  ],
+  "benefits": [
+    "Définir un socket par son quintuplet et choisir entre TCP et UDP",
+    "Gérer un service avec systemctl et écrire un fichier .service minimal",
+    "Configurer une interface réseau statique en Netplan (Ubuntu) et en traditionnel (Debian), en dual stack",
+    "Distinguer SLAAC, DHCPv6 sans état et avec état, et configurer un serveur NTP"
+  ],
+  "lessons": [
+    {
+      "id": "socket-tcp-udp",
+      "title": "Le socket, TCP ou UDP",
+      "emoji": "🔌",
+      "minutes": 7,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une application ne touche jamais directement les protocoles réseau : elle passe par un **socket**, entièrement défini par un quintuplet **IP source, IP destination, port source, port destination, protocole/service**."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi le DNS utilise-t-il UDP pour la quasi-totalité de ses requêtes, alors que TCP est « plus fiable » ?",
+          "hints": [
+            "Pense au coût d'ouverture d'une connexion TCP pour un échange de quelques dizaines d'octets.",
+            "En cas de perte, le client DNS peut simplement réémettre sa requête."
+          ],
+          "accept": [
+            "parce qu'une requete dns est tres courte et la poignee de main tcp serait disproportionnee",
+            "car tcp serait trop lent pour un si petit echange, et en cas de perte le client reemet simplement",
+            "udp est plus rapide et suffisant, tcp sert seulement pour les reponses longues ou les transferts de zone"
+          ],
+          "solution": "Parce qu'une requête DNS tient en quelques dizaines d'octets et la poignée de main TCP serait disproportionnée ; en cas de perte, le client réémet simplement sa requête. TCP n'intervient que pour les réponses longues (>512 octets) ou les transferts de zone.",
+          "explain": "UDP privilégie la rapidité pour un échange minuscule et fréquent ; TCP n'est utile que quand la fiabilité (gros volume, transfert de zone) compte plus que la vitesse."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelles sont les cinq informations qui composent un socket ?",
+          "hints": [
+            "Deux adresses, deux ports, et un dernier élément qui précise le service/protocole."
+          ],
+          "accept": [
+            "ip source, ip destination, port source, port destination, protocole/service",
+            "ip source ip destination port source port destination protocole"
+          ],
+          "solution": "IP source, IP destination, port source, port destination, protocole/service",
+          "explain": "Ce quintuplet identifie entièrement une communication réseau au niveau applicatif : c'est le point de communication utilisé par le socket."
+        }
+      ]
+    },
+    {
+      "id": "systemd-services",
+      "title": "systemd : gérer les services",
+      "emoji": "⚙️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "systemd a remplacé les scripts `init.d` séquentiels par un démarrage **parallèle** (dépendances explicites). Commandes clés : `restart`, `stop`, `reload` (sans couper les connexions), `status`, `enable`/`disable`."
+        },
+        {
+          "type": "code",
+          "title": "Un service personnalisé minimal",
+          "sql": "[Unit]\nDescription=Mon Service Personnalisé\nAfter=network.target\n\n[Service]\nExecStart=/usr/bin/mon_script.sh\nType=simple\n\n[Install]\nWantedBy=multi-user.target",
+          "lang": "ini"
+        },
+        {
+          "type": "exercise",
+          "q": "Après avoir créé ce fichier dans /etc/systemd/system/, quelles sont les deux commandes à exécuter pour qu'il soit pris en compte et activé au démarrage ?",
+          "hints": [
+            "La première recharge la configuration de systemd lui-même.",
+            "La seconde active le service pour qu'il démarre au boot."
+          ],
+          "accept": [
+            "systemctl daemon-reload puis systemctl enable service",
+            "daemon-reload et enable"
+          ],
+          "solution": "systemctl daemon-reload, puis systemctl enable <service>",
+          "explain": "daemon-reload fait relire les fichiers .service par systemd ; enable active le service au démarrage (il ne le lance pas immédiatement — il faudrait y ajouter --now ou faire un start séparé)."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle est la différence entre systemctl restart et systemctl reload ?",
+          "options": [
+            "restart coupe puis relance le service ; reload recharge la config sans couper les connexions en cours",
+            "Ce sont deux synonymes exacts",
+            "reload redémarre la machine entière"
+          ],
+          "answer": 0,
+          "explain": "restart arrête complètement le service puis le relance (coupe les connexions en cours) ; reload demande au service de relire sa configuration à chaud, sans interruption de service — préférable en production quand c'est supporté."
+        }
+      ]
+    },
+    {
+      "id": "netplan-debian-dualstack",
+      "title": "Netplan, Debian, et le dual stack",
+      "emoji": "🌐",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**Netplan** (YAML, `/etc/netplan/`) configure le réseau sous Ubuntu depuis la 18.04. **Debian** garde `/etc/network/interfaces` + `/etc/resolv.conf`. Les deux supportent le **dual stack** en ajoutant simplement une adresse et une route IPv6."
+        },
+        {
+          "type": "exercise",
+          "q": "En Netplan, depuis Ubuntu 22.04 (Jammy), par quelle section la route par défaut (gateway4) doit-elle être remplacée ?",
+          "hints": [
+            "gateway4 est désormais déprécié."
+          ],
+          "accept": [
+            "routes",
+            "une section routes avec to: 0.0.0.0/0"
+          ],
+          "solution": "Une section `routes:` explicite, avec `to: 0.0.0.0/0` et `via: <passerelle>`",
+          "explain": "Depuis Jammy, gateway4 est remplacé par un bloc routes explicite : - to: 0.0.0.0/0 \\n via: <IP de la passerelle>."
+        },
+        {
+          "type": "exercise",
+          "q": "En dual stack sous Netplan, quelle adresse IPv6 particulière sert typiquement de passerelle (via:) pour la route IPv6 par défaut ?",
+          "hints": [
+            "C'est une adresse de lien-local annoncée par le routeur."
+          ],
+          "accept": [
+            "une adresse fe80::",
+            "fe80::1",
+            "une adresse de lien local du routeur"
+          ],
+          "solution": "Une adresse de lien-local du routeur (par exemple fe80::1)",
+          "explain": "La route IPv6 par défaut pointe vers l'adresse de lien-local (fe80::/10) du routeur, annoncée sur le lien local — pas besoin d'une adresse globale pour ça."
+        },
+        {
+          "type": "choice",
+          "q": "Sous Debian, quels sont les deux fichiers équivalents respectivement à la configuration d'interface et à la configuration DNS de Netplan ?",
+          "options": [
+            "/etc/network/interfaces et /etc/resolv.conf",
+            "/etc/netplan/01-netcfg.yaml et /etc/hosts",
+            "/etc/systemd/network et /etc/dhcp/dhcpd.conf"
+          ],
+          "answer": 0,
+          "explain": "Debian garde la méthode traditionnelle : /etc/network/interfaces pour les adresses et passerelles, /etc/resolv.conf pour les serveurs DNS et le domaine de recherche."
+        }
+      ]
+    },
+    {
+      "id": "dhcp-dhcpv6-ntp-serveur",
+      "title": "DHCP, DHCPv6 et NTP côté serveur",
+      "emoji": "🕰️",
+      "minutes": 7,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Trois modes IPv6 : **SLAAC** (le routeur suffit), **DHCPv6 sans état** (routeur + options DHCPv6, sans attribuer l'adresse), **DHCPv6 avec état** (DHCPv6 attribue aussi l'adresse). `radvd` envoie les annonces de routeur nécessaires aux deux premiers modes."
+        },
+        {
+          "type": "exercise",
+          "q": "Un réseau a seulement besoin d'une adresse IPv6 et d'une route par défaut, sans distribuer d'options supplémentaires. Quel est le mode IPv6 le plus simple à utiliser ?",
+          "hints": [
+            "Pas besoin de DHCPv6 du tout dans ce cas."
+          ],
+          "accept": [
+            "slaac"
+          ],
+          "solution": "SLAAC (StateLess Address AutoConfiguration)",
+          "explain": "SLAAC pur suffit dès que le réseau n'a besoin que d'une adresse et d'une route par défaut : le routeur gère tout via ses annonces (RA), sans DHCPv6."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi NTP reste-t-il indispensable même pour des équipements qui n'ont pas de pile CMOS (horloge persistante) ?",
+          "hints": [
+            "Pense à la corrélation des journaux entre plusieurs machines lors d'un incident."
+          ],
+          "accept": [
+            "pour synchroniser leur horloge et permettre la correlation des journaux entre machines",
+            "pour garder des logs comparables entre serveurs et pour kerberos"
+          ],
+          "solution": "Pour synchroniser leur horloge et garantir des journaux (logs) comparables entre plusieurs machines lors d'un incident, et parce que Kerberos exige une tolérance d'horloge stricte",
+          "explain": "Une horloge désynchronisée casse la corrélation des logs entre serveurs, et c'est aussi un prérequis technique pour Kerberos et pour des graphes de supervision cohérents."
+        },
+        {
+          "type": "say",
+          "text": "Bravo, les fondements des services Linux sont en place. La suite logique : l'accès distant sécurisé (SSH, VPN, bastion), le DNS approfondi, puis le partage de fichiers et la supervision."
+        }
+      ]
+    }
+  ]
+}
