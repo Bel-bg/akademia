@@ -5,6 +5,8 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.67.0] — 2026-12-13
+
 ### Ajouté
 - **4 nouvelles formations et 2 nouvelles quêtes pour la Partie 6 « Services réseau Linux (approfondi) » du module « Réseaux avancés »** : « Services réseau Linux : les fondements » (sockets, systemd, Netplan, DHCP/DHCPv6/NTP), « Accès distant sécurisé » (Telnet vs SSH, OpenVPN/WireGuard, bastion), « DNS approfondi et DNSSEC » (hiérarchie, bind9 maître/esclave, zones, chaîne ZSK→KSK→DS) et « Partage de fichiers et supervision » (NFS/SAMBA, Prometheus/Grafana) ; plus les quêtes « Durcissement de l'accès distant d'un cabinet de conseil » et « Infrastructure DNS et supervision d'un campus universitaire », qui comblent le seul grand vide restant du module (5 chapitres sans aucune pratique guidée).
 
