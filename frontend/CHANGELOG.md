@@ -5,6 +5,8 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.65.0] — 2026-12-13
+
 ### Ajouté
 - **Nouvelle formation « IPv6 : l'entraînement intensif » pour le module « Réseaux avancés »** : 4 leçons 100 % drill sur la compression/décompression, la reconnaissance de type d'adresse, le découpage de préfixe /48 → /56 → /64 et le calcul d'un identifiant EUI-64, en complément de la formation « IPv6 complet ».
 - **2 nouvelles quêtes IPv6 pour le module « Réseaux avancés »** : « Délégation IPv6 d'un groupe hôtelier multi-sites » (hiérarchie /48 → /56 → /64) et « Passage en double pile au cybercafé international » (dual stack, tunnels, NAT64/DNS64, absence de NAT en IPv6).
