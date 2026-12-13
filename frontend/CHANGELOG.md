@@ -5,6 +5,8 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.66.0] — 2026-12-13
+
 ### Ajouté
 - **4 nouvelles formations pour le module « Mathématiques pour l'informatique » (IG1)** : « Logique et ensembles », « Relations et fonctions », « Dénombrement et arithmétique » et « Introduction aux graphes », chacune avec 4 leçons interactives (cours, questions, exercice) couvrant l'ensemble des 6 chapitres du module.
 
