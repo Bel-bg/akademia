@@ -1,0 +1,105 @@
+{
+  "id": "delegation-ipv6-groupe-hotelier",
+  "order": 14,
+  "title": "Délégation IPv6 d'un groupe hôtelier multi-sites",
+  "ticket": "RSX-3114",
+  "priority": "Haute",
+  "client": "Groupe hôtelier Les Cocotiers",
+  "minutes": 35,
+  "level": "Avancé",
+  "chapters": [
+    "3-4-ipv6",
+    "2-1-subnetting"
+  ],
+  "teaser": "Un seul /48 pour quatre hôtels et une direction générale. À toi de le découper sans rien gaspiller.",
+  "dialogue": [
+    "{user}, le groupe hôtelier Les Cocotiers vient de recevoir un unique préfixe IPv6 /48 de son opérateur pour TOUS ses établissements.",
+    "Quatre hôtels sont déjà ouverts, et la direction prévoit d'en ouvrir d'autres dans les prochaines années. Il faut un plan d'adressage qui tienne sur le long terme, pas un bricolage site par site.",
+    "Chaque hôtel aura plusieurs réseaux internes (réception, chambres, personnel technique), donc il faut découper en deux étages : d'abord par site, puis par réseau à l'intérieur de chaque site.",
+    "On compte sur toi pour que deux sites ne se retrouvent jamais avec des préfixes qui se chevauchent."
+  ],
+  "outro": "Plan d'adressage hiérarchique terminé : chaque site a son /56, chaque réseau son /64, et la direction peut router sans ambiguïté.",
+  "context": [
+    "Le groupe reçoit le préfixe 2001:db8:f0::/48 de son opérateur. Quatre hôtels sont actuellement ouverts, avec une marge prévue pour en ouvrir d'autres.",
+    "Chaque hôtel doit recevoir un /56 propre, puis découper ce /56 en /64 pour ses réseaux internes (réception/administration, chambres, personnel technique)."
+  ],
+  "objectives": [
+    "Découper un préfixe /48 en /56 par site",
+    "Découper un /56 de site en /64 par réseau terminal",
+    "Vérifier qu'aucun préfixe ne chevauche un autre",
+    "Justifier pourquoi /64 reste la taille standard d'un réseau terminal"
+  ],
+  "debrief": [
+    "Un /48 laisse 8 bits pour numéroter les sites (256 possibles) et un /56 laisse 8 bits pour numéroter les réseaux à l'intérieur d'un site (256 possibles).",
+    "Chaque réseau terminal reste en /64, quelle que soit la taille du site : c'est la taille qu'attend SLAAC pour construire l'identifiant d'interface.",
+    "Deux préfixes ne se chevauchent jamais tant qu'on respecte la hiérarchie /48 → /56 → /64 sans réutiliser un même numéro de site ou de réseau."
+  ],
+  "reference": [
+    {
+      "title": "Hiérarchie de délégation",
+      "sql": "/48 (opérateur → groupe)\n /56 (groupe → site, 8 bits, 256 sites)\n  /64 (site → réseau terminal, 8 bits, 256 réseaux par site)"
+    },
+    {
+      "title": "Repérer le numéro de site ou de réseau",
+      "sql": "2001:db8:f0:XY00::/56   → XY = numéro de site (2 chiffres hexa)\n2001:db8:f0:XYZZ::/64  → ZZ = numéro de réseau dans le site XY"
+    }
+  ],
+  "steps": [
+    {
+      "id": "decoupage-56",
+      "kind": "choice",
+      "title": "Un /56 par hôtel",
+      "task": "Le groupe reçoit 2001:db8:f0::/48. Il veut réserver un /56 par hôtel (jusqu'à 4 hôtels pour l'instant, mais la direction veut pouvoir grandir). Combien d'hôtels au maximum ce découpage permet-il, et le choix du /56 est-il raisonnable ici ?",
+      "options": [
+        "16 hôtels maximum (4 bits de site) ; c'est suffisant mais très juste pour grandir",
+        "256 hôtels maximum (8 bits de site) ; largement de quoi grandir au-delà de 4 sites actuels",
+        "65536 hôtels maximum (16 bits de site) ; un gaspillage inutile de préfixe",
+        "4 hôtels maximum, un /56 exact par hôtel existant sans marge"
+      ],
+      "answer": 1,
+      "explain": "56 - 48 = 8 bits de site, soit 2^8 = 256 sites possibles : largement de quoi passer de 4 à plusieurs dizaines d'hôtels sans jamais retoucher le plan d'adressage."
+    },
+    {
+      "id": "premier-site",
+      "kind": "choice",
+      "title": "Adresse du premier hôtel",
+      "task": "L'hôtel « Cocotier Cotonou » est le site n°1. Quel est son préfixe /56 à l'intérieur de 2001:db8:f0::/48 ?",
+      "options": [
+        "2001:db8:f0:0001::/56",
+        "2001:db8:f0:0100::/56",
+        "2001:db8:f1::/56",
+        "2001:db8:f0:01::/56"
+      ],
+      "answer": 1,
+      "explain": "Les 8 bits de numéro de site occupent les 8 bits de POIDS FORT du 4e groupe hexadécimal : le site n°1 donne 0100 (et non 0001, qui déplacerait le numéro sur les bits de poids faible réservés aux réseaux)."
+    },
+    {
+      "id": "decoupage-64",
+      "kind": "choice",
+      "title": "Les réseaux du site",
+      "task": "Dans le /56 2001:db8:f0:0100::/56 (hôtel Cotonou), la direction veut 3 réseaux : réception/administration, chambres (Wi-Fi client), et personnel technique. Quel /64 attribuer au réseau « chambres » si réception=0 et technique=1 ?",
+      "options": [
+        "2001:db8:f0:0102::/64",
+        "2001:db8:f0:0100::/64",
+        "2001:db8:f1:0100::/64",
+        "2001:db8:f0:0120::/64"
+      ],
+      "answer": 0,
+      "explain": "Dans ce /56, les 8 bits de poids faible du 4e groupe numérotent les réseaux : 0100 (réception=0), 0101 (technique=1), donc 0102 pour le 3e réseau (chambres)."
+    },
+    {
+      "id": "pourquoi-64",
+      "kind": "choice",
+      "title": "Pourquoi ne pas découper plus fin ?",
+      "task": "Un administrateur propose de découper les réseaux « chambres » en /80 pour économiser de l'espace d'adressage. Pourquoi est-ce une mauvaise idée ?",
+      "options": [
+        "Parce que /80 est une notation invalide en IPv6",
+        "Parce que SLAAC a besoin d'exactement 64 bits d'identifiant d'interface : un préfixe plus long que /64 casse l'auto-configuration des machines",
+        "Parce que /80 empêcherait toute communication avec IPv4",
+        "Parce qu'un /80 contiendrait trop d'adresses, ce qui serait un gaspillage"
+      ],
+      "answer": 1,
+      "explain": "SLAAC construit l'identifiant d'interface sur 64 bits (EUI-64 ou aléatoire) : un réseau terminal doit rester en /64, sinon les machines ne peuvent plus s'auto-configurer correctement. L'espace IPv6 est de toute façon immense, il n'y a rien à économiser."
+    }
+  ]
+}

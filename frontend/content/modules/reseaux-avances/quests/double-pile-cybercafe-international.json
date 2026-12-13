@@ -1,0 +1,102 @@
+{
+  "id": "double-pile-cybercafe-international",
+  "order": 15,
+  "title": "Passage en double pile au cybercafé international",
+  "ticket": "RSX-3115",
+  "priority": "Normale",
+  "client": "Cybercafé Horizon International",
+  "minutes": 30,
+  "level": "Intermédiaire",
+  "chapters": [
+    "3-4-ipv6",
+    "1-3-adressage-ipv4"
+  ],
+  "teaser": "Le cybercafé veut garder IPv4 tout en activant IPv6 pour ses clients. Coexistence, pas remplacement.",
+  "dialogue": [
+    "{user}, le cybercafé Horizon International reçoit de plus en plus de clients avec des appareils qui préfèrent IPv6, mais tout son réseau tourne encore en IPv4 depuis toujours.",
+    "Le gérant ne veut rien casser : les vieux postes encore en IPv4 seul doivent continuer à fonctionner exactement comme avant.",
+    "Il a entendu parler de « double pile », de « tunnels » et de NAT, mais mélange un peu tout. Il faut l'aider à choisir la bonne stratégie de transition pour chaque cas.",
+    "On compte sur toi pour clarifier tout ça, sans jargon inutile."
+  ],
+  "outro": "Le cybercafé tourne maintenant en double pile : les clients IPv6 natifs et les clients encore en IPv4 accèdent tous deux à Internet sans conflit.",
+  "context": [
+    "Réseau existant entièrement en IPv4. Le gérant veut ajouter IPv6 sans perturber les postes qui n'y sont pas encore passés.",
+    "Le FAI local ne propose pas encore IPv6 nativement sur toutes les offres, ce qui pousse à envisager une solution de tunnel en attendant."
+  ],
+  "objectives": [
+    "Expliquer le principe de la double pile (dual stack)",
+    "Distinguer double pile, tunnel et traduction comme stratégies de transition",
+    "Comprendre pourquoi IPv6 ne supprime pas le besoin d'IPv4 immédiatement",
+    "Reconnaître qu'IPv6 n'utilise pas de NAT comme IPv4"
+  ],
+  "debrief": [
+    "La double pile (dual stack) fait tourner IPv4 et IPv6 en parallèle sur la même machine et le même routeur : c'est la stratégie de transition recommandée quand c'est possible.",
+    "Les tunnels (6to4, 6rd, ISATAP, Teredo) encapsulent IPv6 dans IPv4 pour traverser un réseau qui ne route pas encore IPv6 nativement.",
+    "NAT64/DNS64 permettent à des clients IPv6-seuls d'atteindre des serveurs IPv4-seuls, mais restent une solution de contournement, pas une fin en soi.",
+    "IPv6 n'a pas besoin de NAT : chaque machine peut avoir une adresse publique, la sécurité se fait par pare-feu, pas par traduction d'adresse."
+  ],
+  "reference": [
+    {
+      "title": "Stratégies de transition",
+      "sql": "Double pile : IPv4 et IPv6 actifs en même temps (recommandé)\nTunnel : IPv6 encapsulé dans IPv4 (6to4, 6rd, ISATAP, Teredo)\nTraduction : NAT64/DNS64 entre un monde IPv6-seul et un monde IPv4-seul"
+    }
+  ],
+  "steps": [
+    {
+      "id": "principe-double-pile",
+      "kind": "choice",
+      "title": "Le principe de la double pile",
+      "task": "Le gérant du cybercafé demande : « si j'active IPv6 sur mon routeur, mes clients perdent-ils l'accès IPv4 ? ». Quelle est la bonne réponse ?",
+      "options": [
+        "Oui, activer IPv6 désactive automatiquement IPv4 sur l'interface",
+        "Non : en double pile, IPv4 et IPv6 fonctionnent en parallèle sur la même interface, chaque machine choisissant le protocole selon la destination",
+        "Non, mais il faut un routeur séparé pour chaque protocole",
+        "Oui, car IPv6 remplace IPv4 dès qu'il est configuré sur un réseau"
+      ],
+      "answer": 1,
+      "explain": "La double pile (dual stack) permet à une même interface d'avoir à la fois une adresse IPv4 et une ou plusieurs adresses IPv6, les deux piles fonctionnant indépendamment et simultanément."
+    },
+    {
+      "id": "machine-ipv4-seule",
+      "kind": "choice",
+      "title": "Un vieux poste resté en IPv4 seul",
+      "task": "Un des postes du cybercafé ne supporte pas IPv6 et reste configuré uniquement en IPv4. Peut-il quand même accéder à Internet une fois le réseau passé en double pile ?",
+      "options": [
+        "Non, dès qu'un réseau passe en double pile, tous les postes doivent parler IPv6",
+        "Oui, car la double pile garde IPv4 pleinement fonctionnel en parallèle : ce poste continue de fonctionner exactement comme avant",
+        "Oui, mais seulement si on installe un tunnel ISATAP",
+        "Non, il faudrait d'abord lui attribuer une adresse IPv6 de secours"
+      ],
+      "answer": 1,
+      "explain": "C'est tout l'intérêt de la double pile : les machines IPv4-seules continuent de fonctionner sans aucun changement, pendant que les machines compatibles profitent d'IPv6 en plus."
+    },
+    {
+      "id": "tunnel-vs-double-pile",
+      "kind": "choice",
+      "title": "Et si le FAI ne route pas encore IPv6 ?",
+      "task": "Le FAI du cybercafé ne propose pas encore IPv6 nativement. Le gérant veut quand même que ses clients touchent IPv6. Quelle stratégie correspond à cette situation (réseau local IPv6 capable, mais FAI encore IPv4-seul) ?",
+      "options": [
+        "La double pile, puisqu'elle suffit toujours à ajouter IPv6",
+        "Un tunnel (par exemple 6to4 ou 6rd) qui encapsule le trafic IPv6 dans des paquets IPv4 pour traverser la partie du réseau encore IPv4-seule",
+        "NAT64, car c'est fait exactement pour ce cas",
+        "Rien n'est possible tant que le FAI ne route pas IPv6"
+      ],
+      "answer": 1,
+      "explain": "Un tunnel encapsule IPv6 dans IPv4 pour traverser un tronçon qui ne route pas encore IPv6 nativement — c'est exactement le rôle de mécanismes comme 6to4, 6rd, ISATAP ou Teredo, en attendant que le FAI active IPv6 en natif."
+    },
+    {
+      "id": "pas-de-nat-ipv6",
+      "kind": "choice",
+      "title": "Faut-il du NAT en IPv6 ?",
+      "task": "Un technicien veut reconfigurer le routeur avec du NAT pour les clients IPv6, « comme en IPv4 ». Que lui répondre ?",
+      "options": [
+        "Oui, le NAT est obligatoire en IPv6 pour partager une seule adresse publique",
+        "Non : l'espace d'adressage IPv6 est assez vaste pour donner une adresse publique à chaque machine ; la sécurité se fait avec un pare-feu, pas avec du NAT",
+        "Oui, car sans NAT les adresses IPv6 des clients seraient visibles depuis Internet, ce qui est interdit",
+        "Non, mais il faut quand même du NAT64 sur chaque poste individuellement"
+      ],
+      "answer": 1,
+      "explain": "IPv6 a été conçu pour ne pas avoir besoin de NAT : l'espace d'adressage est tellement vaste que chaque machine peut avoir une adresse publique. La protection du réseau local passe par le pare-feu, pas par la traduction d'adresse."
+    }
+  ]
+}
