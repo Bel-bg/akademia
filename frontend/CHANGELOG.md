@@ -5,6 +5,8 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.69.0] — 2026-12-14
+
 ### Ajouté
 - **Boîte à idées devenue sociale** : les idées et améliorations proposées sont désormais consultables par tous (onglet « Voir les idées des autres » dans le bandeau), avec le prénom de leur auteur, leur statut (nouveau / prévu / réalisé) et un bouton « Moi aussi » pour voter pour celles qui comptent. Les signalements de souci et les messages privés restent réservés à l'équipe. Deuxième brique du lien plus direct avec les élèves, après les notes en étoiles.
 
