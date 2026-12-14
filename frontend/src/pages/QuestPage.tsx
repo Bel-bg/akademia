@@ -12,6 +12,7 @@ import { FieldsPanel } from '@/components/quest/FieldsPanel';
 import { MatchBoard } from '@/components/quest/MatchBoard';
 import { PseudoConsole } from '@/components/quest/PseudoConsole';
 import { rich, sub } from '@/components/quest/rich';
+import { StarRatingPrompt } from '@/components/StarRating';
 import '@/components/quest/quest.css';
 import { cue, isMuted, setMuted, startAmbience, stopAmbience } from '@/lib/ambience';
 import { sfxMissionComplete, sfxSpeak } from '@/lib/sfx';
@@ -529,6 +530,7 @@ function QuestRunner() {
                   {summary.levelUp && <p><strong>Nouveau niveau : {summary.newLevel}</strong></p>}
                 </>
               ) : (<p className="qx-kb">Mission déjà accomplie : pas de nouvelle récompense, mais l’entraînement compte.</p>)}
+              {m && <StarRatingPrompt moduleId={m.id} type="quest" itemId={quest.id} />}
             </div>
             <div className="qx-nav">
               {nextQuest && <Link className="qx-b" to={`${mapPath}/${nextQuest.id}`} style={{ textDecoration: 'none' }}>Mission suivante</Link>}

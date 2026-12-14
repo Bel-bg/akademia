@@ -10,6 +10,7 @@ import { FormationShareAction } from '@/components/FormationShareModal';
 import { getModule, loadFormations } from '@/lib/content';
 import type { Formation } from '@/lib/types';
 import { useStore } from '@/state/Store';
+import { StarRatingPrompt } from '@/components/StarRating';
 
 export default function FormationPage() {
   const { moduleId, fid } = useParams();
@@ -62,7 +63,10 @@ export default function FormationPage() {
           </div>
           <p className="mt-1 text-xs font-extrabold text-muted">{done.length}/{f.lessons.length} leçons</p>
           {finished ? (
-            <p className="mt-3 rounded-2xl bg-good/15 px-4 py-2 font-display font-extrabold text-good"><AnimatedEmoji emoji="🎓" /> Formation validée - bravo, tu es passé expert !</p>
+            <>
+              <p className="mt-3 rounded-2xl bg-good/15 px-4 py-2 font-display font-extrabold text-good"><AnimatedEmoji emoji="🎓" /> Formation validée - bravo, tu es passé expert !</p>
+              <StarRatingPrompt moduleId={m.id} type="formation" itemId={f.id} />
+            </>
           ) : (
             <Link to={`/m/${m.id}/formation/${f.id}/${f.lessons[nextIdx].id}`} className="btn btn-primary btn-lg shine-sweep glow-pulse mt-4">
               <Play size={18} /> {done.length ? 'Continuer la formation' : 'Commencer la formation'}

@@ -23,6 +23,7 @@ const warningService = require('./services/warningService');
 const analyticsService = require('./services/analyticsService');
 const partnerService = require('./services/partnerService');
 const feedbackService = require('./services/feedbackService');
+const ratingService = require('./services/ratingService');
 const kvStore = require('./services/kvStore');
 const activityService = require('./services/activityService');
 
@@ -397,6 +398,34 @@ app.get('/api/modules/:moduleId/quests', (req, res) => {
 
 app.get('/api/modules/:moduleId/exams-index', (req, res) => {
   res.json(contentService.getExamIndex(req.params.moduleId));
+});
+
+// Notes en étoiles (chapitre, formation, quête) : une note par élève et par contenu, moyenne affichée à tous.
+app.get('/api/modules/:moduleId/ratings', async (req, res, next) => {
+  try {
+    const bearer = req.headers.authorization?.match(/^Bearer\s+(.+)$/i);
+    const user = bearer ? await progressService.verifyAccessToken(bearer[1]).catch(() => null) : null;
+    res.json(await ratingService.summary(req.params.moduleId, user?.id ?? null));
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
+    return next(error);
+  }
+});
+
+app.post('/api/modules/:moduleId/ratings', requireUser, writeLimiter, async (req, res, next) => {
+  try {
+    res.json(
+      await ratingService.rate(req.auth.user.id, {
+        moduleId: req.params.moduleId,
+        type: req.body?.type,
+        itemId: req.body?.itemId,
+        stars: req.body?.stars,
+      }),
+    );
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
+    return next(error);
+  }
 });
 
 app.get('/api/modules/:moduleId/exams/:examNumber', (req, res) => {
