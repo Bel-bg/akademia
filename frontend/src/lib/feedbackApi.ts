@@ -25,6 +25,48 @@ export interface SuggestionInput {
 
 export class SuggestionError extends Error {}
 
+export interface PublicIdea {
+  id: string;
+  message: string;
+  category: SuggestionCategory;
+  status: 'new' | 'read' | 'planned' | 'done';
+  username: string;
+  votes: number;
+  mine: boolean;
+  createdAt: string;
+}
+
+export async function fetchPublicIdeas(): Promise<PublicIdea[]> {
+  try {
+    const token = getStoredToken();
+    const res = await fetch(`${API_BASE_URL}/feedback/public`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      cache: 'no-store',
+    });
+    if (!res.ok) return [];
+    return (await res.json()) as PublicIdea[];
+  } catch {
+    return [];
+  }
+}
+
+export async function voteIdea(id: string): Promise<{ votes: number; mine: boolean }> {
+  const token = getStoredToken();
+  if (!token) throw new SuggestionError('Connectez-vous pour voter « moi aussi ».');
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}/feedback/${id}/vote`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    throw new SuggestionError('Impossible de nous joindre pour le moment. Réessayez dans un instant.');
+  }
+  if (res.ok) return (await res.json()) as { votes: number; mine: boolean };
+  const data = (await res.json().catch(() => ({}))) as { error?: string };
+  throw new SuggestionError(data.error || 'Oups, le vote n’a pas été pris en compte.');
+}
+
 export async function sendSuggestion(input: SuggestionInput): Promise<void> {
   const token = getStoredToken();
   let res: Response;

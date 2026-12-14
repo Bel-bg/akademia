@@ -1,7 +1,7 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { TeamAvatar } from '@/components/TeamAvatar';
-import { fetchFeedbackEnabled, sendSuggestion, SuggestionError } from '@/lib/feedbackApi';
+import { fetchFeedbackEnabled, fetchPublicIdeas, PublicIdea, sendSuggestion, SuggestionError, voteIdea } from '@/lib/feedbackApi';
 import {
   BANNER_CTA, BANNER_CTA_SHORT, BANNER_LINES, BANNER_THANKS, MAX_MESSAGE, MIN_MESSAGE, SUGGESTION_CATEGORIES,
   TEAM, modalIntro, thanksMessage, type SuggestionCategory,
@@ -92,6 +92,7 @@ export default function SuggestionBanner() {
 
 function SuggestionDialog({ username, signedIn, onClose, onSent }: { username: string | null; signedIn: boolean; onClose: () => void; onSent: () => void }) {
   const { pathname } = useLocation();
+  const [view, setView] = useState<'form' | 'browse'>('form');
   const [category, setCategory] = useState<SuggestionCategory>('idee');
   const [message, setMessage] = useState('');
   const [contact, setContact] = useState('');
@@ -158,6 +159,25 @@ function SuggestionDialog({ username, signedIn, onClose, onSent }: { username: s
           <button type="button" onClick={onClose} aria-label="Fermer" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-xl font-bold hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">×</button>
         </div>
 
+        {!done && (
+          <div className="flex gap-1 border-b-2 border-line px-4 pt-3 sm:px-5">
+            <button
+              type="button"
+              onClick={() => setView('form')}
+              className={cn('rounded-t-xl px-3.5 py-2 text-sm font-extrabold transition-colors', view === 'form' ? 'bg-soft text-brand' : 'text-muted hover:text-ink')}
+            >
+              Proposer une idée
+            </button>
+            <button
+              type="button"
+              onClick={() => setView('browse')}
+              className={cn('rounded-t-xl px-3.5 py-2 text-sm font-extrabold transition-colors', view === 'browse' ? 'bg-soft text-brand' : 'text-muted hover:text-ink')}
+            >
+              Voir les idées des autres
+            </button>
+          </div>
+        )}
+
         {done ? (
           <div className="p-5 sm:p-6">
             <p className="text-base font-bold leading-relaxed">{thanksMessage(username)}</p>
@@ -167,6 +187,8 @@ function SuggestionDialog({ username, signedIn, onClose, onSent }: { username: s
               <button type="button" onClick={onClose} className="btn btn-soft">Fermer</button>
             </div>
           </div>
+        ) : view === 'browse' ? (
+          <IdeaBrowser signedIn={signedIn} />
         ) : (
           <form onSubmit={(e) => void submit(e)} className="space-y-4 p-5 sm:p-6">
             <p className="text-sm font-semibold leading-relaxed text-muted">{modalIntro(username)}</p>
@@ -234,6 +256,80 @@ function SuggestionDialog({ username, signedIn, onClose, onSent }: { username: s
           </form>
         )}
       </div>
+    </div>
+  );
+}
+
+const STATUS_LABEL: Record<PublicIdea['status'], { label: string; className: string }> = {
+  new: { label: 'Nouveau', className: 'bg-soft text-muted' },
+  read: { label: 'Lu par l’équipe', className: 'bg-soft text-muted' },
+  planned: { label: 'Prévu bientôt', className: 'bg-brand/10 text-brand' },
+  done: { label: 'Réalisé 🎉', className: 'bg-good/10 text-good' },
+};
+
+function IdeaBrowser({ signedIn }: { signedIn: boolean }) {
+  const [ideas, setIdeas] = useState<PublicIdea[] | null>(null);
+  const [error, setError] = useState('');
+  const [votingId, setVotingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void fetchPublicIdeas().then((list) => { if (alive) setIdeas(list); });
+    return () => { alive = false; };
+  }, []);
+
+  const vote = useCallback(async (id: string) => {
+    if (!signedIn) { setError('Connectez-vous pour dire « moi aussi ».'); return; }
+    setVotingId(id);
+    setError('');
+    try {
+      const { votes, mine } = await voteIdea(id);
+      setIdeas((prev) => prev?.map((it) => (it.id === id ? { ...it, votes, mine } : it)) ?? prev);
+    } catch (err) {
+      setError(err instanceof SuggestionError ? err.message : 'Oups, le vote n’a pas été pris en compte.');
+    } finally {
+      setVotingId(null);
+    }
+  }, [signedIn]);
+
+  return (
+    <div className="max-h-[70vh] overflow-y-auto p-5 sm:p-6">
+      <p className="mb-3 text-sm font-semibold leading-relaxed text-muted">
+        Les idées et améliorations proposées par d’autres élèves. Dites « moi aussi » sur celles qui vous parlent : ça nous aide à savoir ce qui compte vraiment.
+      </p>
+      {error && <p role="alert" className="mb-3 rounded-2xl border-2 border-bad/40 bg-bad/10 px-3.5 py-2.5 text-sm font-bold text-bad">{error}</p>}
+      {ideas === null ? (
+        <p className="text-sm font-semibold text-muted">Chargement…</p>
+      ) : ideas.length === 0 ? (
+        <p className="rounded-2xl bg-soft px-3.5 py-3 text-sm font-semibold text-muted">Aucune idée publiée pour l’instant. Soyez la première personne à en proposer une !</p>
+      ) : (
+        <ul className="space-y-2.5">
+          {ideas.map((idea) => {
+            const status = STATUS_LABEL[idea.status];
+            return (
+              <li key={idea.id} className="rounded-2xl border-2 border-line px-3.5 py-3">
+                <p className="text-sm font-semibold leading-relaxed text-ink">{idea.message}</p>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-muted">
+                    <span>{idea.username}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className={cn('rounded-full px-2 py-0.5', status.className)}>{status.label}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void vote(idea.id)}
+                    disabled={votingId === idea.id}
+                    className={cn('shrink-0 rounded-full border-2 px-3 py-1 text-xs font-extrabold transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+                      idea.mine ? 'border-brand bg-brand/10 text-brand' : 'border-line text-muted hover:border-brand hover:text-brand')}
+                  >
+                    👍 Moi aussi {idea.votes > 0 && `· ${idea.votes}`}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

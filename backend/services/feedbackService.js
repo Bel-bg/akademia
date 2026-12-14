@@ -91,6 +91,7 @@ async function submit(input = {}, { user = null } = {}) {
     path: cleanPath(input.path),
     note: '',
     repliedAt: null,
+    voters: [],
     createdAt: new Date().toISOString(),
   };
   all.unshift(item);
@@ -164,6 +165,51 @@ async function find(id) {
   return (await load()).find((i) => i.id === id) || null;
 }
 
+// Propositions visibles de tous (idées et améliorations seulement : un souci ou un message privé restent
+// réservés au Centre de contrôle), triées par popularité puis par date, pour éviter les doublons et montrer
+// que les idées des élèves comptent. `userId` sert uniquement à savoir si l'appelant a déjà voté.
+const PUBLIC_CATEGORIES = ['idee', 'amelioration'];
+
+function toPublic(item, userId) {
+  const voters = Array.isArray(item.voters) ? item.voters : [];
+  return {
+    id: item.id,
+    message: item.message,
+    category: item.category,
+    status: item.status === 'archived' ? 'done' : item.status, // une idée archivée publique ne devrait pas arriver ici, par sécurité on la montre comme "réalisée" plutôt que de révéler un statut interne
+    username: item.user?.username || 'Un·e élève',
+    votes: voters.length,
+    mine: userId ? voters.includes(String(userId)) : false,
+    createdAt: item.createdAt,
+  };
+}
+
+async function listPublic({ userId, limit = 60 } = {}) {
+  const all = await load();
+  const visible = all.filter((i) => PUBLIC_CATEGORIES.includes(i.category) && i.status !== 'archived');
+  visible.sort((a, b) => {
+    const diff = (b.voters?.length || 0) - (a.voters?.length || 0);
+    return diff !== 0 ? diff : Date.parse(b.createdAt) - Date.parse(a.createdAt);
+  });
+  return visible.slice(0, Math.min(Math.max(Number(limit) || 60, 1), 200)).map((i) => toPublic(i, userId));
+}
+
+// Bascule le vote d'un élève sur une proposition (« Moi aussi »), une seule voix par personne.
+async function vote(id, userId) {
+  if (!userId) throw httpError(401, 'Authentification requise');
+  const item = await find(id);
+  if (!item || !PUBLIC_CATEGORIES.includes(item.category) || item.status === 'archived') {
+    throw httpError(404, 'Proposition introuvable.');
+  }
+  if (!Array.isArray(item.voters)) item.voters = [];
+  const uid = String(userId);
+  const index = item.voters.indexOf(uid);
+  if (index >= 0) item.voters.splice(index, 1);
+  else item.voters.push(uid);
+  await save();
+  return { votes: item.voters.length, mine: index < 0 };
+}
+
 async function markReplied(id) {
   const item = await find(id);
   if (!item) throw httpError(404, 'Proposition introuvable.');
@@ -175,6 +221,6 @@ async function markReplied(id) {
 
 module.exports = {
   CATEGORIES, STATUSES, MIN_MESSAGE, MAX_MESSAGE,
-  isEnabled, setEnabled, submit, list, summary, update, remove, find, markReplied,
+  isEnabled, setEnabled, submit, list, summary, update, remove, find, markReplied, listPublic, vote,
   _reset: () => { items = null; settings = null; kv._clear(); },
 };

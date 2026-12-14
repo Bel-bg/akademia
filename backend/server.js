@@ -153,6 +153,27 @@ app.post('/api/feedback', feedbackLimiter, async (req, res, next) => {
   }
 });
 
+// Idées déjà proposées par d'autres élèves (anonymisées), pour voter plutôt que de proposer un doublon.
+app.get('/api/feedback/public', async (req, res, next) => {
+  try {
+    const bearer = req.headers.authorization?.match(/^Bearer\s+(.+)$/i);
+    const user = bearer ? await progressService.verifyAccessToken(bearer[1]).catch(() => null) : null;
+    res.set('Cache-Control', 'no-store').json(await feedbackService.listPublic({ userId: user?.id ?? null }));
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
+    return next(error);
+  }
+});
+
+app.post('/api/feedback/:id/vote', requireUser, writeLimiter, async (req, res, next) => {
+  try {
+    res.json(await feedbackService.vote(req.params.id, req.auth.user.id));
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
+    return next(error);
+  }
+});
+
 app.get('/api/admin/controls', adminLimiter, requireAdmin, (_req, res) => {
   res.json({ controls: controlService.get(), audit: controlService.getAudit(60) });
 });

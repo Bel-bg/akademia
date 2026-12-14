@@ -62,6 +62,34 @@ test('bandeau : désactivable depuis le Centre de contrôle, et les envois sont 
   await feedback.submit(GOOD);
 });
 
+test('liste publique : seules les idées/améliorations visibles, triées par votes, anonymisées', async () => {
+  feedback._reset();
+  const idee = await feedback.submit({ message: 'Pouvoir télécharger les cours en PDF pour les lire hors connexion.', category: 'idee', path: '/m/asi' }, { user: { id: 'eleve-1', username: 'Amina' } });
+  const souci = await feedback.submit({ message: 'Le quiz du chapitre 2 affiche une mauvaise réponse comme correcte.', category: 'souci', path: '/m/asi' });
+  const amelio = await feedback.submit({ message: 'Agrandir un peu la police des exercices sur mobile.', category: 'amelioration', path: '/m/asi' });
+
+  await feedback.vote(idee.id, 'u1');
+  await feedback.vote(idee.id, 'u2');
+  await feedback.vote(amelio.id, 'u3');
+
+  const pub = await feedback.listPublic({ userId: 'u2' });
+  assert.equal(pub.length, 2, 'le souci privé ne doit pas apparaître publiquement');
+  assert.equal(pub[0].id, idee.id, 'la plus votée en tête');
+  assert.equal(pub[0].votes, 2);
+  assert.equal(pub[0].mine, true, 'u2 a déjà voté pour celle-ci');
+  assert.equal(pub[0].username, 'Amina');
+  assert.equal(pub[1].id, amelio.id);
+  assert.equal(pub[1].mine, false);
+  assert.equal(pub.some((i) => i.id === souci.id), false);
+
+  // Un deuxième appel de vote retire le vote (bascule)
+  const toggled = await feedback.vote(idee.id, 'u1');
+  assert.deepEqual(toggled, { votes: 1, mine: false });
+  await assert.rejects(feedback.vote('id-inexistant', 'u1'), { status: 404 });
+  await assert.rejects(feedback.vote(souci.id, 'u1'), { status: 404 }, 'on ne peut pas voter pour un souci non public');
+  await assert.rejects(feedback.vote(idee.id, null), { status: 401 });
+});
+
 test('routes : envoi public, administration protégée, interrupteur et suppression', async () => {
   feedback._reset();
   const server = app.listen(0);
@@ -70,6 +98,10 @@ test('routes : envoi public, administration protégée, interrupteur et suppress
     assert.deepEqual(await (await fetch(`${base}/api/feedback/config`)).json(), { enabled: true });
     const sent = await fetch(`${base}/api/feedback`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(GOOD) });
     assert.equal(sent.status, 201);
+    const publicList = await (await fetch(`${base}/api/feedback/public`)).json();
+    assert.equal(publicList.length, 1, 'la proposition « idee » qui vient d’être envoyée est publique');
+    assert.equal(publicList[0].votes, 0);
+    assert.equal((await fetch(`${base}/api/feedback/${publicList[0].id}/vote`, { method: 'POST' })).status, 401, 'voter exige d’être connecté');
     const bad = await fetch(`${base}/api/feedback`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ message: 'trop peu' }) });
     assert.equal(bad.status, 400);
     assert.match((await bad.json()).error, /un peu plus/);
