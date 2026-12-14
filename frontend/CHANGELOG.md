@@ -5,6 +5,8 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.68.0] — 2026-12-14
+
 ### Ajouté
 - **Notes en étoiles (1 à 5)** à la fin d'un chapitre, d'une formation ou d'une quête, réservées aux élèves connectés ; la moyenne et le nombre d'avis s'affichent désormais sur les cartes de chapitre de chaque module. Première brique vers un lien plus direct avec les élèves (les propositions de la « Boîte à idées » recevaient déjà une réponse visible dans les notifications).
 
