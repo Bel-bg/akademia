@@ -1,0 +1,167 @@
+{
+  "id": "cryptographie-asymetrique",
+  "order": 6,
+  "title": "Cryptographie asymétrique",
+  "tagline": "RSA, Diffie-Hellman, ElGamal, courbes elliptiques et enveloppe numérique : résoudre le problème de l'échange de clé sans jamais partager de secret.",
+  "emoji": "🔐",
+  "color": "#7E22CE",
+  "level": "Intermédiaire → Avancé",
+  "minutes": 26,
+  "pitch": [
+    "Bienvenue dans **« Cryptographie asymétrique »** 🔐.",
+    "C'est le cœur mathématique du module : **RSA**, qui met en œuvre tout ce que vous avez vu au chapitre 3 (nombres premiers, Euclide étendu, Euler) ; **Diffie-Hellman** et **ElGamal**, fondés sur le logarithme discret ; et les **courbes elliptiques**, qui offrent la même sécurité avec des clés bien plus courtes.",
+    "Vous terminerez avec le **chiffrement hybride** et l'**enveloppe numérique** : comment on combine le meilleur de l'asymétrique et du symétrique — exactement ce que fait HTTPS.",
+    "Attendez-vous à des calculs à la main : c'est exactement le format d'examen de ce chapitre."
+  ],
+  "benefits": [
+    "Générer une paire de clés RSA, chiffrer et déchiffrer un message, et signer avec RSA",
+    "Réaliser un échange de clés Diffie-Hellman et chiffrer/déchiffrer avec ElGamal",
+    "Expliquer pourquoi les courbes elliptiques (ECC) offrent la même sécurité que RSA avec des clés bien plus courtes",
+    "Décrire le chiffrement hybride et schématiser une enveloppe numérique"
+  ],
+  "lessons": [
+    {
+      "id": "rsa",
+      "title": "RSA",
+      "emoji": "🔢",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "RSA (1977) repose sur une **fonction à trappe** : multiplier deux grands premiers p et q est facile, mais factoriser n = p·q est très difficile sans connaître p et q. **Génération des clés** : choisir p, q premiers ; calculer n = p×q et φ(n) = (p−1)(q−1) ; choisir e tel que pgcd(e, φ(n)) = 1 ; calculer d = e⁻¹ mod φ(n) (Euclide étendu). Clé publique **(e, n)**, clé privée **(d, n)**."
+        },
+        {
+          "type": "code",
+          "title": "Exemple complet : p=61, q=53",
+          "sql": "n = 61 × 53 = 3233\nφ(n) = 60 × 52 = 3120\ne = 17 (pgcd(17, 3120) = 1)\nd = 17⁻¹ mod 3120 = 2753\n\nClé publique : (17, 3233)   Clé privée : (2753, 3233)\n\nChiffrer m=65 :    c = 65^17 mod 3233 = 2790\nDéchiffrer c=2790 : m = 2790^2753 mod 3233 = 65",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Avec p = 11, q = 13, e = 7, calculez n, φ(n) et d.",
+          "hints": [
+            "n = p × q, φ(n) = (p−1)(q−1).",
+            "Cherchez d tel que 7×d ≡ 1 (mod φ(n))."
+          ],
+          "accept": [
+            "n=143 phi=120 d=103",
+            "n vaut 143, phi(n) vaut 120, d vaut 103"
+          ],
+          "solution": "n = 143, φ(n) = 10 × 12 = 120, d = 103 (car 7 × 103 = 721 = 6 × 120 + 1).",
+          "explain": "C'est l'exemple type d'examen : une fois n, φ(n) et d calculés, chiffrer m=9 donne c = 9⁷ mod 143 = 48, et déchiffrer 48¹⁰³ mod 143 redonne bien 9."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi RSA est-il utilisé pour chiffrer une clé de session AES plutôt que pour chiffrer directement un gros fichier ?",
+          "hints": [
+            "Pense à la vitesse et à la taille limite d'un message RSA."
+          ],
+          "accept": [
+            "car rsa est lent et limite en taille (m doit etre plus petit que n), on l'utilise pour chiffrer une petite cle de session puis aes chiffre rapidement les donnees",
+            "rsa est trop lent et ne peut chiffrer que des messages plus petits que n, d'ou le chiffrement hybride"
+          ],
+          "solution": "Parce que RSA est lent et limité en taille (le message m doit être inférieur à n) : on l'utilise pour chiffrer une clé de session courte, puis AES (rapide) chiffre le volume réel de données. C'est le chiffrement hybride.",
+          "explain": "On retrouve ici le principe de l'enveloppe numérique, vu en fin de chapitre : asymétrique pour la clé, symétrique pour les données."
+        },
+        {
+          "type": "choice",
+          "q": "Que signifie « signer avec RSA » (s = hᵈ mod n, où h est l'empreinte du message) ?",
+          "options": [
+            "Seul le détenteur de la clé privée d peut produire la signature, mais tout le monde peut la vérifier avec la clé publique e",
+            "C'est strictement équivalent à chiffrer le message avec la clé privée pour en garantir la confidentialité",
+            "La signature ne nécessite aucune clé, seulement l'empreinte du message"
+          ],
+          "answer": 0,
+          "explain": "Signer n'est pas « chiffrer pour la confidentialité » : tout le monde a la clé publique et peut vérifier (sᵉ mod n redonne h), donc ça n'assure aucune confidentialité. C'est une garantie d'authenticité et de non-répudiation : seul le détenteur de d a pu produire s."
+        }
+      ]
+    },
+    {
+      "id": "diffie-hellman-elgamal",
+      "title": "Diffie-Hellman et ElGamal",
+      "emoji": "🤝",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Diffie-Hellman et ElGamal reposent sur le **logarithme discret** : dans Zₚ*, calculer y = gˣ mod p est facile, mais retrouver x à partir de y, g et p est très difficile pour un grand p. **Diffie-Hellman (DH)** permet à Alice et Bob de créer un secret commun sur un canal public : Alice envoie A = gᵃ mod p, Bob envoie B = gᵇ mod p, et chacun calcule K = gᵃᵇ mod p de son côté."
+        },
+        {
+          "type": "exercise",
+          "q": "Avec p = 23, g = 5, Alice choisit a = 6 et Bob choisit b = 15. Calculez A, B et la clé commune K.",
+          "hints": [
+            "A = gᵃ mod p, B = gᵇ mod p, puis K = Bᵃ mod p = Aᵇ mod p."
+          ],
+          "accept": [
+            "a=8 b=19 k=2",
+            "A vaut 8, B vaut 19, K vaut 2"
+          ],
+          "solution": "A = 5⁶ mod 23 = 8, B = 5¹⁵ mod 23 = 19, et K = 19⁶ mod 23 = 8¹⁵ mod 23 = 2.",
+          "explain": "Ève, qui observe p, g, A et B, ne peut pas retrouver K sans résoudre un logarithme discret — infaisable pour un p assez grand."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi Diffie-Hellman seul est-il vulnérable à une attaque de l'homme du milieu (MITM) ?",
+          "hints": [
+            "Pense à ce que DH garantit, et à ce qu'il ne garantit pas."
+          ],
+          "accept": [
+            "car dh n'authentifie personne, mallory peut faire un echange separe avec alice et avec bob et tout relayer en dechiffrant",
+            "dh ne verifie pas l'identite des parties, un attaquant au milieu peut usurper les deux cotes"
+          ],
+          "solution": "Parce que DH seul n'authentifie personne : Mallory peut mener un échange DH séparé avec Alice et un autre avec Bob, et relayer tout en déchiffrant/rechiffrant à son gré. Il faut authentifier A et B par des signatures et des certificats, comme le fait TLS.",
+          "explain": "C'est pour ça qu'on parle de DHE/ECDHE « authentifié » dans TLS : le serveur signe ses paramètres DH avec sa clé privée certifiée."
+        },
+        {
+          "type": "say",
+          "text": "**ElGamal** construit un chiffrement sur DH : clé privée x, clé publique h = gˣ mod p. Pour chiffrer m, on tire un k aléatoire : c₁ = gᵏ mod p, c₂ = m × hᵏ mod p. Il est **probabiliste** (chiffrer deux fois le même message donne des résultats différents) mais le chiffré est **deux fois plus long** que le clair — et il ne faut **jamais réutiliser k**."
+        }
+      ]
+    },
+    {
+      "id": "ecc-hybride-enveloppe",
+      "title": "ECC, chiffrement hybride et enveloppe numérique",
+      "emoji": "✉️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Les **courbes elliptiques (ECC)** reposent sur un autre problème difficile : le logarithme discret sur courbe elliptique (ECDLP) — retrouver k à partir de P et Q = k·P. Aucun algorithme sous-exponentiel n'étant connu pour le casser, **une clé bien plus courte suffit** : 256 bits en ECC offrent la même sécurité que 3072 bits en RSA. D'où son usage massif en mobile, IoT, TLS (ECDHE/ECDSA), Bitcoin (secp256k1) et Signal (X25519)."
+        },
+        {
+          "type": "choice",
+          "q": "L'affirmation « l'ECC est plus résistante aux attaques quantiques que RSA » est-elle correcte ?",
+          "options": [
+            "Non : l'algorithme de Shor casse aussi bien la factorisation (RSA) que le logarithme discret (DH, ECC) en temps polynomial",
+            "Oui : les courbes elliptiques utilisent une opération différente (addition de points) qui résiste à Shor",
+            "Oui, mais seulement pour les clés de plus de 256 bits"
+          ],
+          "answer": 0,
+          "explain": "C'est une correction importante du cours : Shor casse les deux. L'ECC est même plus vulnérable en proportion, car ses clés plus courtes nécessitent moins de qubits à casser. Le vrai remède est la cryptographie post-quantique (chapitre 10)."
+        },
+        {
+          "type": "say",
+          "text": "Le **chiffrement hybride** combine le meilleur des deux mondes : (1) on génère une clé de session symétrique aléatoire, (2) on chiffre les données avec elle (rapide), (3) on chiffre cette clé de session avec la clé **publique** du destinataire (courte donc rapide même en asymétrique), (4) on envoie les deux. C'est le principe de HTTPS/TLS, PGP et des VPN."
+        },
+        {
+          "type": "exercise",
+          "q": "Dans une enveloppe numérique, avec quelle clé Alice chiffre-t-elle la clé de session Ks, et avec quelle clé Bob la déchiffre-t-il ?",
+          "hints": [
+            "Alice ne connaît que la clé publique de Bob.",
+            "Seul Bob doit pouvoir ouvrir l'enveloppe."
+          ],
+          "accept": [
+            "alice chiffre ks avec la cle publique de bob, bob dechiffre ks avec sa cle privee",
+            "chiffrement avec la cle publique du destinataire, dechiffrement avec la cle privee du destinataire"
+          ],
+          "solution": "Alice chiffre Ks avec la clé PUBLIQUE de Bob ; Bob déchiffre Ks avec sa clé PRIVÉE, puis déchiffre le message avec Ks.",
+          "explain": "C'est l'essentiel du schéma « enveloppe numérique » : seul le détenteur de la clé privée correspondante (Bob) peut ouvrir l'enveloppe et récupérer la clé de session, donc le message."
+        },
+        {
+          "type": "say",
+          "text": "Vous avez terminé toute la cryptographie asymétrique : RSA, DH, ElGamal, ECC, et comment on les combine en pratique via l'enveloppe numérique. Direction le chapitre 7 : **hachage, MAC et signature numérique**, pour garantir intégrité et authenticité plutôt que confidentialité."
+        }
+      ]
+    }
+  ]
+}

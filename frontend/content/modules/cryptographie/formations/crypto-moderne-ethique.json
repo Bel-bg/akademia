@@ -1,0 +1,97 @@
+{
+  "id": "crypto-moderne-ethique",
+  "order": 10,
+  "title": "Cryptographie moderne et éthique",
+  "tagline": "Du péril quantique à la blockchain, du chiffrement homomorphe aux preuves à divulgation nulle de connaissance — et la question qui dépasse les maths : pseudonymiser n'est pas anonymiser.",
+  "emoji": "🌌",
+  "color": "#4338CA",
+  "level": "Intermédiaire → Avancé",
+  "minutes": 11,
+  "pitch": [
+    "Bienvenue dans **« Cryptographie moderne et éthique »** 🌌, le dernier chapitre de contenu du module.",
+    "Vous y verrez pourquoi l'ordinateur quantique menace RSA, Diffie-Hellman et l'ECC (mais pas AES), ce qu'est le chiffrement homomorphe (calculer sans déchiffrer), les preuves à divulgation nulle de connaissance, et comment une blockchain garantit l'intégrité d'un historique.",
+    "Puis vous fermerez la boucle avec une question qui dépasse les mathématiques : la différence entre pseudonymiser et vraiment anonymiser des données, et le cadre éthique et légal (béninois) qui encadre tout cela."
+  ],
+  "benefits": [
+    "Expliquer pourquoi l'algorithme de Shor casse RSA/DH/ECC mais pas AES, et ce qu'apporte la cryptographie post-quantique",
+    "Définir le chiffrement homomorphe et les preuves à divulgation nulle de connaissance (ZKP) avec un exemple",
+    "Expliquer le principe de chaînage par hachage d'une blockchain et ses limites",
+    "Distinguer pseudonymisation et anonymisation, et citer les trois critères du CEPD pour juger un anonymat valable"
+  ],
+  "lessons": [
+    {
+      "id": "quantique-homomorphe-zkp-blockchain",
+      "title": "Quantique, homomorphe, ZKP et blockchain",
+      "emoji": "⚛️",
+      "minutes": 7,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Deux algorithmes quantiques menacent la cryptographie actuelle : **Shor** casse la factorisation et le logarithme discret en temps polynomial — donc **RSA, Diffie-Hellman, ElGamal et même l'ECC** (contrairement à une idée reçue : les courbes elliptiques n'y résistent pas mieux). **Grover** divise seulement par 2 la sécurité des clés symétriques et des hachés : AES-256 et SHA-384/512 restent sûrs."
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi dit-on que le risque « récolter maintenant, déchiffrer plus tard » justifie d'agir dès aujourd'hui ?",
+          "options": [
+            "Parce qu'un attaquant peut enregistrer du trafic chiffré aujourd'hui et le déchiffrer plus tard, une fois un ordinateur quantique suffisant disponible — donc les secrets de longue durée sont déjà en danger",
+            "Parce que les ordinateurs quantiques existent déjà et cassent RSA en quelques secondes dès maintenant",
+            "Parce qu'il faut absolument arrêter d'utiliser AES-256 dès aujourd'hui"
+          ],
+          "answer": 0,
+          "explain": "Le quantique à grande échelle n'existe pas encore, mais du trafic chiffré aujourd'hui (secrets d'État, données médicales de longue durée...) peut être enregistré maintenant et déchiffré rétroactivement plus tard. D'où la migration anticipée vers la cryptographie post-quantique (ML-KEM/Kyber, ML-DSA/Dilithium, standardisés par le NIST en 2024)."
+        },
+        {
+          "type": "say",
+          "text": "Le **chiffrement homomorphe** permet de calculer sur des données chiffrées sans les déchiffrer : Chiffrer(a) ⊕ Chiffrer(b) = Chiffrer(a+b) (ou × selon le schéma). RSA scolaire est d'ailleurs homomorphe pour la multiplication. Une **ZKP** (preuve à divulgation nulle de connaissance) permet de prouver qu'on connaît un secret **sans le révéler** — utilisée pour l'authentification sans mot de passe transmis, ou les zk-SNARK des blockchains."
+        },
+        {
+          "type": "exercise",
+          "q": "Qu'est-ce qu'une blockchain garantit vraiment, et qu'est-ce qu'elle NE garantit PAS ?",
+          "hints": [
+            "Pense au chaînage par hachage entre blocs successifs.",
+            "Pense à ce qui se passe une fois qu'une donnée fausse est écrite dans un bloc."
+          ],
+          "accept": [
+            "elle garantit l'integrite de l'historique grace au chainage par hachage, mais pas la veracite des donnees ecrites ni la confidentialite",
+            "integrite de l'historique oui car modifier un bloc change son hache et invalide les suivants, mais pas la verite des donnees ni leur confidentialite"
+          ],
+          "solution": "Une blockchain garantit l'intégrité de l'historique : chaque bloc contient le haché du précédent, donc modifier un bloc change son haché et invalide tous les blocs suivants. Elle ne garantit PAS la véracité des données qu'on y écrit (une fausse information chaînée reste intègre mais fausse), ni la confidentialité (une blockchain publique est lisible par tous).",
+          "explain": "C'est l'erreur la plus fréquente à éviter : « c'est sur la blockchain » ne veut pas dire « c'est vrai », seulement « ça n'a pas été modifié depuis son inscription »."
+        }
+      ]
+    },
+    {
+      "id": "anonymisation-ethique",
+      "title": "Anonymisation et éthique",
+      "emoji": "🕶️",
+      "minutes": 4,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**Pseudonymisation** : on remplace un identifiant par un pseudonyme, mais une table de correspondance permet de revenir en arrière — ce sont toujours des données personnelles, la loi s'applique. **Anonymisation** : la réidentification devient **impossible** — hors du champ de la loi. Chiffrer ou hacher un identifiant n'est **que de la pseudonymisation**, pas de l'anonymisation : on peut (en théorie) revenir en arrière si on a la clé ou la table."
+        },
+        {
+          "type": "exercise",
+          "q": "Avec le k-anonymat (k=5), pourquoi peut-on quand même parfois déduire une information sensible sur un individu, malgré 5 personnes indiscernables dans le groupe ?",
+          "hints": [
+            "Pense à ce qui arrive si ces 5 personnes partagent toutes un même attribut sensible non protégé."
+          ],
+          "accept": [
+            "si les 5 personnes du groupe ont toutes le meme attribut sensible, par exemple la meme maladie, on peut le deduire pour n'importe quel individu du groupe meme sans le distinguer des autres",
+            "parce que si les k personnes partagent un attribut comme une maladie, on l'infere pour l'individu sans avoir besoin de l'identifier precisement, d'ou la l-diversite"
+          ],
+          "solution": "Parce que si les 5 personnes indiscernables partagent toutes le même attribut sensible (par exemple la même maladie), on peut déduire cette information pour n'importe lequel d'entre eux sans avoir besoin de l'identifier précisément. C'est pourquoi on complète le k-anonymat par la l-diversité, qui exige une variété suffisante de valeurs sensibles dans chaque groupe.",
+          "explain": "Le k-anonymat protège contre l'individualisation (isoler une personne), mais pas automatiquement contre l'inférence — l'un des trois critères du CEPD pour juger un anonymat valable, avec l'individualisation et la corrélation."
+        },
+        {
+          "type": "say",
+          "text": "Au Bénin, le **Code du numérique** (Livre V) et l'**APDP** encadrent les traitements de données personnelles. L'éthique de l'ingénieur inclut le *privacy by design*, la divulgation responsable des vulnérabilités et le respect du secret professionnel — des principes qui comptent autant que la solidité mathématique d'un algorithme."
+        },
+        {
+          "type": "say",
+          "text": "Félicitations — vous avez parcouru tout le chemin, de **César** aux **preuves à divulgation nulle de connaissance** et à la cryptographie **post-quantique**. Il reste les **annexes** (travaux pratiques OpenSSL/GnuPG/nmap, méthode d'examen, glossaire) pour consolider et réviser : le moment idéal pour vous y plonger avant l'examen."
+        }
+      ]
+    }
+  ]
+}

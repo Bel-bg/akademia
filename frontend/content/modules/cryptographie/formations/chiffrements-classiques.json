@@ -1,0 +1,142 @@
+{
+  "id": "chiffrements-classiques",
+  "order": 4,
+  "title": "Chiffrements classiques",
+  "tagline": "César, Atbash, affine, Vigenère, Hill, masque jetable : l'école de la cryptographie, où l'on voit la clé, la bijection... et comment on les casse.",
+  "emoji": "🏛️",
+  "color": "#9333EA",
+  "level": "Débutant → Intermédiaire",
+  "minutes": 19,
+  "pitch": [
+    "Bienvenue dans **« Chiffrements classiques »** 🏛️.",
+    "Ces chiffres ne protègent plus rien aujourd'hui, mais ils forment **l'école de la cryptographie** : on y voit à l'œuvre la clé, la substitution, la bijection et l'arithmétique modulaire vues aux chapitres précédents — et surtout **comment on les casse**.",
+    "César, Atbash, affine pour la monoalphabétique ; Vigenère et Hill pour la polyalphabétique et matricielle ; et enfin le seul chiffre théoriquement **parfait**, le masque jetable de Vernam.",
+    "À la fin, vous saurez chiffrer, déchiffrer, et surtout **casser** chacun d'eux."
+  ],
+  "benefits": [
+    "Chiffrer et déchiffrer avec César, le chiffre affine et Atbash, et expliquer leurs faiblesses respectives",
+    "Casser une substitution monoalphabétique par analyse fréquentielle",
+    "Chiffrer avec Vigenère et expliquer pourquoi Kasiski/l'indice de coïncidence le cassent malgré tout",
+    "Appliquer le chiffre de Hill (matriciel) et énoncer les trois conditions du secret parfait du masque jetable"
+  ],
+  "lessons": [
+    {
+      "id": "cesar-atbash-affine",
+      "title": "César, Atbash et le chiffre affine",
+      "emoji": "🔡",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "On numérote les lettres **A=0, B=1, …, Z=25**, et on calcule modulo 26. Le **chiffre de César** décale chaque lettre de k positions : **C = (P + k) mod 26**. Le César historique utilise k=3. Son espace des clés n'a que **25 valeurs utiles** : trivial à casser par force brute."
+        },
+        {
+          "type": "exercise",
+          "q": "Chiffrez « ATTAQUEAUXAUBE » avec César, k = 3.",
+          "hints": [
+            "Décalez chaque lettre de 3 positions dans l'alphabet (Z+3 revient au début)."
+          ],
+          "accept": [
+            "dwwdtxhdxadxeh",
+            "DWWDTXHDXADXEH"
+          ],
+          "solution": "DWWDTXHDXADXEH",
+          "explain": "On décale A→D, T→W, T→W, A→D, Q→T, U→X, E→H, A→D, U→X, X→A, A→D, U→X, B→E, E→H."
+        },
+        {
+          "type": "say",
+          "text": "Le **chiffre affine** généralise César avec une multiplication : **C = (a·P + b) mod 26**, clé (a, b). Pour déchiffrer, **a doit être inversible modulo 26** (pgcd(a, 26) = 1), soit 12 valeurs possibles — espace total de 12 × 26 = 312 clés, toujours trivial. **Atbash** inverse l'alphabet (A↔Z) : C = (25 − P) mod 26, sans aucune clé — tout le secret est dans l'algorithme, ce qui viole Kerckhoffs."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi (a, b) = (2, 7) serait-elle une mauvaise clé pour un chiffre affine ?",
+          "hints": [
+            "Vérifiez si a = 2 est inversible modulo 26."
+          ],
+          "accept": [
+            "pgcd(2,26)=2, donc 2 n'est pas inversible modulo 26, la fonction ne serait pas bijective, plusieurs lettres donneraient le meme chiffre",
+            "parce que 2 n'a pas d'inverse modulo 26 donc le dechiffrement serait impossible et plusieurs clairs donneraient le meme chiffre"
+          ],
+          "solution": "Parce que pgcd(2, 26) = 2 ≠ 1 : 2 n'est pas inversible modulo 26, donc la fonction ne serait pas bijective — plusieurs lettres claires donneraient le même chiffré, et le déchiffrement serait impossible ou ambigu.",
+          "explain": "C'est le lien direct avec le chapitre précédent : un chiffre affine n'est une bijection valide que si son coefficient multiplicatif a est premier avec 26."
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi ROT13 (un César de décalage 13) est-il son propre inverse ?",
+          "options": [
+            "Parce que 13 + 13 = 26 ≡ 0 : appliquer deux fois l'opération redonne le clair",
+            "Parce que 13 est un nombre premier",
+            "Parce que ROT13 utilise une clé secrète différente à chaque fois"
+          ],
+          "answer": 0,
+          "explain": "13 + 13 = 26 ≡ 0 (mod 26) : chiffrer deux fois avec ROT13 revient à ne rien faire. Ce n'est pas de la sécurité, juste un moyen pratique de masquer un spoiler."
+        }
+      ]
+    },
+    {
+      "id": "casser-substitution-vigenere-hill-vernam",
+      "title": "Casser la substitution, Vigenère, Hill et Vernam",
+      "emoji": "🕵️",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une substitution **conserve les fréquences** des lettres : en français, E ≈ 14,7 %, A ≈ 7,6 %, S ≈ 7,9 %... L'**analyse fréquentielle** (Al-Kindi, IXe siècle) consiste à compter les fréquences du chiffré, associer la plus fréquente à « E », puis chercher des mots courts et des doublets pour ajuster."
+        },
+        {
+          "type": "say",
+          "text": "**Vigenère** répète une clé-mot pour faire varier le décalage César lettre par lettre : Cᵢ = (Pᵢ + Kᵢ mod |K|) mod 26. Les fréquences sont aplaties, mais il a quand même été cassé en 2 étapes : (1) trouver la longueur m de la clé par le **test de Kasiski** ou l'**indice de coïncidence**, (2) découper le chiffré en m colonnes et casser chacune par analyse fréquentielle, comme un César."
+        },
+        {
+          "type": "exercise",
+          "q": "Chiffrez « CRYPTOGRAPHIE » avec Vigenère, clé « MUSIQUE ».",
+          "hints": [
+            "Répétez la clé sous le message et additionnez les rangs modulo 26."
+          ],
+          "accept": [
+            "olqxjikduhpyy",
+            "OLQXJIKDUHPYY"
+          ],
+          "solution": "OLQXJIKDUHPYY",
+          "explain": "On répète M-U-S-I-Q-U-E sous C-R-Y-P-T-O-G-R-A-P-H-I-E, et on additionne, lettre par lettre, le rang du clair et le décalage correspondant de la clé, modulo 26."
+        },
+        {
+          "type": "say",
+          "text": "Le **chiffre de Hill** chiffre des blocs de n lettres avec une matrice n×n inversible modulo 26 (pgcd(det K, 26) = 1) : C = K × P mod 26. Il introduit de la **diffusion** (il mélange plusieurs lettres), mais reste **linéaire** : avec n blocs de (clair, chiffré) connus, on résout le système et on retrouve K — une **attaque à clair connu**."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi le chiffre de Hill est-il vulnérable à une attaque à clair connu ?",
+          "hints": [
+            "Pense à ce qui se passe si l'on connaît plusieurs blocs clairs et leurs chiffrés correspondants."
+          ],
+          "accept": [
+            "parce qu'il est lineaire, avec assez de blocs clair/chiffre connus on peut resoudre le systeme et retrouver la cle k",
+            "car la transformation est lineaire c=kp, en connaissant n blocs clair chiffre on resout un systeme d'equations pour retrouver k"
+          ],
+          "solution": "Parce que Hill est linéaire (C = K × P mod 26) : si l'on connaît n blocs de clair et leurs chiffrés correspondants, on peut résoudre le système d'équations linéaires et retrouver la matrice-clé K elle-même.",
+          "explain": "La leçon à retenir : un bon chiffre moderne doit ajouter de la non-linéarité (les S-boxes d'AES, vues au chapitre 5) pour résister à ce genre d'attaque."
+        },
+        {
+          "type": "say",
+          "text": "Le **masque jetable (Vernam)** fait un XOR bit à bit : C = P ⊕ K. D'après le **théorème de Shannon (1949)**, il est **parfaitement secret** si et seulement si : (1) la clé est vraiment aléatoire, (2) elle est au moins aussi longue que le message, (3) elle n'est utilisée qu'une seule fois. Réutiliser la clé casse tout (c'est l'attaque qui a permis de décrypter le projet Venona)."
+        },
+        {
+          "type": "choice",
+          "q": "Quel est l'inconvénient majeur, en pratique, du masque jetable malgré son secret parfait ?",
+          "options": [
+            "Il faut distribuer une clé aussi longue que le message par un canal sûr — le même problème que d'envoyer le message directement",
+            "Il ne fonctionne que sur des messages de moins de 10 caractères",
+            "Il ne peut chiffrer que des nombres, pas du texte"
+          ],
+          "answer": 0,
+          "explain": "C'est le paradoxe du masque jetable : il est parfaitement sûr en théorie, mais inutilisable en pratique à grande échelle, car la distribution de la clé pose exactement le même problème que la distribution du message lui-même. Les chiffrements de flux modernes (ChaCha20, AES-CTR) s'en inspirent avec un générateur pseudo-aléatoire à la place."
+        },
+        {
+          "type": "say",
+          "text": "Vous maîtrisez maintenant toute l'école classique de la cryptographie, et comment chacun de ces chiffres tombe. Direction le chapitre 5 : la **cryptographie symétrique moderne** — DES, AES, modes opératoires — qui corrige enfin ces faiblesses."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "id": "hachage-mac-signature",
+  "order": 7,
+  "title": "Hachage, MAC et signature numérique",
+  "tagline": "La cryptographie sans secret : empreintes, codes d'authentification, stockage sûr des mots de passe et signature numérique — comment prouver l'intégrité et l'authenticité sans forcément chiffrer.",
+  "emoji": "🔏",
+  "color": "#6D28D9",
+  "level": "Intermédiaire",
+  "minutes": 32,
+  "pitch": [
+    "Bienvenue dans **« Hachage, MAC et signature numérique »** 🔏.",
+    "Jusqu'ici, tout reposait sur des clés qui protègent la **confidentialité**. Ce chapitre couvre une autre famille : les fonctions de **hachage**, qui ne chiffrent rien mais garantissent l'**intégrité** — partout, des mots de passe à la blockchain.",
+    "Vous verrez pourquoi un simple haché ne suffit pas contre un attaquant actif (d'où le **MAC** et le **HMAC**), comment **ne jamais stocker un mot de passe en clair** (sel, poivre, Argon2), et enfin la **signature numérique**, l'application phare de l'asymétrique.",
+    "C'est un chapitre très pratique : OpenSSL, commandes réelles, et des pièges d'examen classiques."
+  ],
+  "benefits": [
+    "Expliquer les propriétés d'une fonction de hachage cryptographique (préimage, seconde préimage, collisions) et pourquoi MD5/SHA-1 sont cassés",
+    "Construire un MAC/HMAC et expliquer pourquoi un simple haché ne protège pas contre un attaquant actif",
+    "Stocker un mot de passe correctement (sel, poivre, fonctions lentes comme Argon2) et citer les attaques qu'elles contrent",
+    "Créer et vérifier une signature numérique, et la distinguer clairement du MAC et du chiffrement"
+  ],
+  "lessons": [
+    {
+      "id": "fonctions-de-hachage",
+      "title": "Fonctions de hachage",
+      "emoji": "🧬",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une **fonction de hachage cryptographique** prend une donnée de taille arbitraire et produit une **empreinte** de taille fixe. Elle est **déterministe** (même entrée → même empreinte) et a un **effet d'avalanche** (changer un seul bit de l'entrée change complètement l'empreinte). Trois propriétés exigées : **résistance à la préimage** (impossible de retrouver x depuis H(x)), **résistance à la seconde préimage**, et **résistance aux collisions** (impossible de trouver deux messages différents avec le même haché)."
+        },
+        {
+          "type": "choice",
+          "q": "MD5 et SHA-1 sont aujourd'hui considérés comme...",
+          "options": [
+            "Cassés (collisions trouvées en pratique) et à proscrire pour la sécurité",
+            "Toujours sûrs pour toute utilisation, y compris les mots de passe",
+            "Plus sûrs que SHA-256 car plus rapides à calculer"
+          ],
+          "answer": 0,
+          "explain": "MD5 est cassé depuis 2004 (collisions de Wang et al.), SHA-1 depuis 2017 (collision pratique SHAttered). SHA-2 (SHA-256, SHA-512) et SHA-3 sont les standards sûrs actuels."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi une collision (deux messages différents, même haché) existe-t-elle toujours mathématiquement, même pour un bon algorithme ?",
+          "hints": [
+            "Pense à la taille de l'ensemble de départ comparée à la taille de l'ensemble d'arrivée."
+          ],
+          "accept": [
+            "car on compresse un ensemble infini de messages possibles en un ensemble fini d'empreintes, par le principe des tiroirs des collisions existent forcement",
+            "parce que la fonction compresse une infinite d'entrees vers un nombre fini de sorties, donc deux entrees doivent forcement partager la meme sortie"
+          ],
+          "solution": "Parce qu'une fonction de hachage compresse un ensemble infini (toutes les entrées possibles) en un ensemble fini (les empreintes de taille n bits) : par le principe des tiroirs, des collisions existent forcément. La question n'est pas de savoir si elles existent, mais si on peut en trouver une en pratique.",
+          "explain": "C'est pour cela qu'on parle de « résistance » aux collisions (un objectif pratique), jamais d'« impossibilité » mathématique absolue."
+        },
+        {
+          "type": "say",
+          "text": "Les fonctions de hachage servent à : contrôler l'intégrité d'un fichier (`sha256sum`), stocker les mots de passe (chapitre suivant), signer un document (on signe l'empreinte, pas le document entier), la preuve de travail en blockchain, et les arbres de Merkle (git, blockchain)."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi dit-on que le hachage est « à sens unique », contrairement au chiffrement ?",
+          "hints": [
+            "Pense à ce qu'on peut faire avec une clé, et à ce qu'on ne peut pas faire avec une empreinte."
+          ],
+          "accept": [
+            "le chiffrement est reversible avec la cle, le hachage est irreversible et sans cle, on ne peut pas dehacher seulement deviner l'entree et comparer",
+            "car on ne peut pas retrouver le message a partir de son empreinte, on peut juste essayer de deviner et recalculer pour comparer"
+          ],
+          "solution": "Le chiffrement est réversible avec la clé (on peut déchiffrer). Le hachage est à sens unique et sans clé : on ne peut pas « déhacher », seulement deviner une entrée possible (dictionnaire, force brute, tables arc-en-ciel) et comparer son empreinte à celle qu'on cherche.",
+          "explain": "C'est précisément pour cette propriété qu'on utilise le hachage pour les mots de passe : même si la base de données fuit, les mots de passe eux-mêmes ne sont pas directement exposés."
+        }
+      ]
+    },
+    {
+      "id": "mac-hmac",
+      "title": "MAC et HMAC",
+      "emoji": "🏷️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le **chiffrement ne protège pas l'intégrité** : un attaquant actif peut modifier un texte chiffré sans le comprendre. Envoyer juste le message et son haché ne suffit pas non plus : l'attaquant modifie le message **et recalcule le haché**, puisque la fonction est publique. La solution est de **faire dépendre le contrôle d'un secret** : le **MAC** (Message Authentication Code), calculé à partir du message **et d'une clé secrète partagée**."
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi un MAC ne garantit-il pas la non-répudiation, contrairement à une signature ?",
+          "options": [
+            "Parce que la clé du MAC est partagée entre au moins deux parties : on ne peut pas prouver laquelle a créé le tag",
+            "Parce que le MAC est plus lent à calculer qu'une signature",
+            "Parce que le MAC ne protège pas du tout l'intégrité du message"
+          ],
+          "answer": 0,
+          "explain": "Le MAC est la version symétrique d'une signature : comme la clé est partagée, n'importe quel détenteur de la clé aurait pu produire ce tag. Seule une signature asymétrique (clé privée connue d'une seule personne) prouve qui a signé."
+        },
+        {
+          "type": "say",
+          "text": "Le **HMAC** est un MAC construit sur une fonction de hachage. On ne fait pas simplement H(k ∥ m), car les fonctions comme SHA procèdent bloc par bloc : un attaquant pourrait **prolonger** le calcul sans connaître k (attaque par extension de message). La construction réelle imbrique deux hachages : **HMAC(k, m) = H( (k'⊕opad) ∥ H( (k'⊕ipad) ∥ m ) )**."
+        },
+        {
+          "type": "exercise",
+          "q": "Donnez la procédure de production d'un HMAC entre Alice et Bob (version simplifiée pour l'examen).",
+          "hints": [
+            "Il faut un secret partagé au départ, puis deux hachages imbriqués.",
+            "Pense à ce que fait Bob à la réception."
+          ],
+          "accept": [
+            "alice et bob partagent une cle secrete, alice calcule le hmac du message avec la cle en deux hachages imbriques, envoie message et hmac, bob recalcule et compare",
+            "cle secrete partagee, calcul de deux hachages imbriques avec ipad et opad, envoi du message et du tag, verification par recalcul cote destinataire"
+          ],
+          "solution": "(1) Alice et Bob partagent une clé secrète k. (2) Alice calcule HMAC(k, m) via deux hachages imbriqués (avec ipad/opad). (3) Elle envoie m et le HMAC. (4) Bob recalcule le HMAC avec k sur le m reçu et compare : égalité = message intègre et authentique ; différence = message altéré ou mauvaise clé.",
+          "explain": "Le HMAC assure intégrité et authenticité d'origine (entre détenteurs de la clé), mais pas la non-répudiation — c'est le rôle de la signature numérique, vue plus loin dans ce chapitre."
+        },
+        {
+          "type": "say",
+          "text": "Le HMAC est partout : API signées (webhooks, AWS), jetons JWT (HS256), TLS/IPsec/SSH, dérivation de clés (PBKDF2, HKDF), et codes TOTP/HOTP des applications d'authentification. Pour chiffrer **et** authentifier en une passe, on préfère aujourd'hui un mode intégré comme AES-GCM plutôt que d'assembler soi-même chiffrement + HMAC."
+        }
+      ]
+    },
+    {
+      "id": "stockage-mots-de-passe",
+      "title": "Stockage sécurisé des mots de passe",
+      "emoji": "🧂",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le serveur ne doit **jamais** stocker un mot de passe en clair : il stocke H(mot de passe), et compare les empreintes à la connexion. Problème : un hachage **rapide** (MD5, SHA-256) permet à un GPU de tester des milliards de candidats par seconde (force brute, dictionnaire, **tables arc-en-ciel**)."
+        },
+        {
+          "type": "exercise",
+          "q": "Qu'apporte le sel (une valeur aléatoire unique par utilisateur, ajoutée avant le hachage) ?",
+          "hints": [
+            "Pense à deux utilisateurs qui auraient le même mot de passe sans sel.",
+            "Pense à une table précalculée (arc-en-ciel) construite pour un hachage sans sel."
+          ],
+          "accept": [
+            "il annule les tables arc en ciel, donne des empreintes differentes meme pour le meme mot de passe, oblige l'attaquant a attaquer chaque compte separement",
+            "deux utilisateurs avec le meme mot de passe ont des empreintes differentes et une table arc en ciel precalculee devient inutile"
+          ],
+          "solution": "Le sel annule les tables arc-en-ciel (il en faudrait une par sel), donne des empreintes différentes même pour un mot de passe identique entre deux utilisateurs, et oblige l'attaquant à attaquer chaque compte séparément. Il n'est PAS secret (stocké en clair à côté de l'empreinte) : il ne protège pas un mot de passe faible testé directement avec ce sel connu.",
+          "explain": "Le poivre (pepper), lui, est un secret supplémentaire commun à toute l'application, non stocké dans la base : si la base fuit seule, l'attaque devient impossible sans lui."
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi MD5 ou SHA-256 (seuls) sont-ils de mauvais choix pour hacher des mots de passe, même avec un sel ?",
+          "options": [
+            "Parce qu'ils sont trop rapides : un attaquant peut tester des milliards de combinaisons par seconde avec un GPU",
+            "Parce qu'ils ne produisent pas une sortie de taille fixe",
+            "Parce qu'ils ne peuvent pas être combinés à un sel"
+          ],
+          "answer": 0,
+          "explain": "Leur rapidité, un avantage pour l'intégrité de fichiers, devient une faiblesse pour les mots de passe. On préfère des fonctions volontairement lentes et coûteuses : PBKDF2, bcrypt, scrypt, et surtout Argon2 (vainqueur du concours PHC 2015, recommandé aujourd'hui)."
+        },
+        {
+          "type": "say",
+          "text": "Le trio gagnant retenu par le cours : **sel unique** (par utilisateur) + **fonction lente** (Argon2/bcrypt/scrypt/PBKDF2) + éventuellement **poivre secret** hors base. Côté utilisateur : mots de passe longs et uniques, gestionnaire de mots de passe, authentification multifacteur, méfiance envers l'hameçonnage."
+        }
+      ]
+    },
+    {
+      "id": "signature-numerique",
+      "title": "Signature numérique",
+      "emoji": "✍️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "La **signature numérique** est l'application phare de l'asymétrique : elle garantit **intégrité**, **authenticité** et **non-répudiation** — mais pas la confidentialité. Procédé : on **hache d'abord** le document (empreinte h), puis on applique la **clé privée** du signataire à h pour produire la signature S. Vérifier : recalculer l'empreinte du document reçu, appliquer la **clé publique** du signataire à S, et comparer."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi signe-t-on l'empreinte du document plutôt que le document entier ?",
+          "hints": [
+            "Pense à la taille d'un gros document et à la vitesse d'un calcul asymétrique."
+          ],
+          "accept": [
+            "car signer un gros document directement serait lent et produirait une signature aussi longue que lui, on signe une empreinte de taille fixe plus rapide",
+            "pour la rapidite et la taille fixe, signer tout le document serait trop lent avec de l'asymetrique"
+          ],
+          "solution": "Parce que signer un grand document directement serait lent et produirait une signature aussi longue que lui. On signe une empreinte de taille fixe (ex. 256 bits), rapide à traiter — et la résistance aux collisions du hachage garantit qu'on ne peut pas « recoller » la signature sur un autre document.",
+          "explain": "La moindre modification du document change son empreinte, donc fait échouer la vérification : c'est exactement ce que montre le TP OpenSSL (« Verification failure » après modification d'un seul caractère)."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle est la différence essentielle entre une signature et un MAC ?",
+          "options": [
+            "La signature utilise une clé privée que seul le signataire possède (prouve qui a signé) ; le MAC utilise une clé secrète partagée (ne prouve pas qui, parmi les détenteurs)",
+            "Le MAC garantit la non-répudiation, pas la signature",
+            "Ce sont deux noms pour exactement le même mécanisme"
+          ],
+          "answer": 0,
+          "explain": "C'est le tableau de comparaison du chapitre : la signature prouve « qui » (une seule personne, grâce à sa clé privée unique), le MAC prouve seulement que le message vient d'un détenteur de la clé partagée, parmi potentiellement plusieurs."
+        },
+        {
+          "type": "say",
+          "text": "Algorithmes de signature courants : RSA-PSS (factorisation, probabiliste), ECDSA (ECDLP, nonce aléatoire par signature — attention, un nonce réutilisé fuite la clé privée, comme sur la PlayStation 3 en 2010), et EdDSA/Ed25519 (déterministe, rapide). Au Bénin, la signature électronique a valeur légale selon le Code du numérique, avec trois niveaux : simple, avancée, qualifiée."
+        },
+        {
+          "type": "say",
+          "text": "Vous savez maintenant garantir intégrité et authenticité sans chiffrer. Direction le chapitre 8 : **PKI et TLS**, où le certificat vient enfin lier une clé publique à une identité réelle — ce qui manquait encore à la signature seule."
+        }
+      ]
+    }
+  ]
+}

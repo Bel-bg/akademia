@@ -1,0 +1,138 @@
+{
+  "id": "introduction-cryptologie",
+  "order": 2,
+  "title": "Introduction à la cryptologie",
+  "tagline": "De la tablette d'argile à TLS 1.3 : d'où vient la cryptologie, ce qu'elle recouvre vraiment, et le cadre formel qui sert de base à tout le reste du module.",
+  "emoji": "🏺",
+  "color": "#8B5CF6",
+  "level": "Débutant → Intermédiaire",
+  "minutes": 16,
+  "pitch": [
+    "Bienvenue dans **« Introduction à la cryptologie »** 🏺.",
+    "Avant de manipuler le moindre algorithme, il faut poser le vocabulaire et le cadre : cryptologie, cryptographie, cryptanalyse — ce ne sont pas des synonymes, et l'examen y est attentif.",
+    "Vous verrez aussi le **cryptosystème** sous sa forme formelle (M, C, K, E, D), le principe de Kerckhoffs, et pourquoi le chiffrement hybride combine symétrique et asymétrique.",
+    "Ce socle conceptuel servira de référence pour tous les chapitres suivants."
+  ],
+  "benefits": [
+    "Distinguer cryptologie, cryptographie et cryptanalyse, et situer la stéganographie",
+    "Citer les grandes dates de l'histoire de la cryptologie (César, Al-Kindi, Kerckhoffs, Enigma, DES, RSA, AES, TLS 1.3)",
+    "Définir un cryptosystème comme le quintuplet (M, C, K, E, D) et énoncer sa propriété fondamentale",
+    "Comparer chiffrement symétrique et asymétrique, et expliquer le principe de Kerckhoffs"
+  ],
+  "lessons": [
+    {
+      "id": "histoire-definitions",
+      "title": "Histoire et définitions",
+      "emoji": "📜",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "« L'homme moderne porte sur lui, sans forcément le savoir, plusieurs processus cryptographiques » (Jacques Stern) : téléphone, carte bancaire, passeport biométrique... Le besoin de communiquer en sécurité est **aussi ancien que la communication elle-même**, et s'est longtemps développé dans un cadre **militaire et diplomatique**."
+        },
+        {
+          "type": "code",
+          "title": "Quelques repères historiques",
+          "sql": "VIe s. av. J.-C. : Nabuchodonosor écrit sur un crâne rasé, attend la repousse des cheveux → stéganographie\nVe s. av. J.-C. : la scytale spartiate (transposition)\nIer s. av. J.-C. : chiffre de César (substitution)\nIXe s. : Al-Kindi invente l'analyse fréquentielle\nXVIe s. : Vigenère (polyalphabétique)\n1883 : principe de Kerckhoffs\n1918-1945 : Enigma (cassée par Rejewski puis Turing)\n1976-1977 : DES, Diffie-Hellman, RSA\n2001 : AES remplace DES\n2018 : TLS 1.3",
+          "lang": "text"
+        },
+        {
+          "type": "choice",
+          "q": "Qu'est-ce que Nabuchodonosor pratiquait en écrivant sur le crâne rasé de ses esclaves ?",
+          "options": [
+            "De la stéganographie (cacher l'existence du message)",
+            "Du chiffrement par substitution",
+            "De l'analyse fréquentielle"
+          ],
+          "answer": 0,
+          "explain": "Le message n'était pas rendu illisible : il était caché (sous les cheveux repoussés). C'est le principe même de la stéganographie, à distinguer du chiffrement qui lui rend le message illisible sans le cacher."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est la différence entre cryptologie, cryptographie et cryptanalyse ?",
+          "hints": [
+            "Cryptologie est le terme englobant : « science du secret ».",
+            "L'une conçoit des méthodes de protection, l'autre les attaque."
+          ],
+          "accept": [
+            "cryptologie c'est cryptographie plus cryptanalyse, cryptographie protege, cryptanalyse attaque sans la cle",
+            "la cryptologie regroupe la cryptographie qui protege et la cryptanalyse qui casse les messages sans la cle"
+          ],
+          "solution": "Cryptologie = cryptographie + cryptanalyse. La cryptographie est l'ensemble des méthodes de protection de l'information (chiffrement, hachage, signature). La cryptanalyse est l'étude des attaques contre ces méthodes, pour retrouver le clair sans connaître la clé.",
+          "explain": "C'est une distinction classique d'examen : la cryptologie est le terme général, la cryptographie « construit », la cryptanalyse « casse »."
+        },
+        {
+          "type": "say",
+          "text": "La cryptographie vise quatre objectifs : **confidentialité** (chiffrement), **intégrité** (hachage/MAC), **authenticité et non-répudiation** (signature numérique), et la **confiance dans les clés publiques** (certificats/PKI). Elle ne se limite donc plus, aujourd'hui, à la seule confidentialité."
+        },
+        {
+          "type": "exercise",
+          "q": "Le chiffrement protège-t-il automatiquement l'intégrité d'un message (le fait qu'il n'a pas été modifié) ?",
+          "hints": [
+            "Pense à un attaquant qui modifierait un texte chiffré sans le comprendre."
+          ],
+          "accept": [
+            "non, le chiffrement ne protege pas l'integrite, un attaquant peut modifier le chiffre sans le comprendre",
+            "non il faut du hachage ou un mac en plus, sauf chiffrement authentifie comme aes-gcm"
+          ],
+          "solution": "Non. Le chiffrement ne protège pas l'intégrité : un attaquant peut altérer un texte chiffré sans le comprendre. Il faut du hachage ou un MAC pour l'intégrité — ou un chiffrement authentifié comme AES-GCM qui fait les deux à la fois.",
+          "explain": "C'est un piège classique : chiffrer ≠ garantir que rien n'a changé. D'où l'intérêt du chiffrement authentifié, vu plus loin dans le module."
+        }
+      ]
+    },
+    {
+      "id": "cryptosysteme-kerckhoffs",
+      "title": "Le cryptosystème et le principe de Kerckhoffs",
+      "emoji": "🔑",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un **cryptosystème** est formellement un quintuplet **(M, C, K, E, D)** : l'espace des messages clairs M, l'espace des chiffrés C, l'espace des clés K, les transformations de chiffrement E et de déchiffrement D. Sa propriété fondamentale : **d_k( e_k(m) ) = m** pour tout message m — déchiffrer ce qu'on a chiffré redonne le message d'origine."
+        },
+        {
+          "type": "choice",
+          "q": "Pour n = 1000 utilisateurs voulant échanger de manière confidentielle deux à deux, combien de clés faut-il au total en chiffrement symétrique ?",
+          "options": [
+            "499 500 clés (n(n-1)/2)",
+            "1000 clés (une par utilisateur)",
+            "2000 clés (2n)"
+          ],
+          "answer": 0,
+          "explain": "En symétrique, chaque paire d'utilisateurs a besoin de sa propre clé secrète : n(n-1)/2, soit 499 500 pour n=1000. C'est cette croissance quadratique qui motive l'asymétrique, où 2n clés (2000 pour n=1000) suffisent."
+        },
+        {
+          "type": "exercise",
+          "q": "Énoncez le principe de Kerckhoffs (1883).",
+          "hints": [
+            "Il porte sur ce qui doit rester secret dans un système cryptographique.",
+            "Tout sauf un élément doit pouvoir être public."
+          ],
+          "accept": [
+            "la securite d'un systeme ne doit pas reposer sur le secret de l'algorithme mais uniquement sur le secret de la cle",
+            "l'algorithme peut etre public, seule la cle doit rester secrete"
+          ],
+          "solution": "La sécurité d'un système cryptographique ne doit pas reposer sur le secret des algorithmes de chiffrement et de déchiffrement, mais uniquement sur le secret de la clé.",
+          "explain": "Conséquence pratique : on suppose que l'attaquant connaît l'algorithme. Un algorithme public, examiné par des milliers de chercheurs, voit ses faiblesses trouvées et corrigées — d'où les concours publics comme AES ou SHA-3, et la mauvaise réputation de la « sécurité par l'obscurité »."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi dit-on que le chiffrement hybride (comme dans HTTPS) combine « le meilleur des deux mondes » ?",
+          "hints": [
+            "Pense à ce que chaque type de chiffrement fait le mieux : rapidité ou gestion des clés."
+          ],
+          "accept": [
+            "il utilise l'asymetrique lent pour transmettre une cle de session puis le symetrique rapide pour chiffrer les donnees",
+            "asymetrique pour echanger la cle, symetrique pour chiffrer le gros volume de donnees, c'est l'enveloppe numerique"
+          ],
+          "solution": "On utilise l'asymétrique (lent mais sans besoin de partager un secret au préalable) pour transmettre une clé de session, puis le symétrique (rapide) pour chiffrer les données elles-mêmes. C'est le chiffrement hybride, ou enveloppe numérique.",
+          "explain": "Le chiffrement hybride est utilisé par HTTPS, PGP et les VPN : il règle le problème d'échange de clé du symétrique en s'appuyant sur l'asymétrique, sans payer son coût en performance pour tout le volume de données."
+        },
+        {
+          "type": "say",
+          "text": "Vous avez maintenant le vocabulaire et le cadre formel qui serviront pour tout le module. Direction le chapitre 3 : les **outils mathématiques** (bijections, arithmétique modulaire, Euclide, Fermat/Euler) qui rendent possibles les algorithmes des chapitres suivants."
+        }
+      ]
+    }
+  ]
+}

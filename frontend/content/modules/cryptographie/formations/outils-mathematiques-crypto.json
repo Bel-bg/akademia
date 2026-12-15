@@ -1,0 +1,223 @@
+{
+  "id": "outils-mathematiques-crypto",
+  "order": 3,
+  "title": "Outils mathématiques de la cryptographie",
+  "tagline": "Bijections, arithmétique modulaire, Euclide étendu, Fermat/Euler/CRT : les quatre piliers mathématiques sans lesquels RSA, Diffie-Hellman et le chiffre de Hill resteraient de la magie noire.",
+  "emoji": "🧮",
+  "color": "#A855F7",
+  "level": "Intermédiaire",
+  "minutes": 33,
+  "pitch": [
+    "Bienvenue dans **« Outils mathématiques de la cryptographie »** 🧮.",
+    "C'est le chapitre le plus dense du module, mais aussi le plus rentable : chaque notion vue ici revient telle quelle dans RSA, Diffie-Hellman, ElGamal et le chiffre de Hill.",
+    "On part des **bijections** (pourquoi déchiffrer = inverser une fonction), on passe par l'**arithmétique modulaire** et l'**algorithme d'Euclide étendu** (calculer un inverse modulaire), puis on arrive à **Fermat, Euler et le théorème des restes chinois**.",
+    "Beaucoup de calculs à la main ici — exactement le style d'exercices attendu à l'examen."
+  ],
+  "benefits": [
+    "Reconnaître une bijection et expliquer pourquoi le chiffrement doit en être une",
+    "Calculer un modulo, une table d'addition/multiplication dans Zₙ, et un inverse modulaire",
+    "Appliquer l'algorithme d'Euclide (pgcd) et l'algorithme d'Euclide étendu (inverse modulaire, identité de Bézout)",
+    "Utiliser le petit théorème de Fermat, l'indicatrice d'Euler φ(n) et le théorème des restes chinois (CRT) sur des exemples types"
+  ],
+  "lessons": [
+    {
+      "id": "bijections-substitution-transposition",
+      "title": "Bijections, substitution et transposition",
+      "emoji": "🔄",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**Déchiffrer, c'est inverser une fonction.** Une fonction f : A → B est **bijective** si elle est **injective** (deux éléments distincts ont toujours des images distinctes) **et surjective** (tout élément de B est atteint). Si e_k (chiffrement) n'était pas injective, deux clairs différents donneraient le même chiffré : le déchiffrement serait ambigu. Le chiffrement doit donc toujours être **bijectif**."
+        },
+        {
+          "type": "exercise",
+          "q": "f(a)=1, f(b)=3, f(c)=2 sur X={a,b,c}, Y={1,2,3} est-elle une bijection ? Et g(a)=1, g(b)=g(c)=2 ?",
+          "hints": [
+            "Vérifie si deux éléments de départ partagent la même image."
+          ],
+          "accept": [
+            "f est une bijection, g n'en est pas une car b et c ont la meme image donc pas injective",
+            "f oui bijective, g non car g(b)=g(c)=2 donc pas injective et 3 n'est jamais atteint donc pas surjective non plus"
+          ],
+          "solution": "f est une bijection (3 éléments distincts → 3 images distinctes). g n'est pas une bijection : elle n'est pas injective (b et c ont la même image 2), et pas surjective (3 n'est atteint par personne).",
+          "explain": "Si g servait de fonction de chiffrement, un chiffré « 2 » serait ambigu : impossible de savoir s'il vient de b ou de c. C'est précisément ce que la bijectivité interdit."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle est la différence entre substitution et transposition ?",
+          "options": [
+            "La substitution change les lettres (en gardant l'ordre), la transposition change l'ordre (en gardant les lettres)",
+            "Ce sont deux synonymes exacts du même mécanisme",
+            "La substitution ne s'applique qu'aux chiffres, la transposition qu'aux lettres"
+          ],
+          "answer": 0,
+          "explain": "Substitution (César, Vigenère) : chaque lettre est remplacée par une autre, l'ordre reste identique — faiblesse : l'analyse fréquentielle, car les statistiques des lettres sont conservées. Transposition (scytale) : les lettres restent les mêmes, seul leur ordre change."
+        },
+        {
+          "type": "say",
+          "text": "Les algorithmes modernes (DES, AES) **combinent** les deux : de la **confusion** (substitution, cacher le lien clé/chiffré) et de la **diffusion** (permutation, répandre l'influence de chaque bit), répétées sur plusieurs tours — c'est le principe de Shannon."
+        }
+      ]
+    },
+    {
+      "id": "arithmetique-modulaire",
+      "title": "Arithmétique modulaire",
+      "emoji": "🕐",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "L'arithmétique modulaire est celle de l'« horloge » : **a mod n** est le reste de la division euclidienne de a par n, toujours entre 0 et n−1. Dans Zₙ = {0, 1, …, n−1}, toutes les opérations (addition, soustraction, multiplication) sont réduites modulo n."
+        },
+        {
+          "type": "code",
+          "title": "Piège classique : les nombres négatifs",
+          "sql": "-3 mod 26 = 23   (car -3 = (-1)×26 + 23)\n\nEn Python : -3 % 26 → 23 (correct)\nEn C / Java : -3 % 26 → -3 (il faut ajouter n puis refaire un modulo)",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Calculez (17 + 20) mod 26, puis 7 × 9 mod 26.",
+          "hints": [
+            "Additionnez ou multipliez normalement, puis réduisez par 26."
+          ],
+          "accept": [
+            "11 et 11",
+            "(17+20) mod 26 = 11, 7 fois 9 mod 26 = 11"
+          ],
+          "solution": "(17+20) mod 26 = 37 − 26 = 11. 7 × 9 mod 26 = 63 − 52 = 11.",
+          "explain": "On effectue l'opération normalement puis on retranche des multiples de 26 jusqu'à retomber entre 0 et 25."
+        },
+        {
+          "type": "exercise",
+          "q": "L'inverse de a modulo n existe-t-il toujours ? À quelle condition existe-t-il ?",
+          "hints": [
+            "Pense au pgcd de a et n."
+          ],
+          "accept": [
+            "non, il existe seulement si pgcd(a,n) = 1, c'est a dire si a et n sont premiers entre eux",
+            "non pas toujours, a est inversible modulo n ssi a et n sont premiers entre eux pgcd=1"
+          ],
+          "solution": "Non, il n'existe pas toujours. a est inversible modulo n si et seulement si pgcd(a, n) = 1 (a et n sont premiers entre eux). Par exemple, dans Z₂₆, 2 n'a pas d'inverse car pgcd(2, 26) = 2.",
+          "explain": "C'est pourquoi un chiffrement affine C = a·P + b mod 26 n'accepte que les 12 valeurs de a premières avec 26 (φ(26) = 12) : sans inverse, le déchiffrement serait impossible."
+        },
+        {
+          "type": "say",
+          "text": "Un **groupe** (G, ∗) a une opération fermée, associative, avec un élément neutre et un inverse pour chaque élément. (Zₙ, +) est toujours un groupe ; (Zₚ*, ×) pour p premier aussi — c'est le groupe utilisé par **Diffie-Hellman et ElGamal** (chapitre 6)."
+        }
+      ]
+    },
+    {
+      "id": "pgcd-euclide-bezout",
+      "title": "PGCD, algorithme d'Euclide et Bézout",
+      "emoji": "➗",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "La sécurité de **RSA repose sur la difficulté de factoriser** un grand entier n = p × q. Pour le pgcd (plus grand commun diviseur), la décomposition en facteurs premiers est trop lente sur de grands nombres : on utilise l'**algorithme d'Euclide**, fondé sur **pgcd(a, b) = pgcd(b, r)** où r est le reste de a par b."
+        },
+        {
+          "type": "code",
+          "title": "pgcd(120, 45) par Euclide",
+          "sql": "120 = 2 × 45 + 30\n 45 = 1 × 30 + 15\n 30 = 2 × 15 + 0   → dernier reste non nul : 15\n\npgcd(120, 45) = 15",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Calculez pgcd(130, 460) avec l'algorithme d'Euclide (montrez les divisions).",
+          "hints": [
+            "Divisez 460 par 130, puis continuez avec les restes successifs."
+          ],
+          "accept": [
+            "10",
+            "pgcd(130,460) = 10"
+          ],
+          "solution": "460 = 3 × 130 + 70 ; 130 = 1 × 70 + 60 ; 70 = 1 × 60 + 10 ; 60 = 6 × 10 + 0. Dernier reste non nul : 10. pgcd(130, 460) = 10.",
+          "explain": "On répète la division euclidienne (plus grand nombre ÷ plus petit) jusqu'à un reste nul ; le dernier reste non nul est le pgcd."
+        },
+        {
+          "type": "say",
+          "text": "L'**identité de Bézout** dit qu'il existe des entiers u, v tels que a·u + b·v = pgcd(a, b). Si pgcd(a, n) = 1, alors a·u ≡ 1 (mod n) : **u est l'inverse de a modulo n**. L'**algorithme d'Euclide étendu** calcule cet inverse en remontant les divisions d'Euclide."
+        },
+        {
+          "type": "exercise",
+          "q": "Par Euclide étendu, trouvez l'inverse de 11 modulo 26.",
+          "hints": [
+            "Faites d'abord les divisions d'Euclide (26 par 11, puis les restes), puis remontez.",
+            "La réponse se vérifie par 11 × u ≡ 1 (mod 26)."
+          ],
+          "accept": [
+            "19",
+            "l'inverse de 11 modulo 26 est 19 car 11 fois 19 font 209 soit 8 fois 26 plus 1"
+          ],
+          "solution": "19, car 11 × 19 = 209 = 8 × 26 + 1 ≡ 1 (mod 26).",
+          "explain": "C'est exactement le mécanisme utilisé pour calculer la clé privée d RSA à partir de e et φ(n) : on remonte l'algorithme d'Euclide étendu jusqu'à exprimer 1 comme combinaison de a et n, puis on ramène le coefficient dans [0, n−1] si besoin (piège classique : un résultat intermédiaire négatif)."
+        }
+      ]
+    },
+    {
+      "id": "fermat-euler-crt",
+      "title": "Fermat, Euler et le théorème des restes chinois",
+      "emoji": "🀄",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Trois résultats font marcher RSA. **Petit théorème de Fermat** : si p est premier et ne divise pas a, alors **a^(p−1) ≡ 1 (mod p)** — utile pour réduire de gros exposants modulo p−1. **Indicatrice d'Euler φ(n)** : nombre d'entiers entre 1 et n premiers avec n ; si p, q premiers distincts, **φ(p·q) = (p−1)(q−1)** — c'est exactement la formule utilisée pour générer une clé RSA."
+        },
+        {
+          "type": "exercise",
+          "q": "Calculez 3¹⁰⁰ mod 7 en utilisant le petit théorème de Fermat.",
+          "hints": [
+            "p − 1 = 6. Réduisez l'exposant 100 modulo 6.",
+            "100 = 6 × 16 + 4."
+          ],
+          "accept": [
+            "4",
+            "3 puissance 100 mod 7 vaut 4"
+          ],
+          "solution": "p − 1 = 6, et 100 = 6 × 16 + 4, donc 3¹⁰⁰ ≡ 3⁴ = 81 ≡ 4 (mod 7).",
+          "explain": "Fermat permet de ramener un exposant énorme à un exposant petit (ici 4 au lieu de 100), rendant le calcul trivial à la main — et, à grande échelle, c'est le même principe qui rend possible l'exponentiation rapide utilisée par RSA."
+        },
+        {
+          "type": "exercise",
+          "q": "Calculez φ(35) (indicatrice d'Euler).",
+          "hints": [
+            "35 = 5 × 7, deux nombres premiers distincts.",
+            "φ(p·q) = (p−1)(q−1)."
+          ],
+          "accept": [
+            "24",
+            "phi(35) = 24"
+          ],
+          "solution": "35 = 5 × 7, donc φ(35) = (5−1)(7−1) = 4 × 6 = 24.",
+          "explain": "C'est exactement la formule utilisée pour générer une clé RSA : avec n = p·q, on calcule φ(n) = (p−1)(q−1) pour ensuite choisir e et calculer d = e⁻¹ mod φ(n)."
+        },
+        {
+          "type": "say",
+          "text": "Le **théorème des restes chinois (CRT)** : si des modules sont deux à deux premiers entre eux, un système de congruences admet une solution unique modulo leur produit. On fusionne les congruences deux par deux. Ce théorème sert à la fois à des énigmes classiques (le cuisinier chinois et les pirates) et à **accélérer RSA** (déchiffrer séparément modulo p et modulo q, puis recombiner)."
+        },
+        {
+          "type": "exercise",
+          "q": "Résolvez le système x ≡ 2 (mod 3) et x ≡ 3 (mod 5), par CRT.",
+          "hints": [
+            "Écrivez x = 2 + 3t, puis imposez la seconde congruence pour trouver t.",
+            "Les modules 3 et 5 sont premiers entre eux : la solution est unique modulo 15."
+          ],
+          "accept": [
+            "8",
+            "x congru a 8 modulo 15"
+          ],
+          "solution": "x ≡ 8 (mod 15). En effet x = 2 + 3t, et 2 + 3t ≡ 3 (mod 5) → 3t ≡ 1 (mod 5) → t ≡ 2 (mod 5) (car 3×2=6≡1), donc x = 2 + 3×2 = 8, et on vérifie 8 mod 3 = 2, 8 mod 5 = 3.",
+          "explain": "C'est la méthode CRT en 3 temps : écrire le système, fusionner deux congruences à la fois en posant x = a₁ + n₁·t, puis vérifier le résultat avec chaque modulo."
+        },
+        {
+          "type": "say",
+          "text": "Bravo, vous avez traversé le chapitre le plus mathématique du module ! Direction le chapitre 4 : les **chiffrements classiques** (César, Vigenère, Hill...), où toutes ces notions — bijections, arithmétique modulaire, inverses — prennent enfin un visage concret."
+        }
+      ]
+    }
+  ]
+}

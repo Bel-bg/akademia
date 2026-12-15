@@ -1,0 +1,121 @@
+{
+  "id": "pki-tls",
+  "order": 8,
+  "title": "PKI et TLS",
+  "tagline": "Comment être sûr qu'une clé publique appartient vraiment à Bob : certificats X.509, chaîne de confiance, puis le grand assemblage de tout le module dans le handshake TLS.",
+  "emoji": "📜",
+  "color": "#4C1D95",
+  "level": "Intermédiaire → Avancé",
+  "minutes": 19,
+  "pitch": [
+    "Bienvenue dans **« PKI et TLS »** 📜.",
+    "Le chiffrement asymétrique résout le partage de secret, mais en crée un autre : comment être sûr qu'une clé publique appartient vraiment à Bob, et pas à Mallory qui se fait passer pour lui ? C'est le rôle des **certificats X.509** et de la **PKI**.",
+    "Vous verrez les acteurs d'une PKI (AC, AE, dépôt), la chaîne de confiance, la révocation (CRL/OCSP), puis **TLS** : le grand assemblage de tout ce que vous avez appris — asymétrique, symétrique, hachage, certificats — dans un seul handshake.",
+    "C'est le protocole qui sécurise HTTPS, votre messagerie et vos VPN."
+  ],
+  "benefits": [
+    "Expliquer ce qu'une PKI garantit et décrire la procédure de génération d'un certificat X.509",
+    "Valider une chaîne de confiance et distinguer CRL et OCSP pour la révocation",
+    "Décrire le déroulement d'un handshake TLS 1.2 et ses limites (pas de confidentialité persistante avec RSA)",
+    "Expliquer pourquoi TLS 1.3 est plus court et plus sûr, et lire une suite cryptographique"
+  ],
+  "lessons": [
+    {
+      "id": "pki-certificats",
+      "title": "PKI et certificats X.509",
+      "emoji": "🪪",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une **PKI** (Infrastructure à Clés Publiques) gère le cycle de vie des **certificats numériques**. Un **certificat X.509** est une carte d'identité numérique : il **lie une clé publique à une identité**, signé par une **autorité de certification (AC)** de confiance. Les acteurs : l'**AC** (génère/signe), l'**AE** (vérifie l'identité du demandeur), le **dépôt** (publie certificats et CRL), la **VA** (vérifie la validité, OCSP), l'**entité finale** (le titulaire)."
+        },
+        {
+          "type": "code",
+          "title": "Champs clés d'un certificat X.509 v3",
+          "sql": "Émetteur (Issuer)        : l'AC qui a signé\nValidité                 : Not Before / Not After\nSujet (Subject)          : le titulaire (CN, O, C...)\nClé publique du sujet    : algorithme + valeur\nSAN (Subject Alt Name)   : domaines couverts — c'est CE champ que le navigateur vérifie\nSignature de l'AC        : signature numérique de tout ce qui précède",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Décrivez brièvement les grandes étapes de la génération d'un certificat pour un serveur.",
+          "hints": [
+            "Le serveur génère d'abord sa propre paire de clés — la clé privée ne quitte jamais son poste.",
+            "Il faut ensuite une demande, une vérification d'identité, puis une signature."
+          ],
+          "accept": [
+            "le serveur genere sa paire de cles, cree une csr avec sa cle publique et son identite, l'ae verifie l'identite, l'ac construit le certificat et le signe avec sa cle privee, puis le publie",
+            "generation de cle, demande de signature csr, verification d'identite par l'ae, construction et signature du certificat par l'ac, publication"
+          ],
+          "solution": "(1) L'entité (ex. le serveur) génère sa paire de clés — la clé privée ne quitte jamais son poste. (2) Elle crée une CSR (Certificate Signing Request) contenant sa clé publique et son identité. (3) L'AE vérifie l'identité. (4) L'AC construit le certificat (identité + clé publique + validité + extensions). (5) L'AC le signe avec sa propre clé privée. (6) Le certificat est renvoyé et publié.",
+          "explain": "C'est une question d'examen classique. Retenez surtout que la clé privée du titulaire n'est jamais transmise à personne — seule la clé publique circule, dans la CSR puis dans le certificat final."
+        },
+        {
+          "type": "say",
+          "text": "On ne signe pas tout avec la même clé racine (trop précieuse) : une **chaîne de confiance** typique va d'une **AC racine** (auto-signée, dans le magasin de confiance du système) à une **AC intermédiaire**, qui signe le certificat du serveur. Valider un certificat, c'est vérifier : la signature de l'AC, la chaîne jusqu'à une racine de confiance, la validité (dates), le nom (SAN), l'usage, et la **révocation**."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle est la différence principale entre CRL et OCSP pour vérifier la révocation d'un certificat ?",
+          "options": [
+            "La CRL est une liste complète publiée périodiquement (lourde, décalée) ; OCSP interroge en ligne un seul certificat (rapide, à jour, mais pose un problème de vie privée)",
+            "Ce sont deux noms différents pour exactement le même mécanisme",
+            "OCSP est une liste publiée une fois par an, CRL est interrogée en temps réel"
+          ],
+          "answer": 0,
+          "explain": "La CRL (Certificate Revocation List) est une liste signée de numéros de série révoqués, publiée périodiquement — potentiellement lourde et pas toujours à jour. OCSP interroge un répondeur en ligne pour UN seul certificat, plus rapide mais le répondeur voit alors quels sites sont visités — d'où le OCSP stapling, où le serveur joint lui-même la réponse signée."
+        }
+      ]
+    },
+    {
+      "id": "ssl-tls",
+      "title": "SSL/TLS",
+      "emoji": "🔒",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**TLS** (anciennement SSL) se situe entre TCP et la couche application : HTTP + TLS = **HTTPS**. Il assemble tout le module : **asymétrique** pour s'authentifier et échanger une clé, **symétrique** pour chiffrer les données, **hachage/MAC** pour l'intégrité, **certificats** pour la confiance. SSL 2.0/3.0 et TLS 1.0/1.1 sont aujourd'hui **interdits ou dépréciés** ; **TLS 1.3** (2018) est recommandé."
+        },
+        {
+          "type": "code",
+          "title": "Handshake TLS 1.2 (RSA historique) — déroulé simplifié",
+          "sql": "1. ClientHello  → versions, suites cryptographiques, nonce client\n2. ServerHello  ← suite choisie, nonce serveur\n3. Certificate  ← certificat du serveur\n4. Client vérifie le certificat (chaîne, date, SAN)\n5. ClientKeyExchange → pre-master secret (48 octets) chiffré avec la clé publique du serveur\n6. Des deux côtés : master secret = PRF(pre-master, nonce client, nonce serveur) → clés de session\n7. Finished (des deux côtés) : prouve que la négociation n'a pas été modifiée",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi l'échange de clé RSA en TLS 1.2 ne fournit-il pas de confidentialité persistante (Perfect Forward Secrecy) ?",
+          "hints": [
+            "Pense à ce qu'un attaquant qui a enregistré le trafic pourrait faire si la clé privée du serveur fuite un jour."
+          ],
+          "accept": [
+            "car le pre master secret est chiffre avec la cle publique rsa du serveur, si sa cle privee fuite un jour tout le trafic enregistre peut etre dechiffre retroactivement",
+            "parce que le secret echange depend directement de la cle privee a long terme du serveur, une fuite future permet de dechiffrer tout le trafic passe enregistre"
+          ],
+          "solution": "Parce que le pre-master secret est chiffré directement avec la clé publique RSA (à long terme) du serveur. Si cette clé privée est un jour volée, un attaquant ayant enregistré le trafic peut tout déchiffrer rétroactivement.",
+          "explain": "C'est pour cette raison que TLS 1.3 impose un échange de clé uniquement éphémère (ECDHE) : même si la clé privée à long terme fuite plus tard, les clés de session passées, générées aléatoirement à chaque connexion, restent indéchiffrables."
+        },
+        {
+          "type": "choice",
+          "q": "Dans la suite cryptographique TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, que représente RSA ?",
+          "options": [
+            "L'authentification : le serveur signe les paramètres d'échange avec son certificat RSA",
+            "Le chiffrement symétrique des données",
+            "La fonction de hachage pour la dérivation de clés"
+          ],
+          "answer": 0,
+          "explain": "ECDHE = échange de clé (Diffie-Hellman elliptique éphémère) ; RSA = authentification du serveur par signature ; AES_256_GCM = chiffrement symétrique authentifié ; SHA384 = hachage pour la dérivation de clés."
+        },
+        {
+          "type": "say",
+          "text": "**TLS 1.3** tient en **1 seul aller-retour**, impose l'échange éphémère (confidentialité persistante obligatoire), supprime les algorithmes faibles (RC4, MD5, SHA-1, CBC...) et n'utilise plus que du **chiffrement authentifié (AEAD)** comme AES-GCM. Attaques historiques à connaître : downgrade, POODLE/BEAST (SSL 3.0, CBC), Heartbleed (bogue OpenSSL), SSL stripping (parade : HSTS)."
+        },
+        {
+          "type": "say",
+          "text": "Vous avez maintenant le tableau complet de la confiance numérique : certificats, chaîne, et TLS qui orchestre tout. Direction le chapitre 9 : **sécurisation des réseaux et des systèmes d'information** — VPN, Wi-Fi, HTTPS et bases de données en pratique."
+        }
+      ]
+    }
+  ]
+}

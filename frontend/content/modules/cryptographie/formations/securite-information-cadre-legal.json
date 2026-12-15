@@ -1,0 +1,176 @@
+{
+  "id": "securite-information-cadre-legal",
+  "order": 1,
+  "title": "Sécurité de l'information et cadre légal",
+  "tagline": "Vocabulaire, triade CIA, AAA et modèles de sécurité, puis le cadre juridique béninois : ANSSI, APDP, signature électronique.",
+  "emoji": "🛡️",
+  "color": "#7C3AED",
+  "level": "Débutant",
+  "minutes": 17,
+  "pitch": [
+    "Bienvenue dans **« Sécurité de l'information et cadre légal »** 🛡️.",
+    "Avant de chiffrer quoi que ce soit, il faut savoir ce que l'on protège, contre quoi, et pourquoi : cette formation pose le vocabulaire de la sécurité (sûreté, menace, vulnérabilité, risque), la triade **CIA**, le contrôle d'accès **AAA** et les modèles qui complètent le triangle CIA (Parker, McCumber).",
+    "Deuxième volet : le cadre légal et institutionnel du **Bénin** — Code du numérique, ANSSI et sa Commission Cryptologie, APDP, signature et cachet électroniques, PSSIE et PPIIC.",
+    "C'est le socle indispensable avant d'aborder la cryptographie elle-même dans la formation suivante."
+  ],
+  "benefits": [
+    "Distinguer sûreté et sécurité, menace passive et active, et citer les quatre catégories de menaces actives",
+    "Définir confidentialité, intégrité et disponibilité (CIA) et le mécanisme qui réalise chacune",
+    "Détailler les quatre étapes du protocole AAA et les facteurs d'authentification",
+    "Citer les textes clés du cadre béninois (Code du numérique, PSSIE, PPIIC) et le rôle de l'ANSSI, de la Commission Cryptologie et de l'APDP",
+    "Distinguer signature électronique, cachet électronique et horodatage"
+  ],
+  "lessons": [
+    {
+      "id": "securite-information-fondamentaux",
+      "title": "Sécurité de l'information : les fondamentaux",
+      "emoji": "🔐",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le périmètre de sécurité classique (employés dans les locaux, serveurs dédiés, trafic prévisible) a volé en éclats : appareils mobiles, applications virtualisées, cloud, IoT. Les attaques elles-mêmes ont changé : d'un envoi massif de courriels exploitant une faille connue, on est passé à des attaques **ciblées et sophistiquées** (ingénierie sociale, exploitation de la confiance de l'utilisateur), moins détectables."
+        },
+        {
+          "type": "code",
+          "title": "Vocabulaire de base",
+          "sql": "Sûreté      : protection contre les actions NON intentionnelles (panne, bug, erreur)\nSécurité    : protection contre les actions intentionnelles malveillantes\nMenace      : moyen potentiel par lequel un attaquant peut attaquer un système\nVulnérabilité : faiblesse exploitable (bug, mauvaise configuration, mot de passe faible)\nRisque      : probabilité d'une menace x sa gravité si elle réussit\nAttaque     : exploitation effective d'une vulnérabilité par une menace",
+          "lang": "text"
+        },
+        {
+          "type": "choice",
+          "q": "Un disque dur tombe en panne tout seul après plusieurs années d'usage. De quoi s'agit-il ?",
+          "options": [
+            "D'un problème de sûreté : une action non intentionnelle",
+            "D'un problème de sécurité : une action malveillante",
+            "D'une menace active de type interruption causée par un attaquant"
+          ],
+          "answer": 0,
+          "explain": "La sûreté protège contre le hasard (panne, bug, erreur) ; la sécurité protège contre la malveillance. Une panne matérielle sans intervention humaine relève de la sûreté, pas de la sécurité."
+        },
+        {
+          "type": "exercise",
+          "q": "Un attaquant écoute silencieusement le trafic Wi-Fi d'une entreprise sans rien modifier. Comment classe-t-on cette menace selon son effet sur le système, et pourquoi est-elle difficile à détecter ?",
+          "hints": [
+            "Elle ne modifie ni les fichiers ni les éléments du système.",
+            "On distingue menaces passives et menaces actives."
+          ],
+          "accept": [
+            "menace passive, difficile a detecter car rien n'est modifie",
+            "passive, car l'intrus observe sans modifier le systeme donc aucun degat visible",
+            "c'est une menace passive, elle n'altere rien donc on ne la remarque pas"
+          ],
+          "solution": "C'est une menace passive : l'intrus dérobe des informations en observant le système sans en modifier les fichiers ni les éléments. Comme rien n'est altéré, il n'y a pas de dégât visible, ce qui la rend très difficile à détecter.",
+          "explain": "Les menaces actives sont détectées par leurs dégâts (parfois trop tard) ; les menaces passives, comme une écoute réseau, ne modifient rien et restent donc invisibles. On s'en protège par le chiffrement."
+        },
+        {
+          "type": "code",
+          "title": "Les quatre catégories de menaces actives",
+          "sql": "Interruption  -> ressource détruite/indisponible -> touche la DISPONIBILITÉ\nInterception  -> un tiers accède à l'information   -> touche la CONFIDENTIALITÉ\nModification  -> un tiers altère l'information     -> touche l'INTÉGRITÉ (et l'authenticité)\nFabrication   -> un tiers injecte de faux éléments  -> touche l'AUTHENTICITÉ",
+          "lang": "text"
+        },
+        {
+          "type": "say",
+          "text": "Ces quatre catégories de menaces actives touchent chacune une propriété différente de la sécurité. On arrive naturellement au triangle **CIA**, introduit en 1987 : **Confidentialité** (chiffrement), **Intégrité** (hachage, MAC, signature) et **Disponibilité** (redondance, sauvegardes, protection contre le DoS). Le Code du numérique béninois définit d'ailleurs la confidentialité comme l'état de sécurité garantissant le secret des informations stockées, traitées ou transférées."
+        },
+        {
+          "type": "choice",
+          "q": "Une information chiffrée reste inchangée, accessible, mais on a définitivement perdu la clé pour la déchiffrer. Selon l'hexade de Parker, quelle propriété est perdue, bien que CIA soit intacte ?",
+          "options": [
+            "L'utilité : l'information reste confidentielle, disponible et intègre mais n'est plus utile",
+            "La confidentialité, car la clé est perdue",
+            "La disponibilité, car on ne peut plus la lire"
+          ],
+          "answer": 0,
+          "explain": "L'hexade de Parker ajoute à CIA l'authenticité, la possession/contrôle et l'utilité. L'exemple classique du cours est exactement celui-ci : une information chiffrée dont on a perdu la clé reste confidentielle, disponible et intègre, mais n'est plus utile."
+        },
+        {
+          "type": "say",
+          "text": "Le contrôle d'accès suit le protocole **AAA** : **Identification** (qui êtes-vous ?), **Authentification** (prouvez-le, via mot de passe, carte, biométrie...), **Autorisation** (avez-vous les droits ?) et **Accounting/audit** (qu'avez-vous fait ?). Combiner au moins deux facteurs d'authentification parmi « ce que je sais », « ce que je possède » et « ce que je suis » donne l'authentification multifacteur (MFA)."
+        },
+        {
+          "type": "exercise",
+          "q": "Une entreprise protège l'accès à un portable par mot de passe OU par empreinte digitale : n'importe lequel des deux suffit à déverrouiller. Est-ce de la sécurité en série ou en parallèle, et quel est le niveau de protection obtenu ?",
+          "hints": [
+            "En parallèle, plusieurs mécanismes ont le même rôle.",
+            "Le niveau de protection correspond au mécanisme le plus faible, car l'attaquant choisit la porte la plus facile."
+          ],
+          "accept": [
+            "securite en parallele, le niveau est celui du mecanisme le plus faible",
+            "en parallele car les deux ont le meme role, et l'attaquant choisit le plus facile des deux",
+            "parallele, niveau de protection = le plus faible des deux mecanismes"
+          ],
+          "solution": "C'est de la sécurité en parallèle : les deux mécanismes ont le même rôle (déverrouiller). Le niveau de protection obtenu est celui du mécanisme le plus faible, car l'attaquant choisit la porte la plus facile à franchir.",
+          "explain": "À l'inverse, la sécurité en série (défense en profondeur) enchaîne des mécanismes aux rôles différents que l'attaquant doit tous franchir, ce qui augmente la sécurité globale."
+        }
+      ]
+    },
+    {
+      "id": "cadre-legal-benin",
+      "title": "Le cadre légal et institutionnel béninois",
+      "emoji": "⚖️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "La cryptographie n'est pas qu'une affaire technique : elle est encadrée par la loi. Au Bénin, trois textes majeurs institutionnalisent la sécurité numérique, régulièrement demandés à l'examen."
+        },
+        {
+          "type": "code",
+          "title": "Les trois textes à mémoriser",
+          "sql": "Code du numérique : Loi n° 2017-20 du 20 avril 2018\n  -> cadre général : communications électroniques, services de confiance,\n     signature électronique, protection des données (Livre V), cybercriminalité\n\nPSSIE : Décret n° 2021-550 du 27 octobre 2021\n  -> Politique de Sécurité des Systèmes d'Information de l'État, en cohérence avec ISO 2700x\n\nPPIIC : Décret n° 2023-060 du 22 février 2023\n  -> Politique de Protection des Infrastructures d'Information Critiques",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle organisation est chargée de la cryptologie au Bénin ? (c'est une question tombée au sujet de rattrapage 2022-2023)",
+          "hints": [
+            "Le Code du numérique crée cette instance au sein d'une agence nationale.",
+            "Le nom de l'agence commence par ANSSI."
+          ],
+          "accept": [
+            "la commission cryptologie creee au sein de l'anssi-benin",
+            "commission cryptologie, anssi benin",
+            "la commission cryptologie, agence nationale de la securite des systemes d'information"
+          ],
+          "solution": "La Commission Cryptologie, créée par le Code du numérique au sein de l'ANSSI-Bénin (Agence Nationale de la Sécurité des Systèmes d'Information).",
+          "explain": "C'est la réponse type attendue à l'examen : le Code du numérique crée, au sein de l'ANSSI-Bénin, une Commission Cryptologie en charge de la cryptologie au Bénin (article 1er, définitions du Code)."
+        },
+        {
+          "type": "say",
+          "text": "Le Code du numérique reconnaît le recours à la **signature électronique** (article 84) et encadre les services de confiance. La **signature électronique** identifie un signataire (personne physique) ; le **cachet électronique** fait de même pour une personne morale (origine et intégrité) ; l'**horodatage électronique** associe des données à un instant précis et prouve leur existence à ce moment. Le mot « qualifié » signifie toujours : délivré par un prestataire qualifié et respectant des exigences légales, offrant une présomption de fiabilité renforcée."
+        },
+        {
+          "type": "choice",
+          "q": "Une entreprise (personne morale) souhaite garantir l'origine et l'intégrité d'un document qu'elle émet. Quel mécanisme du Code du numérique correspond à son cas, par opposition à une personne physique ?",
+          "options": [
+            "Le cachet électronique",
+            "La signature électronique",
+            "L'horodatage électronique"
+          ],
+          "answer": 0,
+          "explain": "La signature électronique engage une personne physique ; le cachet électronique est son équivalent pour une personne morale, garantissant origine et intégrité. Les deux assurent intégrité et origine, mais seule la signature engage une personne physique."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle autorité est chargée de veiller au respect de la protection des données personnelles au Bénin (Livre V du Code du numérique), et quel est son rôle principal ?",
+          "hints": [
+            "Son sigle est APDP.",
+            "Elle informe, reçoit les plaintes, contrôle et sanctionne."
+          ],
+          "accept": [
+            "l'apdp, autorite de protection des donnees personnelles",
+            "apdp : veille au respect de la loi, informe, recoit les plaintes, controle et sanctionne",
+            "autorite de protection des donnees personnelles, elle controle les traitements de donnees"
+          ],
+          "solution": "L'APDP (Autorité de Protection des Données Personnelles). Son rôle : veiller à ce que les traitements de données personnelles respectent la loi, informer et conseiller, recevoir les déclarations et plaintes, contrôler et, le cas échéant, sanctionner.",
+          "explain": "Les principes usuels qu'elle fait respecter sont la finalité déterminée, la proportionnalité, la durée de conservation limitée, la sécurité des données et les droits des personnes (accès, rectification, opposition, effacement)."
+        },
+        {
+          "type": "say",
+          "text": "Pour un futur ingénieur, ce cadre compte très concrètement : une entreprise béninoise a l'obligation de sécuriser ses données, une signature électronique n'a de valeur légale qu'au niveau avancé ou qualifié, et la conformité PSSIE s'appuie sur ISO 27001 (audits, politiques, analyse de risques). Voilà le contexte légal posé : la formation suivante, **« Introduction à la cryptologie »**, entre dans le vif du sujet avec l'histoire du chiffrement, le vocabulaire (chiffrement, déchiffrement, clé) et le principe de Kerckhoffs. Bravo pour ce premier socle !"
+        }
+      ]
+    }
+  ]
+}
