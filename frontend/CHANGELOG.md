@@ -5,6 +5,8 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.70.0] — 2026-12-15
+
 ### Ajouté
 - **10 formations pour le module Cryptographie et sécurité informatique**, une par partie du cours (sécurité de l'info et cadre légal béninois, introduction à la cryptologie, outils mathématiques, chiffrements classiques, symétrique moderne, asymétrique, hachage/MAC/signature, PKI/TLS, sécurisation des réseaux, crypto moderne et éthique) : le module passe de 11 quêtes sans aucune formation à une vraie couche d'apprentissage guidé pas à pas, avant la mise en pratique en quête.
 
