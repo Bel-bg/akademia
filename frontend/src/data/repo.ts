@@ -358,38 +358,10 @@ function pickRicherState(a: UserState | null, b: UserState | null): UserState {
   });
 }
 
-export async function saveStateToSupabaseDirect(userId: string, state: UserState): Promise<void> {
-  if (!supabase || !userId || userId === 'guest' || userId === 'me') return;
-  const normalized = normalizeState(state);
-  const now = new Date().toISOString();
-  try {
-    await supabase.from('user_state').upsert(
-      {
-        user_id: userId,
-        state: normalized,
-        updated_at: now,
-      },
-      { onConflict: 'user_id' },
-    );
-  } catch {
-    /* ignore */
-  }
-  try {
-    const patch: Record<string, unknown> = {
-      xp: normalized.xp,
-      level: levelFromXp(normalized.xp),
-      streak: normalized.streak,
-      updated_at: now,
-    };
-    if (normalized.filiere) patch.filiere = normalized.filiere;
-    const { error } = await supabase.from('profiles').update(patch).eq('id', userId);
-    if (error && patch.filiere) {
-      delete patch.filiere;
-      await supabase.from('profiles').update(patch).eq('id', userId);
-    }
-  } catch {
-    /* ignore */
-  }
+// La persistance Supabase (user_state et profiles.xp/level/streak) passe exclusivement par le backend
+// pour empêcher toute modification directe côté client via la clé anon publique.
+export async function saveStateToSupabaseDirect(_userId: string, _state: UserState): Promise<void> {
+  return;
 }
 
 export async function loadStateFromSupabaseDirect(userId: string): Promise<UserState | null> {
@@ -577,8 +549,11 @@ export function apiRepo(userId = 'me'): CloudRepo {
       ]);
 
       const latestSnapshot = rescueLocalSnapshot(userId);
-      const bestRemote = pickRicherState(apiResult, directState);
-      const bestOverall = pickRicherState(bestRemote, latestSnapshot?.state ?? null);
+      const hasPending = Boolean(latestSnapshot?.pending?.length);
+      const bestRemote = apiResult ?? directState;
+      const bestOverall = hasPending
+        ? pickRicherState(bestRemote, latestSnapshot?.state ?? null)
+        : (bestRemote ?? latestSnapshot?.state ?? normalizeState(null));
 
       if (apiResult === null && directState === null && !latestSnapshot) {
         throw new Error('Chargement impossible depuis le serveur');
@@ -588,16 +563,6 @@ export function apiRepo(userId = 'me'): CloudRepo {
         state: bestOverall,
         pending: latestSnapshot?.pending ?? [],
       });
-
-      if (stateScore(bestOverall) > stateScore(directState)) {
-        void saveStateToSupabaseDirect(userId, bestOverall);
-      }
-      if (stateScore(bestOverall) > stateScore(apiResult)) {
-        void apiRequest('/progress/sync', {
-          method: 'POST',
-          body: JSON.stringify({ state: bestOverall }),
-        }).catch(() => {});
-      }
 
       return bestOverall;
     },
