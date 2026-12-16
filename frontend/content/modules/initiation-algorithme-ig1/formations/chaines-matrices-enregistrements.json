@@ -1,0 +1,328 @@
+{
+  "id": "chaines-matrices-enregistrements",
+  "order": 5,
+  "title": "Chaînes, matrices et enregistrements",
+  "tagline": "Parcourir un texte, coder avec César, manipuler une matrice, regrouper des données avec un enregistrement.",
+  "emoji": "🧵",
+  "color": "#EC4899",
+  "level": "Intermédiaire",
+  "minutes": 43,
+  "pitch": [
+    "Bonjour ! Je te propose **« Chaînes, matrices et enregistrements »** 🧵.",
+    "Après les tableaux simples, les épreuves proposent des textes à analyser, des matrices à parcourir et des fiches (étudiant, livre…) à structurer. Tu apprends les schémas qui reviennent à chaque fois.",
+    "On travaille sur les exemples du cours : comptage de voyelles, palindrome, chiffrement de César, sommes de lignes, produit de matrices, triangle de Pascal."
+  ],
+  "benefits": [
+    "Parcourir une chaîne et construire une nouvelle chaîne",
+    "Utiliser Code et Car pour calculer sur les lettres",
+    "Parcourir une matrice avec deux boucles imbriquées",
+    "Calculer sommes, diagonales, transposée et produit",
+    "Définir et utiliser un enregistrement et un tableau d'enregistrements"
+  ],
+  "prerequisites": [
+    {
+      "formation": "logique-algorithmique-pseudo-code",
+      "why": "Elle pose la grammaire de base : affectation, conditions, boucles, tableaux et fonctions."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "chaines",
+      "title": "Parcourir une chaîne",
+      "emoji": "🔤",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une chaîne est une suite de caractères : on la parcourt avec une boucle de 1 à `Longueur(s)` et on lit `s[i]`. `Sous_chaine(s, p, k)` extrait `k` caractères à partir de `p`."
+        },
+        {
+          "type": "code",
+          "title": "Compter les voyelles",
+          "sql": "nb ← 0\nPOUR i DE 1 À Longueur(s) FAIRE\n    c ← s[i]\n    SI c = 'A' OU c = 'E' OU c = 'I' OU c = 'O' OU c = 'U' OU c = 'Y' ALORS\n        nb ← nb + 1\n    FINSI\nFINPOUR",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de voyelles (A, E, I, O, U, Y) contient « ALGORITHME » ?",
+          "hints": [
+            "Repère A, O, I, E.",
+            "Les consonnes ne comptent pas."
+          ],
+          "accept": [
+            "4"
+          ],
+          "solution": "4",
+          "explain": "A, O, I, E : 4 voyelles.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "exercise",
+          "q": "Que retourne `Sous_chaine(\"ALGORITHME\", 4, 3)` ? (indices à partir de 1)",
+          "hints": [
+            "Le 4ᵉ caractère est O.",
+            "Prends 3 caractères à partir de lui."
+          ],
+          "accept": [
+            "ori",
+            "\"ori\""
+          ],
+          "solution": "ORI.",
+          "explain": "À partir du 4ᵉ caractère (O), on prend O, R, I.",
+          "placeholder": "texte"
+        },
+        {
+          "type": "choice",
+          "q": "Comment inverse-t-on une chaîne en la parcourant de gauche à droite ?",
+          "options": [
+            "On trie les lettres",
+            "On utilise MOD 26",
+            "On place chaque caractère derrière le résultat : r ← r + s[i]",
+            "On place chaque caractère DEVANT le résultat : r ← s[i] + r"
+          ],
+          "answer": 3,
+          "explain": "« ABC » donne « A », puis « BA », puis « CBA » : chaque nouveau caractère passe en tête."
+        }
+      ]
+    },
+    {
+      "id": "cesar-palindrome",
+      "title": "César, palindromes et anagrammes",
+      "emoji": "🔐",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Dans le code ASCII, les lettres majuscules ont des codes consécutifs (`Code('A') = 65`). On peut donc calculer sur les lettres : décaler, comparer, compter."
+        },
+        {
+          "type": "code",
+          "title": "Chiffrement de César (décalage k)",
+          "sql": "r ← \"\"\nPOUR i DE 1 À Longueur(s) FAIRE\n    c ← s[i]\n    SI c >= 'A' ET c <= 'Z' ALORS\n        c ← Car(65 + (Code(c) - 65 + k) MOD 26)\n    FINSI\n    r ← r + c\nFINPOUR",
+          "lang": "text",
+          "note": "Le MOD 26 ramène les lettres après Z au début de l'alphabet."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel est le résultat du chiffrement de César de décalage 3 appliqué à « ABC XYZ » ?",
+          "hints": [
+            "A → D, B → E, C → F.",
+            "X → A, Y → B, Z → C."
+          ],
+          "accept": [
+            "def abc",
+            "DEF ABC"
+          ],
+          "solution": "DEF ABC",
+          "explain": "Le MOD 26 fait revenir X, Y, Z à A, B, C. L'espace n'est pas une lettre : il est conservé.",
+          "placeholder": "texte chiffré"
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de comparaisons de caractères la fonction `EstPalindrome` fait-elle pour « RADAR » ? (on compare s[i] et s[n + 1 − i] pour i de 1 à n DIV 2)",
+          "hints": [
+            "n = 5, donc n DIV 2 = ?"
+          ],
+          "accept": [
+            "2"
+          ],
+          "solution": "2 comparaisons.",
+          "explain": "R/R puis A/A : la lettre centrale n'a pas à être comparée.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Comment détecter efficacement deux anagrammes ?",
+          "options": [
+            "Comparer les mots lettre par lettre dans l'ordre",
+            "Essayer toutes les permutations du premier mot",
+            "Comparer les longueurs seulement",
+            "Comparer les tableaux de fréquences des lettres (O(n))"
+          ],
+          "answer": 3,
+          "explain": "Deux mots sont anagrammes s'ils ont les mêmes fréquences de lettres : un seul parcours suffit."
+        }
+      ]
+    },
+    {
+      "id": "matrices",
+      "title": "Parcourir une matrice",
+      "emoji": "🔢",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une matrice `M[i, j]` est un tableau à deux indices (ligne `i`, colonne `j`). Pour la parcourir, on imbrique deux boucles."
+        },
+        {
+          "type": "code",
+          "title": "Somme de chaque ligne",
+          "sql": "POUR i DE 1 À L FAIRE\n    s ← 0\n    POUR j DE 1 À C FAIRE\n        s ← s + M[i, j]\n    FINPOUR\n    Ecrire(\"Ligne \", i, \" : \", s)\nFINPOUR",
+          "lang": "text",
+          "note": "`s ← 0` est dans la boucle extérieure : on repart de zéro pour chaque ligne."
+        },
+        {
+          "type": "say",
+          "text": "Soit M = [[2, 7, 6], [9, 5, 1], [4, 3, 8]]."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est la somme de la 2ᵉ ligne ?",
+          "hints": [
+            "9 + 5 + 1."
+          ],
+          "accept": [
+            "15"
+          ],
+          "solution": "15",
+          "explain": "9 + 5 + 1 = 15.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est la somme de la diagonale secondaire (M[1,3], M[2,2], M[3,1]) ?",
+          "hints": [
+            "6 + 5 + 4."
+          ],
+          "accept": [
+            "15"
+          ],
+          "solution": "15",
+          "explain": "6 + 5 + 4 = 15. Toutes les sommes de lignes, colonnes et diagonales valent 15 : la matrice est magique.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Quelles sont les dimensions de la transposée d'une matrice 3 × 4 ?",
+          "options": [
+            "3 × 3",
+            "12 × 1",
+            "4 × 3",
+            "3 × 4"
+          ],
+          "answer": 2,
+          "explain": "Les lignes deviennent des colonnes : B[j, i] = A[i, j]."
+        }
+      ]
+    },
+    {
+      "id": "produit-pascal",
+      "title": "Produit de matrices et triangle de Pascal",
+      "emoji": "✖️",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le produit `A × B` (A : n × p, B : p × m) est la matrice `P` (n × m) telle que `P[i, j] = Σ A[i, k] × B[k, j]`. Il faut autant de colonnes dans A que de lignes dans B."
+        },
+        {
+          "type": "code",
+          "title": "Produit de deux matrices",
+          "sql": "POUR i DE 1 À n FAIRE\n    POUR j DE 1 À m FAIRE\n        P[i, j] ← 0\n        POUR k DE 1 À p FAIRE\n            P[i, j] ← P[i, j] + A[i, k] * B[k, j]\n        FINPOUR\n    FINPOUR\nFINPOUR",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Avec A = [[1, 2, 3], [4, 5, 6]] et B = [[7, 8], [9, 10], [11, 12]], calcule P[1, 1].",
+          "hints": [
+            "Ligne 1 de A × colonne 1 de B.",
+            "1 × 7 + 2 × 9 + 3 × 11."
+          ],
+          "accept": [
+            "58"
+          ],
+          "solution": "58",
+          "explain": "7 + 18 + 33 = 58.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de multiplications de nombres le produit d'une matrice 2 × 3 par une matrice 3 × 2 nécessite-t-il ?",
+          "hints": [
+            "Chaque case du résultat (2 × 2) demande 3 multiplications."
+          ],
+          "accept": [
+            "12"
+          ],
+          "solution": "12",
+          "explain": "4 cases × 3 multiplications = 12. Pour des matrices n × n, c'est n³ : O(n³).",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est la 5ᵉ ligne du triangle de Pascal (la 1ʳᵉ ligne étant « 1 ») ? (valeurs séparées par des espaces)",
+          "hints": [
+            "Chaque case est la somme des deux cases au-dessus.",
+            "La 4ᵉ ligne est 1 3 3 1."
+          ],
+          "accept": [
+            "1 4 6 4 1",
+            "1, 4, 6, 4, 1"
+          ],
+          "solution": "1 4 6 4 1",
+          "explain": "1, 3+1, 3+3, 1+3, 1 : 1 4 6 4 1.",
+          "placeholder": "valeurs séparées par des espaces"
+        }
+      ]
+    },
+    {
+      "id": "enregistrements",
+      "title": "Enregistrements et tableaux d'enregistrements",
+      "emoji": "🗂️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un **enregistrement** regroupe des données de types différents qui décrivent un même objet : le nom, l'âge et la moyenne d'un étudiant, par exemple."
+        },
+        {
+          "type": "code",
+          "title": "Type Etudiant",
+          "sql": "Type Etudiant = Enregistrement\n    nom : Chaîne\n    age : Entier\n    moyenne : Réel\nFinEnregistrement\n\nVariables classe : Tableau[1..40] de Etudiant",
+          "lang": "text",
+          "note": "On accède à un champ avec le point : classe[i].moyenne."
+        },
+        {
+          "type": "choice",
+          "q": "Comment accède-t-on à la moyenne du i-ème étudiant ?",
+          "options": [
+            "classe(i, moyenne)",
+            "classe[i].moyenne",
+            "moyenne.classe[i]",
+            "classe.moyenne[i]"
+          ],
+          "answer": 1,
+          "explain": "On désigne d'abord l'élément du tableau, puis le champ de l'enregistrement."
+        },
+        {
+          "type": "choice",
+          "q": "Quel est l'avantage d'un tableau d'enregistrements sur des tableaux parallèles ?",
+          "options": [
+            "Il est toujours plus rapide",
+            "Il ne nécessite aucune boucle",
+            "Il consomme moins de mémoire",
+            "Toutes les données d'un même objet restent ensemble lors des tris"
+          ],
+          "answer": 3,
+          "explain": "Un échange d'enregistrements déplace d'un coup le nom, l'âge et la moyenne."
+        },
+        {
+          "type": "exercise",
+          "q": "Comment s'écrit la condition « le i-ème étudiant est admis (moyenne ≥ 10) » ? (écris la condition seule)",
+          "hints": [
+            "Champ moyenne de l'élément i."
+          ],
+          "accept": [
+            "classe[i].moyenne >= 10",
+            "classe[i].moyenne>=10",
+            "classe[i].moyenne ≥ 10"
+          ],
+          "solution": "classe[i].moyenne >= 10",
+          "explain": "On combine l'accès au champ et la comparaison.",
+          "placeholder": "condition"
+        }
+      ]
+    }
+  ],
+  "publishedAt": "2026-12-08T08:00:00.000Z"
+}

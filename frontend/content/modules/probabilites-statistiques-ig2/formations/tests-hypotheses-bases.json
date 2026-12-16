@@ -1,0 +1,168 @@
+{
+  "id": "tests-hypotheses-bases",
+  "order": 3,
+  "title": "Tests d'hypothèses : la démarche",
+  "tagline": "Hypothèses, erreurs, khi-deux et test de Fisher.",
+  "emoji": "⚖️",
+  "color": "#7C3AED",
+  "level": "Intermédiaire",
+  "minutes": 28,
+  "prerequisites": [
+    {
+      "formation": "echantillonnage-estimation"
+    }
+  ],
+  "pitch": [
+    "Bonjour ! Je te propose **« Tests d'hypothèses : la démarche »** ⚖️.",
+    "Un test tranche entre le hasard et un vrai effet : on apprend la méthode, les erreurs possibles et deux tests classiques."
+  ],
+  "benefits": [
+    "Formuler H₀ et H₁",
+    "Distinguer les deux types d'erreur",
+    "Réaliser un test du khi-deux et un test de Fisher"
+  ],
+  "lessons": [
+    {
+      "id": "demarche",
+      "title": "La démarche et les erreurs",
+      "emoji": "🧭",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "On suppose **H₀** vraie et on regarde si les données sont trop improbables. **Erreur de 1ʳᵉ espèce** : rejeter H₀ vraie (probabilité α). **Erreur de 2ᵉ espèce** : garder H₀ fausse (probabilité β)."
+        },
+        {
+          "type": "choice",
+          "q": "Qu'est-ce que le niveau de signification α ?",
+          "options": [
+            "La probabilité que H₀ soit vraie",
+            "La probabilité de rejeter H₀ alors qu'elle est vraie",
+            "Le nombre d'individus"
+          ],
+          "answer": 1,
+          "explain": "On le fixe avant de regarder les données (souvent 5 %)."
+        },
+        {
+          "type": "choice",
+          "q": "La p-valeur est inférieure à α. Que fait-on ?",
+          "options": [
+            "On ne rejette pas H₀",
+            "On rejette H₀",
+            "On change α"
+          ],
+          "answer": 1,
+          "explain": "Le résultat est trop improbable sous H₀."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle erreur consiste à garder H₀ alors qu'elle est fausse ? (1ʳᵉ ou 2ᵉ espèce : réponds 1 ou 2)",
+          "hints": [
+            "Elle a pour probabilité β."
+          ],
+          "accept": [
+            "2"
+          ],
+          "solution": "2",
+          "explain": "C'est l'erreur de seconde espèce."
+        }
+      ]
+    },
+    {
+      "id": "khi2",
+      "title": "Test du khi-deux d'adéquation",
+      "emoji": "🎨",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "χ² = Σ (O − E)²/E ; ddl = catégories − 1. On rejette H₀ si χ² dépasse la valeur critique."
+        },
+        {
+          "type": "exercise",
+          "q": "O = 50, 30, 20, 10 et E = 45, 35, 20, 10. Quelle est la contribution de la 1ʳᵉ catégorie (arrondie à 3 décimales) ?",
+          "hints": [
+            "(50 − 45)²/45"
+          ],
+          "accept": [
+            "0,556",
+            "0.556"
+          ],
+          "solution": "0,556",
+          "explain": "25/45 ≈ 0,556."
+        },
+        {
+          "type": "exercise",
+          "q": "Avec 4 catégories, combien de degrés de liberté ? (nombre)",
+          "hints": [
+            "Catégories moins 1."
+          ],
+          "accept": [
+            "3"
+          ],
+          "solution": "3",
+          "explain": "4 − 1 = 3."
+        },
+        {
+          "type": "choice",
+          "q": "χ² = 1,27 et valeur critique 7,815 : que conclut-on ?",
+          "options": [
+            "On ne rejette pas H₀",
+            "On rejette H₀",
+            "H₀ est prouvée"
+          ],
+          "answer": 0,
+          "explain": "Rien ne permet de dire que les répartitions diffèrent."
+        }
+      ]
+    },
+    {
+      "id": "fisher",
+      "title": "Comparer deux variances",
+      "emoji": "⚖️",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**F = s₁²/s₂²** (la plus grande variance au numérateur), avec d₁ = n₁ − 1 et d₂ = n₂ − 1 degrés de liberté. Attention : F est simplement le rapport des variances."
+        },
+        {
+          "type": "exercise",
+          "q": "s₁² = 20 et s₂² = 10 : quelle est la valeur de F ? (nombre)",
+          "hints": [
+            "Rapport des variances."
+          ],
+          "accept": [
+            "2",
+            "2,0"
+          ],
+          "solution": "2",
+          "explain": "20/10 = 2."
+        },
+        {
+          "type": "exercise",
+          "q": "n₁ = 10 et n₂ = 15 : quel est d₁ ? (nombre)",
+          "hints": [
+            "n₁ − 1"
+          ],
+          "accept": [
+            "9"
+          ],
+          "solution": "9",
+          "explain": "d₁ = 10 − 1 = 9 (et d₂ = 14)."
+        },
+        {
+          "type": "choice",
+          "q": "F = 2 et valeur critique bilatérale 3,21 : que conclut-on ?",
+          "options": [
+            "On ne rejette pas H₀",
+            "Il faut 3 échantillons",
+            "On rejette H₀"
+          ],
+          "answer": 0,
+          "explain": "2 < 3,21 : aucune preuve que les variances diffèrent."
+        }
+      ]
+    }
+  ]
+}

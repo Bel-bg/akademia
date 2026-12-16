@@ -1,0 +1,88 @@
+{
+  "n": 3,
+  "title": "Épreuve · Tableaux : statistiques, insertion et doublons",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Statistiques d'une série de notes",
+      "points": 6,
+      "intro": "Un tableau `notes[1..N_MAX]` contient `n` notes comprises entre 0 et 20.",
+      "questions": [
+        {
+          "id": "algo-e03-p1-q1",
+          "q": "Écris la saisie validée (taille `1 ≤ n ≤ N_MAX`, chaque note entre 0 et 20) puis le calcul de la moyenne, du minimum, du maximum et de l'indice du maximum.",
+          "points": 4,
+          "a": "```text\nREPETER Lire(n) JUSQU'À n >= 1 ET n <= N_MAX\nPOUR i DE 1 À n FAIRE\n    REPETER Lire(notes[i]) JUSQU'À notes[i] >= 0 ET notes[i] <= 20\nFINPOUR\nsomme ← 0 ; min ← notes[1] ; max ← notes[1] ; imax ← 1\nPOUR i DE 1 À n FAIRE\n    somme ← somme + notes[i]\n    SI notes[i] < min ALORS min ← notes[i] FINSI\n    SI notes[i] > max ALORS max ← notes[i] ; imax ← i FINSI\nFINPOUR\nmoyenne ← somme / n\n```\nMinimum et maximum sont initialisés avec `notes[1]`, jamais avec 0. La division est sûre car `n ≥ 1`."
+        },
+        {
+          "id": "algo-e03-p1-q2",
+          "q": "Complète l'algorithme pour afficher combien de notes sont strictement supérieures à la moyenne.",
+          "points": 2,
+          "a": "```text\nnb ← 0\nPOUR i DE 1 À n FAIRE\n    SI notes[i] > moyenne ALORS nb ← nb + 1 FINSI\nFINPOUR\nEcrire(nb)\n```\nIl faut deux parcours : la moyenne n'est connue qu'après le premier."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Insertion et suppression",
+      "points": 5,
+      "intro": "Un tableau `T[1..N_MAX]` contient `n` valeurs triées par ordre croissant.",
+      "questions": [
+        {
+          "id": "algo-e03-p2-q1",
+          "q": "Écris une procédure qui insère une valeur `x` à la position `p` (`1 ≤ p ≤ n + 1`) en conservant les autres valeurs, puis une procédure qui supprime l'élément de la position `p`.",
+          "points": 3,
+          "a": "```text\nPROCEDURE Inserer(VAR T, VAR n, p, x)\n    // précondition : n < N_MAX\n    POUR i DE n À p PAS -1 FAIRE T[i + 1] ← T[i] FINPOUR\n    T[p] ← x\n    n ← n + 1\nFINPROCEDURE\n\nPROCEDURE Supprimer(VAR T, VAR n, p)\n    POUR i DE p À n - 1 FAIRE T[i] ← T[i + 1] FINPOUR\n    n ← n - 1\nFINPROCEDURE\n```\nPour l'insertion, on décale en partant de la fin ; pour la suppression, en partant de la position supprimée."
+        },
+        {
+          "id": "algo-e03-p2-q2",
+          "q": "Quel est le tableau obtenu en insérant 10 dans [4, 8, 15, 16] à la bonne place ? Quelle est la position d'insertion ?",
+          "points": 2,
+          "a": "Position p = 3 (10 est supérieur à 8 et inférieur à 15). Après décalage de 16 puis de 15 vers la droite : [4, 8, 10, 15, 16] avec n = 5."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Éliminer les doublons",
+      "points": 5,
+      "intro": "On veut copier dans un tableau `U` les valeurs de `T` en supprimant les répétitions (garder la première occurrence).",
+      "questions": [
+        {
+          "id": "algo-e03-p3-q1",
+          "q": "Écris l'algorithme.",
+          "points": 3,
+          "a": "```text\nm ← 0\nPOUR i DE 1 À n FAIRE\n    existe ← FAUX\n    j ← 1\n    TANT QUE j <= m ET NON existe FAIRE\n        SI U[j] = T[i] ALORS existe ← VRAI FINSI\n        j ← j + 1\n    FINTANTQUE\n    SI NON existe ALORS\n        m ← m + 1\n        U[m] ← T[i]\n    FINSI\nFINPOUR\n```\nPour [3, 1, 3, 2, 1], on obtient U = [3, 1, 2] avec m = 3."
+        },
+        {
+          "id": "algo-e03-p3-q2",
+          "q": "Donne la complexité dans le pire cas (aucun doublon) et propose une amélioration.",
+          "points": 2,
+          "a": "Pour chaque élément, on parcourt jusqu'à `m` éléments déjà copiés : 0 + 1 + 2 + … + (n − 1) = n(n − 1)/2 comparaisons, soit O(n²).\nAmélioration : trier d'abord (O(n log n)) puis ne garder un élément que s'il diffère de son prédécesseur (un seul parcours en O(n))."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · Rotation d'un tableau",
+      "points": 4,
+      "intro": "On veut décaler les éléments d'un tableau de `k` positions vers la droite, le dernier revenant en tête.",
+      "questions": [
+        {
+          "id": "algo-e03-p4-q1",
+          "q": "Écris l'algorithme de rotation d'une seule position vers la droite.",
+          "points": 2,
+          "a": "```text\ndernier ← T[n]\nPOUR i DE n À 2 PAS -1 FAIRE T[i] ← T[i - 1] FINPOUR\nT[1] ← dernier\n```\nLa sauvegarde du dernier élément est indispensable : il serait sinon écrasé."
+        },
+        {
+          "id": "algo-e03-p4-q2",
+          "q": "Montre que la rotation de `k` positions s'obtient par trois inversions de sous-tableaux et applique-la à [1, 2, 3, 4, 5] avec `k = 2`.",
+          "points": 2,
+          "a": "On inverse tout le tableau, puis les `k` premiers éléments, puis les `n − k` suivants. Pour [1, 2, 3, 4, 5] : inversion totale → [5, 4, 3, 2, 1] ; inversion des 2 premiers → [4, 5, 3, 2, 1] ; inversion des 3 derniers → [4, 5, 1, 2, 3]. Coût : O(n) sans tableau supplémentaire."
+        }
+      ]
+    }
+  ]
+}

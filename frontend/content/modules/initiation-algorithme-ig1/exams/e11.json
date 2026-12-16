@@ -1,0 +1,88 @@
+{
+  "n": 11,
+  "title": "Épreuve · Stratégies : glouton, programmation dynamique et retour sur trace",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Rendu de monnaie glouton",
+      "points": 5,
+      "intro": "",
+      "questions": [
+        {
+          "id": "algo-e11-p1-q1",
+          "q": "Écris l'algorithme glouton de rendu de monnaie avec les pièces 500, 200, 100, 50, 25, 10, 5 puis donne le rendu pour 285 et pour 630.",
+          "points": 3,
+          "a": "```text\nPOUR chaque pièce p, de la plus grosse à la plus petite FAIRE\n    TANT QUE reste >= p FAIRE\n        Ecrire(p)\n        reste ← reste - p\n    FINTANTQUE\nFINPOUR\n```\n285 → 200 + 50 + 25 + 10 (4 pièces). 630 → 500 + 100 + 25 + 5 (4 pièces)."
+        },
+        {
+          "id": "algo-e11-p1-q2",
+          "q": "Montre que le glouton n'est pas optimal avec les pièces {1, 3, 4} pour rendre 6.",
+          "points": 2,
+          "a": "Le glouton rend 4 + 1 + 1 (3 pièces) alors que 3 + 3 en utilise 2. Une stratégie gloutonne doit être **prouvée** ; un seul contre-exemple suffit à la réfuter."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Programmation dynamique",
+      "points": 5,
+      "intro": "On cherche le nombre minimal de pièces pour rendre une somme `v`, avec les pièces {1, 3, 4}.",
+      "questions": [
+        {
+          "id": "algo-e11-p2-q1",
+          "q": "Donne la relation de récurrence et remplis le tableau `m[0..6]`.",
+          "points": 3,
+          "a": "`m[0] = 0` et `m[v] = 1 + min(m[v − p])` pour les pièces `p ≤ v`.\n- m[0] = 0\n- m[1] = 1 (pièce 1)\n- m[2] = 2 (pièce 1)\n- m[3] = 1 (pièce 3)\n- m[4] = 1 (pièce 4)\n- m[5] = 2 (pièce 1)\n- m[6] = 2 (pièce 3)"
+        },
+        {
+          "id": "algo-e11-p2-q2",
+          "q": "Quelle est la complexité de ce calcul ? Comment retrouver les pièces utilisées pour 6 ?",
+          "points": 2,
+          "a": "Pour chaque valeur de 1 à `v`, on essaie chaque pièce : O(v × nombre de pièces). On mémorise en plus la dernière pièce choisie ; pour 6 : pièce 3, puis reste 3 : pièce 3 → 3 + 3."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Plus grande somme d'un sous-tableau",
+      "points": 5,
+      "intro": "On cherche la plus grande somme de valeurs contiguës dans `T = [3, -4, 5, -2, 6, -8, 4]`.",
+      "questions": [
+        {
+          "id": "algo-e11-p3-q1",
+          "q": "Écris l'algorithme en un seul parcours (courant = meilleure somme se terminant en `i`).",
+          "points": 2,
+          "a": "```text\ncourant ← T[1] ; meilleur ← T[1]\nPOUR i DE 2 À n FAIRE\n    courant ← MAX(T[i], courant + T[i])\n    meilleur ← MAX(meilleur, courant)\nFINPOUR\n```"
+        },
+        {
+          "id": "algo-e11-p3-q2",
+          "q": "Donne la trace (élément, courant, meilleur) et le sous-tableau optimal.",
+          "points": 3,
+          "a": "- 3 : courant = 3, meilleur = 3\n- -4 : courant = -1, meilleur = 3\n- 5 : courant = 5, meilleur = 5\n- -2 : courant = 3, meilleur = 5\n- 6 : courant = 9, meilleur = 9\n- -8 : courant = 1, meilleur = 9\n- 4 : courant = 5, meilleur = 9\nMeilleure somme : 9 avec le sous-tableau [5, -2, 6]. Complexité O(n) contre O(n²) en testant tous les sous-tableaux."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · Sélection d'activités",
+      "points": 5,
+      "intro": "Onze activités (début, fin) : (1,4), (3,5), (0,6), (5,7), (3,9), (5,9), (6,10), (8,11), (8,12), (2,14), (12,16). Deux activités sont compatibles si l'une commence au plus tôt quand l'autre finit.",
+      "questions": [
+        {
+          "id": "algo-e11-p4-q1",
+          "q": "Quel critère de tri donne un algorithme glouton optimal ? Applique-le.",
+          "points": 3,
+          "a": "On trie par heure de **fin** croissante, puis on garde chaque activité qui commence après la fin de la dernière choisie.\nActivités retenues : (1,4), (5,7), (8,11), (12,16) soit 4 activités."
+        },
+        {
+          "id": "algo-e11-p4-q2",
+          "q": "Pourquoi trier par durée croissante ou par début croissant peut-il échouer ?",
+          "points": 2,
+          "a": "Par durée croissante : avec (1,5), (4,6), (5,10), le plus court est (4,6) qui chevauche les deux autres : on obtient 1 activité alors que (1,5) + (5,10) en donne 2. Par début croissant : avec (0,10), (1,2), (3,4), on choisit (0,10) qui bloque tout : 1 activité contre 2 pour (1,2) + (3,4). Seule la fin la plus précoce laisse le maximum de place pour la suite."
+        }
+      ]
+    }
+  ]
+}

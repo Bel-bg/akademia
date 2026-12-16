@@ -37,7 +37,6 @@ import UpdateBanner from './UpdateBanner';
 import WarningModal from './WarningModal';
 import ModeToggle from './ModeToggle';
 import { useMode } from '@/lib/mode';
-import NewPasswordModal from './NewPasswordModal';
 import VersionBadge from './VersionBadge';
 import PushPrompt from './PushPrompt';
 import StudySprintBanner from './StudySprintBanner';
@@ -683,7 +682,6 @@ export default function Layout() {
         </div>
       </nav>
 
-      <NewPasswordModal />
       <WeeklyBattleWinnerModal battle={battle} />
       <FilierePromptModal />
       <InstallPwaModal />

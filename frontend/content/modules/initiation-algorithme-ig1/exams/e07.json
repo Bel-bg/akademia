@@ -1,0 +1,88 @@
+{
+  "n": 7,
+  "title": "Épreuve · Récursivité",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Sommes et puissances",
+      "points": 5,
+      "intro": "Toute fonction récursive doit avoir un cas de base et un appel sur un problème plus petit.",
+      "questions": [
+        {
+          "id": "algo-e07-p1-q1",
+          "q": "Écris récursivement `Somme(n)` (somme des entiers de 1 à n) et `Puissance(x, n)` pour `n ≥ 0` en précisant les cas de base.",
+          "points": 3,
+          "a": "```text\nFONCTION Somme(n : Entier) : Entier\n    SI n = 0 ALORS RETOURNER 0\n    SINON RETOURNER n + Somme(n - 1) FINSI\nFINFONCTION\n\nFONCTION Puissance(x : Réel, n : Entier) : Réel\n    SI n = 0 ALORS RETOURNER 1\n    SINON RETOURNER x * Puissance(x, n - 1) FINSI\nFINFONCTION\n```\nCas de base : `Somme(0) = 0` et `Puissance(x, 0) = 1`. Chaque appel diminue `n` de 1 : la récursivité se termine."
+        },
+        {
+          "id": "algo-e07-p1-q2",
+          "q": "Déroule `Somme(4)` et donne le nombre d'appels. Combien de multiplications fait `Puissance(2, 10)` ?",
+          "points": 2,
+          "a": "Somme(4) = 4 + Somme(3) = 4 + (3 + Somme(2)) = 4 + (3 + (2 + Somme(1))) = 4 + (3 + (2 + (1 + Somme(0)))) = 10, soit 5 appels.\nPuissance(2, 10) fait 10 multiplications (une par appel avec n ≥ 1) ; avec la version qui divise n par 2 (puissance rapide), il suffit de 6 multiplications."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · PGCD et Fibonacci",
+      "points": 5,
+      "intro": "On définit `Pgcd(a, b)` par `a` si `b = 0`, sinon `Pgcd(b, a MOD b)`.",
+      "questions": [
+        {
+          "id": "algo-e07-p2-q1",
+          "q": "Écris la fonction `Pgcd` récursive et déroule `Pgcd(84, 36)`.",
+          "points": 3,
+          "a": "```text\nFONCTION Pgcd(a : Entier, b : Entier) : Entier\n    SI b = 0 ALORS RETOURNER a\n    SINON RETOURNER Pgcd(b, a MOD b) FINSI\nFINFONCTION\n```\nAppels successifs : Pgcd(84, 36) → Pgcd(36, 12) → Pgcd(12, 0).\nRésultat : 12. Le deuxième paramètre diminue strictement : la terminaison est assurée."
+        },
+        {
+          "id": "algo-e07-p2-q2",
+          "q": "Écris `Fib(n)` récursive naïve. Combien d'appels pour `Fib(6)` ? Propose une version efficace.",
+          "points": 2,
+          "a": "```text\nFONCTION Fib(n : Entier) : Entier\n    SI n <= 1 ALORS RETOURNER n\n    SINON RETOURNER Fib(n - 1) + Fib(n - 2) FINSI\nFINFONCTION\n```\n`Fib(6)` = 8 et déclenche 25 appels (C(n) = 1 + C(n−1) + C(n−2)) : les mêmes valeurs sont recalculées. Version efficace : boucle avec deux variables `a` et `b` (O(n)) ou mémorisation des résultats déjà calculés."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Chaînes récursives",
+      "points": 5,
+      "intro": "On utilise `Longueur(s)`, `s[i]` et `Sous_chaine(s, p, k)`.",
+      "questions": [
+        {
+          "id": "algo-e07-p3-q1",
+          "q": "Écris récursivement `Inverser(s)` (une chaîne vide reste vide).",
+          "points": 2,
+          "a": "```text\nFONCTION Inverser(s : Chaîne) : Chaîne\n    SI Longueur(s) <= 1 ALORS RETOURNER s\n    SINON RETOURNER Inverser(Sous_chaine(s, 2, Longueur(s) - 1)) + s[1] FINSI\nFINFONCTION\n```\nInverser(\"ABC\") = Inverser(\"BC\") + \"A\" = (Inverser(\"C\") + \"B\") + \"A\" = \"CBA\"."
+        },
+        {
+          "id": "algo-e07-p3-q2",
+          "q": "Écris `EstPalindrome(s)` récursive : un mot de 0 ou 1 lettre est un palindrome ; sinon, il faut que les extrémités soient égales et que le mot intérieur soit un palindrome.",
+          "points": 3,
+          "a": "```text\nFONCTION EstPalindrome(s : Chaîne) : Booléen\n    SI Longueur(s) <= 1 ALORS RETOURNER VRAI FINSI\n    SI s[1] ≠ s[Longueur(s)] ALORS RETOURNER FAUX FINSI\n    RETOURNER EstPalindrome(Sous_chaine(s, 2, Longueur(s) - 2))\nFINFONCTION\n```\nLa taille diminue de 2 à chaque appel. Pour \"RADAR\" : R=R, puis \"ADA\" : A=A, puis \"D\" de longueur 1 : VRAI."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · Hanoï et dichotomie récursive",
+      "points": 5,
+      "intro": "",
+      "questions": [
+        {
+          "id": "algo-e07-p4-q1",
+          "q": "Écris la procédure `Hanoi(n, depart, arrivee, aide)` et donne la liste des déplacements pour `n = 3` (de A vers C, avec B comme aide).",
+          "points": 3,
+          "a": "```text\nPROCEDURE Hanoi(n, depart, arrivee, aide)\n    SI n > 0 ALORS\n        Hanoi(n - 1, depart, aide, arrivee)\n        Ecrire(depart, \" → \", arrivee)\n        Hanoi(n - 1, aide, arrivee, depart)\n    FINSI\nFINPROCEDURE\n```\nPour 3 disques (7 déplacements = 2³ − 1) : A→C, A→B, C→B, A→C, B→A, B→C, A→C."
+        },
+        {
+          "id": "algo-e07-p4-q2",
+          "q": "Écris la dichotomie récursive `Chercher(T, g, d, x)` et indique sa complexité.",
+          "points": 2,
+          "a": "```text\nFONCTION Chercher(T, g, d, x) : Entier\n    SI g > d ALORS RETOURNER 0 FINSI\n    m ← (g + d) DIV 2\n    SI T[m] = x ALORS RETOURNER m\n    SINON SI T[m] < x ALORS RETOURNER Chercher(T, m + 1, d, x)\n    SINON RETOURNER Chercher(T, g, m - 1, x) FINSI\nFINFONCTION\n```\nLa zone est divisée par 2 à chaque appel : T(n) = T(n/2) + 1, soit O(log n) appels."
+        }
+      ]
+    }
+  ]
+}

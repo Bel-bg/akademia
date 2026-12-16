@@ -1,0 +1,1164 @@
+[
+  {
+    "id": "ev2-q001",
+    "chapter": "1-1-sequentiel-vs-evenementiel",
+    "difficulty": 1,
+    "q": "Dans la programmation séquentielle, qui détermine l'ordre d'exécution ?",
+    "options": [
+      "Les évènements",
+      "Le développeur",
+      "Le système d'exploitation",
+      "L'utilisateur"
+    ],
+    "answer": 1,
+    "explain": "En séquentiel, le développeur fixe l'ordre : les instructions s'exécutent les unes après les autres."
+  },
+  {
+    "id": "ev2-q002",
+    "chapter": "1-1-sequentiel-vs-evenementiel",
+    "difficulty": 1,
+    "q": "Dans la programmation évènementielle, l'ordre d'exécution est déterminé par :",
+    "options": [
+      "Le développeur uniquement",
+      "La taille du programme",
+      "Le compilateur",
+      "Des évènements (système ou utilisateur)"
+    ],
+    "answer": 3,
+    "explain": "Clic, touche, survol, évènement système : ce sont eux qui déclenchent l'exécution des gestionnaires."
+  },
+  {
+    "id": "ev2-q003",
+    "chapter": "1-1-sequentiel-vs-evenementiel",
+    "difficulty": 1,
+    "q": "Que fait un programme séquentiel quand il attend une saisie avec input() ?",
+    "options": [
+      "Il exécute un gestionnaire d'évènement",
+      "Il bloque jusqu'à la saisie",
+      "Il se ferme",
+      "Il continue sans attendre"
+    ],
+    "answer": 1,
+    "explain": "input() suspend le programme : c'est le comportement bloquant du paradigme séquentiel."
+  },
+  {
+    "id": "ev2-q004",
+    "chapter": "1-1-sequentiel-vs-evenementiel",
+    "difficulty": 1,
+    "q": "Parmi ces éléments, lequel est un évènement utilisateur ?",
+    "options": [
+      "Une affectation de variable",
+      "Un clic de souris",
+      "Un commentaire",
+      "Un appel de fonction récursif"
+    ],
+    "answer": 1,
+    "explain": "Clic, appui de touche, survol sont des évènements utilisateur ; l'évènement système vient de l'OS."
+  },
+  {
+    "id": "ev2-q005",
+    "chapter": "1-1-sequentiel-vs-evenementiel",
+    "difficulty": 2,
+    "q": "Quel est le rôle de la boucle d'évènements ?",
+    "options": [
+      "Attendre les évènements et les distribuer aux gestionnaires",
+      "Compiler le code Python",
+      "Stocker les données dans la base",
+      "Dessiner les widgets uniquement"
+    ],
+    "answer": 0,
+    "explain": "La boucle récupère le prochain évènement, trouve le gestionnaire correspondant et l'exécute."
+  },
+  {
+    "id": "ev2-q006",
+    "chapter": "1-1-sequentiel-vs-evenementiel",
+    "difficulty": 2,
+    "q": "Comment appelle-t-on la fonction exécutée en réponse à un évènement ?",
+    "options": [
+      "Un itérateur",
+      "Un décorateur",
+      "Un constructeur",
+      "Un gestionnaire d'évènement (handler / callback)"
+    ],
+    "answer": 3,
+    "explain": "Handler ou callback : la fonction que l'on associe à un évènement."
+  },
+  {
+    "id": "ev2-q007",
+    "chapter": "1-1-sequentiel-vs-evenementiel",
+    "difficulty": 2,
+    "q": "Pourquoi un gestionnaire d'évènement doit-il être court ?",
+    "options": [
+      "Cela économise de la mémoire disque",
+      "Python limite les fonctions à 10 lignes",
+      "Un gestionnaire long fige l'interface car la boucle ne peut plus traiter d'autres évènements",
+      "Un gestionnaire long est refusé par Tkinter"
+    ],
+    "answer": 2,
+    "explain": "Tant que le gestionnaire s'exécute, la boucle d'évènements est occupée : l'interface ne répond plus."
+  },
+  {
+    "id": "ev2-q008",
+    "chapter": "1-1-sequentiel-vs-evenementiel",
+    "difficulty": 3,
+    "q": "Laquelle de ces affirmations décrit la programmation évènementielle ?",
+    "options": [
+      "L'utilisateur contrôle le flux d'exécution du programme",
+      "Le programme bloque à chaque saisie",
+      "L'utilisateur fait simplement ce qu'on lui demande",
+      "Les instructions s'exécutent toujours dans le même ordre"
+    ],
+    "answer": 0,
+    "explain": "Les trois autres propositions décrivent la programmation séquentielle."
+  },
+  {
+    "id": "ev2-q009",
+    "chapter": "1-2-poo-python",
+    "difficulty": 1,
+    "q": "Qu'est-ce qu'une classe ?",
+    "options": [
+      "Un modèle (patron) pour créer des objets",
+      "Un objet particulier",
+      "Une fonction sans paramètre",
+      "Un module Python"
+    ],
+    "answer": 0,
+    "explain": "La classe définit attributs et méthodes ; les objets en sont les instances."
+  },
+  {
+    "id": "ev2-q010",
+    "chapter": "1-2-poo-python",
+    "difficulty": 1,
+    "q": "Comment appelle-t-on la création d'un objet à partir d'une classe ?",
+    "options": [
+      "L'abstraction",
+      "L'encapsulation",
+      "L'héritage",
+      "L'instanciation"
+    ],
+    "answer": 3,
+    "explain": "Car1 = Car('Toyota', 2020) est une instanciation."
+  },
+  {
+    "id": "ev2-q011",
+    "chapter": "1-2-poo-python",
+    "difficulty": 1,
+    "q": "Quelle méthode spéciale est appelée lors de l'instanciation en Python ?",
+    "options": [
+      "__init__",
+      "__str__",
+      "__repr__",
+      "__new_object__"
+    ],
+    "answer": 0,
+    "explain": "__init__ initialise les attributs de l'objet fraîchement créé."
+  },
+  {
+    "id": "ev2-q012",
+    "chapter": "1-2-poo-python",
+    "difficulty": 2,
+    "q": "Quelle instruction permet à une classe fille d'appeler le constructeur de sa classe mère ?",
+    "options": [
+      "super().__init__(...)",
+      "self.mere()",
+      "parent.__init__()",
+      "extends()"
+    ],
+    "answer": 0,
+    "explain": "super() donne accès à la classe mère."
+  },
+  {
+    "id": "ev2-q013",
+    "chapter": "1-2-poo-python",
+    "difficulty": 2,
+    "q": "Qu'est-ce que le polymorphisme ?",
+    "options": [
+      "Empêcher l'héritage",
+      "Une même interface pour des classes qui ont des implémentations différentes",
+      "Cacher les attributs d'une classe",
+      "Créer plusieurs objets à la fois"
+    ],
+    "answer": 1,
+    "explain": "Exemple : aire() se comporte différemment pour Carre et pour Cercle."
+  },
+  {
+    "id": "ev2-q014",
+    "chapter": "1-2-poo-python",
+    "difficulty": 2,
+    "q": "Que signifie l'encapsulation ?",
+    "options": [
+      "Hériter de plusieurs classes",
+      "Convertir un objet en chaîne",
+      "Transformer une classe en module",
+      "Cacher les détails d'implémentation d'une classe à l'extérieur"
+    ],
+    "answer": 3,
+    "explain": "La classe est une boîte noire qui n'expose que ce qu'elle veut."
+  },
+  {
+    "id": "ev2-q015",
+    "chapter": "1-2-poo-python",
+    "difficulty": 2,
+    "q": "En Python, que signifie la convention d'un attribut préfixé par un underscore (_nom) ?",
+    "options": [
+      "Il est partagé par toutes les classes",
+      "Il est une constante",
+      "Il ne doit pas être utilisé à l'extérieur de la classe (convention)",
+      "Il est strictement inaccessible"
+    ],
+    "answer": 2,
+    "explain": "Python n'impose pas de protection stricte : c'est une convention de nommage."
+  },
+  {
+    "id": "ev2-q016",
+    "chapter": "1-2-poo-python",
+    "difficulty": 2,
+    "q": "Quelle est la particularité d'une classe abstraite ?",
+    "options": [
+      "Elle ne peut pas être instanciée directement",
+      "Elle est toujours déclarée dans un autre fichier",
+      "Elle ne contient aucun attribut",
+      "Elle ne peut pas avoir de classe fille"
+    ],
+    "answer": 0,
+    "explain": "Elle contient au moins une méthode abstraite sans implémentation."
+  },
+  {
+    "id": "ev2-q017",
+    "chapter": "1-2-poo-python",
+    "difficulty": 2,
+    "q": "Quel décorateur marque une méthode abstraite avec le module abc ?",
+    "options": [
+      "@abc.abstractmethod",
+      "@abc.interface",
+      "@abstract",
+      "@virtual"
+    ],
+    "answer": 0,
+    "explain": "La classe utilise metaclass=abc.ABCMeta (ou hérite de abc.ABC)."
+  },
+  {
+    "id": "ev2-q018",
+    "chapter": "1-2-poo-python",
+    "difficulty": 3,
+    "q": "Que lit Car.display_total_cars() lorsque cette méthode est décorée avec @classmethod et utilise cls.total_cars ?",
+    "options": [
+      "La valeur propre à la dernière voiture créée",
+      "Toujours 0",
+      "La valeur de l'attribut de classe, partagée par toutes les instances",
+      "Une erreur car self est absent"
+    ],
+    "answer": 2,
+    "explain": "Une méthode de classe reçoit cls et manipule les attributs de classe."
+  },
+  {
+    "id": "ev2-q019",
+    "chapter": "1-2-poo-python",
+    "difficulty": 3,
+    "q": "Après c1 = Car('Toyota', 2020), c2 = Car('Honda', 2021) puis c1.color = 'rouge', que vaut c2.color ?",
+    "options": [
+      "'rouge'",
+      "'Honda'",
+      "Une erreur",
+      "None"
+    ],
+    "answer": 3,
+    "explain": "Les propriétés modifiées d'un objet ne sont pas partagées avec les autres instances."
+  },
+  {
+    "id": "ev2-q020",
+    "chapter": "1-2-poo-python",
+    "difficulty": 3,
+    "q": "Dans l'énoncé du TP bancaire, pourquoi la classe fille de BanqueBOA doit-elle porter un autre nom ?",
+    "options": [
+      "Les noms de classes doivent être uniques par fichier uniquement pour les interfaces",
+      "Une classe ne peut pas hériter d'elle-même ; il faut un nom distinct",
+      "Ce n'est pas nécessaire, c'est juste une convention",
+      "Python interdit l'héritage de plus d'un niveau"
+    ],
+    "answer": 1,
+    "explain": "L'énoncé contient une coquille : on crée par exemple BanqueBOAGestion qui hérite de BanqueBOA."
+  },
+  {
+    "id": "ev2-q021",
+    "chapter": "2-1-tkinter-premiers-pas",
+    "difficulty": 1,
+    "q": "Pourquoi le cours retient-il Tkinter plutôt que PyQt ou Kivy ?",
+    "options": [
+      "Livrée avec Python, simple, bien documentée, multiplateforme",
+      "Elle est plus rapide que toutes les autres",
+      "Elle fonctionne uniquement sous Linux",
+      "Elle est la seule bibliothèque graphique existante"
+    ],
+    "answer": 0,
+    "explain": "Ce sont les quatre arguments du cours."
+  },
+  {
+    "id": "ev2-q022",
+    "chapter": "2-1-tkinter-premiers-pas",
+    "difficulty": 1,
+    "q": "Quelle instruction lance la boucle d'évènements Tkinter ?",
+    "options": [
+      "root.loop_forever()",
+      "root.run()",
+      "root.mainloop()",
+      "root.start()"
+    ],
+    "answer": 2,
+    "explain": "Sans mainloop(), la fenêtre se ferme aussitôt."
+  },
+  {
+    "id": "ev2-q023",
+    "chapter": "2-1-tkinter-premiers-pas",
+    "difficulty": 1,
+    "q": "Qui a créé Tkinter, d'après le cours ?",
+    "options": [
+      "John Ousterhout (1988)",
+      "Linus Torvalds (1991)",
+      "Fredrik Lundh (1991)",
+      "Guido van Rossum (1989)"
+    ],
+    "answer": 2,
+    "explain": "Ousterhout a créé Tk en 1988 ; Lundh a créé Tkinter, l'interface entre Tk et Python, en 1991."
+  },
+  {
+    "id": "ev2-q024",
+    "chapter": "2-1-tkinter-premiers-pas",
+    "difficulty": 1,
+    "q": "Quelle commande teste rapidement l'installation de Tkinter ?",
+    "options": [
+      "pip test tkinter",
+      "import tkinter ; tkinter._test()",
+      "python -m tk --check",
+      "tkinter.install()"
+    ],
+    "answer": 1,
+    "explain": "Si la fenêtre de démonstration s'ouvre, l'installation fonctionne."
+  },
+  {
+    "id": "ev2-q025",
+    "chapter": "2-1-tkinter-premiers-pas",
+    "difficulty": 2,
+    "q": "Quelles sont les trois catégories d'éléments de base de Tkinter ?",
+    "options": [
+      "Classes, fonctions, modules",
+      "Fenêtres, menus, boutons",
+      "Widgets, gestionnaires de positionnement, boucle d'évènements",
+      "Frames, labels, entrées"
+    ],
+    "answer": 2,
+    "explain": "C'est la structure donnée dans le cours."
+  },
+  {
+    "id": "ev2-q026",
+    "chapter": "2-1-tkinter-premiers-pas",
+    "difficulty": 2,
+    "q": "Quelle ligne crée la fenêtre principale ?",
+    "options": [
+      "root = tkinter.new()",
+      "root = Tk()",
+      "root = ttk.Main()",
+      "root = Window()"
+    ],
+    "answer": 1,
+    "explain": "Tk() instancie la fenêtre racine."
+  },
+  {
+    "id": "ev2-q027",
+    "chapter": "2-1-tkinter-premiers-pas",
+    "difficulty": 2,
+    "q": "Pourquoi un widget créé n'apparaît-il pas dans la fenêtre ?",
+    "options": [
+      "Il n'a pas été positionné (grid, pack ou place)",
+      "mainloop() a déjà été appelé",
+      "Son nom est mal orthographié",
+      "Il faut d'abord le détruire"
+    ],
+    "answer": 0,
+    "explain": "Un widget n'est affiché qu'une fois positionné."
+  },
+  {
+    "id": "ev2-q028",
+    "chapter": "2-1-tkinter-premiers-pas",
+    "difficulty": 2,
+    "q": "Que signifie 'from tkinter import ttk' ?",
+    "options": [
+      "On importe le terminal de Tkinter",
+      "On importe la version précédente de Tk",
+      "On importe un module de test",
+      "On importe les widgets thémés de Tkinter"
+    ],
+    "answer": 3,
+    "explain": "ttk fournit Button, Label, Entry, Combobox, Treeview… adaptés au thème du système."
+  },
+  {
+    "id": "ev2-q029",
+    "chapter": "2-1-tkinter-premiers-pas",
+    "difficulty": 3,
+    "q": "Sous Ubuntu, que faut-il parfois installer pour utiliser Tkinter avec Python 3.11 ?",
+    "options": [
+      "tk-python",
+      "python3.11-gui",
+      "pip install tkinter",
+      "python3.11-tk (via apt-get)"
+    ],
+    "answer": 3,
+    "explain": "Tkinter est livrée avec Python, mais le paquet doit parfois être ajouté, avec la bonne version."
+  },
+  {
+    "id": "ev2-q030",
+    "chapter": "2-2-widgets-frame-label",
+    "difficulty": 1,
+    "q": "Qu'est-ce qu'un widget dans Tkinter ?",
+    "options": [
+      "Une fonction globale",
+      "Une classe Python dont on crée des instances",
+      "Un type de variable",
+      "Un fichier de configuration"
+    ],
+    "answer": 1,
+    "explain": "Créer un widget, c'est instancier la classe correspondante."
+  },
+  {
+    "id": "ev2-q031",
+    "chapter": "2-2-widgets-frame-label",
+    "difficulty": 1,
+    "q": "Quel widget sert de conteneur pour organiser d'autres widgets ?",
+    "options": [
+      "Entry",
+      "Checkbutton",
+      "Label",
+      "Frame"
+    ],
+    "answer": 3,
+    "explain": "Un Frame regroupe et organise les widgets dans la fenêtre."
+  },
+  {
+    "id": "ev2-q032",
+    "chapter": "2-2-widgets-frame-label",
+    "difficulty": 1,
+    "q": "Un Label peut-il être modifié par l'utilisateur ?",
+    "options": [
+      "Oui, comme une zone de saisie",
+      "Oui, avec un double-clic",
+      "Seulement s'il est dans un Frame",
+      "Non, il affiche du texte ou une image"
+    ],
+    "answer": 3,
+    "explain": "Le Label est un widget d'affichage ; pour la saisie, on utilise Entry."
+  },
+  {
+    "id": "ev2-q033",
+    "chapter": "2-2-widgets-frame-label",
+    "difficulty": 2,
+    "q": "Quelle écriture NE modifie PAS le texte d'un bouton ?",
+    "options": [
+      "button.config(text='goodbye')",
+      "button.text = 'goodbye'",
+      "button.configure(text='goodbye')",
+      "button['text'] = 'goodbye'"
+    ],
+    "answer": 1,
+    "explain": "Les options se modifient avec l'écriture dictionnaire ou configure(), pas avec un attribut Python."
+  },
+  {
+    "id": "ev2-q034",
+    "chapter": "2-2-widgets-frame-label",
+    "difficulty": 2,
+    "q": "Que fait label['textvariable'] = resultsContents (une StringVar) ?",
+    "options": [
+      "Copie la valeur une seule fois",
+      "Lie le texte du label à la variable : le label suit chaque set()",
+      "Rend le label modifiable",
+      "Crée un nouveau label"
+    ],
+    "answer": 1,
+    "explain": "Dès que la variable est modifiée avec set(), l'affichage est mis à jour."
+  },
+  {
+    "id": "ev2-q035",
+    "chapter": "2-2-widgets-frame-label",
+    "difficulty": 2,
+    "q": "Quelle est la bonne façon de passer une fonction à un bouton ?",
+    "options": [
+      "command=run(buttonpressed)",
+      "command=buttonpressed()",
+      "command=buttonpressed",
+      "command='buttonpressed'()"
+    ],
+    "answer": 2,
+    "explain": "Sans parenthèses : on passe la fonction, on ne l'appelle pas."
+  },
+  {
+    "id": "ev2-q036",
+    "chapter": "2-2-widgets-frame-label",
+    "difficulty": 2,
+    "q": "Que fait f['padding'] = (5, 10) sur un Frame ?",
+    "options": [
+      "5 en haut, 10 en bas",
+      "5 à gauche uniquement",
+      "5 pixels à gauche et à droite, 10 en haut et en bas",
+      "5 de largeur, 10 de hauteur"
+    ],
+    "answer": 2,
+    "explain": "Un tuple de deux valeurs : horizontal puis vertical."
+  },
+  {
+    "id": "ev2-q037",
+    "chapter": "2-2-widgets-frame-label",
+    "difficulty": 3,
+    "q": "Pourquoi l'image d'un Label peut-elle disparaître alors que le code semble correct ?",
+    "options": [
+      "Les images ne fonctionnent pas dans un Frame",
+      "Le Label ne supporte pas les images",
+      "Il faut appeler mainloop() deux fois",
+      "L'objet PhotoImage a été détruit faute de référence conservée"
+    ],
+    "answer": 3,
+    "explain": "Il faut garder l'objet image dans une variable qui survit."
+  },
+  {
+    "id": "ev2-q038",
+    "chapter": "2-2-widgets-frame-label",
+    "difficulty": 3,
+    "q": "Pour afficher un JPEG dans un Label, que faut-il en plus ?",
+    "options": [
+      "Le module sqlite3",
+      "Pillow (ImageTk.PhotoImage(Image.open(...)))",
+      "Rien : PhotoImage lit tous les formats",
+      "Le module csv"
+    ],
+    "answer": 1,
+    "explain": "Le cours indique pip install pillow pour les autres formats."
+  },
+  {
+    "id": "ev2-q039",
+    "chapter": "2-3-gestion-evenements",
+    "difficulty": 1,
+    "q": "Quelle méthode permet d'écouter n'importe quel évènement supporté sur un widget ?",
+    "options": [
+      "bind",
+      "listen",
+      "connect",
+      "command"
+    ],
+    "answer": 0,
+    "explain": "command ne gère que le clic de certains widgets ; bind est général."
+  },
+  {
+    "id": "ev2-q040",
+    "chapter": "2-3-gestion-evenements",
+    "difficulty": 2,
+    "q": "Citez une limite de command par rapport à bind.",
+    "options": [
+      "command ne fonctionne qu'avec Linux",
+      "command est limitée à un seul évènement (le clic)",
+      "command ne peut pas appeler de fonction",
+      "command est réservée aux Label"
+    ],
+    "answer": 1,
+    "explain": "Limites de command : certains widgets seulement, un seul évènement, une seule fonction."
+  },
+  {
+    "id": "ev2-q041",
+    "chapter": "2-3-gestion-evenements",
+    "difficulty": 2,
+    "q": "Quelle est la signature de bind d'après le cours ?",
+    "options": [
+      "bind(widget, event)",
+      "bind(event_pattern, handler, add)",
+      "bind(handler)",
+      "bind(event, delay)"
+    ],
+    "answer": 1,
+    "explain": "Le pattern, la fonction et l'option d'ajout."
+  },
+  {
+    "id": "ev2-q042",
+    "chapter": "2-3-gestion-evenements",
+    "difficulty": 2,
+    "q": "Quel est le pattern d'un clic droit de souris ?",
+    "options": [
+      "<Button-2>",
+      "<Button-1>",
+      "<RightClick>",
+      "<Button-3>"
+    ],
+    "answer": 3,
+    "explain": "Button-1 = gauche, Button-2 = milieu, Button-3 = droit."
+  },
+  {
+    "id": "ev2-q043",
+    "chapter": "2-3-gestion-evenements",
+    "difficulty": 2,
+    "q": "Quel pattern correspond à l'appui sur la touche Entrée ?",
+    "options": [
+      "<Enter>",
+      "<Press-Return>",
+      "<KeyPress-Enter-Key>",
+      "<KeyPress-Return>"
+    ],
+    "answer": 3,
+    "explain": "<Enter> est l'évènement « la souris entre dans le widget », pas la touche Entrée."
+  },
+  {
+    "id": "ev2-q044",
+    "chapter": "2-3-gestion-evenements",
+    "difficulty": 2,
+    "q": "Que signifie le pattern <Control-s> ?",
+    "options": [
+      "Le bouton Contrôle de la souris",
+      "Ctrl + S enfoncés ensemble",
+      "Un clic suivi de la touche s",
+      "Un évènement système"
+    ],
+    "answer": 1,
+    "explain": "Control est un modificateur placé avant le type/détail."
+  },
+  {
+    "id": "ev2-q045",
+    "chapter": "2-3-gestion-evenements",
+    "difficulty": 2,
+    "q": "Combien de paramètres doit accepter un gestionnaire lié avec bind ?",
+    "options": [
+      "Un : l'objet évènement",
+      "Autant qu'on veut",
+      "Aucun",
+      "Deux : le widget et l'évènement"
+    ],
+    "answer": 0,
+    "explain": "Contrairement à command, bind transmet un objet évènement au gestionnaire."
+  },
+  {
+    "id": "ev2-q046",
+    "chapter": "2-3-gestion-evenements",
+    "difficulty": 3,
+    "q": "Que décrit le pattern <Button-1><Motion> ?",
+    "options": [
+      "Un déplacement sans clic",
+      "Un clic gauche sur deux widgets",
+      "Un double-clic gauche",
+      "Un clic gauche suivi d'un mouvement de souris"
+    ],
+    "answer": 3,
+    "explain": "Les patterns peuvent enchaîner des évènements."
+  },
+  {
+    "id": "ev2-q047",
+    "chapter": "2-3-gestion-evenements",
+    "difficulty": 3,
+    "q": "Quel évènement faut-il lier pour filtrer une liste à chaque frappe dans un champ de recherche ?",
+    "options": [
+      "<FocusOut>",
+      "<Destroy>",
+      "<KeyRelease>",
+      "<Configure>"
+    ],
+    "answer": 2,
+    "explain": "KeyRelease se déclenche après chaque touche relâchée, la valeur du champ est alors à jour."
+  },
+  {
+    "id": "ev2-q048",
+    "chapter": "2-3-gestion-evenements",
+    "difficulty": 3,
+    "q": "Pourquoi utiliser newline='' avec csv.writer sous Windows ?",
+    "options": [
+      "Pour ouvrir le fichier en lecture seule",
+      "Pour chiffrer le fichier",
+      "Pour éviter les lignes vides entre chaque enregistrement",
+      "Pour trier les lignes"
+    ],
+    "answer": 2,
+    "explain": "Sans newline='', Windows ajoute des retours à la ligne en trop."
+  },
+  {
+    "id": "ev2-q049",
+    "chapter": "2-3-gestion-evenements",
+    "difficulty": 3,
+    "q": "Quel est l'effet de l'argument add dans bind ?",
+    "options": [
+      "Ajouter un délai d'exécution",
+      "Ajouter un widget",
+      "Additionner deux évènements",
+      "Ajouter le gestionnaire aux précédents au lieu de les remplacer"
+    ],
+    "answer": 3,
+    "explain": "Par convention add='+'."
+  },
+  {
+    "id": "ev2-q050",
+    "chapter": "2-4-positionnement-grid",
+    "difficulty": 1,
+    "q": "Quelle méthode de positionnement fonctionne avec un système de lignes et de colonnes ?",
+    "options": [
+      "grid",
+      "place",
+      "pack",
+      "align"
+    ],
+    "answer": 0,
+    "explain": "grid utilise lignes et colonnes numérotées à partir de 0."
+  },
+  {
+    "id": "ev2-q051",
+    "chapter": "2-4-positionnement-grid",
+    "difficulty": 1,
+    "q": "Quelle méthode donne un contrôle absolu sur la position (comme position: absolute en CSS) ?",
+    "options": [
+      "mainloop",
+      "place",
+      "pack",
+      "grid"
+    ],
+    "answer": 1,
+    "explain": "place positionne en coordonnées précises."
+  },
+  {
+    "id": "ev2-q052",
+    "chapter": "2-4-positionnement-grid",
+    "difficulty": 2,
+    "q": "Où commence la numérotation des lignes et colonnes dans grid ?",
+    "options": [
+      "Elle est libre",
+      "À 1",
+      "À 0",
+      "À -1"
+    ],
+    "answer": 2,
+    "explain": "La première cellule est (row=0, column=0)."
+  },
+  {
+    "id": "ev2-q053",
+    "chapter": "2-4-positionnement-grid",
+    "difficulty": 2,
+    "q": "Que fait columnspan=2 ?",
+    "options": [
+      "Le widget occupe deux colonnes",
+      "Il double la largeur de la fenêtre",
+      "Il ajoute 2 pixels de marge",
+      "Il crée deux widgets"
+    ],
+    "answer": 0,
+    "explain": "columnspan et rowspan fusionnent des cellules."
+  },
+  {
+    "id": "ev2-q054",
+    "chapter": "2-4-positionnement-grid",
+    "difficulty": 2,
+    "q": "Quelle option place un widget collé à l'Est de sa cellule ?",
+    "options": [
+      "sticky='e'",
+      "side='east'",
+      "anchor_to='E'",
+      "align='right'"
+    ],
+    "answer": 0,
+    "explain": "sticky accepte N, S, E, W et leurs combinaisons."
+  },
+  {
+    "id": "ev2-q055",
+    "chapter": "2-4-positionnement-grid",
+    "difficulty": 2,
+    "q": "Que signifie sticky='nsew' ?",
+    "options": [
+      "Le widget est centré",
+      "Le widget est invisible",
+      "Le widget est collé en haut à gauche",
+      "Le widget remplit toute la cellule"
+    ],
+    "answer": 3,
+    "explain": "Il est étiré dans les quatre directions."
+  },
+  {
+    "id": "ev2-q056",
+    "chapter": "2-4-positionnement-grid",
+    "difficulty": 2,
+    "q": "Pourquoi est-il déconseillé de mélanger pack, grid et place dans un même conteneur ?",
+    "options": [
+      "Les évènements sont ignorés",
+      "Python lève une SyntaxError",
+      "Les widgets changent de couleur",
+      "Tkinter peut entrer dans une boucle de calcul sans fin et la fenêtre ne s'affiche pas"
+    ],
+    "answer": 3,
+    "explain": "C'est un piège classique : choisir une seule méthode par conteneur."
+  },
+  {
+    "id": "ev2-q057",
+    "chapter": "2-4-positionnement-grid",
+    "difficulty": 3,
+    "q": "Pour que les colonnes d'une grille s'adaptent au redimensionnement, il faut :",
+    "options": [
+      "Utiliser place à la place de grid",
+      "Mettre minsize à 0 partout",
+      "Appeler root.resize()",
+      "Définir un weight avec columnconfigure et préciser sticky sur les widgets"
+    ],
+    "answer": 3,
+    "explain": "weight donne la priorité de croissance ; sticky étire le widget dans la cellule agrandie."
+  },
+  {
+    "id": "ev2-q058",
+    "chapter": "2-4-positionnement-grid",
+    "difficulty": 3,
+    "q": "Si columnconfigure(0, weight=3) et columnconfigure(3, weight=1), comment l'espace supplémentaire est-il réparti ?",
+    "options": [
+      "Seule la colonne 0 grandit",
+      "La colonne 3 reçoit trois fois plus",
+      "La colonne 0 reçoit trois fois plus d'espace que la colonne 3",
+      "Les deux reçoivent la même part"
+    ],
+    "answer": 2,
+    "explain": "L'espace est réparti proportionnellement aux poids."
+  },
+  {
+    "id": "ev2-q059",
+    "chapter": "2-4-positionnement-grid",
+    "difficulty": 3,
+    "q": "Quelle est la valeur par défaut de weight ?",
+    "options": [
+      "100",
+      "None, ce qui provoque une erreur",
+      "0 : la ligne ou colonne ne grandit pas",
+      "1"
+    ],
+    "answer": 2,
+    "explain": "Avec weight=0, la ligne ou la colonne garde sa taille."
+  },
+  {
+    "id": "ev2-q060",
+    "chapter": "3-1-sqlite-et-sqlite3",
+    "difficulty": 1,
+    "q": "SQLite est un SGBD :",
+    "options": [
+      "Uniquement non relationnel",
+      "Léger et sans serveur, la base étant un fichier unique",
+      "Qui exige un serveur dédié",
+      "Réservé à Windows"
+    ],
+    "answer": 1,
+    "explain": "Pas de processus serveur, pas de configuration complexe."
+  },
+  {
+    "id": "ev2-q061",
+    "chapter": "3-1-sqlite-et-sqlite3",
+    "difficulty": 1,
+    "q": "Le module sqlite3 est-il à installer avec pip ?",
+    "options": [
+      "Oui, pip install sqlite3",
+      "Oui, via apt-get uniquement",
+      "Non, il fait partie de la bibliothèque standard de Python",
+      "Seulement sous Windows"
+    ],
+    "answer": 2,
+    "explain": "Intégration native : rien à installer."
+  },
+  {
+    "id": "ev2-q062",
+    "chapter": "3-1-sqlite-et-sqlite3",
+    "difficulty": 1,
+    "q": "Que fait sqlite3.connect('app.db') si le fichier n'existe pas ?",
+    "options": [
+      "Il crée un serveur",
+      "Il demande un mot de passe",
+      "Il le crée automatiquement",
+      "Il lève une erreur"
+    ],
+    "answer": 2,
+    "explain": "Le fichier de base est créé à la connexion."
+  },
+  {
+    "id": "ev2-q063",
+    "chapter": "3-1-sqlite-et-sqlite3",
+    "difficulty": 2,
+    "q": "À quoi sert conn.commit() ?",
+    "options": [
+      "Valider durablement les modifications (INSERT, UPDATE, DELETE)",
+      "Lire les résultats",
+      "Fermer la connexion",
+      "Créer un curseur"
+    ],
+    "answer": 0,
+    "explain": "Sans commit, les modifications restent temporaires."
+  },
+  {
+    "id": "ev2-q064",
+    "chapter": "3-1-sqlite-et-sqlite3",
+    "difficulty": 2,
+    "q": "Après un INSERT sans commit(), puis fermeture du programme :",
+    "options": [
+      "Le fichier est supprimé",
+      "La donnée est enregistrée",
+      "La donnée n'est pas enregistrée durablement",
+      "Python lève toujours une erreur"
+    ],
+    "answer": 2,
+    "explain": "Les modifications ne sont pas écrites sur le disque sans validation."
+  },
+  {
+    "id": "ev2-q065",
+    "chapter": "3-1-sqlite-et-sqlite3",
+    "difficulty": 2,
+    "q": "Que se passe-t-il à la sortie d'un bloc with sqlite3.connect(...) as conn quand une erreur survient ?",
+    "options": [
+      "Les modifications sont annulées (rollback)",
+      "La base est supprimée",
+      "Elles sont validées quand même",
+      "Le programme redémarre"
+    ],
+    "answer": 0,
+    "explain": "Sans erreur : commit automatique ; avec erreur : rollback."
+  },
+  {
+    "id": "ev2-q066",
+    "chapter": "3-1-sqlite-et-sqlite3",
+    "difficulty": 3,
+    "q": "Que ne fait PAS with sqlite3.connect(...) as conn à la sortie du bloc ?",
+    "options": [
+      "Libérer le curseur implicite",
+      "Annuler la transaction en cas d'erreur",
+      "Valider la transaction",
+      "Fermer la connexion"
+    ],
+    "answer": 3,
+    "explain": "Il gère la transaction, pas la fermeture : il faut conn.close() ou contextlib.closing."
+  },
+  {
+    "id": "ev2-q067",
+    "chapter": "3-1-sqlite-et-sqlite3",
+    "difficulty": 3,
+    "q": "Comment stocker un booléen dans SQLite ?",
+    "options": [
+      "Comme du texte 'true'/'false' obligatoirement",
+      "Avec le type BOOLEAN strict",
+      "On ne peut pas le stocker",
+      "Comme un entier : 1 pour vrai, 0 pour faux"
+    ],
+    "answer": 3,
+    "explain": "SQLite n'a pas de type booléen dédié : le TP utilise disponible INTEGER (1 ou 0)."
+  },
+  {
+    "id": "ev2-q068",
+    "chapter": "3-2-crud-securite",
+    "difficulty": 1,
+    "q": "Quel caractère sert de placeholder dans une requête paramétrée sqlite3 ?",
+    "options": [
+      "%s",
+      "?",
+      "$1",
+      "#"
+    ],
+    "answer": 1,
+    "explain": "cursor.execute('... WHERE nom = ?', (saisie,))"
+  },
+  {
+    "id": "ev2-q069",
+    "chapter": "3-2-crud-securite",
+    "difficulty": 1,
+    "q": "Que signifie CRUD ?",
+    "options": [
+      "Connect, Run, Update, Disconnect",
+      "Commit, Rollback, Update, Drop",
+      "Create, Remove, Undo, Delete",
+      "Create, Read, Update, Delete"
+    ],
+    "answer": 3,
+    "explain": "Les quatre opérations de base sur les données."
+  },
+  {
+    "id": "ev2-q070",
+    "chapter": "3-2-crud-securite",
+    "difficulty": 2,
+    "q": "Quelle requête est vulnérable à l'injection SQL ?",
+    "options": [
+      "cursor.execute('SELECT * FROM u WHERE id = ?', (3,))",
+      "cursor.execute('SELECT * FROM u')",
+      "cursor.execute('SELECT * FROM u WHERE nom = ?', (saisie,))",
+      "cursor.execute(f\"SELECT * FROM u WHERE nom = '{saisie}'\")"
+    ],
+    "answer": 3,
+    "explain": "Concaténer ou formater une saisie dans la requête permet à l'utilisateur de modifier son sens."
+  },
+  {
+    "id": "ev2-q071",
+    "chapter": "3-2-crud-securite",
+    "difficulty": 2,
+    "q": "Comment passe-t-on une seule valeur en paramètre ?",
+    "options": [
+      "Sans rien : saisie",
+      "Dans un tuple avec virgule : (saisie,)",
+      "Dans une chaîne : '?'",
+      "Dans des parenthèses simples : (saisie)"
+    ],
+    "answer": 1,
+    "explain": "(saisie) n'est pas un tuple ; la virgule est indispensable."
+  },
+  {
+    "id": "ev2-q072",
+    "chapter": "3-2-crud-securite",
+    "difficulty": 2,
+    "q": "Quel attribut du curseur indique le nombre de lignes modifiées par un UPDATE ?",
+    "options": [
+      "fetchall",
+      "description",
+      "lastrowid",
+      "rowcount"
+    ],
+    "answer": 3,
+    "explain": "if cursor.rowcount > 0 : au moins une ligne a été modifiée."
+  },
+  {
+    "id": "ev2-q073",
+    "chapter": "3-2-crud-securite",
+    "difficulty": 2,
+    "q": "Quelle exception faut-il attraper pour gérer les erreurs de la base ?",
+    "options": [
+      "tkinter.TclError",
+      "ValueError uniquement",
+      "sqlite3.Error",
+      "KeyError"
+    ],
+    "answer": 2,
+    "explain": "sqlite3.Error est la classe parente des erreurs du module."
+  },
+  {
+    "id": "ev2-q074",
+    "chapter": "3-2-crud-securite",
+    "difficulty": 2,
+    "q": "Que renvoie fetchall() ?",
+    "options": [
+      "Un dictionnaire",
+      "Un entier",
+      "Un seul tuple",
+      "Une liste de tuples (toutes les lignes)"
+    ],
+    "answer": 3,
+    "explain": "fetchone() renvoie une ligne ou None."
+  },
+  {
+    "id": "ev2-q075",
+    "chapter": "3-2-crud-securite",
+    "difficulty": 3,
+    "q": "Que se passe-t-il avec DELETE FROM produits sans clause WHERE ?",
+    "options": [
+      "Toutes les lignes de la table sont supprimées",
+      "Rien",
+      "La table est supprimée",
+      "Une erreur est levée"
+    ],
+    "answer": 0,
+    "explain": "Toujours préciser WHERE id = ? pour ne cibler qu'une ligne."
+  },
+  {
+    "id": "ev2-q076",
+    "chapter": "3-2-crud-securite",
+    "difficulty": 3,
+    "q": "Peut-on paramétrer le nom d'une table avec ? ?",
+    "options": [
+      "Non, seulement des valeurs ; les noms de tables et colonnes ne se paramètrent pas",
+      "Oui, avec %s",
+      "Oui, comme n'importe quelle valeur",
+      "Oui, mais seulement pour SELECT"
+    ],
+    "answer": 0,
+    "explain": "Il ne faut jamais construire un nom de table ou de colonne à partir d'une saisie."
+  },
+  {
+    "id": "ev2-q077",
+    "chapter": "3-2-crud-securite",
+    "difficulty": 3,
+    "q": "Pourquoi cette table posera-t-elle problème avec UPDATE ... WHERE id = ? : CREATE TABLE produits (nom TEXT, prix REAL) ?",
+    "options": [
+      "La table doit avoir au moins 3 colonnes",
+      "Il n'y a pas de colonne id",
+      "Le type REAL est interdit",
+      "TEXT est obsolète"
+    ],
+    "answer": 1,
+    "explain": "Il faut une clé primaire, par exemple id INTEGER PRIMARY KEY AUTOINCREMENT."
+  },
+  {
+    "id": "ev2-q078",
+    "chapter": "3-3-projet-bibliotheque",
+    "difficulty": 1,
+    "q": "Quel widget Tkinter affiche un tableau dans le TP bibliothèque ?",
+    "options": [
+      "tkinter.Grid",
+      "ttk.Listing",
+      "ttk.Treeview",
+      "ttk.Table"
+    ],
+    "answer": 2,
+    "explain": "Treeview avec show='headings' sert de tableau."
+  },
+  {
+    "id": "ev2-q079",
+    "chapter": "3-3-projet-bibliotheque",
+    "difficulty": 2,
+    "q": "Pour que le champ de recherche filtre la Treeview instantanément, on lie :",
+    "options": [
+      "<KeyRelease> au champ de recherche",
+      "<Motion> au tableau",
+      "<FocusOut> au bouton Ajouter",
+      "<Destroy> à la fenêtre"
+    ],
+    "answer": 0,
+    "explain": "À chaque touche relâchée, on recharge la liste filtrée."
+  },
+  {
+    "id": "ev2-q080",
+    "chapter": "3-3-projet-bibliotheque",
+    "difficulty": 2,
+    "q": "Comment basculer disponible entre 1 et 0 en une requête ?",
+    "options": [
+      "UPDATE livres SET disponible = 1 - disponible WHERE id = ?",
+      "DELETE puis INSERT",
+      "UPDATE livres SET disponible = NOT disponible",
+      "ALTER livres disponible"
+    ],
+    "answer": 0,
+    "explain": "1 - 1 = 0 et 1 - 0 = 1."
+  },
+  {
+    "id": "ev2-q081",
+    "chapter": "3-3-projet-bibliotheque",
+    "difficulty": 2,
+    "q": "Quel est l'intérêt de séparer les fonctions SQLite de la classe d'interface ?",
+    "options": [
+      "Tester la base sans interface et garder un code lisible",
+      "Cela accélère SQLite",
+      "Tkinter l'exige",
+      "Python ne permet pas SQL dans une classe"
+    ],
+    "answer": 0,
+    "explain": "Séparation des responsabilités : données d'un côté, interface de l'autre."
+  },
+  {
+    "id": "ev2-q082",
+    "chapter": "3-3-projet-bibliotheque",
+    "difficulty": 3,
+    "q": "Pourquoi donne-t-on iid=str(id_) à chaque ligne de la Treeview ?",
+    "options": [
+      "Pour retrouver l'identifiant du livre à partir de la sélection",
+      "Pour la rendre modifiable",
+      "C'est obligatoire pour insert",
+      "Pour trier la table"
+    ],
+    "answer": 0,
+    "explain": "selection() renvoie les iid, donc l'id en base."
+  },
+  {
+    "id": "ev2-q083",
+    "chapter": "3-3-projet-bibliotheque",
+    "difficulty": 3,
+    "q": "Après un INSERT ou un DELETE depuis l'interface, que faut-il faire de la Treeview ?",
+    "options": [
+      "Fermer et rouvrir la fenêtre",
+      "La vider puis la recharger depuis la base",
+      "Rien, elle se met à jour toute seule",
+      "La détruire définitivement"
+    ],
+    "answer": 1,
+    "explain": "La Treeview ne lit pas la base : il faut rafraîchir à la main."
+  }
+]

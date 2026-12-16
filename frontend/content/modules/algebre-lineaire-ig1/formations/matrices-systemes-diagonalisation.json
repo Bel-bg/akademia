@@ -1,0 +1,192 @@
+{
+ "id": "matrices-systemes-diagonalisation",
+ "order": 1,
+ "title": "Matrices, systèmes et diagonalisation",
+ "tagline": "Calculer, résoudre et réduire — les quatre réflexes qui reviennent à chaque épreuve d'algèbre linéaire.",
+ "emoji": "📐",
+ "color": "#2563EB",
+ "level": "Débutant",
+ "minutes": 38,
+ "pitch": [
+  "Bonjour ! Je te propose **« Matrices, systèmes et diagonalisation »** 📐.",
+  "L'algèbre linéaire d'IG1 revient toujours aux mêmes quatre gestes : calculer avec des matrices, résoudre un système par Gauss, raisonner sur des sous-espaces, et réduire une matrice en valeurs propres.",
+  "On les pratique dans l'ordre, avec les mêmes exemples que ton cours, pour que les automatismes soient là le jour de l'épreuve."
+ ],
+ "benefits": [
+  "Multiplier deux matrices sans erreur de dimension",
+  "Résoudre un système par élimination de Gauss",
+  "Décider si une famille de vecteurs est une base",
+  "Trouver une valeur propre et vérifier un vecteur propre"
+ ],
+ "lessons": [
+  {
+   "id": "matrices-operations",
+   "title": "Matrices et opérations",
+   "emoji": "🔢",
+   "minutes": 9,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Une matrice `n × p` a `n` lignes et `p` colonnes. Deux réflexes avant tout calcul : vérifier les **tailles**, et ne jamais confondre `AB` et `BA`."
+    },
+    {
+     "type": "code",
+     "title": "Produit matriciel",
+     "sql": "A (2×2) × B (2×2) = AB (2×2)\n[[1, 2], [0, 1]] × [[3, 0], [1, 4]] = [[1×3+2×1, 1×0+2×4], [0×3+1×1, 0×0+1×4]]\n                                  = [[5, 8], [1, 4]]",
+     "lang": "text"
+    },
+    {
+     "type": "choice",
+     "q": "A est de taille 3 × 4 et B de taille 4 × 2. Quelle est la taille de AB, et BA est-il défini ?",
+     "options": [
+      "AB est 3 × 2 ; BA n'est pas défini (le nombre de colonnes de B, 2, ne correspond pas aux 3 lignes de A)",
+      "AB est 4 × 4 ; BA est aussi défini et vaut 4 × 4",
+      "AB n'est pas défini ; BA est 2 × 3"
+     ],
+     "answer": 0,
+     "explain": "AB existe car les colonnes de A (4) correspondent aux lignes de B (4) : le résultat prend les lignes de A et les colonnes de B, donc 3 × 2. BA demanderait que les colonnes de B (2) correspondent aux lignes de A (3) : ce n'est pas le cas."
+    },
+    {
+     "type": "exercise",
+     "q": "Calcule le produit [[2, 0], [1, 3]] × [[1, 4], [2, 0]]. Donne le résultat sous la forme [[a, b], [c, d]].",
+     "hints": [
+      "Chaque coefficient du résultat = (ligne de la première matrice) · (colonne de la seconde).",
+      "Première ligne, première colonne : 2×1 + 0×2 = 2.",
+      "Deuxième ligne, deuxième colonne : 1×4 + 3×0 = 4."
+     ],
+     "accept": ["[[2, 8], [7, 4]]", "2,8,7,4"],
+     "solution": "[[2, 8], [7, 4]]",
+     "explain": "a=2×1+0×2=2 ; b=2×4+0×0=8 ; c=1×1+3×2=7 ; d=1×4+3×0=4. Chaque coefficient croise une ligne entière de la première matrice avec une colonne entière de la seconde — un oubli de terme est l'erreur la plus fréquente."
+    },
+    {
+     "type": "say",
+     "text": "Trace, transposée, symétrie : trois vérifications rapides. `Aᵀ = A` signifie que la matrice est symétrique ; la trace est juste la somme de la diagonale, utile plus tard pour vérifier une diagonalisation (la somme des valeurs propres égale la trace)."
+    }
+   ]
+  },
+  {
+   "id": "systemes-gauss",
+   "title": "Systèmes linéaires et méthode de Gauss",
+   "emoji": "🧮",
+   "minutes": 10,
+   "steps": [
+    {
+     "type": "code",
+     "title": "Un système résolu par Gauss",
+     "sql": "2x + y = 5\nx - y = 1\n\n[[2, 1 | 5], [1, -1 | 1]]\n→ échanger L1,L2 : [[1, -1 | 1], [2, 1 | 5]]\n→ L2 ← L2 - 2L1 : [[1, -1 | 1], [0, 3 | 3]]\n→ y = 1, puis x = 2",
+     "lang": "text"
+    },
+    {
+     "type": "choice",
+     "q": "Après échelonnement, une ligne du système donne « 0 = 4 ». Que peux-tu conclure ?",
+     "options": [
+      "Le système n'a aucune solution : c'est une contradiction",
+      "Le système a une infinité de solutions",
+      "Il faut recommencer l'élimination avec une autre inconnue"
+     ],
+     "answer": 0,
+     "explain": "Une ligne de coefficients tous nuls mais de second membre non nul (0 = 4) est une contradiction logique : aucune valeur des inconnues ne peut la satisfaire, le système est donc incompatible."
+    },
+    {
+     "type": "exercise",
+     "q": "Résous le système : 3x + y = 7 et x + y = 3. Donne (x, y).",
+     "hints": [
+      "Soustrais la deuxième équation de la première pour éliminer y : (3x+y) - (x+y) = 7 - 3.",
+      "Cela donne 2x = 4.",
+      "Une fois x connu, remplace dans x + y = 3 pour trouver y."
+     ],
+     "accept": ["(2, 1)", "x=2, y=1", "2,1"],
+     "solution": "(x, y) = (2, 1)",
+     "explain": "2x = 4 donne x = 2 ; puis 2 + y = 3 donne y = 1. Toujours vérifier dans les DEUX équations de départ : 3(2)+1=7 ✓ et 2+1=3 ✓."
+    },
+    {
+     "type": "say",
+     "text": "Variable sans pivot = paramètre libre : le système reste compatible mais admet une infinité de solutions, exprimées en fonction de ce paramètre. C'est différent d'une contradiction (0 = 4), qui elle ferme toute possibilité."
+    }
+   ]
+  },
+  {
+   "id": "espaces-vectoriels",
+   "title": "Sous-espaces, bases et dimension",
+   "emoji": "🧭",
+   "minutes": 9,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Pour montrer que `F` est un sous-espace vectoriel : il contient le vecteur nul, et il est stable par combinaison linéaire (`au + bv ∈ F` pour tous `u, v ∈ F` et scalaires `a, b`)."
+    },
+    {
+     "type": "choice",
+     "q": "F = {(x, y) ∈ R² | x·y = 0} (au moins une des deux coordonnées est nulle). F est-il un sous-espace vectoriel de R² ?",
+     "options": [
+      "Non : (1, 0) et (0, 1) sont dans F, mais leur somme (1, 1) n'y est pas — F n'est pas stable par addition",
+      "Oui, car F contient bien le vecteur nul (0, 0)",
+      "Oui, car toute combinaison linéaire d'un vecteur de F reste dans F"
+     ],
+     "answer": 0,
+     "explain": "Contenir le vecteur nul est nécessaire mais pas suffisant : il faut aussi la stabilité par addition et par multiplication scalaire. Ici, deux éléments de F peuvent avoir une somme hors de F : F n'est donc pas un sous-espace (c'est la réunion de deux droites, pas un sous-espace)."
+    },
+    {
+     "type": "exercise",
+     "q": "La famille {(1, 2), (2, 4)} de R² est-elle libre ou liée ? Réponds par un seul mot.",
+     "hints": [
+      "Cherche si l'un des deux vecteurs est un multiple de l'autre.",
+      "(2, 4) = 2 × (1, 2)."
+     ],
+     "accept": ["liée", "liee"],
+     "solution": "liée",
+     "explain": "(2, 4) est exactement 2 fois (1, 2) : la combinaison 2×(1,2) - 1×(2,4) = (0,0) est non triviale (coefficients pas tous nuls), ce qui définit une famille liée."
+    },
+    {
+     "type": "exercise",
+     "q": "Dans R³, le sous-espace E = {(x, y, z) | x = y} a pour dimension 2. Si F = {(x, y, z) | x = y = 0} a pour dimension 1, et que dim(E ∩ F) = 1 (l'axe des z), que vaut dim(E + F) ?",
+     "hints": [
+      "Utilise la formule dim(E + F) = dim(E) + dim(F) - dim(E ∩ F).",
+      "dim(E) = 2, dim(F) = 1, dim(E ∩ F) = 1."
+     ],
+     "accept": ["2"],
+     "solution": "2",
+     "explain": "dim(E + F) = 2 + 1 - 1 = 2. Ici E + F = E, car F est déjà entièrement contenu dans E (l'axe des z vérifie bien x = y = 0, donc x = y)."
+    }
+   ]
+  },
+  {
+   "id": "valeurs-propres",
+   "title": "Valeurs propres et diagonalisation",
+   "emoji": "🧬",
+   "minutes": 10,
+   "steps": [
+    {
+     "type": "say",
+     "text": "`v` est un vecteur propre non nul de `A`, associé à la valeur propre `λ`, si `Av = λv`. Vérifier ce produit est toujours plus rapide que de recalculer `det(A - λI)`."
+    },
+    {
+     "type": "exercise",
+     "q": "Pour A = [[2, 1], [1, 2]], vérifie que v = (1, 1) est vecteur propre. Calcule Av et donne la valeur propre associée.",
+     "hints": [
+      "Av = [[2,1],[1,2]] × [1,1]ᵀ = (2×1+1×1, 1×1+2×1).",
+      "Compare le résultat à λ × (1, 1)."
+     ],
+     "accept": ["3", "λ=3", "lambda=3"],
+     "solution": "Av = (3, 3) = 3 × (1, 1) : la valeur propre associée est λ = 3.",
+     "explain": "Av = (2×1+1×1, 1×1+2×1) = (3, 3), qui est bien 3 fois (1, 1) : (1,1) est donc un vecteur propre de valeur propre 3 — exactement l'exemple du cours."
+    },
+    {
+     "type": "choice",
+     "q": "Une matrice réelle 2×2 a pour valeurs propres 3 et 1. Si elle est diagonalisable, que doit vérifier la trace de A ?",
+     "options": [
+      "La trace de A doit valoir 3 + 1 = 4, quelle que soit la base choisie",
+      "La trace de A doit valoir 3 × 1 = 3",
+      "La trace n'a aucun rapport avec les valeurs propres"
+     ],
+     "answer": 0,
+     "explain": "La trace d'une matrice diagonalisable est invariante par changement de base et égale la somme de ses valeurs propres (le déterminant, lui, égale leur produit). C'est un contrôle rapide après tout calcul de valeurs propres."
+    },
+    {
+     "type": "say",
+     "text": "Pour diagonaliser : place les vecteurs propres en colonnes de `P`, les valeurs propres correspondantes (dans le même ordre !) sur la diagonale de `D`. On obtient `A = PDP⁻¹`. Un vecteur propre ne peut jamais être le vecteur nul, même si `A·0 = λ·0` est toujours vrai mathématiquement."
+    }
+   ]
+  }
+ ]
+}

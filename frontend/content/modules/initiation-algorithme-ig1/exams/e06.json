@@ -1,0 +1,88 @@
+{
+  "n": 6,
+  "title": "Épreuve · Tris et recherches : traçages",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Tri par sélection",
+      "points": 6,
+      "intro": "On trie `T = [29, 10, 14, 37, 13]` par ordre croissant avec le tri par sélection.",
+      "questions": [
+        {
+          "id": "algo-e06-p1-q1",
+          "q": "Donne le tableau après chaque étape `i` (position du minimum trouvé et tableau obtenu).",
+          "points": 4,
+          "a": "- étape 1 : minimum en position 2, tableau [10, 29, 14, 37, 13]\n- étape 2 : minimum en position 5, tableau [10, 13, 14, 37, 29]\n- étape 3 : minimum en position 3, tableau [10, 13, 14, 37, 29]\n- étape 4 : minimum en position 5, tableau [10, 13, 14, 29, 37]\nAprès l'étape 4, le dernier élément est automatiquement à sa place."
+        },
+        {
+          "id": "algo-e06-p1-q2",
+          "q": "Combien de comparaisons et combien d'échanges (au maximum) cet algorithme effectue-t-il pour `n = 5` ? Que deviennent ces nombres pour `n = 1000` ?",
+          "points": 2,
+          "a": "Comparaisons : n(n − 1)/2 = 10, quel que soit l'ordre initial. Échanges : au plus n − 1 = 4.\nPour n = 1000 : 499500 comparaisons (près de 500 000) et au plus 999 échanges. Le coût est en O(n²)."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Tri par insertion",
+      "points": 5,
+      "intro": "Même tableau `[29, 10, 14, 37, 13]`.",
+      "questions": [
+        {
+          "id": "algo-e06-p2-q1",
+          "q": "Donne le tableau après l'insertion de chaque élément et le nombre de décalages effectués à chaque étape.",
+          "points": 3,
+          "a": "- insertion de 10 (position 2) : 1 décalage(s), tableau [10, 29, 14, 37, 13]\n- insertion de 14 (position 3) : 1 décalage(s), tableau [10, 14, 29, 37, 13]\n- insertion de 37 (position 4) : 0 décalage(s), tableau [10, 14, 29, 37, 13]\n- insertion de 13 (position 5) : 3 décalage(s), tableau [10, 13, 14, 29, 37]\nTotal : 5 décalages."
+        },
+        {
+          "id": "algo-e06-p2-q2",
+          "q": "Quel est le coût du tri par insertion sur un tableau déjà trié ? Sur un tableau trié à l'envers ?",
+          "points": 2,
+          "a": "Déjà trié : aucun décalage, n − 1 comparaisons, soit O(n). Trié à l'envers : chaque élément est décalé jusqu'au début, n(n − 1)/2 décalages, soit O(n²). Le tri par insertion est stable."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Dichotomie",
+      "points": 5,
+      "intro": "On travaille sur le tableau trié `T = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]` (indices 1 à 10).",
+      "questions": [
+        {
+          "id": "algo-e06-p3-q1",
+          "q": "Trace la recherche de 23 (colonnes gauche, droite, milieu, T[milieu]).",
+          "points": 3,
+          "a": "- gauche=1, droite=10, milieu=5, T[milieu]=16\n- gauche=6, droite=10, milieu=8, T[milieu]=56\n- gauche=6, droite=7, milieu=6, T[milieu]=23\nTrouvé à l'indice 6 après 3 comparaisons."
+        },
+        {
+          "id": "algo-e06-p3-q2",
+          "q": "Trace la recherche de 40 (absent) et conclus.",
+          "points": 2,
+          "a": "- gauche=1, droite=10, milieu=5, T[milieu]=16\n- gauche=6, droite=10, milieu=8, T[milieu]=56\n- gauche=6, droite=7, milieu=6, T[milieu]=23\n- gauche=7, droite=7, milieu=7, T[milieu]=38\nPuis gauche > droite : 40 est absent après 4 comparaisons. Pour 10 éléments, le maximum est ⌊log₂ 10⌋ + 1 = 4."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · Tri à bulles",
+      "points": 4,
+      "intro": "On trie `[5, 1, 4, 2, 8]` avec le tri à bulles muni d'un drapeau `echange`.",
+      "questions": [
+        {
+          "id": "algo-e06-p4-q1",
+          "q": "Donne l'état du tableau et le nombre d'échanges après chaque passage, jusqu'à l'arrêt.",
+          "points": 3,
+          "a": "- passage 1: 3 échange(s), tableau [1, 4, 2, 5, 8]\n- passage 2: 1 échange(s), tableau [1, 2, 4, 5, 8]\n- passage 3: 0 échange(s), tableau [1, 2, 4, 5, 8]\nLe dernier passage ne modifie rien : le drapeau arrête le tri. Total d'échanges : 4."
+        },
+        {
+          "id": "algo-e06-p4-q2",
+          "q": "Quelle propriété relie le nombre total d'échanges aux inversions du tableau initial ?",
+          "points": 1,
+          "a": "Le tri à bulles élimine une inversion à chaque échange : le nombre d'échanges égale le nombre d'inversions. Ici 4 inversions : (5,1), (5,4), (5,2), (4,2)."
+        }
+      ]
+    }
+  ]
+}

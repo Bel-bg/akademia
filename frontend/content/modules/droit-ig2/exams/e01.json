@@ -1,0 +1,128 @@
+{
+  "n": 1,
+  "title": "Épreuve n° 1 · Entraînement : règle de droit, droits, actes et personnes",
+  "durationMinutes": 90,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 : questions de cours",
+      "points": 8,
+      "intro": "Réponds par des définitions précises. *(Sujet d'entraînement original, construit sur les chapitres 1.1 à 1.6.)*",
+      "questions": [
+        {
+          "id": "dr1p1q1",
+          "q": "1. Distinguez la **règle de droit** de la **règle morale** (source, sanction, finalité).",
+          "points": 1,
+          "a": "**Règle de droit** : source = l'État (loi, décret, coutume reconnue) ; sanction **étatique** (amende, prison, dommages-intérêts) ; finalité = l'**ordre social** et la sécurité juridique.\n**Règle morale** : source = la conscience individuelle ; sanction **interne** (remords, culpabilité) ; finalité = la **perfection de l'individu**."
+        },
+        {
+          "id": "dr1p1q2",
+          "q": "2. Quels sont les **caractères** de la règle de droit ? Expliquez pourquoi elle est générale.",
+          "points": 1,
+          "a": "Elle est **générale, impersonnelle, obligatoire et coercitive**. Elle est générale parce qu'elle a vocation à s'appliquer à **toutes les personnes** qui forment le corps social et se trouvent dans la même situation."
+        },
+        {
+          "id": "dr1p1q3",
+          "q": "3. Définissez le **droit objectif** et le **droit subjectif**, puis expliquez le lien entre eux.",
+          "points": 1,
+          "a": "Le **droit objectif** est l'ensemble des règles générales, abstraites et impersonnelles (Code civil, Constitution). Le **droit subjectif** est une prérogative individuelle reconnue à un sujet de droit (droit de propriété). Le droit objectif **fonde et encadre** les droits subjectifs."
+        },
+        {
+          "id": "dr1p1q4",
+          "q": "4. Définissez les **droits patrimoniaux** et les **droits extrapatrimoniaux** ; donnez les caractères de ces derniers.",
+          "points": 1,
+          "a": "Les droits **patrimoniaux** ont une valeur pécuniaire et constituent l'actif du patrimoine. Les droits **extrapatrimoniaux** sont attachés à la personne, hors du patrimoine : **incessibles, intransmissibles, insaisissables, imprescriptibles** (nom, image, vie privée)."
+        },
+        {
+          "id": "dr1p1q5",
+          "q": "5. Quelle distinction faites-vous entre un **acte authentique** et un **acte sous seing privé** ?",
+          "points": 1,
+          "a": "L'acte **authentique** est établi **par un officier public** (notaire, officier d'état civil). L'acte **sous seing privé** est écrit et signé par des **personnes privées**, sans intervention d'un officier public."
+        },
+        {
+          "id": "dr1p1q6",
+          "q": "6. Quelle distinction faites-vous entre un **testament olographe** et un **testament mystique** ?",
+          "points": 1,
+          "a": "Un testament est un écrit par lequel on dispose de ses biens pour après son décès. L'**olographe** est écrit entièrement à la main, daté et signé. Le **mystique** est écrit à la main puis **remis à un notaire dans une enveloppe fermée et cachetée, devant deux témoins**."
+        },
+        {
+          "id": "dr1p1q7",
+          "q": "7. Quelle différence entre **domicile** et **résidence** ?",
+          "points": 1,
+          "a": "Le **domicile** est le lieu du **principal établissement** de la personne. La **résidence** est le lieu où elle **séjourne à titre provisoire** (vacances, hébergement chez un tiers, besoins de la profession)."
+        },
+        {
+          "id": "dr1p1q8",
+          "q": "8. Définissez la **tutelle** et le **tuteur**.",
+          "points": 1,
+          "a": "La **tutelle** est une mesure **judiciaire** de protection d'un majeur et/ou de son patrimoine lorsqu'il n'est plus en état de veiller sur ses intérêts. Le **tuteur** est la personne **désignée pour exercer** cette mesure de protection (d'un majeur ou d'un mineur)."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 : qualifier des règles",
+      "points": 6,
+      "intro": "Précise la nature de la règle et la sanction éventuelle.",
+      "questions": [
+        {
+          "id": "dr1p2q1",
+          "q": "1. « Aider son prochain dans la détresse ». Quelle(s) règle(s) ? Y a-t-il une sanction de l'État ?",
+          "points": 1,
+          "a": "Règle **morale** avant tout (et sociale, religieuse). En principe **pas de sanction étatique** : l'État ne sanctionne pas le seul manque d'entraide. L'exception est la **non-assistance à personne en danger**, délit à la fois juridique et moral."
+        },
+        {
+          "id": "dr1p2q2",
+          "q": "2. « Conduire à droite » : de quelle règle s'agit-il ? Quelle sanction ?",
+          "points": 1,
+          "a": "Une règle de **droit** (Code de la route). Sanction **étatique** : amende ou autres sanctions prévues par la loi."
+        },
+        {
+          "id": "dr1p2q3",
+          "q": "3. Un enfant doit-il être scolarisé ? Qualifiez la règle.",
+          "points": 1,
+          "a": "Règle de **droit** : l'obligation de scolariser son enfant est obligatoire et sanctionnée par l'État."
+        },
+        {
+          "id": "dr1p2q4",
+          "q": "4. « Porter du noir à un enterrement » : qualifiez la règle et sa sanction.",
+          "points": 1,
+          "a": "Règle **sociale** (usage). Sanction **sociale** : désapprobation, rejet du groupe."
+        },
+        {
+          "id": "dr1p2q5",
+          "q": "5. Le jeûne du Ramadan est-il une obligation juridique au Bénin ?",
+          "points": 1,
+          "a": "**Non** : c'est une obligation **religieuse**. L'État laïc ne sanctionne pas son non-respect, qui n'est pas une règle de droit."
+        },
+        {
+          "id": "dr1p2q6",
+          "q": "6. Une loi discriminatoire est votée. Est-elle forcément morale ? Qu'en déduisez-vous sur le lien entre droit et morale ?",
+          "points": 1,
+          "a": "Non. Le droit **peut être immoral** (exemple : les lois ségrégationnistes). Toute règle de droit n'a donc pas un fondement moral, et inversement toute règle morale n'est pas une règle de droit."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 : cas pratiques",
+      "points": 6,
+      "intro": "Qualifie, rappelle la règle, applique, conclus.",
+      "questions": [
+        {
+          "id": "dr1p3q1",
+          "q": "1. Ama découvre que Koffi a publié sa photographie sur les réseaux sans son accord. 1) Quel droit est en cause ? Est-il patrimonial ou extrapatrimonial ? 2) Peut-elle le « vendre » à Koffi ? 3) De quel type de contentieux relève sa demande de réparation ?",
+          "points": 3,
+          "a": "1) Le **droit à l'image**, un droit **extrapatrimonial** (attaché à la personne, hors patrimoine) et un droit **subjectif**.\n2) **Non** : il est **incessible** (comme intransmissible, insaisissable, imprescriptible).\n3) Une demande de **dommages-intérêts** entre particuliers relève du contentieux **civil**."
+        },
+        {
+          "id": "dr1p3q2",
+          "q": "2. M. Dossou, 80 ans, n'est plus en état de gérer ses affaires ; ses enfants s'inquiètent pour son patrimoine. 1) Quelle mesure de protection peut être envisagée ? 2) Par qui est-elle décidée ? 3) Qui l'exerce ?",
+          "points": 3,
+          "a": "1) La **tutelle** : mesure de protection d'un majeur et de son patrimoine.\n2) Elle est **judiciaire** : elle est décidée par le **juge**, pas par un simple accord familial.\n3) Le **tuteur**, personne désignée pour exercer cette mesure."
+        }
+      ]
+    }
+  ]
+}

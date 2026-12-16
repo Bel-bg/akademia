@@ -1,0 +1,163 @@
+{
+  "id": "plan-adressage-agence",
+  "order": 2,
+  "title": "Plan d'adressage d'une agence",
+  "ticket": "RX2-102",
+  "priority": "Haute",
+  "client": "Agence MicroCrédit de Parakou",
+  "minutes": 30,
+  "level": "Intermédiaire",
+  "chapters": [
+    "2-2-adressage-ip-classes"
+  ],
+  "teaser": "Classes, réseaux, diffusion : mets de l'ordre dans les adresses IP de l'agence.",
+  "dialogue": [
+    "Bonjour {user}, notre agence a reçu plusieurs adresses IP, mais personne ne sait les classer ni quelles machines elles peuvent contenir.",
+    "Pour chacune, il nous faut la classe, l'adresse réseau, l'adresse de diffusion et le nombre de machines possibles."
+  ],
+  "outro": "Les adresses sont classées, les réseaux et diffusions sont calculés, et l'agence sait distinguer adresses publiques et privées.",
+  "context": [
+    "L'agence dispose de plusieurs adresses IP à analyser.",
+    "Le responsable veut comprendre comment lire une adresse et son réseau."
+  ],
+  "objectives": [
+    "Convertir une adresse en binaire et lire sa classe",
+    "Déterminer adresse réseau, diffusion et nombre de machines",
+    "Reconnaître une adresse privée"
+  ],
+  "reference": [
+    {
+      "title": "Classes",
+      "sql": "A : 0xxxxxxx  1–126  masque 255.0.0.0\nB : 10xxxxxx  128–191 masque 255.255.0.0\nC : 110xxxxx  192–223 masque 255.255.255.0"
+    },
+    {
+      "title": "Adresses particulières",
+      "sql": "réseau : bits host à 0\ndiffusion : bits host à 1\nmachines = 2^n − 2"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Analyser 192.168.10.37",
+      "task": "L'agence utilise l'adresse **192.168.10.37**. Donne sa classe, son adresse réseau, son adresse de diffusion et le nombre maximal de machines du réseau.",
+      "fields": [
+        {
+          "id": "classe",
+          "label": "**Classe**",
+          "answer": "C"
+        },
+        {
+          "id": "reseau",
+          "label": "**Adresse réseau**",
+          "answer": "192.168.10.0"
+        },
+        {
+          "id": "diff",
+          "label": "**Adresse de diffusion**",
+          "answer": "192.168.10.255"
+        },
+        {
+          "id": "nb",
+          "label": "**Nombre maximal de machines**",
+          "answer": "254"
+        }
+      ],
+      "solution": "192 = 11000000 : commence par 110 → classe C (3 octets de net-id). Réseau : 192.168.10.0 ; diffusion : 192.168.10.255 ; machines : 2⁸ − 2 = 254.",
+      "explain": "Pour une classe C, seul le dernier octet est host : il vaut 0 pour l'adresse réseau et 255 pour la diffusion. On retire ces deux adresses du total de 256."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Convertir 153.14.0.0",
+      "task": "Convertis **153.14.0.0** en binaire (écris les 4 octets séparés par des points) puis donne sa classe.",
+      "fields": [
+        {
+          "id": "bin",
+          "label": "**Binaire**",
+          "answer": "10011001.00001110.00000000.00000000",
+          "accept": [
+            "10011001000011100000000000000000"
+          ]
+        },
+        {
+          "id": "classe",
+          "label": "**Classe**",
+          "answer": "B"
+        }
+      ],
+      "solution": "153 = 128+16+8+1 = 10011001 ; 14 = 8+4+2 = 00001110 ; 0 = 00000000. Binaire : 10011001.00001110.00000000.00000000. Il commence par 10 : classe B.",
+      "explain": "La classe se lit sur les premiers bits du premier octet : 0 → A, 10 → B, 110 → C."
+    },
+    {
+      "id": "s3",
+      "kind": "match",
+      "title": "Ranger les adresses par classe",
+      "task": "Associe chaque adresse à sa classe.",
+      "categories": [
+        {
+          "id": "A",
+          "label": "Classe A"
+        },
+        {
+          "id": "B",
+          "label": "Classe B"
+        },
+        {
+          "id": "C",
+          "label": "Classe C"
+        }
+      ],
+      "items": [
+        {
+          "id": "i1",
+          "label": "5.5.5.5"
+        },
+        {
+          "id": "i2",
+          "label": "130.45.12.9"
+        },
+        {
+          "id": "i3",
+          "label": "200.100.50.25"
+        },
+        {
+          "id": "i4",
+          "label": "181.14.0.0"
+        },
+        {
+          "id": "i5",
+          "label": "10.4.2.1"
+        }
+      ],
+      "answer": {
+        "i1": "A",
+        "i2": "B",
+        "i3": "C",
+        "i4": "B",
+        "i5": "A"
+      },
+      "solution": "5 et 10 sont entre 1 et 126 → A ; 130 et 181 sont entre 128 et 191 → B ; 200 est entre 192 et 223 → C.",
+      "explain": "10.4.2.1 est de classe A et appartient à la plage privée 10.0.0.0/8."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Adresse privée ou publique ?",
+      "task": "Laquelle de ces adresses n'est PAS routée sur Internet (adresse privée) ?",
+      "options": [
+        "172.32.0.1",
+        "8.8.4.4",
+        "193.14.0.1",
+        "172.20.3.3"
+      ],
+      "answer": 3,
+      "explain": "La plage privée de classe B va de 172.16.0.0 à 172.31.255.255 : 172.20.3.3 y est, pas 172.32.0.1."
+    }
+  ],
+  "debrief": [
+    "La classe se lit sur les premiers bits du premier octet : 0, 10, 110.",
+    "Adresse réseau : bits host à 0 ; diffusion : bits host à 1 ; machines : 2ⁿ − 2.",
+    "Les plages privées (10/8, 172.16/12, 192.168/16) ne sont pas routées sur Internet."
+  ]
+}

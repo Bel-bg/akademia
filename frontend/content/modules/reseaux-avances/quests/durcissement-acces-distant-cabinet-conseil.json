@@ -1,0 +1,102 @@
+{
+  "id": "durcissement-acces-distant-cabinet-conseil",
+  "order": 16,
+  "title": "Durcissement de l'accès distant d'un cabinet de conseil",
+  "ticket": "RSX-3116",
+  "priority": "Haute",
+  "client": "Cabinet de conseil Perspective & Associés",
+  "minutes": 32,
+  "level": "Avancé",
+  "chapters": [
+    "6-1-fondements-services-linux",
+    "6-2-acces-distant-vpn"
+  ],
+  "teaser": "Le cabinet travaille encore avec Telnet et des mots de passe SSH. Un audit de sécurité externe vient de tout pointer du doigt.",
+  "dialogue": [
+    "{user}, le cabinet Perspective & Associés vient de se faire épingler lors d'un audit de sécurité externe : ses serveurs sont encore administrés par Telnet, et SSH accepte les mots de passe.",
+    "Pire : chaque consultant se connecte directement aux serveurs internes depuis Internet, sans aucun point de passage centralisé.",
+    "Le DSI veut une remise à plat complète : Telnet éliminé, SSH par clé, un VPN pour les consultants en déplacement, et un bastion pour centraliser tous les accès internes.",
+    "On compte sur toi pour sécuriser tout ça, étape par étape."
+  ],
+  "outro": "L'accès distant du cabinet est désormais durci : plus de Telnet, authentification SSH par clé, VPN chiffré pour les consultants mobiles, et un bastion qui trace chaque connexion interne.",
+  "context": [
+    "Serveurs internes actuellement administrés par Telnet et SSH avec mot de passe. Consultants en déplacement sans solution d'accès distant sécurisée.",
+    "Le DSI veut une architecture avec bastion SSH centralisé, VPN pour l'accès externe, et authentification par clé partout."
+  ],
+  "objectives": [
+    "Expliquer pourquoi Telnet doit être banni de l'administration",
+    "Mettre en place une authentification SSH par clé",
+    "Choisir entre OpenVPN et WireGuard selon le contexte",
+    "Durcir un bastion SSH et l'utiliser avec ProxyJump"
+  ],
+  "debrief": [
+    "Telnet transmet tout en clair, y compris les mots de passe : aucune administration ne doit plus jamais passer par ce protocole.",
+    "L'authentification SSH par clé élimine le risque de force brute sur un mot de passe — c'est le minimum pour tout serveur exposé.",
+    "WireGuard (plus simple, plus performant) ou OpenVPN (plus répandu, plus mature) chiffrent la liaison des consultants en déplacement.",
+    "Le bastion SSH centralise, trace et sécurise tous les accès internes : les serveurs sensibles ne sont plus jamais exposés directement."
+  ],
+  "reference": [
+    {
+      "title": "sshd_config durci (extrait)",
+      "sql": "Port 2222\nPermitRootLogin no\nPasswordAuthentication no\nPubkeyAuthentication yes\nMaxAuthTries 3\nAllowUsers victor admin"
+    },
+    {
+      "title": "Rebond transparent via ~/.ssh/config",
+      "sql": "Host bastion\n    HostName bastion.exemple.com\n    User victor\n    Port 2222\n\nHost serveur-interne\n    HostName 10.10.10.20\n    User admin\n    ProxyJump bastion"
+    }
+  ],
+  "steps": [
+    {
+      "id": "abandon-telnet",
+      "kind": "choice",
+      "title": "Pourquoi abandonner Telnet",
+      "task": "Un ancien administrateur du cabinet argumente : « Telnet marche très bien depuis des années, pourquoi tout changer ? ». Que lui répondre ?",
+      "options": [
+        "Parce que Telnet transmet tout en clair, y compris les mots de passe : n'importe qui capturant le trafic (tcpdump, switch mal configuré) peut les lire",
+        "Parce que Telnet est plus lent que SSH",
+        "Parce que Telnet ne fonctionne plus sur les systèmes Linux récents"
+      ],
+      "answer": 0,
+      "explain": "Le vrai problème de Telnet n'est pas la performance mais la sécurité : aucune donnée n'est chiffrée, donc les identifiants circulent en clair et sont capturables par quiconque a accès au réseau."
+    },
+    {
+      "id": "authentification-cle",
+      "kind": "choice",
+      "title": "Authentification SSH par clé",
+      "task": "Pour sécuriser l'accès SSH des serveurs internes, quelle paire de commandes met en place l'authentification par clé, de la génération au dépôt sur le serveur ?",
+      "options": [
+        "ssh-keygen (génère la paire de clés), puis ssh-copy-id user@IP (copie la clé publique sur le serveur)",
+        "telnet IP, puis passwd",
+        "ssh -J user@bastion, puis ssh-copy-id"
+      ],
+      "answer": 0,
+      "explain": "ssh-keygen crée la paire de clés publique/privée localement ; ssh-copy-id dépose la clé publique dans ~/.ssh/authorized_keys du serveur distant. Ensuite, PasswordAuthentication no peut être activé en toute sécurité."
+    },
+    {
+      "id": "choix-vpn",
+      "kind": "choice",
+      "title": "OpenVPN ou WireGuard pour les consultants",
+      "task": "Les consultants du cabinet ont des téléphones et ordinateurs portables variés, et le DSI veut la configuration la plus simple à déployer en masse, avec de bonnes performances. Quelle solution VPN recommander en priorité ?",
+      "options": [
+        "WireGuard : configuration par un simple fichier .conf et une paire de clés, réputé plus simple et plus performant qu'OpenVPN",
+        "OpenVPN, car WireGuard n'existe que sur Linux",
+        "Aucun des deux : Telnet suffit avec un mot de passe fort"
+      ],
+      "answer": 0,
+      "explain": "WireGuard (port 51820) utilise un chiffrement moderne fixé et une configuration minimale par fichier .conf, ce qui le rend plus simple à déployer à grande échelle qu'OpenVPN — sans que cela exclue OpenVPN comme alternative mature si besoin."
+    },
+    {
+      "id": "bastion-tracabilite",
+      "kind": "choice",
+      "title": "Le bastion pour la traçabilité",
+      "task": "Le DSI veut surtout pouvoir répondre, après un incident, à la question « qui s'est connecté à quel serveur interne, et quand ? ». Quel élément de l'architecture apporte directement cette capacité ?",
+      "options": [
+        "Le bastion SSH, qui centralise les accès et journalise qui s'est connecté, quand, et quelles commandes ont été tapées",
+        "Le VPN WireGuard seul, sans bastion",
+        "Le changement de port SSH de 22 à 2222"
+      ],
+      "answer": 0,
+      "explain": "La traçabilité et l'audit des accès sont un bénéfice central du bastion : il centralise les connexions aux serveurs internes et permet de reconstituer précisément qui a fait quoi, contrairement à un VPN seul ou un simple changement de port."
+    }
+  ]
+}

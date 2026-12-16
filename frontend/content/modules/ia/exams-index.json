@@ -46,5 +46,13 @@
     "cas": "Théorie, modélisation d'espace d'états, A*, Alpha-Bêta et génétique",
     "durationMinutes": 120,
     "points": 20
+  },
+  {
+    "n": 7,
+    "title": "Épreuve n° 7 · Session normale ENEAM (L3 AIP/ARI, 30/11/2024)",
+    "scenario": "Épreuve réelle d'introduction à l'IA : QCM, logique, chaînage avant, Prolog et apprentissage automatique",
+    "cas": "QCM sur les notions fondamentales, énigme des trois commerçants, preuve de M par chaînage avant, prédicat Prolog de longueur de liste, tableau des tâches de Machine Learning",
+    "durationMinutes": 120,
+    "points": 20
   }
 ]

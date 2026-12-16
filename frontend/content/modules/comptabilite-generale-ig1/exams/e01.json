@@ -1,0 +1,136 @@
+{
+  "n": 1,
+  "title": "Épreuve d'entraînement · Comptabilité générale IG1",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Patrimoine et bilan",
+      "points": 5,
+      "intro": "Au 31 décembre N, l'entreprise COMPTAZ SARL présente les éléments suivants : Bâtiments 10 000 000 F, Matériel 4 000 000 F, Stocks 2 500 000 F, Créances clients 1 800 000 F, Banque 700 000 F, Caisse 300 000 F, Emprunt bancaire 5 000 000 F, Dettes fournisseurs 2 300 000 F.",
+      "questions": [
+        {
+          "id": "p1q1",
+          "q": "Calcule le total de l'actif de COMPTAZ SARL.",
+          "points": 2,
+          "a": "Actif = Bâtiments + Matériel + Stocks + Créances + Banque + Caisse = 10 000 000 + 4 000 000 + 2 500 000 + 1 800 000 + 700 000 + 300 000 = 19 300 000 F."
+        },
+        {
+          "id": "p1q2",
+          "q": "Calcule le total des dettes, puis les capitaux propres (situation nette) de l'entreprise.",
+          "points": 2,
+          "a": "Dettes = Emprunt + Fournisseurs = 5 000 000 + 2 300 000 = 7 300 000 F. Capitaux propres = Actif − Dettes = 19 300 000 − 7 300 000 = 12 000 000 F."
+        },
+        {
+          "id": "p1q3",
+          "q": "Bâtiments et Matériel appartiennent-ils à l'actif immobilisé ou à l'actif circulant ? Justifie en une phrase.",
+          "points": 1,
+          "a": "Actif immobilisé : ce sont des biens durables destinés à servir l'activité sur plusieurs exercices, et non à être revendus ou consommés dans le cycle d'exploitation."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Le compte et la partie double",
+      "points": 5,
+      "intro": "COMPTAZ SARL règle une facture de fournisseur de 500 000 F par virement bancaire.",
+      "questions": [
+        {
+          "id": "p2q1",
+          "q": "Quels comptes sont mouvementés par cette opération, et dans quel sens (débit/crédit) ?",
+          "points": 2,
+          "a": "Le compte « Fournisseurs » (dette, passif) est débité de 500 000 F (la dette diminue). Le compte « Banque » (actif) est crédité de 500 000 F (l'actif diminue)."
+        },
+        {
+          "id": "p2q2",
+          "q": "Vérifie que le principe de la partie double est respecté pour cette opération.",
+          "points": 1,
+          "a": "Total débit (500 000 F) = Total crédit (500 000 F) : l'égalité est respectée."
+        },
+        {
+          "id": "p2q3",
+          "q": "Un compte de charge augmente-t-il au débit ou au crédit ? Et un compte de produit ?",
+          "points": 1,
+          "a": "Un compte de charge augmente au débit (comme un compte d'actif). Un compte de produit augmente au crédit (comme un compte de passif)."
+        },
+        {
+          "id": "p2q4",
+          "q": "À quelles classes du plan comptable OHADA appartiennent respectivement les comptes de tiers, de trésorerie, de charges et de produits ?",
+          "points": 1,
+          "a": "Comptes de tiers : classe 4. Comptes de trésorerie : classe 5. Comptes de charges : classe 6. Comptes de produits : classe 7."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Journal, grand livre et balance",
+      "points": 5,
+      "intro": "Le compte « Caisse » de COMPTAZ SARL enregistre sur le mois : débits 1 500 000 F, crédits 900 000 F. Le compte « Capital » enregistre : débits 0 F, crédits 10 000 000 F.",
+      "questions": [
+        {
+          "id": "p3q1",
+          "q": "Calcule le solde du compte Caisse, et précise s'il est débiteur ou créditeur.",
+          "points": 2,
+          "a": "Solde = 1 500 000 − 900 000 = 600 000 F, débiteur (le total débit est supérieur)."
+        },
+        {
+          "id": "p3q2",
+          "q": "Calcule le solde du compte Capital, et précise s'il est débiteur ou créditeur.",
+          "points": 1,
+          "a": "Solde = 0 − 10 000 000 = −10 000 000 F, soit un solde créditeur de 10 000 000 F (le total crédit est supérieur)."
+        },
+        {
+          "id": "p3q3",
+          "q": "Quelles sont les deux égalités qu'une balance des comptes doit respecter ?",
+          "points": 1,
+          "a": "ΣDébits = ΣCrédits (totaux des mouvements) et ΣSoldes débiteurs = ΣSoldes créditeurs."
+        },
+        {
+          "id": "p3q4",
+          "q": "Une balance équilibrée garantit-elle l'absence de toute erreur comptable ? Explique.",
+          "points": 1,
+          "a": "Non. Une écriture totalement omise, ou une erreur identique appliquée aux deux côtés d'une même opération, laisse la balance équilibrée malgré l'erreur."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Achats, ventes, TVA, amortissements et résultat",
+      "points": 5,
+      "intro": "En N, COMPTAZ SARL achète une machine de 6 000 000 F HT (amortissable linéairement sur 5 ans), réalise 900 000 F de TVA collectée et 360 000 F de TVA déductible sur le mois, et termine l'exercice avec 15 000 000 F de produits et 12 800 000 F de charges (hors dotation aux amortissements, incluse séparément ci-dessous si besoin).",
+      "questions": [
+        {
+          "id": "p4q1",
+          "q": "Calcule le montant de TVA que COMPTAZ SARL doit reverser à l'État sur le mois.",
+          "points": 1,
+          "a": "TVA à reverser = TVA collectée − TVA déductible = 900 000 − 360 000 = 540 000 F."
+        },
+        {
+          "id": "p4q2",
+          "q": "Calcule l'annuité d'amortissement linéaire de la machine, et son taux d'amortissement.",
+          "points": 1,
+          "a": "Annuité = 6 000 000 / 5 = 1 200 000 F par an. Taux = 1/5 = 20 % par an."
+        },
+        {
+          "id": "p4q3",
+          "q": "Calcule la valeur nette comptable (VNC) de la machine après 2 ans d'amortissement.",
+          "points": 1,
+          "a": "VNC = 6 000 000 − (2 × 1 200 000) = 6 000 000 − 2 400 000 = 3 600 000 F."
+        },
+        {
+          "id": "p4q4",
+          "q": "Calcule le résultat net de l'exercice N (15 000 000 F de produits, 12 800 000 F de charges), et précise s'il s'agit d'un bénéfice ou d'une perte.",
+          "points": 1,
+          "a": "Résultat net = 15 000 000 − 12 800 000 = 2 200 000 F, positif : c'est un bénéfice."
+        },
+        {
+          "id": "p4q5",
+          "q": "Ce résultat net rejoint quelle masse du bilan de clôture ? COMPTAZ SARL est-elle pour autant certaine d'avoir 2 200 000 F de trésorerie disponible en plus ?",
+          "points": 1,
+          "a": "Le résultat net rejoint les capitaux propres. Non : le résultat comptable n'est pas la trésorerie disponible, une partie des produits pouvant correspondre à des créances clients non encore encaissées."
+        }
+      ]
+    }
+  ]
+}

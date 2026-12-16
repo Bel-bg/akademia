@@ -1,0 +1,104 @@
+{
+  "id": "diagnostic-economique-kafe-dayenou",
+  "order": 1,
+  "title": "Cartographier les choix et les flux d'un petit commerce",
+  "ticket": "ECO1-101",
+  "priority": "Normale",
+  "client": "Kafé Dayenou (buvette-restaurant)",
+  "minutes": 26,
+  "level": "Fondamental",
+  "chapters": ["1-1-fondements", "1-2-agents-flux"],
+  "context": [
+    "La gérante de Kafé Dayenou hésite entre agrandir sa terrasse ou acheter un nouveau four. Elle a aussi du mal à expliquer à son comptable qui fait quoi dans son activité, et confond souvent ses dépenses (des flux) avec ce qu'elle possède (son stock de matériel).",
+    "{user}, on te demande d'éclaircir sa décision avec les bons concepts, puis de cartographier simplement les agents et les flux de son commerce."
+  ],
+  "objectives": [
+    "Identifier un coût d'opportunité dans une décision concrète",
+    "Distinguer un bien économique d'un bien marchand",
+    "Identifier les agents économiques dans un circuit simplifié",
+    "Distinguer un flux réel d'un flux monétaire, et un flux d'un stock"
+  ],
+  "reference": [
+    { "title": "Coût d'opportunité", "sql": "La valeur de la meilleure option à laquelle on renonce en choisissant une autre option." },
+    { "title": "Flux vs stock", "sql": "Flux : mesuré sur une période (ex : recettes du mois). Stock : mesuré à un instant (ex : matériel possédé aujourd'hui)." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Agrandir la terrasse ou acheter un four ?",
+      "task": "La gérante a assez d'épargne pour un seul des deux projets. Si elle choisit d'agrandir la terrasse, quel est son coût d'opportunité ?",
+      "options": [
+        "La valeur du gain qu'elle aurait pu tirer du nouveau four (l'autre option à laquelle elle renonce), pas seulement l'argent dépensé pour la terrasse",
+        "Le prix exact payé pour agrandir la terrasse",
+        "Zéro, puisqu'elle investit dans son propre commerce de toute façon"
+      ],
+      "answer": 0,
+      "explain": "Le coût d'opportunité n'est pas la dépense elle-même, mais la valeur de la MEILLEURE option non retenue. Ici, c'est ce que le four aurait rapporté (plus de plats préparés, par exemple) qu'elle sacrifie en choisissant la terrasse."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Un plat, économique et marchand à la fois ?",
+      "task": "Un plat vendu au comptoir de Kafé Dayenou est-il un bien économique (oui/non) ? Est-il un bien marchand (oui/non) ?",
+      "fields": [
+        { "id": "economique", "label": "**Bien économique ?**", "answer": "oui" },
+        { "id": "marchand", "label": "**Bien marchand ?**", "answer": "oui" }
+      ],
+      "solution": "Oui et oui : le plat mobilise des ressources rares (ingrédients, travail, énergie) — c'est un bien économique — et il est vendu à un prix sur un marché — c'est aussi un bien marchand.",
+      "explain": "Contrairement au service de bibliothèque gratuit (économique mais non marchand), un plat vendu au comptoir coche les deux cases à la fois : la distinction entre « économique » et « marchand » n'oppose pas systématiquement les deux notions, elle répond simplement à deux questions différentes."
+    },
+    {
+      "id": "s3",
+      "kind": "match",
+      "title": "Qui fait quoi dans le circuit ?",
+      "task": "Dans le circuit de Kafé Dayenou : la gérante emprunte à sa banque pour investir, paie des impôts à la mairie, sert des clients, et vend aussi à une autre buvette qui lui achète des bouteilles en gros. Range chaque acteur dans son rôle d'agent économique.",
+      "categories": [
+        { "id": "financiere", "label": "Institution financière" },
+        { "id": "administration", "label": "Administration" },
+        { "id": "menages", "label": "Ménages" },
+        { "id": "entreprise", "label": "Entreprise" }
+      ],
+      "items": [
+        { "id": "banque", "label": "La banque (prête de l'argent)" },
+        { "id": "mairie", "label": "La mairie (perçoit les impôts locaux)" },
+        { "id": "clients", "label": "Les clients (consomment au comptoir)" },
+        { "id": "buvette", "label": "L'autre buvette (achète en gros pour revendre)" }
+      ],
+      "answer": { "banque": "financiere", "mairie": "administration", "clients": "menages", "buvette": "entreprise" },
+      "solution": "La banque est une institution financière (facilite le financement) ; la mairie est une administration (prélève des impôts, fournit des services collectifs) ; les clients sont des ménages (consomment) ; l'autre buvette agit comme une entreprise (elle achète pour revendre, dans une logique de production).",
+      "explain": "Le classement se fait par l'activité observée, pas par le nom de l'acteur : la gérante elle-même est à la fois une entreprise (elle produit et vend) et, dans d'autres opérations, pourrait agir comme un ménage (si elle consomme à titre personnel)."
+    },
+    {
+      "id": "s4",
+      "kind": "match",
+      "title": "Flux ou stock ?",
+      "task": "La gérante confond souvent ce qui se mesure sur une période et ce qui se mesure à un instant donné. Range chacun de ces éléments de son activité dans la bonne catégorie.",
+      "categories": [
+        { "id": "flux", "label": "Flux" },
+        { "id": "stock", "label": "Stock" }
+      ],
+      "items": [
+        { "id": "recettes", "label": "Les recettes encaissées le mois dernier" },
+        { "id": "materiel", "label": "La valeur du matériel de cuisine aujourd'hui" },
+        { "id": "salaires", "label": "Les salaires versés en novembre" },
+        { "id": "epargne", "label": "L'épargne accumulée sur le compte, à ce jour" }
+      ],
+      "answer": { "recettes": "flux", "materiel": "stock", "salaires": "flux", "epargne": "stock" },
+      "solution": "Les recettes et les salaires se mesurent sur une période (un mois) : ce sont des flux. La valeur du matériel et l'épargne accumulée se lisent à une date précise : ce sont des stocks.",
+      "explain": "Une recette ou un salaire se rapporte à une durée : c'est un flux. La valeur du matériel ou une épargne accumulée se lit à une date précise : c'est un stock. Les comparer directement reviendrait à mélanger une vitesse et une position."
+    }
+  ],
+  "debrief": [
+    "Un coût d'opportunité se mesure par la valeur de la MEILLEURE option sacrifiée, jamais seulement par la dépense engagée dans l'option choisie.",
+    "« Économique » (rareté, ressources mobilisées) et « marchand » (vendu sur un marché à un prix) répondent à deux questions distinctes, qui peuvent se répondre oui-oui, oui-non, ou non-non selon le bien.",
+    "Un même agent peut jouer plusieurs rôles ; on classe une opération par l'activité observée, pas par le nom de l'acteur.",
+    "Un flux se mesure sur une période, un stock à un instant précis : ne jamais les comparer comme s'ils étaient de même nature."
+  ],
+  "teaser": "Une terrasse ou un four, un comptable perdu, et une gérante qui confond ses flux et ses stocks.",
+  "dialogue": [
+    "{user}, j'hésite entre agrandir ma terrasse et acheter un nouveau four, et mon comptable n'arrête pas de me parler d'agents économiques que je ne comprends pas bien.",
+    "Peux-tu m'aider à y voir clair, avec des mots simples mais justes ?"
+  ],
+  "outro": "Décision éclairée et circuit du commerce enfin clair : la gérante peut désormais discuter d'égal à égal avec son comptable."
+}

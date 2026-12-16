@@ -1,0 +1,85 @@
+{
+  "id": "reservoir-irrigation-zinvie",
+  "order": 3,
+  "title": "Suivre le remplissage du réservoir d'irrigation",
+  "ticket": "ANA1-103",
+  "priority": "Haute",
+  "client": "Coopérative maraîchère Zinvié",
+  "minutes": 30,
+  "level": "Intermédiaire",
+  "chapters": ["1-4-integrales", "1-5-equations-differentielles"],
+  "context": [
+    "La coopérative a installé une pompe qui remplit le réservoir d'irrigation à un débit connu, variable selon l'heure. Elle veut savoir quel volume total a été pompé sur une matinée, et si une fuite lente suit un modèle d'évolution prévisible qu'on pourrait anticiper.",
+    "{user}, deux questions distinctes t'attendent : un calcul d'aire (le volume pompé), et une équation différentielle (le modèle de fuite)."
+  ],
+  "objectives": [
+    "Calculer une intégrale définie à partir d'une primitive",
+    "Reconnaître et traiter une intégrale impropre",
+    "Résoudre une équation différentielle linéaire homogène du second ordre",
+    "Utiliser des conditions initiales pour déterminer une solution unique"
+  ],
+  "reference": [
+    { "title": "Intégrale définie", "sql": "∫[a,b] f(x) dx = F(b) - F(a), où F est une primitive de f." },
+    { "title": "Équation caractéristique", "sql": "y'' + ay' + by = 0  →  r² + ar + b = 0" }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Le volume pompé sur la matinée",
+      "task": "Le débit de la pompe, en m³/h, suit q(t) = 6t² + 2 sur les 4 heures de la matinée (t en heures depuis l'ouverture). Calcule le volume total pompé : ∫[0,4] q(t) dt.",
+      "fields": [
+        { "id": "volume", "label": "**Volume total** (m³)", "answer": "136" }
+      ],
+      "solution": "Une primitive de 6t²+2 est F(t) = 2t³ + 2t. F(4) - F(0) = (128+8) - 0 = 136.",
+      "explain": "Le volume total pompé est exactement l'aire sous la courbe du débit entre 0 et 4 heures : on intègre le débit (m³/h) sur la durée (h) pour obtenir un volume (m³)."
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Une fuite qui s'étale indéfiniment",
+      "task": "Un technicien modélise une petite fuite par un débit résiduel de 1/√t m³/h, pour t ∈ ]0, 1] heure après un incident (t=0 exclu). Il veut savoir si le volume total perdu sur cette heure reste fini. Comment qualifies-tu cette intégrale, et que dois-tu vérifier ?",
+      "options": [
+        "C'est une intégrale impropre (l'intégrande n'est pas borné en t=0) : il faut l'écrire comme une limite d'intégrales sur [ε, 1] quand ε→0⁺, puis vérifier si cette limite est finie",
+        "C'est une intégrale ordinaire, car l'intervalle ]0,1] est de longueur finie",
+        "Elle est automatiquement divergente, puisque 1/√t n'est pas défini en 0"
+      ],
+      "answer": 0,
+      "explain": "Le critère de « forme ordinaire ou impropre » ne dépend pas que de la longueur de l'intervalle : ici l'intégrande explose en t=0, une des bornes. C'est le critère de Riemann en 0 (∫]0,1] 1/xᵖ dx converge si p<1) qui tranche, pas la longueur de l'intervalle."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "La fuite converge-t-elle ?",
+      "task": "Le débit de fuite est 1/√t = t^(-1/2), donc p = 1/2. D'après le critère de Riemann près de 0 (convergence si p < 1), cette intégrale converge-t-elle (oui/non) ?",
+      "fields": [
+        { "id": "convergence", "label": "**Converge-t-elle ?** (oui/non)", "answer": "oui" }
+      ],
+      "solution": "p = 1/2 < 1 : l'intégrale ∫]0,1] t^(-1/2) dt converge (sa valeur est 2).",
+      "explain": "Le critère de Riemann près de 0 est inversé par rapport à celui de l'infini : ici p=1/2 est bien inférieur à 1, donc l'intégrale converge, malgré l'explosion du débit en t=0 — la fuite perd une quantité finie d'eau sur cette heure, pas une quantité infinie."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Un modèle d'oscillation du niveau",
+      "task": "Un capteur de niveau dans un petit bassin tampon suit l'équation y'' + y = 0 (oscillation autour du niveau d'équilibre), avec y(0) = 1 (écart initial en cm) et y'(0) = 0 (vitesse initiale nulle). Résous cette équation et donne y(t).",
+      "fields": [
+        { "id": "solution_y", "label": "**y(t)**", "answer": "cos(t)", "accept": ["y(t)=cos(t)", "y = cos(t)"] }
+      ],
+      "solution": "Équation caractéristique r²+1=0, racines ±i : solution générale y(t)=C₁cos(t)+C₂sin(t). y(0)=C₁=1. y'(t)=-C₁sin(t)+C₂cos(t), donc y'(0)=C₂=0. D'où y(t)=cos(t).",
+      "explain": "Deux conditions initiales permettent de fixer les deux constantes C₁ et C₂ : y(0) fixe C₁, et y'(0) (qu'il faut d'abord dériver) fixe C₂. Le résultat, y(t)=cos(t), décrit une oscillation régulière du niveau autour de l'équilibre, sans amortissement — cohérent avec une équation sans terme en y'."
+    }
+  ],
+  "debrief": [
+    "Une intégrale définie ordinaire se calcule en deux temps : trouver une primitive, puis soustraire ses valeurs aux bornes.",
+    "Une intégrale est impropre dès qu'une borne est infinie OU que l'intégrande explose à une extrémité — la longueur de l'intervalle n'entre pas en ligne de compte.",
+    "Le critère de Riemann change de sens selon qu'on étudie l'infini (converge si p>1) ou un point fini comme 0 (converge si p<1) : toujours vérifier lequel s'applique.",
+    "Résoudre une équation différentielle du second ordre avec conditions initiales demande de substituer ces conditions dans la solution générale ET dans sa dérivée."
+  ],
+  "teaser": "Un réservoir à remplir, une fuite à surveiller, un niveau qui oscille.",
+  "dialogue": [
+    "{user}, la pompe a tourné toute la matinée à débit variable — je veux savoir combien de mètres cubes on a réellement pompés.",
+    "Et on soupçonne une petite fuite depuis l'incident de la semaine dernière : peux-tu vérifier si elle reste sous contrôle, et modéliser les oscillations du niveau du bassin tampon ?"
+  ],
+  "outro": "Volume confirmé, fuite quantifiée, oscillation modélisée : la coopérative peut planifier sereinement son prochain cycle d'irrigation."
+}

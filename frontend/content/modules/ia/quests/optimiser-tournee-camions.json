@@ -1,0 +1,100 @@
+{
+  "id": "optimiser-tournee-camions",
+  "order": 5,
+  "title": "Faire évoluer une tournée de livraison",
+  "ticket": "IA-105",
+  "priority": "Normale",
+  "client": "Coopérative de distribution agricole",
+  "minutes": 30,
+  "level": "Intermédiaire",
+  "chapters": ["4-2-algorithmes-genetiques"],
+  "context": [
+    "La coopérative veut optimiser la tournée de ses camions entre 5 entrepôts, sans tester toutes les permutations possibles (trop nombreuses). Un algorithme génétique est proposé.",
+    "{user}, le responsable logistique a déjà une population de départ mais ne sait pas comment juger ni faire évoluer ses chromosomes."
+  ],
+  "objectives": [
+    "Encoder une solution du voyageur de commerce en chromosome",
+    "Calculer le fitness d'un chromosome pour un problème de minimisation",
+    "Simuler un croisement en un point sur un encodage binaire",
+    "Expliquer le rôle de la mutation dans la convergence"
+  ],
+  "reference": [
+    { "title": "Cycle AG", "sql": "Initialisation → Évaluation → Sélection → Croisement → Mutation → Remplacement." },
+    { "title": "Fitness (minimisation)", "sql": "fitness = 1/distance ou fitness = C − distance : plus la distance est courte, plus le fitness est élevé." },
+    { "title": "Sélection", "sql": "Roulette biaisée : pᵢ = fitnessᵢ / Σ fitnessₖ." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Quel encodage choisir ?",
+      "task": "Le responsable veut encoder chaque tournée possible entre les 5 entrepôts en chaîne binaire, comme pour f(x)=x²+1. Est-ce une bonne idée ?",
+      "options": [
+        "Non : un encodage binaire classique risquerait de créer des entrepôts en double ou oubliés ; il faut un vecteur de permutation d'entiers sans répétition",
+        "Oui, l'encodage binaire fonctionne pour tous les problèmes sans exception",
+        "Non, il faut utiliser un nombre réel unique pour représenter toute la tournée"
+      ],
+      "answer": 0,
+      "explain": "Le TSP impose de visiter chaque ville exactement une fois : seul un vecteur de permutation garantit cette contrainte, contrairement à un encodage binaire naïf."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Calculer le fitness d'une tournée",
+      "task": "La tournée [2, 4, 1, 5, 3, 2] a une distance totale de 19 km. Une autre tournée a une distance de 27 km. En utilisant fitness = 1/distance, laquelle des deux a le meilleur fitness, et pourquoi (sans calculer la valeur exacte) ?",
+      "fields": [
+        { "id": "meilleure", "label": "Tournée au meilleur fitness", "answer": "19 km", "accept": ["la premiere", "celle de 19 km", "19"] },
+        { "id": "raison", "label": "Pourquoi (une phrase)", "answer": "car 1/19 > 1/27, une distance plus courte donne un fitness plus eleve", "accept": ["car 1/distance est plus grand pour une distance plus petite"] }
+      ],
+      "solution": "La tournée de 19 km a le meilleur fitness, car 1/19 > 1/27 : avec fitness = 1/distance, une distance plus courte produit toujours un fitness plus élevé.",
+      "explain": "C'est la logique même de l'inversion : on veut minimiser la distance, donc on construit le fitness pour qu'il récompense les distances courtes."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Croisement en un point",
+      "task": "Pour un sous-problème encodé en binaire sur 5 bits, Parent 1 = 01101 et Parent 2 = 11000. Avec un point de coupure après le 2ᵉ bit, donne l'Enfant 1 (2 premiers bits de P1 + 3 derniers de P2).",
+      "fields": [
+        { "id": "enfant1", "label": "Enfant 1 (5 bits)", "answer": "01000", "accept": ["01 000", "01-000"] }
+      ],
+      "solution": "Enfant 1 = 01|000 : les 2 premiers bits de Parent 1 (01) suivis des 3 derniers de Parent 2 (000).",
+      "explain": "Le croisement en un point combine une partie de chaque parent : ici, le préfixe de P1 et le suffixe de P2."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "La population stagne",
+      "task": "Après 50 générations, le responsable remarque que toute la population a presque le même chromosome, et le fitness ne s'améliore plus. Quelle action du cycle génétique pourrait aider à sortir de cette situation ?",
+      "options": [
+        "Augmenter la probabilité de mutation, pour réintroduire de la diversité génétique et éviter la convergence prématurée vers un optimum local",
+        "Supprimer complètement la sélection, pour que tous les individus se reproduisent au hasard",
+        "Arrêter l'algorithme, car la stagnation signifie que l'optimum global est forcément atteint"
+      ],
+      "answer": 0,
+      "explain": "La stagnation après convergence précoce est précisément le symptôme que la mutation est censée prévenir : augmenter pm réintroduit de la diversité dans la population."
+    },
+    {
+      "id": "s5",
+      "kind": "fields",
+      "title": "Le cycle complet pour le rapport",
+      "task": "Pour documenter la méthode auprès de la coopérative, liste dans l'ordre les 6 étapes du cycle d'un algorithme génétique.",
+      "fields": [
+        { "id": "cycle", "label": "Les 6 étapes dans l'ordre", "answer": "Initialisation, Évaluation, Sélection, Croisement, Mutation, Remplacement", "accept": ["initialisation evaluation selection croisement mutation remplacement", "init, evaluation, selection, crossover, mutation, remplacement"] }
+      ],
+      "solution": "Initialisation → Évaluation → Sélection → Croisement → Mutation → Remplacement (et test d'arrêt), répété génération après génération.",
+      "explain": "C'est le cycle universel de tout algorithme génétique, quel que soit le problème encodé (binaire ou permutation)."
+    }
+  ],
+  "debrief": [
+    "Le TSP se code en vecteur de permutation, jamais en encodage binaire naïf qui dupliquerait ou oublierait des villes.",
+    "Pour minimiser une distance, le fitness doit lui être inversement proportionnel (1/distance ou C−distance).",
+    "Le croisement en un point combine un préfixe d'un parent et un suffixe de l'autre.",
+    "La mutation est le remède à la stagnation et à la convergence prématurée vers un optimum local."
+  ],
+  "teaser": "Cinq entrepôts, une tournée à optimiser, et une population de chromosomes qui stagne.",
+  "dialogue": [
+    "{user}, j'ai une population de tournées mais je ne sais pas comment les comparer ni pourquoi certaines stagnent.",
+    "Aide-moi à calculer les fitness et à comprendre ce qui bloque l'évolution."
+  ],
+  "outro": "La méthode est calée et la mutation relance la diversité : la coopérative peut maintenant tester l'algorithme en vrai."
+}

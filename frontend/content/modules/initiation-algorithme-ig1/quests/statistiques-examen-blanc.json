@@ -1,0 +1,94 @@
+{
+  "id": "statistiques-examen-blanc",
+  "order": 2,
+  "title": "Calculer les statistiques d'un examen blanc",
+  "ticket": "ALGO1-102",
+  "priority": "Normale",
+  "client": "Centre de formation Perspectives",
+  "minutes": 30,
+  "level": "Fondamental",
+  "chapters": ["1-4-boucles", "1-5-tableaux"],
+  "context": [
+    "Après un examen blanc, le centre a saisi les notes de tous les candidats dans un tableau. Le directeur veut la moyenne, la meilleure note, la moins bonne, et le nombre d'admis — calculés par un seul parcours du tableau, pas quatre.",
+    "{user}, on te confie l'écriture de ce parcours, puis sa vérification sur un petit jeu de notes avant de l'appliquer à la promotion entière."
+  ],
+  "objectives": [
+    "Choisir la bonne boucle pour un nombre connu de répétitions",
+    "Initialiser correctement un accumulateur, un minimum et un maximum",
+    "Écrire un parcours de tableau qui calcule plusieurs statistiques en un seul passage",
+    "Tracer un algorithme à la main pour vérifier son résultat"
+  ],
+  "reference": [
+    { "title": "Boucle POUR", "sql": "POUR i DE 1 À n FAIRE\n    instructions\nFINPOUR" },
+    { "title": "Parcours avec statistiques", "sql": "somme ← 0\nminimum ← notes[1]\nmaximum ← notes[1]\nPOUR i DE 1 À n FAIRE\n    somme ← somme + notes[i]\n    SI notes[i] < minimum ALORS minimum ← notes[i] FINSI\n    SI notes[i] > maximum ALORS maximum ← notes[i] FINSI\nFINPOUR" }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Quelle boucle pour ce parcours ?",
+      "task": "Le nombre de candidats n est connu avant de commencer le parcours (il correspond à la taille du tableau déjà rempli). Quelle structure de boucle est la plus adaptée ?",
+      "options": [
+        "POUR i DE 1 À n FAIRE ... FINPOUR : le nombre de répétitions est connu à l'avance",
+        "TANT QUE ... FAIRE, car on ne sait jamais combien de candidats il y aura",
+        "RÉPÉTER ... JUSQU'À, pour garantir au moins un passage"
+      ],
+      "answer": 0,
+      "explain": "POUR convient exactement à ce cas : n est connu avant la boucle (c'est la taille du tableau). TANT QUE et RÉPÉTER sont réservées aux situations où le nombre de répétitions dépend d'une condition testée pendant l'exécution, pas d'une taille déjà fixée."
+    },
+    {
+      "id": "s2",
+      "kind": "pseudo",
+      "title": "Écrire le parcours complet",
+      "task": "Écris l'algorithme qui parcourt le tableau notes (indices 1 à n) et calcule en un seul passage : somme, minimum, maximum et nombreAdmis (notes >= 10). Initialise correctement chaque variable avant la boucle. Le simulateur exécutera ton code sur de vrais tableaux de notes.",
+      "filename": "statistiques.pseudo",
+      "template": "// TODO : parcours avec somme, minimum, maximum, nombreAdmis\n",
+      "tests": [
+        { "label": "notes = [12, 8, 15, 9, 11]", "vars": { "notes": [12, 8, 15, 9, 11], "n": 5 }, "expectVars": { "somme": 55, "minimum": 8, "maximum": 15, "nombreAdmis": 3 } },
+        { "label": "notes = [10, 10, 10] (toutes à la limite)", "vars": { "notes": [10, 10, 10], "n": 3 }, "expectVars": { "somme": 30, "minimum": 10, "maximum": 10, "nombreAdmis": 3 } },
+        { "label": "notes = [4] (un seul candidat, non admis)", "vars": { "notes": [4], "n": 1 }, "expectVars": { "somme": 4, "minimum": 4, "maximum": 4, "nombreAdmis": 0 } }
+      ],
+      "solution": "somme ← 0\nminimum ← notes[1]\nmaximum ← notes[1]\nnombreAdmis ← 0\nPOUR i DE 1 À n FAIRE\n    somme ← somme + notes[i]\n    SI notes[i] < minimum ALORS minimum ← notes[i] FINSI\n    SI notes[i] > maximum ALORS maximum ← notes[i] FINSI\n    SI notes[i] >= 10 ALORS nombreAdmis ← nombreAdmis + 1 FINSI\nFINPOUR\nmoyenne ← somme / n",
+      "explain": "Toutes les initialisations se font AVANT la boucle, à partir d'une donnée réelle du tableau pour minimum et maximum (jamais 0) : c'est ce qui garantit un résultat correct quel que soit le signe ou la répartition des notes."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Vérifier sur un petit jeu de notes",
+      "task": "Teste l'algorithme sur notes = [12, 8, 15, 9, 11] (n = 5). Donne somme, minimum, maximum et nombreAdmis (seuil >= 10).",
+      "fields": [
+        { "id": "somme", "label": "**somme**", "answer": "55" },
+        { "id": "minimum", "label": "**minimum**", "answer": "8" },
+        { "id": "maximum", "label": "**maximum**", "answer": "15" },
+        { "id": "admis", "label": "**nombreAdmis**", "answer": "3" }
+      ],
+      "solution": "somme = 12+8+15+9+11 = 55. minimum = 8. maximum = 15. nombreAdmis = 3 (12, 15 et 11 sont >= 10 ; 8 et 9 ne le sont pas).",
+      "explain": "Tracer sur un petit jeu de données avant d'appliquer l'algorithme à la promotion entière permet de repérer une erreur d'initialisation ou de condition avant qu'elle ne fausse un vrai résultat."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Avant de diviser",
+      "task": "Le directeur veut aussi moyenne ← somme / n. Que dois-tu vérifier avant d'exécuter cette ligne, dans le cas général (pas seulement sur cet exemple) ?",
+      "options": [
+        "Que n est strictement supérieur à 0 : diviser par un tableau vide (n=0) n'a pas de sens et doit être évité",
+        "Que toutes les notes sont positives",
+        "Rien de particulier, la division fonctionne toujours en pseudo-code"
+      ],
+      "answer": 0,
+      "explain": "Le cours insiste sur ce point : avant toute division par le nombre d'éléments traités, vérifie que ce nombre n'est pas nul. Un tableau vide (n=0, par exemple si aucun candidat n'a encore été saisi) rendrait ce calcul de moyenne impossible."
+    }
+  ],
+  "debrief": [
+    "POUR convient à un nombre de répétitions connu à l'avance ; TANT QUE et RÉPÉTER à des arrêts conditionnels.",
+    "Initialise minimum et maximum à partir d'une vraie donnée de la série (jamais 0), pour que la comparaison reste valable quel que soit le signe des valeurs.",
+    "Un seul parcours de tableau peut calculer plusieurs statistiques à la fois, à condition d'initialiser chaque accumulateur correctement avant la boucle.",
+    "Avant toute division par un nombre d'éléments, vérifie systématiquement qu'il n'est pas nul."
+  ],
+  "teaser": "Un tableau de notes, quatre statistiques à en tirer, un seul parcours à bien construire.",
+  "dialogue": [
+    "{user}, l'examen blanc est corrigé, toutes les notes sont dans un tableau. Le directeur veut la moyenne, le min, le max et le nombre d'admis.",
+    "Je veux un algorithme qui fait tout ça en un seul parcours, et je veux le voir fonctionner sur un petit exemple avant de l'appliquer à toute la promotion."
+  ],
+  "outro": "Parcours vérifié sur un petit jeu de notes : le centre peut maintenant l'appliquer en confiance à l'examen blanc complet."
+}

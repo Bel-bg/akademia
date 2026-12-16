@@ -1,0 +1,144 @@
+{
+  "id": "cloture-exercice-amortissements-resultat",
+  "order": 3,
+  "title": "Clôture de l'exercice : amortissements et résultat",
+  "tagline": "Les travaux d'inventaire qui corrigent les comptes à la fin de l'exercice — amortissement linéaire, régularisations — et le compte de résultat qui détermine bénéfice ou perte.",
+  "emoji": "📊",
+  "color": "#991B1B",
+  "level": "Intermédiaire",
+  "minutes": 19,
+  "pitch": [
+    "Bienvenue dans **« Clôture de l'exercice »** 📊, la dernière formation du module.",
+    "À la fin de l'exercice, des faits économiques sans facture (usure du matériel, charges payées d'avance) doivent quand même être corrigés : ce sont les **travaux d'inventaire**, avec l'**amortissement linéaire** en vedette.",
+    "Vous terminerez avec le **compte de résultat**, qui confronte charges et produits sur toute la durée de l'exercice pour déterminer **bénéfice ou perte** — et verrez comment ce résultat vient directement enrichir ou appauvrir le bilan de clôture.",
+    "Vous bouclerez ainsi la boucle ouverte au tout premier chapitre : pourquoi le bilan reste toujours équilibré."
+  ],
+  "benefits": [
+    "Calculer une annuité d'amortissement linéaire et la valeur nette comptable d'une immobilisation",
+    "Expliquer pourquoi une dotation aux amortissements ne correspond à aucune sortie de trésorerie",
+    "Régulariser une charge ou un produit constaté d'avance",
+    "Calculer un résultat net et expliquer son lien avec les capitaux propres du bilan"
+  ],
+  "lessons": [
+    {
+      "id": "amortissements-regularisations",
+      "title": "Amortissements et régularisations",
+      "emoji": "🏗️",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Pendant l'exercice, la comptabilité enregistre au fil de l'eau (journal, chapitre précédent). Mais certains faits économiques ne se traduisent par **aucune facture** : l'usure progressive d'une machine, une charge payée d'avance. À la clôture, des écritures spécifiques, les **travaux d'inventaire**, corrigent les comptes pour refléter fidèlement la réalité."
+        },
+        {
+          "type": "code",
+          "title": "Amortissement linéaire",
+          "sql": "Annuité d'amortissement = Valeur d'origine / Durée d'utilisation (en années)\n\nVNC = Valeur d'origine − Cumul des amortissements\n\nTaux linéaire = 1 / Durée d'utilisation",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Un véhicule acheté 6 000 000 F est amorti linéairement sur 5 ans. Calculez l'annuité d'amortissement, puis la valeur nette comptable (VNC) après 2 ans.",
+          "hints": [
+            "Annuité = Valeur d'origine / durée.",
+            "VNC après 2 ans = Valeur d'origine − (2 × annuité)."
+          ],
+          "accept": [
+            "annuite 1200000 et vnc apres 2 ans 3600000",
+            "annuite de 1 200 000 f par an, vnc de 3 600 000 f apres 2 ans"
+          ],
+          "solution": "Annuité = 6 000 000 / 5 = 1 200 000 F par an. Après 2 ans, cumul des amortissements = 2 × 1 200 000 = 2 400 000 F, donc VNC = 6 000 000 − 2 400 000 = 3 600 000 F.",
+          "explain": "C'est le calcul type d'examen sur l'amortissement linéaire : on calcule d'abord l'annuité constante, puis on la cumule sur le nombre d'années écoulées pour trouver la VNC."
+        },
+        {
+          "type": "choice",
+          "q": "La dotation aux amortissements correspond-elle à une sortie d'argent le jour où elle est enregistrée ?",
+          "options": [
+            "Non : c'est une charge calculée, l'argent a déjà été décaissé à l'achat de l'immobilisation ; l'amortissement ne fait qu'étaler cette dépense comptablement",
+            "Oui, chaque dotation annuelle correspond à un paiement réel vers le fournisseur du bien",
+            "Oui, mais seulement pour les véhicules, pas pour les bâtiments"
+          ],
+          "answer": 0,
+          "explain": "C'est une distinction centrale du chapitre : la dotation aux amortissements est une charge calculée (pas décaissée). L'argent est sorti une seule fois, au moment de l'achat ; l'amortissement répartit comptablement cette dépense sur plusieurs exercices, sans nouvelle sortie de trésorerie."
+        },
+        {
+          "type": "say",
+          "text": "Le principe d'**indépendance des exercices** impose de ne rattacher à un exercice que les charges et produits qui le concernent réellement. Une **charge constatée d'avance** (ex. une assurance annuelle payée en octobre) doit être répartie : seule la part de l'exercice en cours reste une charge, le reste est neutralisé et reporté."
+        },
+        {
+          "type": "exercise",
+          "q": "Une assurance de 1 200 000 F couvre la période du 1er octobre N au 30 septembre N+1, intégralement enregistrée en charge au paiement. À la clôture du 31 décembre N, quelle part reste une charge de l'exercice N (3 mois sur 12) ?",
+          "hints": [
+            "Seuls 3 mois (octobre à décembre) concernent l'exercice N.",
+            "Calculez 1 200 000 × 3/12."
+          ],
+          "accept": [
+            "300000",
+            "300 000 f"
+          ],
+          "solution": "1 200 000 × 3/12 = 300 000 F. Les 900 000 F restants (9 mois) doivent être « neutralisés » en charge constatée d'avance, reportés sur l'exercice N+1.",
+          "explain": "C'est l'exercice type de la charge constatée d'avance : on ventile le montant total au prorata du nombre de mois réellement consommés dans l'exercice qui se clôture."
+        }
+      ]
+    },
+    {
+      "id": "compte-resultat",
+      "title": "Le compte de résultat",
+      "emoji": "💰",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le bilan décrit une situation à un instant donné ; le **compte de résultat** décrit au contraire l'activité de l'entreprise sur toute la **durée** de l'exercice, en confrontant les **charges** (classe 6 : achats, salaires, amortissements, charges financières) et les **produits** (classe 7 : ventes, prestations, produits financiers)."
+        },
+        {
+          "type": "code",
+          "title": "Les trois niveaux du résultat (système OHADA)",
+          "sql": "Résultat d'exploitation = Produits d'exploitation − Charges d'exploitation\nRésultat financier      = Produits financiers − Charges financières\nRésultat net             = Somme des résultats partiels − Impôt",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Sur l'exercice, une entreprise a enregistré 15 000 000 F de produits et 12 800 000 F de charges. Calculez son résultat net et dites s'il s'agit d'un bénéfice ou d'une perte.",
+          "hints": [
+            "Résultat net = Total produits − Total charges."
+          ],
+          "accept": [
+            "2200000 benefice",
+            "2 200 000 f de benefice"
+          ],
+          "solution": "15 000 000 − 12 800 000 = 2 200 000 F. Le résultat est positif : c'est un bénéfice.",
+          "explain": "Résultat positif = bénéfice, résultat négatif = perte. C'est le calcul final qui clôt tout le cycle comptable du module."
+        },
+        {
+          "type": "exercise",
+          "q": "Expliquez pourquoi le résultat de l'exercice (bénéfice ou perte) est injecté au passif du bilan de clôture, et comment cela se relie à l'équilibre fondamental Actif = Passif vu au tout premier chapitre.",
+          "hints": [
+            "Pense à qui appartient le bénéfice, et comment il modifie les capitaux propres."
+          ],
+          "accept": [
+            "un benefice augmente les capitaux propres au passif, une perte les diminue, c'est ce qui permet au bilan de rester toujours equilibre",
+            "le resultat vient modifier les capitaux propres, benefice les augmente, perte les diminue, exactement comme une dette ou un apport, ce qui garde le bilan equilibre"
+          ],
+          "solution": "Un bénéfice augmente les capitaux propres (il appartient aux associés, distribué ou mis en réserve) ; une perte les diminue. Le résultat de la période est injecté au passif du bilan de clôture, exactement comme une dette ou un apport des associés — c'est précisément ce qui garantit que le bilan reste toujours équilibré.",
+          "explain": "C'est la boucle qui referme tout le module : le compte de résultat (activité de la période) et le bilan (photo à un instant donné) ne sont pas deux mondes séparés — le résultat de l'un vient directement modifier l'autre."
+        },
+        {
+          "type": "choice",
+          "q": "Une entreprise affiche un résultat net positif (bénéfice) important. Peut-on en conclure qu'elle dispose forcément de beaucoup de liquidités disponibles ?",
+          "options": [
+            "Non : résultat comptable et trésorerie disponible sont deux notions distinctes — une partie des ventes peut ne pas encore être encaissée",
+            "Oui, un bénéfice se traduit toujours immédiatement par des liquidités équivalentes en caisse ou en banque",
+            "Oui, mais seulement si l'entreprise n'a aucune dette fournisseur"
+          ],
+          "answer": 0,
+          "explain": "Un piège classique : une entreprise peut afficher un bénéfice tout en manquant de liquidités, si une grande partie de ses ventes n'a pas encore été encaissée auprès des clients. Résultat comptable (compte de résultat) et trésorerie disponible (compte Banque/Caisse) sont deux notions à ne jamais confondre."
+        },
+        {
+          "type": "say",
+          "text": "Félicitations, vous avez parcouru tout le cycle comptable : du bilan et de la partie double, en passant par le journal et la TVA, jusqu'aux travaux d'inventaire et au compte de résultat. Vous êtes prêt·e à vous entraîner sur des cas complets — c'est le moment de tester vos connaissances avec le quiz et les flashcards du module."
+        }
+      ]
+    }
+  ]
+}

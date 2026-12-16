@@ -1,0 +1,179 @@
+{
+ "id": "applications-lineaires-determinants",
+ "order": 2,
+ "title": "Applications linéaires et déterminants",
+ "tagline": "Noyau, image, théorème du rang, et les réflexes de calcul sur les déterminants — le duo qui ouvre la deuxième moitié de l'épreuve.",
+ "emoji": "🧩",
+ "color": "#2563EB",
+ "level": "Intermédiaire",
+ "minutes": 36,
+ "pitch": [
+  "Bienvenue dans **« Applications linéaires et déterminants »** 🧩.",
+  "Une fois les matrices et les espaces vectoriels en main, deux outils reviennent dans presque chaque épreuve : repérer noyau et image d'une application linéaire, et calculer un déterminant pour juger de l'inversibilité ou résoudre un système par Cramer.",
+  "On enchaîne les deux avec un seul exemple fil rouge, pour que les gestes s'enchaînent naturellement."
+ ],
+ "benefits": [
+  "Vérifier qu'une application est linéaire",
+  "Déterminer le noyau et l'image, et appliquer le théorème du rang",
+  "Écrire la matrice d'une application linéaire",
+  "Calculer un déterminant 2×2 et 3×3, et résoudre un système par Cramer"
+ ],
+ "lessons": [
+  {
+   "id": "definition-linearite",
+   "title": "Applications linéaires : définition",
+   "emoji": "🔗",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Une application `f` est **linéaire** si `f(u+v) = f(u)+f(v)` et `f(λu) = λf(u)` pour tous vecteurs `u, v` et tout scalaire `λ`. Concrètement : chaque coordonnée de l'image doit être une combinaison linéaire des coordonnées de départ, **sans terme constant ni produit de variables**."
+    },
+    {
+     "type": "choice",
+     "q": "Laquelle de ces applications de R² dans R² est linéaire ?",
+     "options": [
+      "f(x, y) = (2x - y, x + y)",
+      "g(x, y) = (x + 1, y)",
+      "h(x, y) = (xy, 0)"
+     ],
+     "answer": 0,
+     "explain": "f ne contient que des combinaisons linéaires de x et y : elle est linéaire. g contient un terme constant (+1), ce qui casse f(0,0)=0 (une application linéaire envoie toujours 0 sur 0). h contient un produit xy, qui n'est pas linéaire en (x,y)."
+    },
+    {
+     "type": "exercise",
+     "q": "Avec f(x, y) = (2x - y, x + y), calcule f(2, 3).",
+     "hints": [
+      "Remplace x par 2 et y par 3 dans chaque coordonnée de f.",
+      "Première coordonnée : 2×2 - 3.",
+      "Deuxième coordonnée : 2 + 3."
+     ],
+     "accept": ["(1, 5)", "1,5"],
+     "solution": "f(2, 3) = (1, 5)",
+     "explain": "Première coordonnée : 2×2-3 = 4-3 = 1. Deuxième coordonnée : 2+3 = 5. D'où f(2,3) = (1,5)."
+    },
+    {
+     "type": "say",
+     "text": "Réflexe utile avant tout calcul : si `f(0,0) ≠ (0,0)`, l'application n'est **certainement pas** linéaire — c'est souvent le test le plus rapide pour éliminer une option."
+    }
+   ]
+  },
+  {
+   "id": "noyau-image-rang",
+   "title": "Noyau, image et théorème du rang",
+   "emoji": "🎯",
+   "minutes": 10,
+   "steps": [
+    {
+     "type": "say",
+     "text": "`ker(f)` = l'ensemble des vecteurs envoyés sur 0 ; `Im(f)` = l'ensemble des valeurs effectivement atteintes par f. Le **théorème du rang** relie les deux : `dim(espace de départ) = dim(ker f) + rg(f)`, où `rg(f) = dim(Im f)`."
+    },
+    {
+     "type": "exercise",
+     "q": "Soit f : R³ → R² définie par f(x, y, z) = (x+y, y+z). Détermine une base de ker(f).",
+     "hints": [
+      "ker(f) : résous x+y=0 et y+z=0.",
+      "La première équation donne x=-y, la deuxième donne z=-y.",
+      "Donc (x,y,z) = (-y, y, -y) = y×(-1, 1, -1)."
+     ],
+     "accept": ["(-1, 1, -1)", "-1,1,-1", "(1, -1, 1)", "1,-1,1"],
+     "solution": "ker(f) = Vect(-1, 1, -1)",
+     "explain": "x=-y et z=-y donnent (x,y,z) = y×(-1,1,-1) : ker(f) est la droite vectorielle engendrée par (-1,1,-1) (ou, de façon équivalente, par son opposé (1,-1,1))."
+    },
+    {
+     "type": "choice",
+     "q": "dim(ker f) = 1 et f va de R³ (dimension 3) vers R². D'après le théorème du rang, que vaut rg(f), et f est-elle surjective ?",
+     "options": [
+      "rg(f) = 3 - 1 = 2 ; comme rg(f) = dim(R²), f est surjective",
+      "rg(f) = 1, la même valeur que dim(ker f) ; f n'est pas surjective",
+      "On ne peut rien dire du rang sans calculer explicitement l'image"
+     ],
+     "answer": 0,
+     "explain": "Le théorème du rang donne rg(f) = dim(R³) - dim(ker f) = 3 - 1 = 2. Comme R² est de dimension 2, rg(f) = dim(R²) signifie que Im(f) = R² tout entier : f est surjective."
+    }
+   ]
+  },
+  {
+   "id": "matrice-application",
+   "title": "Matrice d'une application linéaire",
+   "emoji": "📋",
+   "minutes": 9,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Pour écrire la matrice d'une application linéaire dans les bases canoniques, on calcule l'image de **chaque vecteur de la base de départ**, et on la place **en colonne**. La matrice obtenue a autant de lignes que la dimension de l'espace d'arrivée, et autant de colonnes que la dimension de l'espace de départ."
+    },
+    {
+     "type": "exercise",
+     "q": "Avec f(x, y, z) = (x+y, y+z), donne la matrice de f dans les bases canoniques de R³ et R².",
+     "hints": [
+      "Calcule f(1,0,0), f(0,1,0) et f(0,0,1) : ce sont les trois colonnes de la matrice.",
+      "f(1,0,0) = (1,0) ; f(0,1,0) = (1,1) ; f(0,0,1) = (0,1)."
+     ],
+     "accept": ["[[1, 1, 0], [0, 1, 1]]", "1,1,0,0,1,1"],
+     "solution": "[[1, 1, 0], [0, 1, 1]]",
+     "explain": "Les colonnes sont les images des vecteurs de la base canonique de R³ : f(1,0,0)=(1,0), f(0,1,0)=(1,1), f(0,0,1)=(0,1). D'où la matrice [[1,1,0],[0,1,1]], de taille 2×3."
+    },
+    {
+     "type": "choice",
+     "q": "Une application linéaire va de R⁵ vers R². Quelle est la taille de sa matrice dans les bases canoniques ?",
+     "options": [
+      "2 × 5 (lignes = dimension d'arrivée, colonnes = dimension de départ)",
+      "5 × 2",
+      "5 × 5"
+     ],
+     "answer": 0,
+     "explain": "Le nombre de lignes correspond à la dimension de l'espace d'arrivée (2), et le nombre de colonnes à la dimension de l'espace de départ (5), puisque chaque colonne est l'image d'un vecteur de la base de départ, exprimée dans l'espace d'arrivée."
+    }
+   ]
+  },
+  {
+   "id": "determinants-cramer",
+   "title": "Déterminants et règle de Cramer",
+   "emoji": "🔑",
+   "minutes": 9,
+   "steps": [
+    {
+     "type": "code",
+     "title": "Déterminant 2×2 et 3×3 (Sarrus)",
+     "sql": "det [[a,b],[c,d]] = ad - bc\n\nB = [[1,2,0],[0,1,3],[2,0,1]]\ndet(B) = (1×1×1 + 2×3×2 + 0×0×0) - (0×1×2 + 1×3×0 + 1×2×0)\n       = (1 + 12 + 0) - (0 + 0 + 0) = 13",
+     "lang": "text"
+    },
+    {
+     "type": "choice",
+     "q": "Si det(A) = 0 pour une matrice carrée A, que peut-on affirmer avec certitude ?",
+     "options": [
+      "A n'est pas inversible",
+      "A est forcément la matrice nulle",
+      "Le système AX = B associé a toujours une solution unique"
+     ],
+     "answer": 0,
+     "explain": "det(A) = 0 est exactement le critère de non-inversibilité : A n'admet pas d'inverse. Cela ne veut pas dire que A est nulle (une matrice non nulle peut très bien avoir un déterminant nul), et un système associé à une matrice non inversible n'a soit aucune solution, soit une infinité — jamais une solution unique."
+    },
+    {
+     "type": "exercise",
+     "q": "Calcule le déterminant de A = [[3, 1], [2, 4]].",
+     "hints": [
+      "Pour une matrice 2×2 [[a,b],[c,d]], det = ad - bc.",
+      "Ici a=3, b=1, c=2, d=4."
+     ],
+     "accept": ["10"],
+     "solution": "det(A) = 10",
+     "explain": "det(A) = 3×4 - 1×2 = 12 - 2 = 10."
+    },
+    {
+     "type": "exercise",
+     "q": "Résous par la règle de Cramer le système 2x + y = 5, x - y = 1. Donne (x, y).",
+     "hints": [
+      "A = [[2,1],[1,-1]], det(A) = 2×(-1) - 1×1 = -3.",
+      "Remplace la colonne de x par le second membre pour obtenir A₁ = [[5,1],[1,-1]], det(A₁) = -6, donc x = det(A₁)/det(A).",
+      "Fais de même pour y avec A₂ = [[2,5],[1,1]]."
+     ],
+     "accept": ["(2, 1)", "2,1"],
+     "solution": "(x, y) = (2, 1)",
+     "explain": "det(A) = -3. det(A₁) = 5×(-1) - 1×1 = -6, donc x = -6/-3 = 2. det(A₂) = 2×1 - 5×1 = -3, donc y = -3/-3 = 1. On vérifie bien 2(2)+1=5 et 2-1=1."
+    }
+   ]
+  }
+ ]
+}

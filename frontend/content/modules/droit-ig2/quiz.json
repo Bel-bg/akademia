@@ -1,0 +1,1388 @@
+[
+  {
+    "id": "dr2-q001",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 1,
+    "q": "« Il est interdit de voler » est :",
+    "options": [
+      "Une règle morale seulement",
+      "Une règle de droit et une règle morale",
+      "Une règle religieuse seulement",
+      "Une règle sociale seulement"
+    ],
+    "answer": 1,
+    "explain": "Le vol est interdit par la loi pénale et réprouvé par la morale."
+  },
+  {
+    "id": "dr2-q002",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 1,
+    "q": "Quelle règle est sanctionnée par l'État ?",
+    "options": [
+      "La règle religieuse",
+      "La règle de droit",
+      "La règle morale",
+      "La règle sociale"
+    ],
+    "answer": 1,
+    "explain": "La sanction étatique (amende, prison, dommages-intérêts) est propre à la règle de droit."
+  },
+  {
+    "id": "dr2-q003",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 1,
+    "q": "Quelle est la sanction de la règle morale ?",
+    "options": [
+      "L'exclusion du groupe",
+      "L'amende",
+      "Le remords ou la culpabilité (sanction interne)",
+      "La prison"
+    ],
+    "answer": 2,
+    "explain": "Elle dépend de la conscience individuelle."
+  },
+  {
+    "id": "dr2-q004",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 1,
+    "q": "Quelle est la finalité de la règle de droit ?",
+    "options": [
+      "Maintenir l'ordre social et la sécurité juridique",
+      "Assurer le salut de l'âme",
+      "Atteindre la perfection de l'individu",
+      "Assurer la politesse"
+    ],
+    "answer": 0,
+    "explain": "Le droit vise l'ordre social extérieur."
+  },
+  {
+    "id": "dr2-q005",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 1,
+    "q": "La règle sociale est sanctionnée par :",
+    "options": [
+      "La conscience seule",
+      "Le groupe (rejet, moquerie, exclusion)",
+      "Dieu",
+      "Le tribunal"
+    ],
+    "answer": 1,
+    "explain": "C'est la sanction sociale."
+  },
+  {
+    "id": "dr2-q006",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 1,
+    "q": "La règle religieuse a pour source :",
+    "options": [
+      "Dieu, un texte sacré ou une autorité religieuse",
+      "La conscience individuelle",
+      "Le groupe",
+      "L'État"
+    ],
+    "answer": 0,
+    "explain": "Sa sanction est divine (péché, enfer, paradis)."
+  },
+  {
+    "id": "dr2-q007",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 2,
+    "q": "Que signifie « la règle de droit est générale » ?",
+    "options": [
+      "Elle dépend de la conscience de chacun",
+      "Elle a vocation à s'appliquer à toutes les personnes qui forment le corps social",
+      "Elle dépend de la religion",
+      "Elle ne s'applique qu'à une personne"
+    ],
+    "answer": 1,
+    "explain": "Générale et impersonnelle : tous ceux qui sont dans la même situation."
+  },
+  {
+    "id": "dr2-q008",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 2,
+    "q": "Quels sont les caractères de la règle de droit ?",
+    "options": [
+      "Locale, orale et sociale",
+      "Intérieure, facultative et non sanctionnée",
+      "Divine, secrète et morale",
+      "Générale, impersonnelle, obligatoire et coercitive"
+    ],
+    "answer": 3,
+    "explain": "La contrainte de l'État assure son respect."
+  },
+  {
+    "id": "dr2-q009",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 2,
+    "q": "La règle morale est intérieure : cela signifie qu'elle…",
+    "options": [
+      "Est inscrite dans la loi",
+      "Est sanctionnée par le tribunal",
+      "Dépend de la conscience personnelle",
+      "Est écrite dans le Journal officiel"
+    ],
+    "answer": 2,
+    "explain": "Elle ne peut pas être imposée par la contrainte de l'État."
+  },
+  {
+    "id": "dr2-q010",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 2,
+    "q": "Le jeûne du Ramadan est :",
+    "options": [
+      "Une obligation religieuse, pas juridique",
+      "Une obligation sociale sanctionnée par l'État",
+      "Une règle de droit pénal",
+      "Une obligation juridique au Bénin"
+    ],
+    "answer": 0,
+    "explain": "L'État laïc ne sanctionne pas le non-respect d'un jeûne."
+  },
+  {
+    "id": "dr2-q011",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 2,
+    "q": "Le mariage civil au Bénin est régi par :",
+    "options": [
+      "La Bible",
+      "La coutume uniquement",
+      "Le Coran",
+      "Le Code des personnes et de la famille"
+    ],
+    "answer": 3,
+    "explain": "Loi n° 2002-07 du 24 août 2004."
+  },
+  {
+    "id": "dr2-q012",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 2,
+    "q": "Dans un État laïc, entre une règle religieuse et une règle de droit :",
+    "options": [
+      "La règle de droit prime",
+      "Aucune ne s'applique",
+      "Les deux se confondent",
+      "La règle religieuse prime toujours"
+    ],
+    "answer": 0,
+    "explain": "La laïcité oppose le droit et la religion."
+  },
+  {
+    "id": "dr2-q013",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 2,
+    "q": "« On doit conduire à droite » est :",
+    "options": [
+      "Une règle sociale",
+      "Une règle religieuse",
+      "Une règle morale",
+      "Une règle de droit sanctionnée par le Code de la route"
+    ],
+    "answer": 3,
+    "explain": "Elle est obligatoire et sanctionnée par l'État."
+  },
+  {
+    "id": "dr2-q014",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 2,
+    "q": "« Ne pas parler la bouche pleine » est :",
+    "options": [
+      "Une infraction pénale",
+      "Une règle de bienséance sociale",
+      "Une règle de droit",
+      "Un péché"
+    ],
+    "answer": 1,
+    "explain": "Sa sanction est sociale."
+  },
+  {
+    "id": "dr2-q015",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 2,
+    "q": "Ne pas respecter la file d'attente au marché expose à :",
+    "options": [
+      "La prison",
+      "Des remarques ou au rejet du groupe",
+      "Une amende pénale",
+      "Un péché"
+    ],
+    "answer": 1,
+    "explain": "La sanction est sociale."
+  },
+  {
+    "id": "dr2-q016",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 2,
+    "q": "« Pardonner à ses ennemis » est :",
+    "options": [
+      "Une infraction",
+      "Une règle morale ou religieuse",
+      "Une règle administrative",
+      "Une règle de droit"
+    ],
+    "answer": 1,
+    "explain": "Aucune sanction de l'État."
+  },
+  {
+    "id": "dr2-q017",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 2,
+    "q": "« Céder sa place à une personne âgée » est :",
+    "options": [
+      "Une règle morale et sociale",
+      "Une règle fiscale",
+      "Une règle de droit pénal",
+      "Une règle religieuse uniquement"
+    ],
+    "answer": 0,
+    "explain": "Elle repose sur la conscience et sur les usages."
+  },
+  {
+    "id": "dr2-q018",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 2,
+    "q": "Toute règle morale est-elle une règle de droit ?",
+    "options": [
+      "Oui, si elle est religieuse",
+      "Oui, toujours",
+      "Non",
+      "Oui, au Bénin"
+    ],
+    "answer": 2,
+    "explain": "Aider son prochain ou pardonner sont des devoirs moraux non sanctionnés."
+  },
+  {
+    "id": "dr2-q019",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 2,
+    "q": "La règle de droit peut-elle être immoral ?",
+    "options": [
+      "Oui : par exemple les lois ségrégationnistes",
+      "Non, jamais",
+      "Seulement pour les étrangers",
+      "Seulement en dictature"
+    ],
+    "answer": 0,
+    "explain": "Une règle peut être valable en droit sans être morale."
+  },
+  {
+    "id": "dr2-q020",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 2,
+    "q": "La règle sociale peut-elle varier d'un village à l'autre ?",
+    "options": [
+      "Seulement par décret",
+      "Oui",
+      "Seulement dans les villes",
+      "Non, elle est universelle"
+    ],
+    "answer": 1,
+    "explain": "Les usages dépendent du groupe."
+  },
+  {
+    "id": "dr2-q021",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 2,
+    "q": "La règle religieuse s'applique-t-elle aux non-croyants ?",
+    "options": [
+      "Oui, si l'État le décide",
+      "Oui, à tous",
+      "Oui, au Bénin",
+      "Non"
+    ],
+    "answer": 3,
+    "explain": "Elle ne s'impose qu'aux croyants."
+  },
+  {
+    "id": "dr2-q022",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 3,
+    "q": "La coutume est :",
+    "options": [
+      "Toujours religieuse",
+      "Toujours juridique",
+      "Une règle sociale pouvant devenir règle de droit",
+      "Toujours morale"
+    ],
+    "answer": 2,
+    "explain": "Elle devient juridique quand l'État la reconnaît."
+  },
+  {
+    "id": "dr2-q023",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 3,
+    "q": "La jurisprudence est :",
+    "options": [
+      "Une règle religieuse",
+      "Une source du droit",
+      "Une règle morale",
+      "Sans valeur juridique"
+    ],
+    "answer": 1,
+    "explain": "Les décisions des juges contribuent à créer le droit."
+  },
+  {
+    "id": "dr2-q024",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 3,
+    "q": "L'équité est :",
+    "options": [
+      "Une règle de droit écrite",
+      "Un sentiment moral qui guide le juge",
+      "Une religion",
+      "Une règle sociale"
+    ],
+    "answer": 1,
+    "explain": "Elle inspire mais ne remplace pas la règle de droit."
+  },
+  {
+    "id": "dr2-q025",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 3,
+    "q": "Le délit de non-assistance à personne en danger est :",
+    "options": [
+      "Juridique et moral",
+      "Social seulement",
+      "Religieux seulement",
+      "Moral seulement"
+    ],
+    "answer": 0,
+    "explain": "Un devoir moral devenu règle de droit."
+  },
+  {
+    "id": "dr2-q026",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 3,
+    "q": "« Payer ses impôts » est :",
+    "options": [
+      "Une règle sans sanction",
+      "Une règle morale seulement",
+      "Une règle religieuse",
+      "Une règle de droit, aussi morale et sociale"
+    ],
+    "answer": 3,
+    "explain": "L'État sanctionne le défaut de paiement."
+  },
+  {
+    "id": "dr2-q027",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 3,
+    "q": "« Obligation de scolariser son enfant » est :",
+    "options": [
+      "Une règle sociale seulement",
+      "Une règle morale sans sanction",
+      "Une règle religieuse",
+      "Une règle de droit"
+    ],
+    "answer": 3,
+    "explain": "Elle est obligatoire et sanctionnée par l'État."
+  },
+  {
+    "id": "dr2-q028",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 3,
+    "q": "Un imam refuse de prier pour un non-musulman. Quelle règle applique-t-il ?",
+    "options": [
+      "Une règle religieuse",
+      "Une règle fiscale",
+      "Une règle de droit",
+      "Une règle sociale"
+    ],
+    "answer": 0,
+    "explain": "C'est sa foi qui commande."
+  },
+  {
+    "id": "dr2-q029",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 3,
+    "q": "On te met à l'écart car tu ne cotises pas à la tontine. Quelle sanction ?",
+    "options": [
+      "Une sanction sociale",
+      "Une sanction pénale",
+      "Une sanction divine",
+      "Une sanction fiscale"
+    ],
+    "answer": 0,
+    "explain": "C'est le groupe qui exclut."
+  },
+  {
+    "id": "dr2-q030",
+    "chapter": "1-1-regle-de-droit",
+    "difficulty": 3,
+    "q": "La laïcité oppose :",
+    "options": [
+      "Le droit et la morale",
+      "Le droit et la religion",
+      "La morale et le social",
+      "Le droit et la coutume"
+    ],
+    "answer": 1,
+    "explain": "L'État est séparé des religions."
+  },
+  {
+    "id": "dr2-q031",
+    "chapter": "1-2-droit-objectif-subjectif",
+    "difficulty": 1,
+    "q": "Le droit objectif désigne :",
+    "options": [
+      "Les droits individuels de chaque citoyen",
+      "Les règles générales et impersonnelles qui régissent la société",
+      "Les libertés fondamentales seulement",
+      "Les institutions de l'État"
+    ],
+    "answer": 1,
+    "explain": "Le droit subjectif correspond aux droits individuels."
+  },
+  {
+    "id": "dr2-q032",
+    "chapter": "1-2-droit-objectif-subjectif",
+    "difficulty": 1,
+    "q": "Le droit subjectif correspond :",
+    "options": [
+      "Aux codes votés par le Parlement",
+      "Aux prérogatives individuelles reconnues par le droit objectif",
+      "Aux coutumes sociales",
+      "Aux règles générales et abstraites"
+    ],
+    "answer": 1,
+    "explain": "« Subjectif » vient de « sujet de droit »."
+  },
+  {
+    "id": "dr2-q033",
+    "chapter": "1-2-droit-objectif-subjectif",
+    "difficulty": 1,
+    "q": "Lequel est un exemple de droit subjectif ?",
+    "options": [
+      "Le Code civil",
+      "Le droit de propriété d'un individu sur un terrain",
+      "Le Code pénal",
+      "La Constitution"
+    ],
+    "answer": 1,
+    "explain": "Les codes et la Constitution sont du droit objectif."
+  },
+  {
+    "id": "dr2-q034",
+    "chapter": "1-2-droit-objectif-subjectif",
+    "difficulty": 1,
+    "q": "Lequel est un exemple de droit objectif ?",
+    "options": [
+      "Le droit de vote d'un citoyen",
+      "Le droit de propriété d'un individu",
+      "Le Code civil qui fixe les règles de propriété",
+      "Un contrat signé entre deux parties"
+    ],
+    "answer": 2,
+    "explain": "Règles générales et abstraites."
+  },
+  {
+    "id": "dr2-q035",
+    "chapter": "1-2-droit-objectif-subjectif",
+    "difficulty": 2,
+    "q": "Quel est le lien entre droit objectif et droit subjectif ?",
+    "options": [
+      "Le droit subjectif crée le droit objectif",
+      "Le droit subjectif est supérieur",
+      "Le droit objectif fonde et encadre les droits subjectifs",
+      "Ils sont indépendants"
+    ],
+    "answer": 2,
+    "explain": "Les droits subjectifs existent parce que la règle les reconnaît."
+  },
+  {
+    "id": "dr2-q036",
+    "chapter": "1-2-droit-objectif-subjectif",
+    "difficulty": 2,
+    "q": "Le droit objectif est caractérisé par :",
+    "options": [
+      "Son caractère individuel et concret",
+      "Sa limitation aux droits fondamentaux",
+      "Sa dépendance aux volontés particulières",
+      "Son caractère général, abstrait et impersonnel"
+    ],
+    "answer": 3,
+    "explain": "Le droit subjectif est individuel et concret."
+  },
+  {
+    "id": "dr2-q037",
+    "chapter": "1-2-droit-objectif-subjectif",
+    "difficulty": 2,
+    "q": "Le droit subjectif peut être limité par :",
+    "options": [
+      "Les coutumes uniquement",
+      "Le droit objectif et l'intérêt général",
+      "La volonté individuelle seule",
+      "Rien du tout"
+    ],
+    "answer": 1,
+    "explain": "Et aussi par les droits subjectifs des autres."
+  },
+  {
+    "id": "dr2-q038",
+    "chapter": "1-2-droit-objectif-subjectif",
+    "difficulty": 2,
+    "q": "Le droit de propriété illustre :",
+    "options": [
+      "Une liberté publique seulement",
+      "Un droit subjectif",
+      "Un droit objectif",
+      "Une règle coutumière"
+    ],
+    "answer": 1,
+    "explain": "C'est une prérogative individuelle."
+  },
+  {
+    "id": "dr2-q039",
+    "chapter": "1-2-droit-objectif-subjectif",
+    "difficulty": 2,
+    "q": "La Constitution d'un pays illustre :",
+    "options": [
+      "Un droit objectif",
+      "Une liberté individuelle",
+      "Une prérogative personnelle",
+      "Un droit subjectif"
+    ],
+    "answer": 0,
+    "explain": "Elle fixe des règles générales."
+  },
+  {
+    "id": "dr2-q040",
+    "chapter": "1-2-droit-objectif-subjectif",
+    "difficulty": 3,
+    "q": "Le droit de vote d'un citoyen est :",
+    "options": [
+      "Un acte authentique",
+      "Une règle morale",
+      "Un droit objectif",
+      "Un droit subjectif"
+    ],
+    "answer": 3,
+    "explain": "La loi électorale, elle, est du droit objectif."
+  },
+  {
+    "id": "dr2-q041",
+    "chapter": "1-2-droit-objectif-subjectif",
+    "difficulty": 3,
+    "q": "Qui est sujet de droit ?",
+    "options": [
+      "Les seules entreprises",
+      "Les seules personnes physiques",
+      "Les personnes physiques et les personnes morales",
+      "Les seuls animaux"
+    ],
+    "answer": 2,
+    "explain": "Titulaires de droits et débiteurs d'obligations."
+  },
+  {
+    "id": "dr2-q042",
+    "chapter": "1-3-droits-patrimoniaux-extrapatrimoniaux",
+    "difficulty": 1,
+    "q": "Qu'est-ce qu'un droit patrimonial ?",
+    "options": [
+      "Un droit attaché à la personne",
+      "Un droit religieux",
+      "Un droit sans valeur",
+      "Un droit qui a une valeur pécuniaire"
+    ],
+    "answer": 3,
+    "explain": "Il fait partie de l'actif du patrimoine."
+  },
+  {
+    "id": "dr2-q043",
+    "chapter": "1-3-droits-patrimoniaux-extrapatrimoniaux",
+    "difficulty": 1,
+    "q": "Qu'est-ce qu'un droit extrapatrimonial ?",
+    "options": [
+      "Un droit attaché à la personne, hors de son patrimoine",
+      "Un droit apprécié en argent",
+      "Un droit de créance",
+      "Un droit réel"
+    ],
+    "answer": 0,
+    "explain": "Exemples : nom, image, vie privée."
+  },
+  {
+    "id": "dr2-q044",
+    "chapter": "1-3-droits-patrimoniaux-extrapatrimoniaux",
+    "difficulty": 2,
+    "q": "Quels sont les caractères des droits extrapatrimoniaux ?",
+    "options": [
+      "Incessibles, intransmissibles, insaisissables, imprescriptibles",
+      "Cessibles et transmissibles",
+      "Saisissables et prescriptibles",
+      "Vendables et héritables"
+    ],
+    "answer": 0,
+    "explain": "Les quatre « in »."
+  },
+  {
+    "id": "dr2-q045",
+    "chapter": "1-3-droits-patrimoniaux-extrapatrimoniaux",
+    "difficulty": 2,
+    "q": "Le droit au nom est :",
+    "options": [
+      "Un droit réel",
+      "Une créance",
+      "Un droit patrimonial",
+      "Un droit extrapatrimonial"
+    ],
+    "answer": 3,
+    "explain": "Il est attaché à la personne."
+  },
+  {
+    "id": "dr2-q046",
+    "chapter": "1-3-droits-patrimoniaux-extrapatrimoniaux",
+    "difficulty": 2,
+    "q": "Le droit de propriété sur une voiture est :",
+    "options": [
+      "Un droit imprescriptible",
+      "Un droit patrimonial",
+      "Un droit incessible",
+      "Un droit extrapatrimonial"
+    ],
+    "answer": 1,
+    "explain": "Il a une valeur pécuniaire."
+  },
+  {
+    "id": "dr2-q047",
+    "chapter": "1-3-droits-patrimoniaux-extrapatrimoniaux",
+    "difficulty": 2,
+    "q": "Peut-on céder (vendre) son droit à l'image ?",
+    "options": [
+      "Oui, toujours",
+      "Non : il est incessible",
+      "Oui, aux héritiers uniquement",
+      "Oui, sous seing privé"
+    ],
+    "answer": 1,
+    "explain": "Les droits extrapatrimoniaux sont incessibles."
+  },
+  {
+    "id": "dr2-q048",
+    "chapter": "1-3-droits-patrimoniaux-extrapatrimoniaux",
+    "difficulty": 3,
+    "q": "Les droits patrimoniaux constituent :",
+    "options": [
+      "Le passif du patrimoine",
+      "L'actif du patrimoine",
+      "Les droits de la famille uniquement",
+      "Les droits religieux"
+    ],
+    "answer": 1,
+    "explain": "Ils sont appréciables en argent."
+  },
+  {
+    "id": "dr2-q049",
+    "chapter": "1-3-droits-patrimoniaux-extrapatrimoniaux",
+    "difficulty": 3,
+    "q": "Une créance (somme d'argent qu'on me doit) est :",
+    "options": [
+      "Un droit imprescriptible",
+      "Un droit patrimonial",
+      "Un droit extrapatrimonial",
+      "Un droit de la personnalité"
+    ],
+    "answer": 1,
+    "explain": "Elle a une valeur pécuniaire."
+  },
+  {
+    "id": "dr2-q050",
+    "chapter": "1-4-actes-juridiques-testament",
+    "difficulty": 1,
+    "q": "Qui établit un acte authentique ?",
+    "options": [
+      "Un officier public",
+      "Le juge uniquement",
+      "Les parties seules",
+      "Un témoin quelconque"
+    ],
+    "answer": 0,
+    "explain": "Par exemple un notaire."
+  },
+  {
+    "id": "dr2-q051",
+    "chapter": "1-4-actes-juridiques-testament",
+    "difficulty": 1,
+    "q": "Qu'est-ce qu'un acte sous seing privé ?",
+    "options": [
+      "Un acte oral",
+      "Un acte de l'État",
+      "Un acte établi par un notaire",
+      "Un acte écrit et signé par des personnes privées"
+    ],
+    "answer": 3,
+    "explain": "Il n'y a pas d'intervention d'officier public."
+  },
+  {
+    "id": "dr2-q052",
+    "chapter": "1-4-actes-juridiques-testament",
+    "difficulty": 1,
+    "q": "Qu'est-ce qu'un testament ?",
+    "options": [
+      "Un document écrit par lequel une personne dispose de ses biens pour après son décès",
+      "Une décision de justice",
+      "Un acte de naissance",
+      "Un contrat de vente"
+    ],
+    "answer": 0,
+    "explain": "Le testateur peut en principe le modifier tant qu'il vit."
+  },
+  {
+    "id": "dr2-q053",
+    "chapter": "1-4-actes-juridiques-testament",
+    "difficulty": 2,
+    "q": "Le testament olographe est :",
+    "options": [
+      "Reçu par le notaire sous dictée",
+      "Dicté à un témoin",
+      "Remis à un notaire dans une enveloppe cachetée",
+      "Rédigé entièrement à la main, daté et signé par le testateur"
+    ],
+    "answer": 3,
+    "explain": "Sans intervention obligatoire d'un notaire."
+  },
+  {
+    "id": "dr2-q054",
+    "chapter": "1-4-actes-juridiques-testament",
+    "difficulty": 2,
+    "q": "Le testament mystique est :",
+    "options": [
+      "Écrit par le notaire",
+      "Oral",
+      "Public",
+      "Écrit à la main puis remis à un notaire dans une enveloppe fermée et cachetée, devant deux témoins"
+    ],
+    "answer": 3,
+    "explain": "Son contenu reste secret."
+  },
+  {
+    "id": "dr2-q055",
+    "chapter": "1-4-actes-juridiques-testament",
+    "difficulty": 2,
+    "q": "Combien de témoins pour un testament mystique ?",
+    "options": [
+      "Un",
+      "Cinq",
+      "Aucun",
+      "Deux"
+    ],
+    "answer": 3,
+    "explain": "Avec le notaire."
+  },
+  {
+    "id": "dr2-q056",
+    "chapter": "1-4-actes-juridiques-testament",
+    "difficulty": 2,
+    "q": "Un acte de vente reçu par un notaire est :",
+    "options": [
+      "Un fait juridique",
+      "Un acte authentique",
+      "Un testament",
+      "Un acte sous seing privé"
+    ],
+    "answer": 1,
+    "explain": "Un officier public l'établit."
+  },
+  {
+    "id": "dr2-q057",
+    "chapter": "1-4-actes-juridiques-testament",
+    "difficulty": 3,
+    "q": "Un contrat de bail signé entre deux particuliers sans notaire est :",
+    "options": [
+      "Un acte d'état civil",
+      "Un acte authentique",
+      "Un testament olographe",
+      "Un acte sous seing privé"
+    ],
+    "answer": 3,
+    "explain": "Aucune intervention d'officier public."
+  },
+  {
+    "id": "dr2-q058",
+    "chapter": "1-4-actes-juridiques-testament",
+    "difficulty": 3,
+    "q": "Quelle différence entre acte juridique et fait juridique ?",
+    "options": [
+      "L'acte est une volonté destinée à produire des effets de droit ; le fait est un événement",
+      "L'acte est toujours écrit",
+      "Aucune",
+      "Le fait est toujours un contrat"
+    ],
+    "answer": 0,
+    "explain": "Se marier est un acte ; une naissance est un fait."
+  },
+  {
+    "id": "dr2-q059",
+    "chapter": "1-4-actes-juridiques-testament",
+    "difficulty": 3,
+    "q": "Quel est l'avantage du testament mystique sur l'olographe ?",
+    "options": [
+      "Il coûte moins cher",
+      "Il n'a pas besoin de témoins",
+      "Il peut être oral",
+      "Le contenu reste secret et le notaire assure la conservation"
+    ],
+    "answer": 3,
+    "explain": "Il limite les risques de perte ou de destruction."
+  },
+  {
+    "id": "dr2-q060",
+    "chapter": "1-5-personnes",
+    "difficulty": 1,
+    "q": "Quelles sont les deux sortes de personnes en droit ?",
+    "options": [
+      "Les publiques et les privées uniquement",
+      "Les majeures et les mineures",
+      "Les personnes physiques et les personnes morales",
+      "Les nationales et les étrangères"
+    ],
+    "answer": 2,
+    "explain": "Tous deux sont sujets de droit."
+  },
+  {
+    "id": "dr2-q061",
+    "chapter": "1-5-personnes",
+    "difficulty": 1,
+    "q": "Qu'est-ce qu'une personne morale ?",
+    "options": [
+      "Un animal",
+      "Une personne mineure",
+      "Un regroupement de personnes ayant une existence juridique",
+      "Une personne de grande moralité"
+    ],
+    "answer": 2,
+    "explain": "Exemples : société, association."
+  },
+  {
+    "id": "dr2-q062",
+    "chapter": "1-5-personnes",
+    "difficulty": 2,
+    "q": "Quels éléments identifient une personne physique ?",
+    "options": [
+      "Seulement la profession",
+      "Seulement l'adresse mail",
+      "La religion",
+      "Le nom, les prénoms, le domicile, la nationalité"
+    ],
+    "answer": 3,
+    "explain": "Ils permettent de la distinguer des autres."
+  },
+  {
+    "id": "dr2-q063",
+    "chapter": "1-5-personnes",
+    "difficulty": 2,
+    "q": "Le nom se compose :",
+    "options": [
+      "De la nationalité",
+      "Du nom de famille (patronymique) et des prénoms",
+      "De la profession",
+      "Du domicile"
+    ],
+    "answer": 1,
+    "explain": "C'est un attribut de la personne."
+  },
+  {
+    "id": "dr2-q064",
+    "chapter": "1-5-personnes",
+    "difficulty": 2,
+    "q": "Le domicile est :",
+    "options": [
+      "Le lieu de travail uniquement",
+      "Le lieu de naissance obligatoirement",
+      "Le lieu de séjour provisoire",
+      "Le lieu du principal établissement"
+    ],
+    "answer": 3,
+    "explain": "La résidence est le lieu de séjour provisoire."
+  },
+  {
+    "id": "dr2-q065",
+    "chapter": "1-5-personnes",
+    "difficulty": 2,
+    "q": "La résidence est :",
+    "options": [
+      "Le lieu où l'on séjourne à titre provisoire",
+      "Le lieu de naissance",
+      "Le principal établissement",
+      "Le siège d'une société"
+    ],
+    "answer": 0,
+    "explain": "Vacances, hébergement chez un tiers…"
+  },
+  {
+    "id": "dr2-q066",
+    "chapter": "1-5-personnes",
+    "difficulty": 2,
+    "q": "Un séjour de vacances chez un cousin correspond :",
+    "options": [
+      "À un domicile",
+      "À un nom",
+      "À une nationalité",
+      "À une résidence"
+    ],
+    "answer": 3,
+    "explain": "Séjour provisoire."
+  },
+  {
+    "id": "dr2-q067",
+    "chapter": "1-5-personnes",
+    "difficulty": 3,
+    "q": "Une association régulièrement créée est :",
+    "options": [
+      "Un fait juridique",
+      "Une personne physique",
+      "Un acte authentique",
+      "Une personne morale"
+    ],
+    "answer": 3,
+    "explain": "Elle a une existence juridique et un patrimoine propre."
+  },
+  {
+    "id": "dr2-q068",
+    "chapter": "1-5-personnes",
+    "difficulty": 3,
+    "q": "Une personne morale peut-elle conclure un contrat ?",
+    "options": [
+      "Oui, par ses représentants",
+      "Oui, mais seulement en justice",
+      "Seulement si elle est physique",
+      "Non, jamais"
+    ],
+    "answer": 0,
+    "explain": "Grâce à sa personnalité juridique."
+  },
+  {
+    "id": "dr2-q069",
+    "chapter": "1-5-personnes",
+    "difficulty": 3,
+    "q": "Dans le Code consulté, où se trouve la règle du domicile (principal établissement) ?",
+    "options": [
+      "Au Code du numérique",
+      "Dans la Constitution uniquement",
+      "Au Code pénal",
+      "Chapitre « Du domicile » (article 14 du texte consulté ; le cours cite l'article 49)"
+    ],
+    "answer": 3,
+    "explain": "Vérifie le numéro sur ton exemplaire du Code des personnes et de la famille."
+  },
+  {
+    "id": "dr2-q070",
+    "chapter": "1-6-protection-contentieux",
+    "difficulty": 1,
+    "q": "Qu'est-ce que la tutelle ?",
+    "options": [
+      "Un impôt",
+      "Un contrat de travail",
+      "Une peine",
+      "Une mesure judiciaire de protection d'un majeur et/ou de son patrimoine"
+    ],
+    "answer": 3,
+    "explain": "Elle vise une personne qui n'est plus en état de veiller sur ses intérêts."
+  },
+  {
+    "id": "dr2-q071",
+    "chapter": "1-6-protection-contentieux",
+    "difficulty": 1,
+    "q": "Qu'est-ce qu'un tuteur ?",
+    "options": [
+      "Un notaire",
+      "Un juge",
+      "Un héritier",
+      "La personne désignée pour exercer une mesure de protection"
+    ],
+    "answer": 3,
+    "explain": "D'un majeur ou d'un mineur."
+  },
+  {
+    "id": "dr2-q072",
+    "chapter": "1-6-protection-contentieux",
+    "difficulty": 1,
+    "q": "Quels sont les types de contentieux du cours ?",
+    "options": [
+      "Pénal, fiscal, numérique, scolaire",
+      "Civil, administratif, commercial, pénal",
+      "Civil, moral, religieux, social",
+      "Civil, familial, sportif, culturel"
+    ],
+    "answer": 1,
+    "explain": "Selon la nature du litige."
+  },
+  {
+    "id": "dr2-q073",
+    "chapter": "1-6-protection-contentieux",
+    "difficulty": 2,
+    "q": "Un litige entre un particulier et l'administration relève du contentieux :",
+    "options": [
+      "Administratif",
+      "Commercial",
+      "Civil",
+      "Pénal"
+    ],
+    "answer": 0,
+    "explain": "L'administration est partie au litige."
+  },
+  {
+    "id": "dr2-q074",
+    "chapter": "1-6-protection-contentieux",
+    "difficulty": 2,
+    "q": "Un impayé entre deux commerçants relève du contentieux :",
+    "options": [
+      "Religieux",
+      "Administratif",
+      "Pénal",
+      "Commercial"
+    ],
+    "answer": 3,
+    "explain": "Actes de commerce."
+  },
+  {
+    "id": "dr2-q075",
+    "chapter": "1-6-protection-contentieux",
+    "difficulty": 2,
+    "q": "Une personne poursuivie pour vol relève du contentieux :",
+    "options": [
+      "Administratif",
+      "Civil",
+      "Commercial",
+      "Pénal"
+    ],
+    "answer": 3,
+    "explain": "Infraction poursuivie au nom de la société."
+  },
+  {
+    "id": "dr2-q076",
+    "chapter": "1-6-protection-contentieux",
+    "difficulty": 2,
+    "q": "Un différend sur un héritage entre deux frères relève du contentieux :",
+    "options": [
+      "Commercial",
+      "Civil",
+      "Administratif",
+      "Pénal"
+    ],
+    "answer": 1,
+    "explain": "Litige entre particuliers."
+  },
+  {
+    "id": "dr2-q077",
+    "chapter": "1-6-protection-contentieux",
+    "difficulty": 3,
+    "q": "Quelle est la différence entre contentieux civil et pénal ?",
+    "options": [
+      "Le pénal ne concerne que les entreprises",
+      "Le civil répare un préjudice, le pénal punit une infraction",
+      "Aucune",
+      "Le civil prévoit la prison"
+    ],
+    "answer": 1,
+    "explain": "Un même fait peut donner lieu aux deux."
+  },
+  {
+    "id": "dr2-q078",
+    "chapter": "2-1-droit-numerique",
+    "difficulty": 1,
+    "q": "Qu'entend-on par droits numériques ?",
+    "options": [
+      "Les droits de propriété sur un ordinateur",
+      "Les droits des seuls informaticiens",
+      "Les droits d'auteur uniquement",
+      "Les droits de l'homme dans le domaine numérique"
+    ],
+    "answer": 3,
+    "explain": "Ils s'exercent aussi en ligne."
+  },
+  {
+    "id": "dr2-q079",
+    "chapter": "2-1-droit-numerique",
+    "difficulty": 1,
+    "q": "Quelle technologie est qualifiée d'outil d'information le plus important au monde ?",
+    "options": [
+      "La télévision",
+      "La presse écrite",
+      "L'internet associé aux téléphones portables",
+      "La radio"
+    ],
+    "answer": 2,
+    "explain": "Il touche des milliards de personnes."
+  },
+  {
+    "id": "dr2-q080",
+    "chapter": "2-1-droit-numerique",
+    "difficulty": 2,
+    "q": "Pourquoi les technologies numériques menacent-elles la vie privée ?",
+    "options": [
+      "Elles permettent de nouvelles formes de surveillance et de collecte de données",
+      "Elles sont trop lentes",
+      "Elles sont interdites",
+      "Elles coûtent trop cher"
+    ],
+    "answer": 0,
+    "explain": "Surveillance numérique et collecte de données."
+  },
+  {
+    "id": "dr2-q081",
+    "chapter": "2-1-droit-numerique",
+    "difficulty": 2,
+    "q": "Quels droits l'internet permet-il d'exercer plus largement ?",
+    "options": [
+      "Le droit de grève",
+      "La liberté d'expression et l'accès à l'information",
+      "Le droit de propriété foncière",
+      "Le droit de vote uniquement"
+    ],
+    "answer": 1,
+    "explain": "Les technologies bouleversent leur exercice."
+  },
+  {
+    "id": "dr2-q082",
+    "chapter": "2-1-droit-numerique",
+    "difficulty": 2,
+    "q": "Comment s'appelle le texte qui rassemble les règles du numérique au Bénin ?",
+    "options": [
+      "Le Code de l'enfant",
+      "Le Code du numérique (loi n° 2017-20 du 20 avril 2018)",
+      "Le Code de la route",
+      "Le Code pénal"
+    ],
+    "answer": 1,
+    "explain": "Il a été modifié par la loi n° 2020-35 du 6 janvier 2021."
+  },
+  {
+    "id": "dr2-q083",
+    "chapter": "2-1-droit-numerique",
+    "difficulty": 3,
+    "q": "Quel livre du Code du numérique concerne les données à caractère personnel ?",
+    "options": [
+      "Le Livre 1 uniquement",
+      "Le Livre 5",
+      "Le Livre 7",
+      "Aucun"
+    ],
+    "answer": 1,
+    "explain": "C'est le livre de la protection des données."
+  },
+  {
+    "id": "dr2-q084",
+    "chapter": "2-1-droit-numerique",
+    "difficulty": 3,
+    "q": "Quel est le but du droit du numérique ?",
+    "options": [
+      "Ne protéger que les entreprises",
+      "Concilier la liberté (expression, information) et la protection des personnes (vie privée, sécurité)",
+      "Supprimer la vie privée",
+      "Interdire internet"
+    ],
+    "answer": 1,
+    "explain": "Il cherche un équilibre."
+  },
+  {
+    "id": "dr2-q085",
+    "chapter": "2-2-donnees-cybersecurite",
+    "difficulty": 1,
+    "q": "Que signifie APDP ?",
+    "options": [
+      "Autorité Publique de Développement du Pays",
+      "Agence de Protection des Droits Publics",
+      "Autorité de Protection des Données Personnelles",
+      "Association pour la Protection des Données Privées"
+    ],
+    "answer": 2,
+    "explain": "C'est l'autorité de contrôle béninoise."
+  },
+  {
+    "id": "dr2-q086",
+    "chapter": "2-2-donnees-cybersecurite",
+    "difficulty": 1,
+    "q": "Que signifie ANSSI ?",
+    "options": [
+      "Association Nationale des Services de Sécurité Internet",
+      "Autorité Nationale de Sécurité des Services Internet",
+      "Agence Nationale des Systèmes Sociaux Informatisés",
+      "Agence Nationale de la Sécurité des Systèmes d'Information"
+    ],
+    "answer": 3,
+    "explain": "Elle est responsable de la sécurité des systèmes d'information."
+  },
+  {
+    "id": "dr2-q087",
+    "chapter": "2-2-donnees-cybersecurite",
+    "difficulty": 1,
+    "q": "Qu'est-ce que le téléchargement illégal ?",
+    "options": [
+      "Acheter un logiciel avec licence",
+      "Télécharger un cours libre",
+      "Acquérir ou accéder à des œuvres protégées sans l'autorisation des détenteurs des droits",
+      "Envoyer un message"
+    ],
+    "answer": 2,
+    "explain": "Musique, films, logiciels protégés."
+  },
+  {
+    "id": "dr2-q088",
+    "chapter": "2-2-donnees-cybersecurite",
+    "difficulty": 2,
+    "q": "Quelle est la mission de l'APDP ?",
+    "options": [
+      "Gérer les noms de domaine",
+      "Contrôler la sécurité des réseaux",
+      "Juger les litiges commerciaux",
+      "Assurer la protection des données à caractère personnel des citoyens"
+    ],
+    "answer": 3,
+    "explain": "C'est la protection de la vie privée en ligne."
+  },
+  {
+    "id": "dr2-q089",
+    "chapter": "2-2-donnees-cybersecurite",
+    "difficulty": 2,
+    "q": "Quelle est la mission de l'ANSSI ?",
+    "options": [
+      "Assurer la sécurité des systèmes d'information",
+      "Délivrer des actes d'état civil",
+      "Réprimer le téléchargement illégal",
+      "Protéger les données personnelles"
+    ],
+    "answer": 0,
+    "explain": "Elle contrôle le niveau de sécurité des systèmes d'information."
+  },
+  {
+    "id": "dr2-q090",
+    "chapter": "2-2-donnees-cybersecurite",
+    "difficulty": 2,
+    "q": "Quelle finalité poursuivent les lois sur la cybersécurité ?",
+    "options": [
+      "Interdire l'usage des téléphones",
+      "Contrôler les prix",
+      "Protéger les systèmes d'information et les réseaux contre les cyberattaques et les cybercrimes",
+      "Réguler les médias"
+    ],
+    "answer": 2,
+    "explain": "Prévention, détection, réponse."
+  },
+  {
+    "id": "dr2-q091",
+    "chapter": "2-2-donnees-cybersecurite",
+    "difficulty": 2,
+    "q": "Que visent les lois sur la protection des données personnelles ?",
+    "options": [
+      "Que les données soient vendues",
+      "Que les données soient publiques",
+      "Que les informations soient collectées, traitées et stockées de façon sécurisée et confidentielle",
+      "Que les données soient supprimées toujours"
+    ],
+    "answer": 2,
+    "explain": "Sécurité et confidentialité."
+  },
+  {
+    "id": "dr2-q092",
+    "chapter": "2-2-donnees-cybersecurite",
+    "difficulty": 2,
+    "q": "Quelle est la définition de la souveraineté numérique ?",
+    "options": [
+      "La liberté de publier",
+      "Le droit de télécharger gratuitement",
+      "La capacité de contrôler ses infrastructures, technologies, données et cyberespace",
+      "Le droit d'utiliser tous les réseaux sociaux"
+    ],
+    "answer": 2,
+    "explain": "Pour un État, une organisation ou un citoyen."
+  },
+  {
+    "id": "dr2-q093",
+    "chapter": "2-2-donnees-cybersecurite",
+    "difficulty": 3,
+    "q": "L'APDP a remplacé :",
+    "options": [
+      "La Cour suprême",
+      "L'ANSSI",
+      "La CNIL (Commission nationale de l'informatique et des libertés)",
+      "L'ancien code pénal"
+    ],
+    "answer": 2,
+    "explain": "Le Code du numérique l'indique."
+  },
+  {
+    "id": "dr2-q094",
+    "chapter": "2-2-donnees-cybersecurite",
+    "difficulty": 3,
+    "q": "La protection des données relève de l'APDP ; la sécurité technique des réseaux relève de :",
+    "options": [
+      "L'ANSSI",
+      "Le procureur",
+      "La CNIL",
+      "Un notaire"
+    ],
+    "answer": 0,
+    "explain": "Missions différentes."
+  },
+  {
+    "id": "dr2-q095",
+    "chapter": "2-2-donnees-cybersecurite",
+    "difficulty": 3,
+    "q": "Lequel est une donnée à caractère personnel ?",
+    "options": [
+      "Le cours d'une monnaie",
+      "La météo du jour",
+      "Un numéro de téléphone permettant d'identifier une personne",
+      "La date d'un jour férié"
+    ],
+    "answer": 2,
+    "explain": "Toute information qui identifie directement ou indirectement une personne."
+  },
+  {
+    "id": "dr2-q096",
+    "chapter": "2-2-donnees-cybersecurite",
+    "difficulty": 3,
+    "q": "Quels sont les trois temps d'une politique de cybersécurité ?",
+    "options": [
+      "Création, copie, diffusion",
+      "Recherche, vente, publicité",
+      "Contrat, preuve, jugement",
+      "Prévention, détection, réponse aux incidents"
+    ],
+    "answer": 3,
+    "explain": "Du cours."
+  },
+  {
+    "id": "dr2-q097",
+    "chapter": "3-1-questions-corrigees",
+    "difficulty": 2,
+    "q": "Pourquoi dit-on que la règle de droit est générale ?",
+    "options": [
+      "Elle est facultative",
+      "Elle s'applique à toutes les personnes qui forment le corps social",
+      "Elle est religieuse",
+      "Elle ne vise personne"
+    ],
+    "answer": 1,
+    "explain": "Fil conducteur, question 1."
+  },
+  {
+    "id": "dr2-q098",
+    "chapter": "3-1-questions-corrigees",
+    "difficulty": 2,
+    "q": "Dans le QCM sur le droit subjectif, quelle(s) réponse(s) pour « le droit subjectif peut être limité par » ?",
+    "options": [
+      "Uniquement la volonté individuelle",
+      "Uniquement les coutumes",
+      "Le droit objectif et l'intérêt général, et les droits subjectifs des autres",
+      "Rien"
+    ],
+    "answer": 2,
+    "explain": "Les réponses b et d sont correctes."
+  },
+  {
+    "id": "dr2-q099",
+    "chapter": "3-1-questions-corrigees",
+    "difficulty": 3,
+    "q": "Pourquoi l'expression « sous sein privé » est-elle fautive ?",
+    "options": [
+      "Elle désigne un acte oral",
+      "Elle vient de « seing » (signature)",
+      "Elle n'existe pas",
+      "Elle désigne un acte public"
+    ],
+    "answer": 1,
+    "explain": "On écrit « sous seing privé »."
+  }
+]

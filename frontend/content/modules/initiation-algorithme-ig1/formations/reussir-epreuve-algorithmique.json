@@ -1,0 +1,312 @@
+{
+  "id": "reussir-epreuve-algorithmique",
+  "order": 9,
+  "title": "Réussir une épreuve d'algorithmique",
+  "tagline": "Méthode en sept étapes, lecture d'énoncé, structure de la copie et cas pratique complet : de la théorie à la note.",
+  "emoji": "🎓",
+  "color": "#F59E0B",
+  "level": "Intermédiaire",
+  "minutes": 42,
+  "pitch": [
+    "Bonjour ! Je te propose **« Réussir une épreuve d'algorithmique »** 🎓.",
+    "Savoir faire un algorithme ne suffit pas : en examen, il faut le faire vite, proprement, et le justifier. Cette formation t'apprend la méthode que les correcteurs récompensent.",
+    "On termine par un cas pratique complet — gestion des notes d'une classe — que tu construis étape par étape, avec les vérifications qui rapportent des points."
+  ],
+  "benefits": [
+    "Appliquer une méthode en sept étapes",
+    "Extraire entrées, sorties et contraintes d'un énoncé",
+    "Structurer sa réponse (déclarations, initialisations, sous-programmes)",
+    "Vérifier par un traçage et des cas limites",
+    "Gérer son temps et éviter les erreurs coûteuses"
+  ],
+  "prerequisites": [
+    {
+      "formation": "logique-algorithmique-pseudo-code",
+      "why": "Elle pose la grammaire de base : affectation, conditions, boucles, tableaux et fonctions."
+    },
+    {
+      "formation": "chercher-et-trier",
+      "why": "Le cas pratique utilise un tri et une recherche."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "methode",
+      "title": "La méthode en sept étapes",
+      "emoji": "🧭",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "1. **Lire** l'énoncé deux fois. 2. **Reformuler** en une phrase. 3. **Traiter à la main** un petit exemple. 4. **Choisir** les structures. 5. **Écrire** le pseudo-code. 6. **Tracer** (cas ordinaire et cas limites). 7. **Relire** (initialisations, bornes, division par zéro, valeur retournée)."
+        },
+        {
+          "type": "exercise",
+          "q": "Combien d'étapes compte la méthode ?",
+          "hints": [
+            "Relis la liste ci-dessus."
+          ],
+          "accept": [
+            "7",
+            "sept"
+          ],
+          "solution": "7",
+          "explain": "Lire, reformuler, tester à la main, choisir les structures, écrire, tracer, relire.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Que fait-on AVANT d'écrire le pseudo-code ?",
+          "options": [
+            "On teste le résultat final",
+            "On traite un petit exemple à la main et on choisit les structures",
+            "On optimise le temps d'exécution",
+            "On écrit le mémento"
+          ],
+          "answer": 1,
+          "explain": "L'exemple à la main révèle la logique de l'algorithme."
+        },
+        {
+          "type": "choice",
+          "q": "Comment répartir le temps d'une épreuve ?",
+          "options": [
+            "Écrire d'abord, lire l'énoncé ensuite",
+            "Tout écrire, ne rien relire",
+            "Un quart pour lire et planifier, la moitié pour écrire, un quart pour vérifier",
+            "Tout planifier, écrire en dernière minute"
+          ],
+          "answer": 2,
+          "explain": "Une réponse partielle mais structurée rapporte des points ; une réponse non terminée et illisible, non."
+        }
+      ]
+    },
+    {
+      "id": "enonce",
+      "title": "Lire un énoncé",
+      "emoji": "📖",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**Énoncé** : « Une classe compte au plus 40 étudiants. Pour chacun, on saisit le nom et la note. Écrire un algorithme qui calcule la moyenne de la classe, affiche les admis (note ≥ 10), trie les étudiants par note décroissante et recherche un étudiant par son nom. »"
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de tableaux (parallèles) faut-il au minimum pour mémoriser les données de saisie ?",
+          "hints": [
+            "Une information par étudiant : le nom ET la note."
+          ],
+          "accept": [
+            "2",
+            "deux"
+          ],
+          "solution": "2.",
+          "explain": "Un tableau de noms et un tableau de notes. Un tableau d'enregistrements n'en demanderait qu'un seul.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Quelle contrainte de l'énoncé impose une validation de saisie ?",
+          "options": [
+            "« Au plus 40 étudiants » (et une note entre 0 et 20)",
+            "Aucune",
+            "L'ordre alphabétique",
+            "Le nom doit être en majuscules"
+          ],
+          "answer": 0,
+          "explain": "On valide la taille (1 ≤ n ≤ 40) et les notes avant de les utiliser."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle précaution prend-on avant de calculer la moyenne ?",
+          "options": [
+            "Trier le tableau",
+            "Vérifier que n est différent de zéro",
+            "Calculer le maximum",
+            "Convertir les notes en entiers"
+          ],
+          "answer": 1,
+          "explain": "Sans élément, on diviserait par zéro."
+        }
+      ]
+    },
+    {
+      "id": "structure",
+      "title": "Structurer sa réponse",
+      "emoji": "🏗️",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Décompose en **sous-programmes** : `Saisir`, `Moyenne`, `AfficherAdmis`, `TrierDecroissant`, `Rang`. Le programme principal se lit alors comme des phrases."
+        },
+        {
+          "type": "code",
+          "title": "Schéma du programme principal",
+          "sql": "Début\n    Saisir(noms, notes, n)\n    Ecrire(\"Moyenne : \", Moyenne(notes, n))\n    AfficherAdmis(noms, notes, n)\n    TrierDecroissant(noms, notes, n)\n    Lire(nom)\n    k ← Rang(noms, n, nom)\nFin",
+          "lang": "text"
+        },
+        {
+          "type": "choice",
+          "q": "Dans le tri décroissant de deux tableaux parallèles, que faut-il faire à chaque échange ?",
+          "options": [
+            "Permuter seulement les notes",
+            "Copier les noms dans les notes",
+            "Trier les noms à part",
+            "Permuter les éléments des deux tableaux (note ET nom)"
+          ],
+          "answer": 3,
+          "explain": "Sinon, la note d'un étudiant ne correspondrait plus à son nom."
+        },
+        {
+          "type": "exercise",
+          "q": "Pour le tri par sélection du cas pratique, quelle est la complexité en fonction du nombre d'étudiants n ? (réponse sous la forme O(...))",
+          "hints": [
+            "Deux boucles imbriquées : la sélection compare n(n−1)/2 paires."
+          ],
+          "accept": [
+            "o(n²)",
+            "o(n^2)",
+            "o(n2)",
+            "n²",
+            "quadratique"
+          ],
+          "solution": "O(n²).",
+          "explain": "Pour n ≤ 40, c'est tout à fait acceptable. Pour des milliers d'étudiants, un tri en O(n log n) serait préférable.",
+          "placeholder": "O(...)"
+        },
+        {
+          "type": "choice",
+          "q": "Où place-t-on l'initialisation `somme ← 0` du calcul de la moyenne ?",
+          "options": [
+            "Dans le programme principal, après l'affichage",
+            "Dans la boucle",
+            "Après la boucle",
+            "Avant la boucle de parcours"
+          ],
+          "answer": 3,
+          "explain": "L'accumulateur est initialisé une seule fois, avant d'y ajouter la première valeur."
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "title": "Vérifier sur un exemple",
+      "emoji": "✅",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Données : (Awa, 14), (Koffi, 8), (Mariam, 17), (Jean, 10)."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est la moyenne de la classe ?",
+          "hints": [
+            "(14 + 8 + 17 + 10) / 4."
+          ],
+          "accept": [
+            "12,25",
+            "12.25"
+          ],
+          "solution": "12,25",
+          "explain": "49 / 4 = 12,25.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "exercise",
+          "q": "Combien d'étudiants sont admis (note ≥ 10) ?",
+          "hints": [
+            "Awa, Mariam et Jean."
+          ],
+          "accept": [
+            "3",
+            "trois"
+          ],
+          "solution": "3",
+          "explain": "Koffi (8) n'est pas admis.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "exercise",
+          "q": "Après le tri par note décroissante, quel est le rang de Jean ?",
+          "hints": [
+            "Classement : Mariam (17), Awa (14), Jean (10), Koffi (8)."
+          ],
+          "accept": [
+            "3"
+          ],
+          "solution": "3",
+          "explain": "Jean est 3ᵉ.",
+          "placeholder": "rang"
+        },
+        {
+          "type": "choice",
+          "q": "Quel est un cas limite à tester pour la recherche d'un nom ?",
+          "options": [
+            "Aucun",
+            "Un nom absent de la liste",
+            "Un nom en majuscules seulement",
+            "Un nom de plus de 10 lettres seulement"
+          ],
+          "answer": 1,
+          "explain": "La fonction `Rang` doit retourner 0 (absent) sans sortir du tableau."
+        }
+      ]
+    },
+    {
+      "id": "erreurs-temps",
+      "title": "Erreurs coûteuses et dernière relecture",
+      "emoji": "⚠️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Les correcteurs valorisent : des déclarations complètes, des initialisations avant les boucles, des bornes correctes, une décomposition claire, un traçage présenté en tableau, et la complexité quand elle est demandée."
+        },
+        {
+          "type": "choice",
+          "q": "Laquelle de ces erreurs coûte le plus de points dans un algorithme de recherche ?",
+          "options": [
+            "Écrire des commentaires",
+            "Mettre des espaces dans le pseudo-code",
+            "Utiliser des noms de variables longs",
+            "Accéder à T[n + 1] (hors du tableau)"
+          ],
+          "answer": 3,
+          "explain": "Un accès hors borne est une erreur de logique ; les trois autres choix sont sans conséquence."
+        },
+        {
+          "type": "exercise",
+          "q": "Un tableau a une capacité N_MAX = 40, mais seulement 25 notes ont été saisies (n = 25). Combien de passages doit effectuer la boucle de parcours `POUR i DE 1 À n` ?",
+          "hints": [
+            "On parcourt les éléments saisis, pas la capacité."
+          ],
+          "accept": [
+            "25"
+          ],
+          "solution": "25 passages.",
+          "explain": "On parcourt de 1 à `n` (éléments saisis), jamais jusqu'à `N_MAX` : les cases 26 à 40 ne contiennent aucune donnée valide.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Que dois-tu faire si tu manques de temps pour un exercice ?",
+          "options": [
+            "Recopier l'énoncé",
+            "Laisser l'exercice vide",
+            "Écrire la structure de l'algorithme et les parties que tu maîtrises",
+            "Écrire un algorithme sans aucune logique"
+          ],
+          "answer": 2,
+          "explain": "Une réponse partielle mais structurée rapporte des points."
+        },
+        {
+          "type": "say",
+          "text": "Tu as maintenant toute la méthode. Retourne sur les épreuves du module pour t'entraîner en conditions réelles : une épreuve de 2 heures, une copie propre, un traçage pour chaque algorithme."
+        }
+      ]
+    }
+  ],
+  "publishedAt": "2026-12-08T08:00:00.000Z"
+}

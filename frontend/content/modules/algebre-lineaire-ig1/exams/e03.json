@@ -1,0 +1,86 @@
+{
+  "n": 3,
+  "title": "Épreuve d'entraînement · Sous-espaces vectoriels et diagonalisation",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Sous-espaces vectoriels de R³",
+      "points": 6,
+      "intro": "Dans R³, on pose u1=(1,1,3), u2=(3,2,1), E=Vect(u1,u2), et v1=(2,1,2), v2=(-1,1,0), F=Vect(v1,v2).",
+      "questions": [
+        {
+          "id": "ali-e03-p1-q1",
+          "q": "Montre que (u1,u2) est une base de E et que (v1,v2) est une base de F. Quelles sont les dimensions de E et F ?",
+          "points": 2,
+          "a": "u1 et u2 ne sont pas colinéaires (aucun n'est multiple de l'autre), donc (u1,u2) est libre et engendre E par définition : c'est une base de E, dim E = 2. De même v1 et v2 ne sont pas colinéaires, donc (v1,v2) est une base de F, dim F = 2."
+        },
+        {
+          "id": "ali-e03-p1-q2",
+          "q": "Détermine une base et la dimension de E∩F.",
+          "points": 2,
+          "a": "Un vecteur de E∩F s'écrit xu1+yu2 = zv1+tv2. En identifiant les coordonnées on obtient le système x+3y=2z-t, x+2y=z+t, 3x+y=2z, qui se résout en z = 13t/4 (paramètre libre t). En prenant t=4 (donc z=13), on trouve le vecteur w = 13v1+4v2 = (22,17,26). Donc E∩F = Vect(22,17,26), une droite vectorielle : dim(E∩F) = 1."
+        },
+        {
+          "id": "ali-e03-p1-q3",
+          "q": "En déduire, à l'aide de la formule de Grassmann, la dimension de E+F, puis une base de E+F.",
+          "points": 2,
+          "a": "dim(E+F) = dim E + dim F - dim(E∩F) = 2+2-1 = 3 = dim R³, donc E+F = R³ tout entier. Comme (u1,u2,v1) est une famille libre de 3 vecteurs dans un espace de dimension 3 (on vérifie que v1 n'est pas combinaison linéaire de u1,u2), c'est une base de E+F."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Diagonalisation d'une matrice",
+      "points": 8,
+      "intro": "On considère la matrice A = [[2,-2,0],[-2,1,-2],[0,-2,0]].",
+      "questions": [
+        {
+          "id": "ali-e03-p2-q1",
+          "q": "Calcule le polynôme caractéristique de A et détermine ses valeurs propres.",
+          "points": 3,
+          "a": "det(A-λI) développé selon la première ligne donne -λ³+3λ²+6λ-8, qui se factorise en (1-λ)(λ-4)(λ+2) (on vérifie que λ=1 est racine évidente, puis on factorise le quotient λ²-2λ-8=(λ-4)(λ+2)). Les valeurs propres de A sont donc -2, 1 et 4, toutes de multiplicité 1."
+        },
+        {
+          "id": "ali-e03-p2-q2",
+          "q": "Pour chaque valeur propre, détermine un vecteur propre associé.",
+          "points": 3,
+          "a": "Pour λ=-2 : en résolvant (A+2I)X=0 on trouve u1=(1,2,2). Pour λ=1 : (A-I)X=0 donne u2=(-2,-1,2). Pour λ=4 : (A-4I)X=0 donne u3=(2,-2,1). On vérifie par exemple Au1 = (-2,-4,-4) = -2u1."
+        },
+        {
+          "id": "ali-e03-p2-q3",
+          "q": "Justifie que A est diagonalisable et donne une matrice P ainsi que la matrice diagonale D telle que D=P⁻¹AP.",
+          "points": 2,
+          "a": "A possède 3 valeurs propres distinctes dans un espace de dimension 3, donc A est diagonalisable (les vecteurs propres associés à des valeurs propres distinctes forment automatiquement une famille libre). En posant P = [u1 u2 u3] (colonnes u1,u2,u3 dans cet ordre), on a D = P⁻¹AP = diag(-2, 1, 4)."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Applications de la diagonalisation",
+      "points": 6,
+      "intro": "On reprend A, P et D de l'exercice 2, avec A = PDP⁻¹.",
+      "questions": [
+        {
+          "id": "ali-e03-p3-q1",
+          "q": "Justifie que Aⁿ = PDⁿP⁻¹ pour tout entier n ≥ 0.",
+          "points": 2,
+          "a": "Par récurrence : A² = (PDP⁻¹)(PDP⁻¹) = PD(P⁻¹P)DP⁻¹ = PD²P⁻¹. Si Aⁿ = PDⁿP⁻¹, alors Aⁿ⁺¹ = A·Aⁿ = PDP⁻¹·PDⁿP⁻¹ = PDⁿ⁺¹P⁻¹. La propriété est vraie pour tout n ≥ 0, et Dⁿ = diag((-2)ⁿ, 1ⁿ, 4ⁿ) se calcule immédiatement car D est diagonale."
+        },
+        {
+          "id": "ali-e03-p3-q2",
+          "q": "Réduis à une somme de carrés la forme quadratique q(x,y,z) = 2x² - 4xy + y² - 4yz.",
+          "points": 2,
+          "a": "On complète le carré en x : 2x²-4xy = 2(x-y)²-2y², donc q = 2(x-y)² - 2y² + y² - 4yz = 2(x-y)² - y² - 4yz. Puis -y²-4yz = -(y+2z)²+4z². Finalement q(x,y,z) = 2(x-y)² - (y+2z)² + 4z² (on vérifie en développant que l'on retrouve bien 2x²-4xy+y²-4yz)."
+        },
+        {
+          "id": "ali-e03-p3-q3",
+          "q": "Au vu des signes des coefficients obtenus, la forme q est-elle définie positive, définie négative, ou indéfinie ? Justifie.",
+          "points": 2,
+          "a": "Les coefficients des trois carrés sont 2, -1 et 4 : il y a à la fois des signes positifs et un signe négatif. Il existe donc des vecteurs où q est strictement positive (par exemple (1,0,0) : q=2) et d'autres où q est strictement négative (par exemple (0,1,0) : q=-1). La forme quadratique q est indéfinie."
+        }
+      ]
+    }
+  ]
+}

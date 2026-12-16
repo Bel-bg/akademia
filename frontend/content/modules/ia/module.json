@@ -2,11 +2,11 @@
   "id": "ia",
   "title": "Intelligence Artificielle",
   "subtitle": "Espaces d'états, Recherche, Jeux, Algorithmes Génétiques, Logique & Machine Learning · ENEAM & Batna · Licence 3",
-  "description": "Fondements de l'IA : espaces d'états, recherche aveugle (DFS, BFS, UCS) et informée (Hill Climbing, A*), jeux (Min-Max, Alpha-Bêta), algorithmes génétiques, représentation des connaissances par la logique (propositions, prédicats, chaînage, résolution) et introduction au Machine Learning.",
+  "description": "Fondements de l'IA : espaces d'états, recherche aveugle (DFS, BFS, UCS) et informée (Hill Climbing, A*), jeux (Min-Max, Alpha-Bêta), algorithmes génétiques, représentation des connaissances par la logique (propositions, prédicats, chaînage, résolution, Prolog) et introduction au Machine Learning.",
   "emoji": "🧠",
   "color": "#7C3AED",
   "level": "Licence 3",
-  "estimatedHours": 14,
+  "estimatedHours": 15,
   "cursus": ["IG3"],
   "parts": [
     {
@@ -50,7 +50,8 @@
         "5-1-logique-propositions",
         "5-2-inference-chainage",
         "5-3-regles-inference-resolution",
-        "5-4-logique-predicats"
+        "5-4-logique-predicats",
+        "5-5-prolog"
       ]
     },
     {
@@ -183,6 +184,14 @@
       "summary": "Prédicats, quantificateurs ∀ et ∃, Morgan généralisé, ordre du calcul, skolémisation, exercices de modélisation.",
       "minutes": 15,
       "file": "5-4-logique-predicats.md"
+    },
+    {
+      "id": "5-5-prolog",
+      "number": "5.5",
+      "title": "Programmation en logique : le langage Prolog",
+      "summary": "Clauses de Horn, termes et variables, faits et règles, interrogation d'un programme, récursivité et listes en Prolog.",
+      "minutes": 16,
+      "file": "5-5-prolog.md"
     },
     {
       "id": "6-1-ml-notions-objectifs",

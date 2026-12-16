@@ -1,0 +1,101 @@
+{
+  "id": "evaluer-modele-credit",
+  "order": 9,
+  "title": "Évaluer un modèle d'octroi de crédit",
+  "ticket": "IA-109",
+  "priority": "Haute",
+  "client": "Microfinance Bénin Solidaire",
+  "minutes": 32,
+  "level": "Intermédiaire",
+  "chapters": ["6-1-ml-notions-objectifs", "6-2-ml-types-apprentissage-generalisation", "6-3-ml-evaluation-matrice-confusion"],
+  "context": [
+    "L'institution de microfinance a entraîné un modèle de Machine Learning pour décider d'accorder ou non un crédit. Avant le déploiement, il faut évaluer honnêtement ses performances.",
+    "{user}, l'analyste de risque te transmet les résultats du modèle sur le jeu de test et veut ton avis avant la mise en production."
+  ],
+  "objectives": [
+    "Classer une tâche selon les 4 objectifs du ML (classification, prédiction, association, segmentation)",
+    "Distinguer supervisé/non supervisé et repérer un risque de sur-apprentissage",
+    "Construire une matrice de confusion et en dériver rappel, précision et F-mesure",
+    "Choisir le bon critère d'évaluation selon l'enjeu métier"
+  ],
+  "reference": [
+    { "title": "4 objectifs", "sql": "Classification (catégorie), Prédiction (valeur), Association (corrélations), Segmentation (groupes)." },
+    { "title": "Matrice de confusion", "sql": "Rappel = TP/(TP+FN) ; Précision = TP/(TP+FP) ; F-mesure = 2TP/(2TP+FP+FN) ; Accuracy = (TP+TN)/total." },
+    { "title": "Généralisation", "sql": "Sur-apprentissage : très bon sur l'entraînement, mauvais sur le nouveau. Mesurer toujours sur un jeu de TEST séparé." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Quel objectif du ML ?",
+      "task": "Le modèle doit décider, pour chaque nouveau client, « accorder » ou « refuser » le crédit. De quel objectif du ML s'agit-il ?",
+      "options": [
+        "Classification (binaire)", "Segmentation", "Association"
+      ],
+      "answer": 0,
+      "explain": "On attribue une CATÉGORIE (accorder/refuser) à partir des caractéristiques du client : c'est une classification binaire supervisée."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Supervisé, bien sûr, mais avec quelles étiquettes ?",
+      "task": "Pour entraîner ce modèle, l'institution utilise l'historique des crédits passés, avec pour chaque client une étiquette « a remboursé » ou « n'a pas remboursé ». De quel type d'apprentissage s'agit-il, et quel est l'ensemble Y des étiquettes ?",
+      "fields": [
+        { "id": "type", "label": "Type d'apprentissage", "answer": "supervisé", "accept": ["apprentissage supervise"] },
+        { "id": "y", "label": "Ensemble Y", "answer": "{0, 1}", "accept": ["0,1", "{0,1}"] }
+      ],
+      "solution": "Apprentissage supervisé (les exemples ont des étiquettes connues), avec Y = {0, 1} : classification binaire.",
+      "explain": "Les exemples passés contiennent entrées (profil client) ET sorties (a remboursé ou non) : c'est la définition même du supervisé."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Un signal d'alerte",
+      "task": "L'analyste rapporte : 98% de bonnes décisions sur les données d'entraînement, mais seulement 61% sur de nouveaux clients jamais vus. Que dois-tu lui répondre ?",
+      "options": [
+        "C'est un excellent modèle, 98% est un score remarquable",
+        "C'est un signe classique de sur-apprentissage (overfitting) : le modèle a mémorisé le bruit de l'entraînement plutôt que d'apprendre à généraliser",
+        "C'est un signe de sous-apprentissage, car 61% reste un score correct"
+      ],
+      "answer": 1,
+      "explain": "L'écart énorme entre entraînement (98%) et nouvelles données (61%) est le symptôme typique du sur-apprentissage : la vraie performance à retenir est celle sur le jeu de test, pas sur l'entraînement."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Construire la matrice",
+      "task": "Sur 200 clients testés : 70 ont remboursé et ont été correctement prédits (TP), 15 n'ont pas remboursé mais ont été prédits comme solvables (FP), 20 ont remboursé mais ont été refusés à tort (FN), et le reste sont des vrais négatifs (TN). Calcule TN, puis le Rappel du modèle.",
+      "fields": [
+        { "id": "tn", "label": "TN", "answer": "95" },
+        { "id": "rappel", "label": "Rappel (3 décimales)", "answer": "0.778", "accept": ["0,778", "70/90", "0.78"] }
+      ],
+      "solution": "TN = 200 − 70 − 15 − 20 = 95. Rappel = TP/(TP+FN) = 70/(70+20) = 70/90 ≈ 0,778.",
+      "explain": "Le rappel mesure la proportion de VRAIS bons payeurs effectivement identifiés comme tels par le modèle."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "Quel critère privilégier ?",
+      "task": "L'institution de microfinance veut avant tout éviter d'accorder des crédits à des clients qui ne rembourseront pas (minimiser les FP), quitte à refuser parfois un bon client par excès de prudence. Quel critère doit-elle surveiller en priorité ?",
+      "options": [
+        "Le rappel, pour ne rater aucun bon client",
+        "La précision, pour s'assurer que parmi les crédits accordés, le taux de vrais bons payeurs est le plus élevé possible",
+        "Le nombre total de clients testés"
+      ],
+      "answer": 1,
+      "explain": "Minimiser les FP (accorder à tort) revient à maximiser la précision = TP/(TP+FP) : c'est le critère aligné sur l'enjeu métier de l'institution (éviter le risque de défaut)."
+    }
+  ],
+  "debrief": [
+    "Accorder ou refuser un crédit est une classification binaire supervisée, entraînée sur un historique étiqueté.",
+    "Un grand écart entre score d'entraînement et score sur données nouvelles est le signal classique du sur-apprentissage.",
+    "La matrice de confusion (TP, FP, TN, FN) se déduit du total et des trois autres valeurs connues.",
+    "Le choix entre rappel et précision dépend de l'enjeu métier : ici, éviter les faux positifs (mauvais payeurs acceptés) prime, donc la précision est reine."
+  ],
+  "teaser": "Une institution de microfinance, un modèle de crédit entraîné, et une évaluation honnête à faire avant le déploiement.",
+  "dialogue": [
+    "{user}, le modèle a de très bons chiffres à l'entraînement, mais je veux être sûr qu'on peut vraiment lui faire confiance avant de l'utiliser sur de vrais dossiers.",
+    "Vérifie les calculs sur le jeu de test, et dis-moi quel critère on doit surveiller en priorité."
+  ],
+  "outro": "L'évaluation est faite et le bon critère est identifié : l'institution peut déployer le modèle en connaissance de cause."
+}

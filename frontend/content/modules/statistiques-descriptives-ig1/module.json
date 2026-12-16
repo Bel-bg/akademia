@@ -1,0 +1,76 @@
+{
+  "id": "statistiques-descriptives-ig1",
+  "title": "Statistiques descriptives",
+  "subtitle": "Vocabulaire, tableaux, tendance centrale, dispersion et statistique bivariée · ENEAM · IG1",
+  "description": "Un parcours de première année sur les bases de la statistique descriptive : vocabulaire (population, variable, effectifs), tableaux et représentations graphiques, indicateurs de tendance centrale et de dispersion, puis statistique à deux variables (tableaux croisés, test du khi-deux, corrélation et régression). Il couvre les notions recensées dans la partie Statistique descriptive du recueil d'épreuves IG1, avec des explications et sujets d'entraînement originaux.",
+  "emoji": "📈",
+  "color": "#D97706",
+  "level": "Licence 1",
+  "estimatedHours": 10,
+  "cursus": ["IG1"],
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 · Vocabulaire et organisation des données",
+      "chapters": ["1-1-vocabulaire-statistique", "1-2-tableaux-representations"]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 · Résumer une série statistique",
+      "chapters": ["1-3-tendance-centrale", "1-4-dispersion"]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 · Statistique à deux variables",
+      "chapters": ["1-5-statistique-bivariee"]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "1-1-vocabulaire-statistique",
+      "number": "1.1",
+      "title": "Vocabulaire de base de la statistique descriptive",
+      "summary": "Population, individu, échantillon, caractère qualitatif/quantitatif, variable discrète/continue, effectifs et fréquences.",
+      "minutes": 10,
+      "file": "1-1-vocabulaire-statistique.md"
+    },
+    {
+      "id": "1-2-tableaux-representations",
+      "number": "1.2",
+      "title": "Tableaux statistiques et représentations graphiques",
+      "summary": "Classes, centres de classe, effectifs et fréquences cumulés, histogramme, diagramme circulaire, diagramme en bandes et boxplot.",
+      "minutes": 12,
+      "file": "1-2-tableaux-representations.md"
+    },
+    {
+      "id": "1-3-tendance-centrale",
+      "number": "1.3",
+      "title": "Les indicateurs de tendance centrale",
+      "summary": "Mode, médiane et moyenne (simple et pondérée), propriétés et choix de l'indicateur selon la variable.",
+      "minutes": 12,
+      "file": "1-3-tendance-centrale.md"
+    },
+    {
+      "id": "1-4-dispersion",
+      "number": "1.4",
+      "title": "Les indicateurs de dispersion",
+      "summary": "Étendue, variance, écart-type, coefficient de variation et quantiles (quartiles, déciles, rapport D9/D1).",
+      "minutes": 12,
+      "file": "1-4-dispersion.md"
+    },
+    {
+      "id": "1-5-statistique-bivariee",
+      "number": "1.5",
+      "title": "Statistique à deux variables",
+      "summary": "Distributions marginales et conditionnelles, tableau de contingence, test d'indépendance du khi-deux, covariance, corrélation et régression linéaire simple.",
+      "minutes": 16,
+      "file": "1-5-statistique-bivariee.md"
+    }
+  ],
+  "features": {
+    "quiz": true,
+    "blitz": true,
+    "exams": true,
+    "flashcards": true
+  }
+}

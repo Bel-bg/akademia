@@ -1,0 +1,116 @@
+{
+  "n": 1,
+  "title": "Épreuve n° 1 · Entraînement : POO, Tkinter et évènements",
+  "durationMinutes": 90,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 : questions de cours",
+      "points": 8,
+      "intro": "Réponds brièvement et précisément. *(Sujet d'entraînement original, construit sur les cours 1 à 5.)*",
+      "questions": [
+        {
+          "id": "e01p1q1",
+          "q": "1. Donner **deux différences** entre la programmation séquentielle et la programmation évènementielle.",
+          "points": 1,
+          "a": "- **Ordre d'exécution** : fixé par le développeur en séquentiel ; déterminé par des évènements en évènementiel.\n- **Saisie** : le programme séquentiel **bloque** en attendant l'utilisateur ; le programme évènementiel **ne bloque pas**.\n- (Autre réponse acceptée) L'utilisateur suit le déroulement en séquentiel ; il **contrôle le flux** en évènementiel."
+        },
+        {
+          "id": "e01p1q2",
+          "q": "2. Quelles sont les **trois catégories d'éléments de base** de Tkinter ? Quel est le rôle de `root.mainloop()` ?",
+          "points": 1,
+          "a": "**Widgets**, **gestionnaires de positionnement** (`pack`, `grid`, `place`) et **boucle d'évènements**. `mainloop()` **lance la boucle d'évènements** : elle attend les évènements et les traite jusqu'à la fermeture de la fenêtre."
+        },
+        {
+          "id": "e01p1q3",
+          "q": "3. Citer **deux limites** de `command` que `bind` permet de dépasser.",
+          "points": 1,
+          "a": "`command` est limitée à **certains widgets** (boutons, cases à cocher…), à **un seul évènement** (le clic) et à **une seule fonction**. `bind` s'applique à tous les widgets, supporte plusieurs évènements et plusieurs fonctions (`add`)."
+        },
+        {
+          "id": "e01p1q4",
+          "q": "4. Que déclenchent les patterns suivants : `<Button-3>`, `<Control-s>`, `<Double-Button-1>`, `<KeyPress-Return>` ?",
+          "points": 1,
+          "a": "- `<Button-3>` : **clic droit** ;\n- `<Control-s>` : **Ctrl + S** ;\n- `<Double-Button-1>` : **double-clic gauche** ;\n- `<KeyPress-Return>` : appui sur la touche **Entrée**."
+        },
+        {
+          "id": "e01p1q5",
+          "q": "5. Qu'est-ce que l'**encapsulation** ? Comment la met-on en œuvre par convention en Python ?",
+          "points": 1,
+          "a": "L'encapsulation **cache les détails d'implémentation** d'une classe, vue comme une boîte noire. Python n'impose pas de protection stricte : on utilise des **conventions** — `_attribut` (à ne pas utiliser de l'extérieur) et `__attribut` (renommé par Python, quasi privé) — accompagnées d'accesseurs ou de `@property`."
+        },
+        {
+          "id": "e01p1q6",
+          "q": "6. Expliquer la différence entre une **classe abstraite** et une **interface**.",
+          "points": 1,
+          "a": "Une **classe abstraite** ne peut pas être instanciée car elle contient au moins une **méthode abstraite** (sans implémentation) ; elle peut aussi contenir des méthodes concrètes. Une **interface** est une classe abstraite qui ne contient **que** des méthodes abstraites."
+        },
+        {
+          "id": "e01p1q7",
+          "q": "7. Écrire l'instruction qui place un bouton `ok` en ligne 2, colonne 0, sur **deux colonnes**, étiré sur toute la largeur.",
+          "points": 1,
+          "a": "```python\nok.grid(row=2, column=0, columnspan=2, sticky=\"ew\")\n```"
+        },
+        {
+          "id": "e01p1q8",
+          "q": "8. Le code suivant exécute `dire_bonjour` **dès la création** du bouton, au lieu d'attendre le clic. Pourquoi, et comment corriger ?\n\n```python\nttk.Button(root, text=\"Bonjour\", command=dire_bonjour())\n```",
+          "points": 1,
+          "a": "Avec `dire_bonjour()`, la fonction est **appelée immédiatement** et c'est son résultat (`None`) qui est passé à `command`. Il faut passer la fonction **sans parenthèses** :\n\n```python\nttk.Button(root, text=\"Bonjour\", command=dire_bonjour)\n```"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 : programmation orientée objet",
+      "points": 6,
+      "intro": "On modélise des comptes bancaires.",
+      "questions": [
+        {
+          "id": "e01p2q1",
+          "q": "1. Écrire l'interface abstraite `Compte` avec les méthodes abstraites `depot(montant)`, `retrait(montant)` et `solde()`.",
+          "points": 1.5,
+          "a": "```python\nimport abc\n\nclass Compte(abc.ABC):\n    @abc.abstractmethod\n    def depot(self, montant): ...\n\n    @abc.abstractmethod\n    def retrait(self, montant): ...\n\n    @abc.abstractmethod\n    def solde(self): ...\n```"
+        },
+        {
+          "id": "e01p2q2",
+          "q": "2. Écrire la classe `CompteCourant` qui implémente `Compte` avec les attributs **privés** `titulaire` et `solde`. Le retrait doit refuser un montant négatif ou supérieur au solde (lever `ValueError`).",
+          "points": 3,
+          "a": "```python\nclass CompteCourant(Compte):\n    def __init__(self, titulaire, solde=0):\n        self.__titulaire = titulaire\n        self.__solde = solde\n\n    def depot(self, montant):\n        if montant <= 0:\n            raise ValueError(\"Montant invalide\")\n        self.__solde += montant\n\n    def retrait(self, montant):\n        if montant <= 0 or montant > self.__solde:\n            raise ValueError(\"Retrait impossible\")\n        self.__solde -= montant\n\n    def solde(self):\n        return self.__solde\n```\n\nLes attributs sont **privés** (`__`), l'accès au solde passe par la méthode `solde()` : c'est l'**encapsulation**."
+        },
+        {
+          "id": "e01p2q3",
+          "q": "3. Écrire `CompteEpargne`, fille de `CompteCourant`, avec `taux = 0.05` : un dépôt ajoute **d'abord les intérêts** (`montant × taux`) puis le montant. Que montre cet exemple ?",
+          "points": 1.5,
+          "a": "```python\nclass CompteEpargne(CompteCourant):\n    taux = 0.05\n\n    def depot(self, montant):\n        super().depot(montant + montant * self.taux)\n```\n\nCet exemple montre l'**héritage** (réutilisation de `CompteCourant`) et le **polymorphisme** (`depot` est redéfinie : même appel, comportement différent)."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 : interface Tkinter",
+      "points": 6,
+      "intro": "On réalise une petite fenêtre de salutation.",
+      "questions": [
+        {
+          "id": "e01p3q1",
+          "q": "1. Écrire une fenêtre Tkinter avec un champ de saisie `Entry` lié à une `StringVar`, un `Label` qui affiche « Bonjour … » et un bouton « Saluer ». Utiliser `grid`.",
+          "points": 3,
+          "a": "```python\nfrom tkinter import *\nfrom tkinter import ttk\n\ndef saluer():\n    message.set(f\"Bonjour {nom.get().strip()} !\")\n\nroot = Tk()\nroot.title(\"Salutation\")\n\nnom = StringVar()\nmessage = StringVar()\n\nttk.Label(root, text=\"Nom :\").grid(row=0, column=0, padx=5, pady=5)\nttk.Entry(root, textvariable=nom).grid(row=0, column=1, padx=5)\nttk.Button(root, text=\"Saluer\", command=saluer).grid(row=1, column=0, columnspan=2, pady=5)\nttk.Label(root, textvariable=message).grid(row=2, column=0, columnspan=2, pady=5)\n\nroot.mainloop()\n```"
+        },
+        {
+          "id": "e01p3q2",
+          "q": "2. Faire en sorte que la **touche Entrée** déclenche aussi la salutation. Quelle précaution sur la signature de la fonction ?",
+          "points": 1.5,
+          "a": "```python\nroot.bind(\"<Return>\", lambda event: saluer())\n```\n\nUn gestionnaire lié par `bind` reçoit **l'objet évènement** : on l'enveloppe dans une `lambda event: ...` (ou on ajoute un paramètre `event=None` à `saluer`)."
+        },
+        {
+          "id": "e01p3q3",
+          "q": "3. Faire en sorte que la fenêtre et la colonne du champ de saisie **s'étirent** quand on agrandit la fenêtre.",
+          "points": 1.5,
+          "a": "```python\nroot.columnconfigure(1, weight=1)\n# et sur le champ de saisie :\nttk.Entry(root, textvariable=nom).grid(row=0, column=1, padx=5, sticky=\"ew\")\n```\n\n`columnconfigure(…, weight=1)` donne à la colonne la priorité de croissance, et `sticky=\"ew\"` étire le champ dans sa cellule."
+        }
+      ]
+    }
+  ]
+}

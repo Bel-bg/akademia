@@ -1,0 +1,179 @@
+{
+  "id": "tri-regles-de-conduite",
+  "order": 1,
+  "title": "Le règlement intérieur de l'association",
+  "ticket": "DR2-101",
+  "priority": "Normale",
+  "client": "Association des étudiants de l'ENEAM",
+  "minutes": 25,
+  "level": "Débutant",
+  "chapters": [
+    "1-1-regle-de-droit"
+  ],
+  "teaser": "Droit, morale, religion ou politesse ? Chaque règle a son juge.",
+  "dialogue": [
+    "Bonjour {user}, notre association prépare son règlement intérieur et mélange des règles de natures très différentes.",
+    "Aide-nous à distinguer ce qui relève du droit, de la morale, de la religion et des usages, et à savoir qui sanctionne quoi."
+  ],
+  "outro": "L'association sait désormais distinguer une règle de droit d'une règle morale, religieuse ou sociale, et qui en sanctionne le non-respect.",
+  "context": [
+    "L'association réunit des étudiants de toutes confessions et origines.",
+    "Elle veut éviter de présenter comme obligatoire ce qui ne l'est pas juridiquement."
+  ],
+  "objectives": [
+    "Classer des règles selon leur nature",
+    "Associer chaque sanction à la bonne règle",
+    "Comprendre la laïcité et la place du droit"
+  ],
+  "reference": [
+    {
+      "title": "Les quatre critères",
+      "sql": "Droit : État, sanction étatique, ordre social\nMorale : conscience, remords, perfection de l'individu\nReligion : Dieu, péché, salut de l'âme\nSocial : groupe, rejet, cohésion"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "match",
+      "title": "Quelle règle ?",
+      "task": "Associe chaque situation à la nature de la règle qui s'applique.",
+      "categories": [
+        {
+          "id": "droit",
+          "label": "Règle de droit"
+        },
+        {
+          "id": "morale",
+          "label": "Règle morale"
+        },
+        {
+          "id": "religion",
+          "label": "Règle religieuse"
+        },
+        {
+          "id": "social",
+          "label": "Règle sociale"
+        }
+      ],
+      "items": [
+        {
+          "id": "a",
+          "label": "Conduire à droite sur la route"
+        },
+        {
+          "id": "b",
+          "label": "Pardonner à ses ennemis"
+        },
+        {
+          "id": "c",
+          "label": "Jeûner pendant le Ramadan"
+        },
+        {
+          "id": "d",
+          "label": "Ne pas parler la bouche pleine"
+        },
+        {
+          "id": "e",
+          "label": "Scolariser son enfant"
+        },
+        {
+          "id": "f",
+          "label": "Respecter la file d'attente au marché"
+        }
+      ],
+      "answer": {
+        "a": "droit",
+        "b": "morale",
+        "c": "religion",
+        "d": "social",
+        "e": "droit",
+        "f": "social"
+      },
+      "solution": "Conduire à droite et scolariser son enfant : droit. Pardonner : morale. Jeûner : religion. Les deux autres sont des usages de bienséance : règles sociales.",
+      "explain": "Le droit est sanctionné par l'État, la morale par la conscience, la religion par Dieu, les usages par le groupe."
+    },
+    {
+      "id": "s2",
+      "kind": "match",
+      "title": "Quelle sanction ?",
+      "task": "Associe chaque sanction à la règle qu'elle sanctionne.",
+      "categories": [
+        {
+          "id": "droit",
+          "label": "Règle de droit"
+        },
+        {
+          "id": "morale",
+          "label": "Règle morale"
+        },
+        {
+          "id": "religion",
+          "label": "Règle religieuse"
+        },
+        {
+          "id": "social",
+          "label": "Règle sociale"
+        }
+      ],
+      "items": [
+        {
+          "id": "a",
+          "label": "Une amende prononcée par un tribunal"
+        },
+        {
+          "id": "b",
+          "label": "Le remords, la culpabilité"
+        },
+        {
+          "id": "c",
+          "label": "Le péché devant Dieu"
+        },
+        {
+          "id": "d",
+          "label": "La moquerie et l'exclusion du groupe"
+        }
+      ],
+      "answer": {
+        "a": "droit",
+        "b": "morale",
+        "c": "religion",
+        "d": "social"
+      },
+      "solution": "Amende : droit. Remords : morale. Péché : religion. Exclusion : règle sociale.",
+      "explain": "Seule la sanction du droit est mise en œuvre par l'État."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "La laïcité",
+      "task": "Une personne affirme que sa religion interdit le divorce et qu'elle ne le reconnaît donc pas. Dans un État laïc, que dire ?",
+      "options": [
+        "Le tribunal doit appliquer la religion de chacun",
+        "Le divorce n'existe plus pour personne",
+        "La règle de droit s'applique à tous : le divorce prévu par la loi produit ses effets civils",
+        "La règle religieuse prime toujours"
+      ],
+      "answer": 2,
+      "explain": "Dans un État laïc, la règle de droit s'applique à tous, croyants ou non ; la règle religieuse ne s'applique qu'aux croyants."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Le droit est-il toujours moral ?",
+      "task": "Une loi discriminatoire a été adoptée. Que peut-on en déduire ?",
+      "options": [
+        "La morale est devenue du droit",
+        "Une loi est toujours morale",
+        "Une loi discriminatoire n'est pas du droit",
+        "Le droit peut être immoral : toute règle de droit n'a pas un fondement moral"
+      ],
+      "answer": 3,
+      "explain": "Exemple classique : les lois ségrégationnistes. Une règle peut être juridiquement valable sans être morale."
+    }
+  ],
+  "debrief": [
+    "Quatre règles, quatre sanctions : État, conscience, Dieu, groupe.",
+    "La laïcité : le droit s'applique à tous, la règle religieuse aux seuls croyants.",
+    "Le droit peut être immoral ; toute règle morale n'est pas une règle de droit."
+  ]
+}

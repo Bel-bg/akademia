@@ -1,0 +1,146 @@
+{
+  "n": 1,
+  "title": "Épreuve n° 1 · Entraînement : notions, architectures, topologies et supports",
+  "durationMinutes": 90,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 : questions de cours",
+      "points": 10,
+      "intro": "Réponds brièvement et précisément. *(Sujet d'entraînement original, construit sur les chapitres 1.1 à 1.4.)*",
+      "questions": [
+        {
+          "id": "rx1p1q1",
+          "q": "1. Définir un **réseau informatique** et donner deux usages du partage en réseau.",
+          "points": 1,
+          "a": "Ensemble d'ordinateurs (éventuellement dispersés) qui communiquent via des **supports de transmission** pour partager **données et ressources matérielles**. Usages : partager des fichiers, des applications, une connexion Internet, des imprimantes."
+        },
+        {
+          "id": "rx1p1q2",
+          "q": "2. Quelle est la différence entre un **LAN**, un **WAN** et **Internet** ?",
+          "points": 1,
+          "a": "**LAN** : réseau local (salle, bâtiment, campus). **WAN** : réseau étendu, ensemble de LAN reliés par des routeurs. **Internet** : réseau mondial, réseau des réseaux."
+        },
+        {
+          "id": "rx1p1q3",
+          "q": "3. Que signifie **modem** ? Quel est son rôle ?",
+          "points": 1,
+          "a": "**Mo**dulateur/**Dém**odulateur : il **convertit les signaux numériques en analogiques et inversement**, pour transmettre sur une ligne non numérique (ligne téléphonique)."
+        },
+        {
+          "id": "rx1p1q4",
+          "q": "4. Comparez les réseaux **poste à poste** et **client-serveur** (deux critères).",
+          "points": 1,
+          "a": "Poste à poste : chaque machine est **à la fois client et serveur**, peu coûteux, adapté aux petits réseaux, peu sécurisé. Client-serveur : **serveur central** qui dessert les clients, administration et sécurité centralisées, plus coûteux."
+        },
+        {
+          "id": "rx1p1q5",
+          "q": "5. Pourquoi le niveau de sécurité est-il plus élevé dans un réseau **client-serveur** ?",
+          "points": 1,
+          "a": "Un **ordinateur central** dessert les clients : on concentre sur lui les protections. Dans un poste à poste, chaque machine est à la fois client et serveur, ce qui multiplie les points à protéger."
+        },
+        {
+          "id": "rx1p1q6",
+          "q": "6. Citez les **topologies** de base et indiquez la plus fiable.",
+          "points": 1,
+          "a": "**Bus, anneau, étoile, arbre, maillée** ; la plus fiable est la **maillée** (Internet est maillé)."
+        },
+        {
+          "id": "rx1p1q7",
+          "q": "7. Que se passe-t-il quand l'**équipement central** d'une topologie en étoile tombe en panne ? Et quand une machine d'un **bus** tombe en panne ?",
+          "points": 1,
+          "a": "Étoile : **tout le réseau est en panne**. Bus : la panne d'une **machine** n'arrête pas le réseau (c'est la rupture du **câble** qui le bloque)."
+        },
+        {
+          "id": "rx1p1q8",
+          "q": "8. Pourquoi un câble **STP** est-il plus cher qu'un câble **UTP** ?",
+          "points": 1,
+          "a": "Il comporte un **écran en aluminium** (blindage) autour des paires, qui protège le signal des perturbations électromagnétiques."
+        },
+        {
+          "id": "rx1p1q9",
+          "q": "9. Pourquoi la **fibre optique** élimine-t-elle les courts-circuits ?",
+          "points": 1,
+          "a": "Elle transporte un **signal lumineux** et non électrique : pas de court-circuit ni de sensibilité aux interférences électromagnétiques."
+        },
+        {
+          "id": "rx1p1q10",
+          "q": "10. Dans un câble **coaxial**, quel est le rôle de l'âme ? du blindage ?",
+          "points": 1,
+          "a": "L'**âme** (conducteur central) **transporte** le signal ; le **blindage** **protège** les données des parasites."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 : vrai ou faux (justifier)",
+      "points": 6,
+      "intro": "Réponds par **Vrai** ou **Faux** et justifie.",
+      "questions": [
+        {
+          "id": "rx1p2q1",
+          "q": "1. Une connexion ADSL nécessite une ligne spécialisée.",
+          "points": 1,
+          "a": "**Faux.** Elle utilise la **ligne téléphonique standard**."
+        },
+        {
+          "id": "rx1p2q2",
+          "q": "2. Ethernet, Token Ring, FDDI et ATM sont des périphériques réseau.",
+          "points": 1,
+          "a": "**Faux.** Ce sont des **technologies (normes) de réseau**, non des périphériques."
+        },
+        {
+          "id": "rx1p2q3",
+          "q": "3. ATM est un mode de transfert synchrone.",
+          "points": 1,
+          "a": "**Faux.** Il est **asynchrone** (cellules de taille fixe)."
+        },
+        {
+          "id": "rx1p2q4",
+          "q": "4. Un pare-feu permet de se connecter à un réseau local.",
+          "points": 1,
+          "a": "**Faux.** Il **protège** un réseau contre les intrusions externes non autorisées."
+        },
+        {
+          "id": "rx1p2q5",
+          "q": "5. Dans un réseau poste à poste, les ordinateurs sont soit serveurs, soit clients.",
+          "points": 1,
+          "a": "**Faux.** Ils sont **à la fois** serveurs et clients."
+        },
+        {
+          "id": "rx1p2q6",
+          "q": "6. Les routeurs facilitent l'acheminement d'un message sur Internet.",
+          "points": 1,
+          "a": "**Vrai.** Un routeur relie des réseaux différents et achemine les paquets vers leur destination."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 : étude de cas",
+      "points": 4,
+      "intro": "Une école souhaite installer un réseau.",
+      "questions": [
+        {
+          "id": "rx1p3q1",
+          "q": "1. Une école doit relier **40 ordinateurs** dans une salle. Quelle **topologie** recommandez-vous ? Justifiez.",
+          "points": 1.5,
+          "a": "La topologie en **étoile** autour d'un **commutateur** : la panne d'une machine ou d'un câble n'affecte pas les autres, l'administration est simple, l'extension aisée. Son point faible, l'équipement central, se compense par de la redondance ou une sauvegarde matérielle."
+        },
+        {
+          "id": "rx1p3q2",
+          "q": "2. Quelle **architecture** (poste à poste ou client-serveur) choisissez-vous pour cette école ? Justifiez.",
+          "points": 1.5,
+          "a": "**Client-serveur** : 40 postes justifient un serveur (fichiers, comptes, impression) avec une **administration et une sécurité centralisées**. Le poste à poste convient à de très petits réseaux."
+        },
+        {
+          "id": "rx1p3q3",
+          "q": "3. Quels équipements faut-il pour un accès Internet **sécurisé** ?",
+          "points": 1,
+          "a": "Un **modem** (ou terminal d'accès du fournisseur), un **routeur** pour relier le LAN à Internet, un **pare-feu** contre les intrusions, éventuellement un **proxy** pour filtrer et mettre en cache les pages."
+        }
+      ]
+    }
+  ]
+}

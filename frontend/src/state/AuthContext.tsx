@@ -65,10 +65,12 @@ interface AuthApi {
   ): Promise<{ error?: string; needsConfirmation?: boolean }>;
   signOut(): Promise<void>;
   updateProfile(patch: IdentityPatch & { username?: string }): Promise<string | null>;
-  resetPassword(email: string, newPassword?: string): Promise<string | null>;
-  /** Vrai quand l'utilisateur arrive depuis le lien « mot de passe oublié » et doit en choisir un nouveau. */
-  recovery: boolean;
+  /** Change le mot de passe de l'utilisateur déjà connecté (page Paramètres). */
   setNewPassword(password: string): Promise<string | null>;
+  /** Mot de passe oublié, étape 1/2 : envoie un code à 6 chiffres par e-mail. */
+  requestPasswordReset(email: string): Promise<string | null>;
+  /** Mot de passe oublié, étape 2/2 : vérifie le code et applique le nouveau mot de passe (connecte l'utilisateur en cas de succès). */
+  confirmPasswordReset(email: string, code: string, newPassword: string): Promise<string | null>;
 }
 
 const Ctx = createContext<AuthApi | null>(null);
@@ -85,6 +87,8 @@ function frError(msg: string): string {
     return 'Confirme ton e-mail (lien reçu par courriel) avant de te connecter.';
   if (m.includes('rate limit') || m.includes('too many requests'))
     return 'Trop de tentatives. Réessaie dans quelques minutes.';
+  if (m.includes('otp') || m.includes('token has expired') || m.includes('token is invalid') || m.includes('invalid token'))
+    return 'Code invalide ou expiré. Redemande un code.';
   if (m.includes('username') || m.includes('profiles'))
     return 'Ce pseudo est déjà pris. Choisis-en un autre.';
   return msg;
@@ -106,7 +110,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return null;
   });
   const [ready, setReady] = useState(false);
-  const [recovery, setRecovery] = useState(false);
 
   const resolveSupabaseUser = useCallback(
     async (sessionUser: {
@@ -284,9 +287,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setStoredToken(session.access_token);
         if (session.refresh_token) setStoredRefreshToken(session.refresh_token);
       }
-      if (event === 'PASSWORD_RECOVERY') setRecovery(true);
       if (event === 'SIGNED_OUT') {
-        setRecovery(false);
         setStoredToken(null);
         setStoredRefreshToken(null);
         setStoredUser(null);
@@ -592,39 +593,69 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       },
 
-      recovery,
       async setNewPassword(password) {
         if (!supabase) return 'Service indisponible.';
         if (password.length < 6) return 'Le mot de passe doit contenir au moins 6 caractères.';
         const { error } = await supabase.auth.updateUser({ password });
         if (error) return frError(error.message);
-        setRecovery(false);
         return null;
       },
-      async resetPassword(email, newPassword) {
+      async requestPasswordReset(email) {
         const cleanEmail = email.trim().toLowerCase();
-        if (supabase && !newPassword) {
-          try {
-            const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-              redirectTo: window.location.origin,
-            });
-            if (!error) return null;
-          } catch {
-            /* fallback to backend */
-          }
-        }
         try {
-          await apiRequest('/auth/reset-password', {
+          await apiRequest('/auth/forgot-password', {
             method: 'POST',
-            body: JSON.stringify({ email: cleanEmail, newPassword }),
+            body: JSON.stringify({ email: cleanEmail }),
           });
+          return null;
+        } catch (err) {
+          return err instanceof Error ? err.message : 'Envoi du code impossible.';
+        }
+      },
+      async confirmPasswordReset(email, code, newPassword) {
+        const cleanEmail = email.trim().toLowerCase();
+        const cleanCode = code.trim();
+        if (cleanCode.length < 6) return 'Saisis le code à 6 chiffres reçu par e-mail.';
+        if (newPassword.length < 6) return 'Le mot de passe doit contenir au moins 6 caractères.';
+        try {
+          const res = await apiRequest<{
+            token: string;
+            refreshToken?: string;
+            state?: UserState;
+            user: ApiUser;
+          }>('/auth/forgot-password/verify', {
+            method: 'POST',
+            body: JSON.stringify({ email: cleanEmail, code: cleanCode, newPassword }),
+          });
+          setStoredToken(res.token);
+          if (res.refreshToken) setStoredRefreshToken(res.refreshToken);
+          if (supabase && res.token && res.refreshToken) {
+            await supabase.auth
+              .setSession({ access_token: res.token, refresh_token: res.refreshToken })
+              .catch(() => {});
+          }
+          const resolved: AuthUser = {
+            id: res.user.id,
+            email: res.user.email,
+            username: res.user.username,
+            ...identityOf({ ...res.user, filiere: res.user.filiere ?? res.state?.filiere }),
+            guest: false,
+          };
+          if (res.state) {
+            const existing = readSnapshot(res.user.id);
+            if (!existing) {
+              writeSnapshot(res.user.id, { state: normalizeState(res.state), pending: [] });
+            }
+          }
+          setStoredUser(resolved);
+          setUser(resolved);
           return null;
         } catch (err) {
           return err instanceof Error ? err.message : 'Réinitialisation impossible.';
         }
       },
     }),
-    [user, ready, recovery, resolveSupabaseUser],
+    [user, ready, resolveSupabaseUser],
   );
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;

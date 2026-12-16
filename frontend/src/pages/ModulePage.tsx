@@ -24,6 +24,7 @@ import { Mascot } from '@/components/Mascot';
 import { cn } from '@/lib/utils';
 import { renderWithAnimatedEmojis } from '@/components/AnimatedEmoji';
 import { formationUpdateKey, markUpdateSeen, moduleUpdateKey } from '@/lib/novelty';
+import { fetchModuleRatings, RatingBadge, ratingKey, RatingSummary } from '@/components/StarRating';
 
 export default function ModulePage() {
   const { moduleId } = useParams();
@@ -32,6 +33,7 @@ export default function ModulePage() {
   const [params, setParams] = useSearchParams();
   const [formations, setFormations] = useState<Formation[]>([]);
   const [quests, setQuests] = useState<Quest[]>([]);
+  const [ratings, setRatings] = useState<RatingSummary>({});
   useEffect(() => {
     if (!moduleId) return;
     let alive = true;
@@ -42,6 +44,12 @@ export default function ModulePage() {
     if (!moduleId) return;
     let alive = true;
     loadQuests(moduleId).then((x) => alive && setQuests(x)).catch(() => undefined);
+    return () => { alive = false; };
+  }, [moduleId]);
+  useEffect(() => {
+    if (!moduleId) return;
+    let alive = true;
+    fetchModuleRatings(moduleId).then((x) => alive && setRatings(x));
     return () => { alive = false; };
   }, [moduleId]);
   useEffect(() => {
@@ -274,6 +282,7 @@ export default function ModulePage() {
                             QCM : {Math.round(acc * 100)} %
                           </div>
                         )}
+                        <RatingBadge entry={ratings[ratingKey('chapter', c.id)]} className="mt-0.5 justify-end" />
                       </div>
                       <ArrowRight size={16} className="shrink-0 text-muted" />
                     </Link>

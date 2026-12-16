@@ -149,6 +149,12 @@ for (const dir of fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.
         else if (st.kind === 'config') { if (!st.review?.length || !st.solution || !st.filename) err(`${where} : étape config sans revue, solution ou nom de fichier`); }
         else if (st.kind === 'choice') { if (!Array.isArray(st.options) || st.options.length < 2 || !Number.isInteger(st.answer) || st.answer < 0 || st.answer >= st.options.length) err(`${where} : choix invalide`); }
         else if (st.kind === 'shell') { if (!st.checks?.length || !st.solution) err(`${where} : étape shell sans critères ou sans solution`); }
+        else if (st.kind === 'pseudo') { if (!st.tests?.length || !st.solution || !st.filename) err(`${where} : étape pseudo sans tests, solution ou nom de fichier`); }
+        else if (st.kind === 'match') {
+          if (!st.items?.length || !st.categories?.length || !st.answer || !st.solution) err(`${where} : étape match sans items, catégories, réponse ou solution`);
+          const cats = new Set((st.categories ?? []).map((c) => c.id));
+          for (const it of st.items ?? []) { if (!st.answer?.[it.id] || !cats.has(st.answer[it.id])) err(`${where} : réponse manquante ou catégorie inconnue pour l'item ${it.id}`); }
+        }
         else err(`${where} : type inconnu "${st.kind}"`);
       });
       console.log(`  quête « ${q.id} » : ${(q.steps ?? []).length} étapes`);

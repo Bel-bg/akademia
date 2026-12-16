@@ -1,0 +1,10 @@
+[
+  {
+    "n": 1,
+    "title": "Épreuve d'entraînement · Comptabilité générale IG1",
+    "scenario": "L'entreprise « COMPTAZ SARL » tient sa comptabilité sur l'exercice N. Tu es chargé(e) d'analyser son patrimoine, d'enregistrer ses opérations courantes et de déterminer son résultat.",
+    "cas": "À partir des informations fournies dans chaque partie, réponds aux questions en appliquant les règles de la comptabilité générale (bilan, partie double, journal/grand livre/balance, TVA, amortissements, compte de résultat).",
+    "durationMinutes": 120,
+    "points": 20
+  }
+]

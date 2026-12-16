@@ -40,6 +40,20 @@ Le produit matriciel n'est généralement pas commutatif : `AB` et `BA` peuvent 
 - Une matrice carrée est symétrique lorsque `Aᵀ = A`.
 - La trace d'une matrice carrée est la somme de ses coefficients diagonaux.
 
+:::attention AB = 0 n'implique pas A = 0 ou B = 0
+Contrairement aux nombres réels, deux matrices non nulles peuvent avoir un produit nul : `[[1, 0], [0, 0]] × [[0, 0], [1, 0]] = [[0, 0], [0, 0]]`, bien qu'aucune des deux matrices de départ ne soit nulle. Le calcul matriciel se comporte différemment du calcul sur les nombres, il faut s'en méfier.
+:::
+
+## 1.1.5. Matrices élémentaires
+
+Les trois opérations élémentaires sur les lignes d'une matrice (échanger deux lignes, multiplier une ligne par un scalaire non nul, ajouter à une ligne un multiple d'une autre) peuvent chacune s'obtenir en multipliant `A` **à gauche** par une matrice appelée **matrice élémentaire**, obtenue en appliquant la même opération à la matrice identité `Iₙ`.
+
+:::exemple Une opération de ligne comme produit matriciel
+Pour échanger `L₁` et `L₂` dans une matrice `A` de taille 2 × p, on multiplie `A` par `E = [[0, 1], [1, 0]]` (c'est-à-dire `I₂` avec ses deux lignes échangées) : `EA` réalise exactement cet échange.
+:::
+
+Cette idée est au cœur du calcul de l'inverse par la méthode de Gauss-Jordan (chapitre suivant) : enchaîner des opérations élémentaires sur `[A | I]` revient à multiplier `A` par une suite de matrices élémentaires, jusqu'à obtenir `I`.
+
 :::retenir Vérifier les dimensions avant de calculer
-Pour `A (m × n)` et `B (r × p)`, le produit existe si et seulement si `n = r`. Le résultat est alors de taille `m × p`.
+Pour `A (m × n)` et `B (r × p)`, le produit existe si et seulement si `n = r`. Le résultat est alors de taille `m × p`. La trace vérifie `tr(A+B) = tr(A) + tr(B)` et `tr(AB) = tr(BA)`, même quand `AB ≠ BA`.
 :::

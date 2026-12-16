@@ -1,0 +1,179 @@
+{
+  "id": "centre-appels-poisson",
+  "order": 1,
+  "title": "Le centre d'appels de la banque",
+  "ticket": "PS2-101",
+  "priority": "Normale",
+  "client": "Banque Horizon",
+  "minutes": 30,
+  "level": "Intermédiaire",
+  "chapters": [
+    "1-2-lois-discretes",
+    "1-3-lois-continues",
+    "1-4-loi-normale"
+  ],
+  "teaser": "Quelle loi pour quelle situation, et combien d'appels attendre ?",
+  "dialogue": [
+    "Bonjour {user}, notre banque veut dimensionner son centre d'appels et prévoir les pics d'activité.",
+    "Aide-nous à choisir la bonne loi de probabilité pour chaque situation, puis à calculer des probabilités d'appels."
+  ],
+  "outro": "La banque sait choisir la loi adaptée à chaque situation et estimer la charge de son centre d'appels.",
+  "context": [
+    "Le centre reçoit en moyenne 108 appels par heure, répartis au hasard.",
+    "Le directeur veut aussi évaluer la fiabilité de ses équipements."
+  ],
+  "objectives": [
+    "Associer une situation à la bonne loi",
+    "Adapter λ à la durée et calculer avec la loi de Poisson",
+    "Reconnaître l'approximation de la binomiale par Poisson"
+  ],
+  "reference": [
+    {
+      "title": "Choisir la loi",
+      "sql": "compter des événements → Poisson\nsuccès sur n essais → binomiale\ntirage sans remise → hypergéométrique\ntemps d'attente → exponentielle\nmesure → normale"
+    },
+    {
+      "title": "Poisson",
+      "sql": "P(X=k) = e^(−λ) λ^k / k!\nλ = taux × durée"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "match",
+      "title": "Quelle loi ?",
+      "task": "Associe chaque situation à la loi de probabilité adaptée.",
+      "categories": [
+        {
+          "id": "poisson",
+          "label": "Loi de Poisson"
+        },
+        {
+          "id": "binom",
+          "label": "Loi binomiale"
+        },
+        {
+          "id": "hyper",
+          "label": "Loi hypergéométrique"
+        },
+        {
+          "id": "expo",
+          "label": "Loi exponentielle"
+        },
+        {
+          "id": "norm",
+          "label": "Loi normale"
+        }
+      ],
+      "items": [
+        {
+          "id": "a",
+          "label": "Nombre d'appels reçus par minute"
+        },
+        {
+          "id": "b",
+          "label": "Nombre de pièces défectueuses dans un échantillon de 5 pièces d'une production très grande"
+        },
+        {
+          "id": "c",
+          "label": "Nombre de boules blanches dans un tirage de 3 boules sans remise dans une urne de 10"
+        },
+        {
+          "id": "d",
+          "label": "Durée de vie d'un serveur jusqu'à la prochaine panne"
+        },
+        {
+          "id": "e",
+          "label": "Taille des étudiants d'une promotion"
+        }
+      ],
+      "answer": {
+        "a": "poisson",
+        "b": "binom",
+        "c": "hyper",
+        "d": "expo",
+        "e": "norm"
+      },
+      "solution": "Appels par minute : Poisson. Pièces défectueuses : binomiale. Tirage sans remise : hypergéométrique. Temps jusqu'à une panne : exponentielle. Mesure continue : normale.",
+      "explain": "Compter des événements dans un intervalle : Poisson ; succès sur n essais : binomiale ; sans remise : hypergéométrique ; attente : exponentielle."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Appels de 108 par heure",
+      "task": "Le centre reçoit en moyenne 108 appels par heure (loi de Poisson). Donne λ pour 1 minute et pour 2 minutes, puis P(au moins 2 appels en 1 minute) et P(moins de 3 appels en 2 minutes).",
+      "fields": [
+        {
+          "id": "l1",
+          "label": "**λ pour 1 minute**",
+          "answer": "1.8",
+          "tol": 0.001
+        },
+        {
+          "id": "l2",
+          "label": "**λ pour 2 minutes**",
+          "answer": "3.6",
+          "tol": 0.001
+        },
+        {
+          "id": "p1",
+          "label": "**P(X ≥ 2) en 1 minute**",
+          "answer": "0.5372",
+          "tol": 0.002,
+          "placeholder": "0,5372"
+        },
+        {
+          "id": "p2",
+          "label": "**P(X < 3) en 2 minutes**",
+          "answer": "0.3027",
+          "tol": 0.002,
+          "placeholder": "0,3027"
+        }
+      ],
+      "solution": "λ = 108/60 = 1,8 par minute, donc 3,6 pour 2 minutes. P(X≥2) = 1 − e^(−1,8)(1 + 1,8) ≈ 0,5372. P(X<3) = e^(−3,6)(1 + 3,6 + 6,48) ≈ 0,3027.",
+      "explain": "On multiplie le taux par la durée pour obtenir λ. « Au moins 2 » se calcule par 1 − P(0) − P(1)."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Quand approcher la binomiale ?",
+      "task": "Quelles conditions permettent de remplacer B(n, p) par une loi de Poisson P(np) ?",
+      "options": [
+        "n petit et p grand",
+        "n grand et p petit",
+        "p = 1",
+        "n = 2 et p = 0,5"
+      ],
+      "answer": 1,
+      "explain": "Les événements rares sur un grand nombre d'essais : n grand (> 30) et p petit (< 0,1)."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Le sérum",
+      "task": "La probabilité d'une mauvaise réaction à un sérum est 0,001. Sur 2 000 personnes vaccinées, donne λ (approximation de Poisson) puis la probabilité qu'au plus 3 réagissent mal.",
+      "fields": [
+        {
+          "id": "l",
+          "label": "**λ = np**",
+          "answer": "2",
+          "tol": 0.001
+        },
+        {
+          "id": "p",
+          "label": "**P(X ≤ 3)**",
+          "answer": "0.8571",
+          "tol": 0.002,
+          "placeholder": "0,8571"
+        }
+      ],
+      "solution": "λ = 2 000 × 0,001 = 2 ; P(X ≤ 3) = e⁻²(1 + 2 + 2 + 4/3) ≈ 0,8571.",
+      "explain": "On additionne P(0), P(1), P(2) et P(3)."
+    }
+  ],
+  "debrief": [
+    "Choisir la loi d'abord : compter, tirer, attendre ou mesurer.",
+    "λ est le nombre moyen d'événements dans l'intervalle considéré.",
+    "La binomiale se remplace par Poisson quand n est grand et p petit."
+  ]
+}

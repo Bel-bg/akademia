@@ -1,0 +1,135 @@
+{
+  "id": "fiche-inscription-grid",
+  "order": 2,
+  "title": "Mettre en page une fiche d'inscription avec grid",
+  "ticket": "EV2-102",
+  "priority": "Normale",
+  "client": "Club Informatique de l'ENEAM",
+  "minutes": 25,
+  "level": "Intermédiaire",
+  "chapters": [
+    "2-4-positionnement-grid"
+  ],
+  "teaser": "Des lignes, des colonnes et une fenêtre qui s'adapte.",
+  "dialogue": [
+    "Bonjour {user}, la fiche d'inscription du club est un empilement de widgets mal alignés.",
+    "Peux-tu la ranger avec grid : libellés à gauche, champs alignés, bouton sur toute la largeur, et une fenêtre qui s'étire proprement ?"
+  ],
+  "outro": "La fiche est alignée en grille, le bouton occupe toute la largeur et les champs suivent le redimensionnement de la fenêtre.",
+  "context": [
+    "Le club veut une fiche à deux colonnes : libellés à gauche, champs à droite.",
+    "Elle doit rester lisible quand on agrandit la fenêtre."
+  ],
+  "objectives": [
+    "Placer des widgets avec row et column",
+    "Étendre un widget avec columnspan et sticky",
+    "Gérer le redimensionnement avec columnconfigure et weight"
+  ],
+  "reference": [
+    {
+      "title": "Placer dans la grille",
+      "sql": "label.grid(row=0, column=0, sticky=\"w\")\nchamp.grid(row=0, column=1)"
+    },
+    {
+      "title": "Étendre un widget",
+      "sql": "bouton.grid(row=2, column=0, columnspan=2, sticky=\"ew\")"
+    },
+    {
+      "title": "Redimensionnement",
+      "sql": "root.columnconfigure(1, weight=1)\nroot.rowconfigure(0, weight=1)"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "config",
+      "title": "Libellés et champs alignés",
+      "task": "Place `lbl_nom` en ligne 0 colonne 0 (collé à l'ouest) et `champ_nom` en ligne 0 colonne 1 ; place `lbl_mail` en ligne 1 colonne 0 (collé à l'ouest) et `champ_mail` en ligne 1 colonne 1.",
+      "filename": "fiche.py",
+      "template": "# lbl_nom, champ_nom, lbl_mail, champ_mail existent déjà\n# TODO : les placer avec grid\n",
+      "review": [
+        {
+          "label": "lbl_nom en (0, 0) collé à l'ouest",
+          "pattern": "lbl_nom\\.grid\\(\\s*row\\s*=\\s*0\\s*,\\s*column\\s*=\\s*0[^)]*sticky\\s*=\\s*[\\\"']w[\\\"']"
+        },
+        {
+          "label": "champ_nom en (0, 1)",
+          "pattern": "champ_nom\\.grid\\(\\s*row\\s*=\\s*0\\s*,\\s*column\\s*=\\s*1"
+        },
+        {
+          "label": "lbl_mail en (1, 0) collé à l'ouest",
+          "pattern": "lbl_mail\\.grid\\(\\s*row\\s*=\\s*1\\s*,\\s*column\\s*=\\s*0[^)]*sticky\\s*=\\s*[\\\"']w[\\\"']"
+        },
+        {
+          "label": "champ_mail en (1, 1)",
+          "pattern": "champ_mail\\.grid\\(\\s*row\\s*=\\s*1\\s*,\\s*column\\s*=\\s*1"
+        }
+      ],
+      "solution": "lbl_nom.grid(row=0, column=0, sticky=\"w\", padx=5, pady=3)\nchamp_nom.grid(row=0, column=1, padx=5)\nlbl_mail.grid(row=1, column=0, sticky=\"w\", padx=5, pady=3)\nchamp_mail.grid(row=1, column=1, padx=5)",
+      "explain": "Les lignes et colonnes de `grid` commencent à 0. Les widgets d'une même colonne s'alignent verticalement ; `sticky=\"w\"` colle les libellés à gauche de leur cellule."
+    },
+    {
+      "id": "s2",
+      "kind": "config",
+      "title": "Bouton sur toute la largeur",
+      "task": "Place le bouton `valider` en ligne 2, colonne 0, sur deux colonnes, étiré horizontalement.",
+      "filename": "fiche.py",
+      "template": "# valider existe déjà\n# TODO : le placer sur deux colonnes\n",
+      "review": [
+        {
+          "label": "Le bouton est en ligne 2, colonne 0",
+          "pattern": "valider\\.grid\\(\\s*row\\s*=\\s*2\\s*,\\s*column\\s*=\\s*0"
+        },
+        {
+          "label": "Il occupe deux colonnes",
+          "pattern": "columnspan\\s*=\\s*2"
+        },
+        {
+          "label": "Il est étiré horizontalement",
+          "pattern": "sticky\\s*=\\s*[\\\"']ew[\\\"']"
+        }
+      ],
+      "solution": "valider.grid(row=2, column=0, columnspan=2, sticky=\"ew\", pady=8)",
+      "explain": "`columnspan=2` fusionne deux cellules ; `sticky=\"ew\"` étire le bouton d'Est en Ouest pour remplir la largeur."
+    },
+    {
+      "id": "s3",
+      "kind": "config",
+      "title": "Une fenêtre qui s'adapte",
+      "task": "Fais grandir la colonne 1 quand la fenêtre s'agrandit (`columnconfigure` avec `weight=1`) et étire `champ_nom` horizontalement en modifiant son `grid`.",
+      "filename": "fiche.py",
+      "template": "# TODO : colonne 1 extensible + champ_nom étiré\n",
+      "review": [
+        {
+          "label": "La colonne 1 reçoit un poids",
+          "pattern": "root\\.columnconfigure\\(\\s*1\\s*,\\s*weight\\s*=\\s*1"
+        },
+        {
+          "label": "champ_nom est étiré avec sticky",
+          "pattern": "champ_nom\\.grid\\([^)]*sticky\\s*=\\s*[\\\"']ew[\\\"']"
+        }
+      ],
+      "solution": "root.columnconfigure(1, weight=1)\nchamp_nom.grid(row=0, column=1, padx=5, sticky=\"ew\")",
+      "explain": "`weight` indique quelle colonne profite de l'espace supplémentaire ; il faut aussi `sticky` sur le widget, sinon il reste centré dans sa cellule agrandie."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Mélange de gestionnaires",
+      "task": "Un étudiant place `lbl.pack()` puis `champ.grid(row=0, column=1)` dans la même fenêtre `root`. Que risque-t-il ?",
+      "options": [
+        "Les widgets sont affichés en double",
+        "Rien : les deux méthodes sont conçues pour cohabiter",
+        "Python lève une SyntaxError",
+        "Tkinter peut entrer dans une boucle de calcul sans fin et la fenêtre ne s'affiche jamais"
+      ],
+      "answer": 3,
+      "explain": "Mélanger `pack`, `grid` et `place` dans un même conteneur est déconseillé : les deux gestionnaires essaient chacun de piloter la taille du conteneur. On choisit une méthode par conteneur."
+    }
+  ],
+  "debrief": [
+    "`grid` place par ligne et colonne, à partir de 0.",
+    "`columnspan` fusionne des cellules, `sticky` place (ou étire) le widget dans sa cellule.",
+    "`weight` + `sticky` rendent l'interface redimensionnable ; on ne mélange pas `pack`, `grid` et `place` dans un même conteneur."
+  ]
+}

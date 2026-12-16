@@ -1,0 +1,103 @@
+{
+  "id": "itineraire-taxi-etoile",
+  "order": 3,
+  "title": "Guider un taxi avec A*",
+  "ticket": "IA-103",
+  "priority": "Haute",
+  "client": "Centrale de taxis Zemidjan+",
+  "minutes": 32,
+  "level": "Intermédiaire",
+  "chapters": ["3-1-fonctions-heuristiques", "3-2-hill-climbing-et-glouton", "3-3-algorithme-a-etoile"],
+  "context": [
+    "La centrale veut router ses chauffeurs plus intelligemment qu'une recherche aveugle, sans pour autant risquer de rester bloqué sur un mauvais choix glouton.",
+    "{user}, le responsable technique veut vérifier que l'heuristique proposée est fiable avant de l'intégrer à l'application."
+  ],
+  "objectives": [
+    "Vérifier l'admissibilité d'une heuristique de coût",
+    "Identifier le risque d'optimum local avec Hill Climbing",
+    "Calculer f(n) = g(n) + h(n) pour deux nœuds candidats",
+    "Justifier pourquoi A* rouvre parfois un nœud déjà dans C"
+  ],
+  "reference": [
+    { "title": "Admissibilité", "sql": "h(n) est admissible si h(n) ≤ h*(n) (coût réel restant), pour tout n. h(but) = 0." },
+    { "title": "A*", "sql": "f(n) = g(n) + h(n). On développe toujours le nœud de Q qui minimise f(n)." },
+    { "title": "Hill Climbing", "sql": "Choisit toujours le meilleur voisin immédiat, sans retour arrière : risque d'optimum local ou de plateau." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Une heuristique proposée",
+      "task": "Le développeur propose h(n) = distance à vol d'oiseau jusqu'à la destination (en kilomètres), alors que le coût réel k(n) tient compte des routes et embouteillages. Cette heuristique peut-elle être admissible ?",
+      "options": [
+        "Oui, à condition que la distance à vol d'oiseau ne dépasse jamais la distance réelle par la route — ce qui est toujours vrai en géométrie",
+        "Non, car une heuristique de coût doit toujours être égale au coût réel",
+        "Non, car elle ne peut jamais valoir 0 au but"
+      ],
+      "answer": 0,
+      "explain": "La distance à vol d'oiseau est par définition inférieure ou égale à la distance réelle par la route (ligne droite = plus court chemin géométrique) : h(n) ≤ h*(n) est garanti, donc admissible."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Calculer f(n)",
+      "task": "Deux itinéraires candidats : le nœud A a g(A)=12 (coût parcouru) et h(A)=5 (estimation restante) ; le nœud B a g(B)=8 et h(B)=10. Calcule f(A) et f(B), puis dis lequel A* développera en premier.",
+      "fields": [
+        { "id": "fa", "label": "f(A)", "answer": "17" },
+        { "id": "fb", "label": "f(B)", "answer": "18" },
+        { "id": "premier", "label": "Nœud développé en premier", "answer": "A" }
+      ],
+      "solution": "f(A) = 12+5 = 17. f(B) = 8+10 = 18. A* développe toujours le nœud de f(n) minimal : A (17 < 18) est développé en premier.",
+      "explain": "Même si B a un coût parcouru g(n) plus faible, son estimation restante h(n) est plus élevée : c'est f(n) = g(n)+h(n), le total estimé, qui compte."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Le piège de Hill Climbing",
+      "task": "Un stagiaire propose d'utiliser Hill Climbing (toujours choisir la rue la plus proche de la destination) plutôt qu'A*, pour simplifier le code. Quel risque cela introduit-il ?",
+      "options": [
+        "Aucun risque, Hill Climbing trouve toujours le chemin optimal",
+        "Hill Climbing peut rester bloqué dans un optimum local ou un plateau, sans aucun retour arrière, et ne trouve donc pas forcément le meilleur itinéraire",
+        "Hill Climbing est juste plus lent qu'A*, mais donne le même résultat"
+      ],
+      "answer": 1,
+      "explain": "Hill Climbing n'a pas de retour arrière : si toutes les rues voisines semblent s'éloigner temporairement du but (impasse, sens unique), l'algorithme se bloque sans jamais atteindre la destination."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Pourquoi A* rouvre parfois un nœud",
+      "task": "Un carrefour C a été placé dans l'ensemble des « fermés » avec g(C)=15. Puis on découvre un nouveau chemin vers C avec g(C)=11. A* doit-il ignorer ce nouveau chemin, ou rouvrir C ?",
+      "fields": [
+        { "id": "action", "label": "Action d'A*", "answer": "rouvrir C", "accept": ["rouvrir", "reouvrir c", "le rouvrir"] }
+      ],
+      "solution": "A* rouvre C, car un chemin de coût inférieur (11 < 15) vient d'être trouvé : la valeur de g(C) doit être mise à jour pour ne pas perdre l'optimalité.",
+      "explain": "C'est une propriété importante d'A* : contrairement à certains algorithmes qui ferment définitivement un nœud, A* peut réviser g(n) si un chemin moins coûteux est découvert, pour garantir l'optimalité finale."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "La décision finale",
+      "task": "Le responsable technique doit choisir entre les trois approches pour l'application de la centrale. Quelle recommandation lui fais-tu ?",
+      "options": [
+        "A*, car l'heuristique vol d'oiseau est admissible et A* garantit l'itinéraire optimal tout en restant guidé (plus rapide qu'une recherche aveugle)",
+        "Hill Climbing, car c'est le plus simple à coder, peu importe le risque de blocage",
+        "DFS aveugle, car il consomme le moins de mémoire"
+      ],
+      "answer": 0,
+      "explain": "A* combine le meilleur des deux mondes : il est guidé par une heuristique admissible (rapide) tout en garantissant l'optimalité, contrairement à Hill Climbing qui peut se bloquer."
+    }
+  ],
+  "debrief": [
+    "Une heuristique est admissible si h(n) ≤ h*(n) pour tout n, avec h(but)=0 ; la distance à vol d'oiseau l'est pour un trajet routier.",
+    "A* développe toujours le nœud de f(n) = g(n)+h(n) minimal, jamais seulement le plus proche en apparence.",
+    "Hill Climbing n'a pas de retour arrière : optimum local et plateau sont ses pièges classiques.",
+    "A* peut rouvrir un nœud déjà fermé si un chemin moins coûteux est découvert, pour préserver l'optimalité."
+  ],
+  "teaser": "Une centrale de taxis, une heuristique à valider, et un algorithme à choisir avant la mise en production.",
+  "dialogue": [
+    "{user}, avant qu'on branche ça sur l'appli, je veux être sûr que l'heuristique ne va pas nous faire rater le meilleur itinéraire.",
+    "Vérifie les calculs, et dis-moi clairement ce qu'on utilise : A* ou Hill Climbing."
+  ],
+  "outro": "L'heuristique est validée et A* est retenu : les chauffeurs seront guidés sans jamais risquer un blocage."
+}

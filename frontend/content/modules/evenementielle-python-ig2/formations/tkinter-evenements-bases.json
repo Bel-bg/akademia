@@ -1,0 +1,210 @@
+{
+  "id": "tkinter-evenements-bases",
+  "order": 2,
+  "title": "Tkinter : fenêtres, évènements et grille",
+  "tagline": "Widgets, command, bind, grid : construis une interface qui réagit.",
+  "emoji": "🖱️",
+  "color": "#0F766E",
+  "level": "Débutant",
+  "minutes": 38,
+  "prerequisites": [
+    {
+      "formation": "poo-python-essentiel"
+    }
+  ],
+  "pitch": [
+    "Bonjour ! Je te propose **« Tkinter : fenêtres, évènements et grille »** 🖱️.",
+    "Ici, ton programme **attend** l'utilisateur : chaque clic ou chaque touche déclenche ta fonction.",
+    "On crée une fenêtre, on branche les évènements et on range tout avec `grid`."
+  ],
+  "benefits": [
+    "Créer une fenêtre et des widgets avec ttk",
+    "Brancher une fonction avec command puis bind",
+    "Lire un pattern d'évènement",
+    "Placer les widgets avec grid, sticky et weight"
+  ],
+  "lessons": [
+    {
+      "id": "fenetre-widgets",
+      "title": "Fenêtre, widgets, boucle d'évènements",
+      "emoji": "🪟",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Tkinter repose sur trois éléments : des **widgets**, des **gestionnaires de positionnement** et une **boucle d'évènements**. Un widget est une classe : on le crée par instanciation, avec son **parent** en premier argument."
+        },
+        {
+          "type": "code",
+          "title": "Hello World",
+          "sql": "from tkinter import *\nfrom tkinter import ttk\n\nroot = Tk()\nttk.Button(root, text=\"Hello World\").grid()\nroot.mainloop()",
+          "lang": "python"
+        },
+        {
+          "type": "choice",
+          "q": "Que se passe-t-il si on oublie root.mainloop() ?",
+          "options": [
+            "La fenêtre se crée puis le programme se termine aussitôt",
+            "La fenêtre s'affiche normalement",
+            "Les widgets s'affichent mais restent figés"
+          ],
+          "answer": 0,
+          "explain": "`mainloop()` lance la boucle d'évènements qui maintient la fenêtre ouverte et réactive."
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi un widget créé n'apparaît-il pas ?",
+          "options": [
+            "Il n'est pas positionné avec grid, pack ou place",
+            "Son parent doit être un Label",
+            "Il faut l'importer de nouveau"
+          ],
+          "answer": 0,
+          "explain": "Un widget n'est affiché qu'une fois positionné dans la fenêtre."
+        },
+        {
+          "type": "code",
+          "title": "Lier un Label à une variable",
+          "sql": "var = StringVar()\nlabel = ttk.Label(root, textvariable=var)\nlabel.grid()\nvar.set(\"Nouveau texte\")   # le label se met à jour tout seul",
+          "lang": "python"
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle instruction lance la boucle d'évènements ?",
+          "hints": [
+            "Elle s'applique à la fenêtre racine."
+          ],
+          "accept": [
+            "root.mainloop()",
+            "mainloop()"
+          ],
+          "solution": "root.mainloop()",
+          "explain": "C'est toujours la dernière ligne d'une application Tkinter simple."
+        }
+      ]
+    },
+    {
+      "id": "command-bind",
+      "title": "Réagir : command et bind",
+      "emoji": "⚡",
+      "minutes": 15,
+      "steps": [
+        {
+          "type": "say",
+          "text": "`command` écoute le **clic** d'un bouton ; `bind` écoute **n'importe quel évènement** sur n'importe quel widget. Pattern : `<modificateur-type-détail>`."
+        },
+        {
+          "type": "code",
+          "title": "command : sans parenthèses",
+          "sql": "def dire_bonjour():\n    print(\"Bonjour\")\n\nttk.Button(root, text=\"Dire bonjour\", command=dire_bonjour).grid()",
+          "lang": "python"
+        },
+        {
+          "type": "choice",
+          "q": "Que se passe-t-il avec command=dire_bonjour() ?",
+          "options": [
+            "Une erreur de syntaxe",
+            "La fonction s'exécute à chaque clic",
+            "La fonction s'exécute immédiatement à la création du bouton"
+          ],
+          "answer": 2,
+          "explain": "Avec les parenthèses, on appelle la fonction ; c'est son résultat (`None`) que reçoit `command`."
+        },
+        {
+          "type": "code",
+          "title": "bind : clic droit et touche Entrée",
+          "sql": "def au_clic(event):\n    print(\"clic en\", event.x, event.y)\n\nroot.bind(\"<Button-3>\", au_clic)               # clic droit\nroot.bind(\"<Return>\", lambda e: dire_bonjour())  # touche Entrée",
+          "lang": "python"
+        },
+        {
+          "type": "choice",
+          "q": "Quel pattern correspond à un double-clic gauche ?",
+          "options": [
+            "<Double-Click>",
+            "<Button-1-Double>",
+            "<Double-Button-1>"
+          ],
+          "answer": 2,
+          "explain": "Le modificateur `Double` se place avant le type : `<Double-Button-1>`."
+        },
+        {
+          "type": "choice",
+          "q": "Combien de paramètres reçoit un gestionnaire lié par bind ?",
+          "options": [
+            "Deux",
+            "Un : l'objet évènement",
+            "Aucun"
+          ],
+          "answer": 1,
+          "explain": "C'est ce qui le distingue d'une fonction passée à `command`, qui n'en reçoit aucun."
+        },
+        {
+          "type": "exercise",
+          "q": "Écris le pattern d'un clic droit de souris (avec les chevrons).",
+          "hints": [
+            "Les boutons sont numérotés : 1 gauche, 2 milieu, 3 droit."
+          ],
+          "accept": [
+            "<Button-3>",
+            "<ButtonPress-3>"
+          ],
+          "solution": "<Button-3>",
+          "explain": "Button-1 = gauche, Button-2 = milieu, Button-3 = droit."
+        }
+      ]
+    },
+    {
+      "id": "positionnement-grid",
+      "title": "Ranger avec grid",
+      "emoji": "📐",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "`grid` organise les widgets en **lignes** et **colonnes** numérotées **à partir de 0**. `columnspan` fusionne des cellules, `sticky` place le widget dans sa cellule, `weight` gère le redimensionnement."
+        },
+        {
+          "type": "code",
+          "title": "Un formulaire en grille",
+          "sql": "ttk.Label(root, text=\"Nom\").grid(row=0, column=0, sticky=\"w\")\nttk.Entry(root).grid(row=0, column=1, sticky=\"ew\")\nttk.Button(root, text=\"Valider\").grid(row=1, column=0, columnspan=2, sticky=\"ew\")\n\nroot.columnconfigure(1, weight=1)   # la colonne 1 s'étire",
+          "lang": "python"
+        },
+        {
+          "type": "choice",
+          "q": "Que fait sticky=\"ew\" ?",
+          "options": [
+            "Le colle en haut à gauche",
+            "Étire le widget horizontalement dans sa cellule",
+            "Le rend invisible"
+          ],
+          "answer": 1,
+          "explain": "E = Est, W = Ouest : le widget touche les deux bords de sa cellule."
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi ne pas mélanger pack et grid dans le même conteneur ?",
+          "options": [
+            "Les widgets changent de couleur",
+            "Python lève une exception de syntaxe",
+            "Tkinter peut boucler indéfiniment en cherchant la disposition"
+          ],
+          "answer": 2,
+          "explain": "Chaque gestionnaire essaie de piloter la taille du conteneur : on en choisit un seul."
+        },
+        {
+          "type": "exercise",
+          "q": "Écris l'instruction qui place `bouton` ligne 2, colonne 0, sur deux colonnes.",
+          "hints": [
+            "Utilise row, column et columnspan."
+          ],
+          "accept": [
+            "bouton.grid(row=2, column=0, columnspan=2)",
+            "bouton.grid(column=0, row=2, columnspan=2)"
+          ],
+          "solution": "bouton.grid(row=2, column=0, columnspan=2)",
+          "explain": "On peut y ajouter `sticky=\"ew\"` pour étirer le bouton sur toute la largeur."
+        }
+      ]
+    }
+  ]
+}

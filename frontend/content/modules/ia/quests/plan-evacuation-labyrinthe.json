@@ -1,0 +1,101 @@
+{
+  "id": "plan-evacuation-labyrinthe",
+  "order": 1,
+  "title": "Modéliser un plan d'évacuation",
+  "ticket": "IA-101",
+  "priority": "Haute",
+  "client": "Protection civile de Cotonou",
+  "minutes": 28,
+  "level": "Débutant",
+  "chapters": ["1-1-notion-espace-etats", "1-2-problemes-classiques-modelisation"],
+  "context": [
+    "La protection civile prépare un exercice d'évacuation pour un entrepôt. Avant de programmer quoi que ce soit, il faut poser le problème dans un espace d'états rigoureux : c'est la base de tout ce qui suivra dans ce module.",
+    "{user}, l'ingénieur sécurité te transmet le plan de l'entrepôt et te demande de formaliser le problème avant la simulation."
+  ],
+  "objectives": [
+    "Identifier les 4 composantes du quadruplet (S, s0, F, Q)",
+    "Distinguer coût d'une solution et solution optimale",
+    "Modéliser un problème nouveau sur le modèle des bidons d'eau",
+    "Justifier la complexité mémoire d'un algorithme de parcours"
+  ],
+  "reference": [
+    { "title": "Quadruplet", "sql": "(S, s0, F, Q) : états possibles, état initial, états buts, opérateurs de transition." },
+    { "title": "Coût d'une solution", "sql": "Coût = somme des kᵢ des opérations appliquées. Optimale = aucune autre solution de coût strictement inférieur." },
+    { "title": "Algorithme général", "sql": "St ← s0 ; TANT QUE St ≠ but : St ← application d'un opérateur choisi sur St." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Les 4 composantes du quadruplet",
+      "task": "Pour l'évacuation, un état décrit la position de chaque employé dans l'entrepôt. Nomme la lettre du quadruplet (S, s0, F, Q) qui correspond à chacune de ces notions : (a) l'ensemble de toutes les configurations possibles, (b) la situation au moment de l'alarme.",
+      "fields": [
+        { "id": "a", "label": "(a) Ensemble de toutes les configurations possibles", "answer": "S" },
+        { "id": "b", "label": "(b) Situation au moment de l'alarme", "answer": "s0" }
+      ],
+      "solution": "(a) S : l'ensemble de tous les états possibles. (b) s0 : l'état initial, ici la position de chacun au déclenchement de l'alarme.",
+      "explain": "Le quadruplet (S, s0, F, Q) structure n'importe quel problème : S est l'univers des possibles, s0 le point de départ précis."
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Où mémoriser le graphe ?",
+      "task": "Un stagiaire veut précalculer et stocker en mémoire TOUT le graphe des déplacements possibles de chaque employé avant de lancer la simulation. Que lui réponds-tu ?",
+      "options": [
+        "Inutile et risqué : dans la quasi-totalité des problèmes réels, l'arbre de recherche se construit dynamiquement au fur et à mesure de l'exploration, sans mémoriser tout le graphe à l'avance",
+        "C'est obligatoire : sans le graphe complet, aucun algorithme de recherche ne peut fonctionner",
+        "Cela n'a aucune importance, les deux approches sont strictement équivalentes en mémoire"
+      ],
+      "answer": 0,
+      "explain": "Le cours insiste sur ce point : mémoriser tout le graphe à l'avance serait souvent impraticable ; il se construit dynamiquement pendant la recherche."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Coût d'un chemin d'évacuation",
+      "task": "Un chemin d'évacuation applique 5 déplacements de coûts respectifs 3, 2, 2, 4 et 1 (en secondes). Un second chemin existe, de coût total 11. Donne le coût du premier chemin, puis dis si le second chemin pourrait être optimal.",
+      "fields": [
+        { "id": "cout1", "label": "Coût du premier chemin", "answer": "12" },
+        { "id": "optimal", "label": "Le second chemin (coût 11) peut-il être optimal ?", "answer": "oui", "accept": ["oui, car 11 < 12", "oui"] }
+      ],
+      "solution": "Coût du premier chemin = 3+2+2+4+1 = 12. Le second (coût 11 < 12) pourrait être optimal, sauf si un troisième chemin de coût encore inférieur existe.",
+      "explain": "Une solution n'est optimale que s'il n'existe AUCUNE autre solution de coût strictement inférieur : on ne peut l'affirmer qu'en ayant comparé toutes les solutions candidates."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Modéliser une nouvelle contrainte",
+      "task": "L'entrepôt a une porte étroite qui ne laisse passer qu'UNE personne à la fois (comme la barque à 1-2 places du problème des touristes et terroristes). Comment modéliser cette contrainte dans l'espace d'états ?",
+      "options": [
+        "Comme une précondition sur l'opérateur de passage : il n'est applicable que si personne d'autre n'est en train de franchir la porte au même instant",
+        "En ignorant la porte : elle n'affecte pas la modélisation formelle",
+        "En supprimant purement et simplement cet état de l'ensemble S"
+      ],
+      "answer": 0,
+      "explain": "Exactement comme pour la barque des touristes et terroristes : une contrainte physique devient une précondition sur l'opérateur, qui ne génère un successeur que si elle est respectée."
+    },
+    {
+      "id": "s5",
+      "kind": "fields",
+      "title": "Admissibilité de la méthode choisie",
+      "task": "L'ingénieur veut la garantie que, s'il existe un plan d'évacuation optimal (le plus rapide), l'algorithme le trouvera en temps fini. Comment s'appelle cette propriété, et doit-elle aussi garantir de trouver une solution quelconque pour être utile en urgence ?",
+      "fields": [
+        { "id": "propriete", "label": "Nom de la propriété recherchée", "answer": "admissibilité", "accept": ["admissible", "methode admissible"] }
+      ],
+      "solution": "Une méthode admissible garantit de trouver une solution optimale en temps fini, chaque fois qu'il en existe une.",
+      "explain": "C'est précisément la définition du cours : l'admissibilité porte sur l'optimalité, pas seulement sur le fait de trouver UNE solution quelconque."
+    }
+  ],
+  "debrief": [
+    "Tout problème d'IA classique se pose en (S, s0, F, Q) avant toute programmation.",
+    "On ne mémorise jamais tout le graphe à l'avance : il se construit dynamiquement.",
+    "Une solution n'est optimale que si aucune autre n'a un coût strictement inférieur — il faut comparer, pas supposer.",
+    "Une contrainte physique du monde réel devient une précondition sur l'opérateur, pas une suppression d'état."
+  ],
+  "teaser": "Un entrepôt, une alarme, et un plan d'évacuation à formaliser avant la simulation.",
+  "dialogue": [
+    "{user}, l'exercice d'évacuation est prévu dans 2 jours. Avant de lancer quoi que ce soit, il me faut une modélisation propre du problème.",
+    "Pose-moi le quadruplet, le coût, et vérifie que le raisonnement tient — ensuite seulement on simule."
+  ],
+  "outro": "Le problème est posé en bonne et due forme : la simulation peut commencer sur des bases solides."
+}

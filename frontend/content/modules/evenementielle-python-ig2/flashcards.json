@@ -1,0 +1,302 @@
+[
+  {
+    "id": "ev2-f001",
+    "front": "Programmation séquentielle : définition",
+    "back": "Ordre fixé par le développeur, instructions les unes après les autres, blocage sur la saisie, l'utilisateur suit le programme",
+    "tag": "Paradigmes"
+  },
+  {
+    "id": "ev2-f002",
+    "front": "Programmation évènementielle : définition",
+    "back": "Ordre déterminé par des évènements, pas de blocage sur la saisie, l'utilisateur contrôle le flux",
+    "tag": "Paradigmes"
+  },
+  {
+    "id": "ev2-f003",
+    "front": "Boucle d'évènements",
+    "back": "Boucle qui attend le prochain évènement, trouve son gestionnaire et l'exécute (root.mainloop() avec Tkinter)",
+    "tag": "Paradigmes"
+  },
+  {
+    "id": "ev2-f004",
+    "front": "Gestionnaire d'évènement (handler)",
+    "back": "Fonction exécutée en réponse à un évènement ; elle doit rester courte",
+    "tag": "Paradigmes"
+  },
+  {
+    "id": "ev2-f005",
+    "front": "Exemples d'évènements utilisateur",
+    "back": "Clic de souris, appui de touche, survol d'un élément",
+    "tag": "Paradigmes"
+  },
+  {
+    "id": "ev2-f006",
+    "front": "Classe",
+    "back": "Modèle (patron) qui définit les attributs et méthodes des objets",
+    "tag": "POO"
+  },
+  {
+    "id": "ev2-f007",
+    "front": "Instanciation",
+    "back": "Création d'un objet à partir d'une classe : c1 = Car('Toyota', 2020)",
+    "tag": "POO"
+  },
+  {
+    "id": "ev2-f008",
+    "front": "Méthode spéciale d'initialisation",
+    "back": "__init__ : appelée à l'instanciation",
+    "tag": "POO"
+  },
+  {
+    "id": "ev2-f009",
+    "front": "Attribut de classe vs d'instance",
+    "back": "De classe : partagé (Car.total_cars) ; d'instance : propre à l'objet (self.model)",
+    "tag": "POO"
+  },
+  {
+    "id": "ev2-f010",
+    "front": "@classmethod vs @staticmethod",
+    "back": "classmethod reçoit cls et manipule les attributs de classe ; staticmethod ne reçoit ni self ni cls",
+    "tag": "POO"
+  },
+  {
+    "id": "ev2-f011",
+    "front": "Héritage",
+    "back": "La classe fille récupère attributs et méthodes de la classe mère ; super().__init__() appelle le constructeur de la mère",
+    "tag": "POO"
+  },
+  {
+    "id": "ev2-f012",
+    "front": "Polymorphisme",
+    "back": "Même interface, implémentations différentes (aire() de Carre vs Cercle) ; en Python : redéfinition de méthode",
+    "tag": "POO"
+  },
+  {
+    "id": "ev2-f013",
+    "front": "Encapsulation en Python",
+    "back": "Conventions : _nom (protégé), __nom (privé par renommage) ; pas de protection stricte",
+    "tag": "POO"
+  },
+  {
+    "id": "ev2-f014",
+    "front": "Abstraction",
+    "back": "Classe abstraite (non instanciable), méthode abstraite (sans implémentation), interface ; module abc et @abc.abstractmethod",
+    "tag": "POO"
+  },
+  {
+    "id": "ev2-f015",
+    "front": "Pourquoi Tkinter ?",
+    "back": "Livrée avec Python, simple, bien documentée, multiplateforme",
+    "tag": "Tkinter"
+  },
+  {
+    "id": "ev2-f016",
+    "front": "Historique de Tk et Tkinter",
+    "back": "Tk : Tcl, John Ousterhout, 1988 ; Tkinter : interface Tk/Python, Fredrik Lundh, 1991",
+    "tag": "Tkinter"
+  },
+  {
+    "id": "ev2-f017",
+    "front": "Hello World Tkinter",
+    "back": "root = Tk() ; ttk.Button(root, text='Hello World').grid() ; root.mainloop()",
+    "tag": "Tkinter"
+  },
+  {
+    "id": "ev2-f018",
+    "front": "Trois catégories de base de Tkinter",
+    "back": "Widgets, gestionnaires de positionnement, boucle d'évènements",
+    "tag": "Tkinter"
+  },
+  {
+    "id": "ev2-f019",
+    "front": "Un widget, c'est…",
+    "back": "Une classe Python : on le crée par instanciation (ttk.Label(root, text='Bonjour'))",
+    "tag": "Tkinter"
+  },
+  {
+    "id": "ev2-f020",
+    "front": "Modifier une option de widget",
+    "back": "widget['text'] = 'x' ou widget.configure(text='x')",
+    "tag": "Tkinter"
+  },
+  {
+    "id": "ev2-f021",
+    "front": "Frame",
+    "back": "Conteneur pour organiser les widgets ; options : padding, borderwidth, relief, width, height, style",
+    "tag": "Tkinter"
+  },
+  {
+    "id": "ev2-f022",
+    "front": "Label",
+    "back": "Affiche texte ou image, non modifiable ; options : text, font, background, foreground, textvariable",
+    "tag": "Tkinter"
+  },
+  {
+    "id": "ev2-f023",
+    "front": "Lier un Label à une variable",
+    "back": "var = StringVar() ; label['textvariable'] = var ; var.set('texte')",
+    "tag": "Tkinter"
+  },
+  {
+    "id": "ev2-f024",
+    "front": "command vs bind",
+    "back": "command : clic sur certains widgets, un seul évènement, une fonction ; bind : n'importe quel évènement sur n'importe quel widget",
+    "tag": "Évènements"
+  },
+  {
+    "id": "ev2-f025",
+    "front": "Signature de bind",
+    "back": "widget.bind(event_pattern, handler, add)",
+    "tag": "Évènements"
+  },
+  {
+    "id": "ev2-f026",
+    "front": "Syntaxe d'un pattern d'évènement",
+    "back": "<modificateur-type-détail>, par exemple <Control-s> ou <Button-1>",
+    "tag": "Évènements"
+  },
+  {
+    "id": "ev2-f027",
+    "front": "Numéros de boutons de souris",
+    "back": "Button-1 : gauche ; Button-2 : milieu ; Button-3 : droit",
+    "tag": "Évènements"
+  },
+  {
+    "id": "ev2-f028",
+    "front": "Pattern de la touche Entrée",
+    "back": "<KeyPress-Return> ou <Return>",
+    "tag": "Évènements"
+  },
+  {
+    "id": "ev2-f029",
+    "front": "Évènement pour filtrer à chaque frappe",
+    "back": "<KeyRelease> sur le champ de saisie",
+    "tag": "Évènements"
+  },
+  {
+    "id": "ev2-f030",
+    "front": "Enchaînement d'évènements",
+    "back": "<KeyPress-A><KeyPress-B> (A puis B) ; <Button-1><Motion> (clic puis mouvement)",
+    "tag": "Évènements"
+  },
+  {
+    "id": "ev2-f031",
+    "front": "Modificateurs courants",
+    "back": "Control, Alt, Shift, Lock, Button1..Button5, Double, Triple, Quadruple",
+    "tag": "Évènements"
+  },
+  {
+    "id": "ev2-f032",
+    "front": "Gestionnaire lié par bind",
+    "back": "Reçoit un paramètre event (x, y, widget, keysym, char…)",
+    "tag": "Évènements"
+  },
+  {
+    "id": "ev2-f033",
+    "front": "Trois méthodes de positionnement",
+    "back": "pack (puissante, pas triviale), grid (lignes/colonnes, intuitive), place (position absolue)",
+    "tag": "Positionnement"
+  },
+  {
+    "id": "ev2-f034",
+    "front": "Règle de grid",
+    "back": "Lignes et colonnes numérotées à partir de 0 ; un widget non positionné n'apparaît pas",
+    "tag": "Positionnement"
+  },
+  {
+    "id": "ev2-f035",
+    "front": "sticky",
+    "back": "Position du widget dans sa cellule : N, S, E, W, NE, NW, SE, SW ; 'nsew' remplit la cellule",
+    "tag": "Positionnement"
+  },
+  {
+    "id": "ev2-f036",
+    "front": "columnspan / rowspan",
+    "back": "Nombre de colonnes / lignes occupées par le widget",
+    "tag": "Positionnement"
+  },
+  {
+    "id": "ev2-f037",
+    "front": "Redimensionnement avec grid",
+    "back": "rowconfigure / columnconfigure avec weight (priorité), minsize (taille minimale), pad ; + sticky sur le widget",
+    "tag": "Positionnement"
+  },
+  {
+    "id": "ev2-f038",
+    "front": "Ne pas mélanger…",
+    "back": "pack, grid et place dans un même conteneur",
+    "tag": "Positionnement"
+  },
+  {
+    "id": "ev2-f039",
+    "front": "SQLite : quatre caractéristiques",
+    "back": "Sans serveur, fichier unique, zéro configuration, SQL standard",
+    "tag": "SQLite"
+  },
+  {
+    "id": "ev2-f040",
+    "front": "Ouvrir une base SQLite en Python",
+    "back": "conn = sqlite3.connect('fichier.db') : le fichier est créé s'il n'existe pas",
+    "tag": "SQLite"
+  },
+  {
+    "id": "ev2-f041",
+    "front": "Valider une modification",
+    "back": "conn.commit() après INSERT / UPDATE / DELETE",
+    "tag": "SQLite"
+  },
+  {
+    "id": "ev2-f042",
+    "front": "Rôle de with sqlite3.connect(...) as conn",
+    "back": "commit automatique sans erreur, rollback en cas d'erreur ; ne ferme pas la connexion",
+    "tag": "SQLite"
+  },
+  {
+    "id": "ev2-f043",
+    "front": "Requête paramétrée",
+    "back": "cursor.execute('SELECT * FROM t WHERE nom = ?', (saisie,)) : protège de l'injection SQL",
+    "tag": "SQLite"
+  },
+  {
+    "id": "ev2-f044",
+    "front": "Injection SQL",
+    "back": "Saisie utilisateur concaténée dans une requête qui en change le sens ; contre-mesure : paramètres ?",
+    "tag": "SQLite"
+  },
+  {
+    "id": "ev2-f045",
+    "front": "Lire les résultats",
+    "back": "fetchone() (une ligne), fetchall() (liste de tuples), itérer sur le curseur",
+    "tag": "SQLite"
+  },
+  {
+    "id": "ev2-f046",
+    "front": "Vérifier qu'une mise à jour a eu lieu",
+    "back": "cursor.rowcount > 0",
+    "tag": "SQLite"
+  },
+  {
+    "id": "ev2-f047",
+    "front": "Gérer les erreurs de la base",
+    "back": "try: ... except sqlite3.Error as e:",
+    "tag": "SQLite"
+  },
+  {
+    "id": "ev2-f048",
+    "front": "Table du TP bibliothèque",
+    "back": "livres(id PK AUTOINCREMENT, titre, auteur, annee, disponible INTEGER DEFAULT 1)",
+    "tag": "SQLite"
+  },
+  {
+    "id": "ev2-f049",
+    "front": "Basculer la disponibilité d'un livre",
+    "back": "UPDATE livres SET disponible = 1 - disponible WHERE id = ?",
+    "tag": "SQLite"
+  },
+  {
+    "id": "ev2-f050",
+    "front": "Afficher un tableau en Tkinter",
+    "back": "ttk.Treeview avec columns=(...) et show='headings' ; vider puis recharger après chaque modification",
+    "tag": "SQLite"
+  }
+]

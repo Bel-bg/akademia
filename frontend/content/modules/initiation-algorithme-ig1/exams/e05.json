@@ -1,0 +1,88 @@
+{
+  "n": 5,
+  "title": "Épreuve · Chaînes de caractères",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Comptages dans un texte",
+      "points": 5,
+      "intro": "On dispose des primitives `Longueur(s)`, `s[i]`, `Code(c)`, `Car(k)` (indices à partir de 1).",
+      "questions": [
+        {
+          "id": "algo-e05-p1-q1",
+          "q": "Écris une fonction `CompterVoyelles(s)` pour un texte en majuscules (voyelles A, E, I, O, U, Y).",
+          "points": 2,
+          "a": "```text\nFONCTION CompterVoyelles(s : Chaîne) : Entier\n    nb ← 0\n    POUR i DE 1 À Longueur(s) FAIRE\n        SI s[i] = 'A' OU s[i] = 'E' OU s[i] = 'I' OU s[i] = 'O' OU s[i] = 'U' OU s[i] = 'Y' ALORS\n            nb ← nb + 1\n        FINSI\n    FINPOUR\n    RETOURNER nb\nFINFONCTION\n```"
+        },
+        {
+          "id": "algo-e05-p1-q2",
+          "q": "Écris une fonction `CompterMots(s)` : un mot commence à un caractère différent de l'espace dont le précédent est un espace (ou qui est en première position). Applique-la à \"IL FAIT BEAU\".",
+          "points": 3,
+          "a": "```text\nFONCTION CompterMots(s : Chaîne) : Entier\n    nb ← 0\n    POUR i DE 1 À Longueur(s) FAIRE\n        SI s[i] ≠ ' ' ET (i = 1 OU s[i - 1] = ' ') ALORS nb ← nb + 1 FINSI\n    FINPOUR\n    RETOURNER nb\nFINFONCTION\n```\nPour \"IL FAIT BEAU\" : débuts de mot aux positions 1, 4 et 9, donc 3 mots. Cette méthode fonctionne même avec plusieurs espaces consécutifs."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Inversion et palindrome",
+      "points": 5,
+      "intro": "Un palindrome est un mot qui se lit de la même façon dans les deux sens.",
+      "questions": [
+        {
+          "id": "algo-e05-p2-q1",
+          "q": "Écris une fonction `Inverser(s)` qui retourne la chaîne à l'envers.",
+          "points": 2,
+          "a": "```text\nFONCTION Inverser(s : Chaîne) : Chaîne\n    r ← \"\"\n    POUR i DE 1 À Longueur(s) FAIRE\n        r ← s[i] + r\n    FINPOUR\n    RETOURNER r\nFINFONCTION\n```\nChaque caractère est placé **devant** le résultat : \"ABC\" donne \"A\", puis \"BA\", puis \"CBA\"."
+        },
+        {
+          "id": "algo-e05-p2-q2",
+          "q": "Écris `EstPalindrome(s)` sans construire de chaîne supplémentaire, puis donne le nombre de comparaisons effectuées pour \"RADAR\" et pour \"ELLE\".",
+          "points": 3,
+          "a": "```text\nFONCTION EstPalindrome(s : Chaîne) : Booléen\n    n ← Longueur(s)\n    POUR i DE 1 À n DIV 2 FAIRE\n        SI s[i] ≠ s[n + 1 - i] ALORS RETOURNER FAUX FINSI\n    FINPOUR\n    RETOURNER VRAI\nFINFONCTION\n```\n\"RADAR\" : 5 DIV 2 = 2 comparaisons (R/R puis A/A, la lettre centrale n'a pas à être comparée). \"ELLE\" : 4 DIV 2 = 2 comparaisons (E/E puis L/L). Complexité O(n)."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Chiffrement de César",
+      "points": 5,
+      "intro": "On décale chaque lettre majuscule de `k` positions dans l'alphabet (retour à A après Z). Les autres caractères sont conservés.",
+      "questions": [
+        {
+          "id": "algo-e05-p3-q1",
+          "q": "Écris la fonction `Cesar(s, k)` avec `Code('A') = 65`.",
+          "points": 3,
+          "a": "```text\nFONCTION Cesar(s : Chaîne, k : Entier) : Chaîne\n    r ← \"\"\n    POUR i DE 1 À Longueur(s) FAIRE\n        c ← s[i]\n        SI c >= 'A' ET c <= 'Z' ALORS\n            c ← Car(65 + (Code(c) - 65 + k) MOD 26)\n        FINSI\n        r ← r + c\n    FINPOUR\n    RETOURNER r\nFINFONCTION\n```"
+        },
+        {
+          "id": "algo-e05-p3-q2",
+          "q": "Chiffre \"BONJOUR AFRIQUE\" avec `k = 3` puis explique comment déchiffrer.",
+          "points": 2,
+          "a": "Chaque lettre est avancée de 3 rangs : B→E, O→R, N→Q, J→M, O→R, U→X, R→U ; A→D, F→I, R→U, I→L, Q→T, U→X, E→H. Résultat : \"ERQMRXU DIULTXH\".\nPour déchiffrer, on applique `Cesar(s, 26 - k)` (ou `Cesar(s, -k)` avec un MOD positif)."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · Anagrammes et compression",
+      "points": 5,
+      "intro": "Les textes ne contiennent que des lettres majuscules.",
+      "questions": [
+        {
+          "id": "algo-e05-p4-q1",
+          "q": "Écris `SontAnagrammes(a, b)` en utilisant un tableau de fréquences de 26 cases, puis donne sa complexité.",
+          "points": 3,
+          "a": "```text\nFONCTION SontAnagrammes(a : Chaîne, b : Chaîne) : Booléen\n    SI Longueur(a) ≠ Longueur(b) ALORS RETOURNER FAUX FINSI\n    POUR k DE 1 À 26 FAIRE freq[k] ← 0 FINPOUR\n    POUR i DE 1 À Longueur(a) FAIRE\n        k ← Code(a[i]) - 64\n        freq[k] ← freq[k] + 1\n        k ← Code(b[i]) - 64\n        freq[k] ← freq[k] - 1\n    FINPOUR\n    POUR k DE 1 À 26 FAIRE\n        SI freq[k] ≠ 0 ALORS RETOURNER FAUX FINSI\n    FINPOUR\n    RETOURNER VRAI\nFINFONCTION\n```\nComplexité O(n + 26) = O(n) : un seul parcours. \"MARIE\" et \"AIMER\" sont anagrammes."
+        },
+        {
+          "id": "algo-e05-p4-q2",
+          "q": "Applique la compression par répétitions (RLE) à \"AABCCCD\" et décris l'erreur classique à éviter.",
+          "points": 2,
+          "a": "Séries : AA, B, CCC, D → \"A2B1C3D1\".\nErreur classique : oublier d'écrire la **dernière série** après la fin de la boucle, puisqu'une série n'est émise que lorsqu'un caractère différent apparaît."
+        }
+      ]
+    }
+  ]
+}

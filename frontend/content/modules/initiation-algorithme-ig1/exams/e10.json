@@ -1,0 +1,88 @@
+{
+  "n": 10,
+  "title": "Épreuve · Piles, files et listes",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Une pile dans un tableau",
+      "points": 5,
+      "intro": "Une pile d'entiers est stockée dans `T[1..N_MAX]` avec l'entier `sommet` (nombre d'éléments).",
+      "questions": [
+        {
+          "id": "algo-e10-p1-q1",
+          "q": "Écris les opérations `Empiler`, `Depiler` et `EstVide` en protégeant les cas d'erreur.",
+          "points": 3,
+          "a": "```text\nFONCTION EstVide(sommet) : Booléen\n    RETOURNER sommet = 0\nFINFONCTION\n\nPROCEDURE Empiler(VAR T, VAR sommet, x)\n    SI sommet = N_MAX ALORS Ecrire(\"Pile pleine\")\n    SINON\n        sommet ← sommet + 1\n        T[sommet] ← x\n    FINSI\nFINPROCEDURE\n\nFONCTION Depiler(T, VAR sommet) : Entier\n    // précondition : NON EstVide(sommet)\n    x ← T[sommet]\n    sommet ← sommet - 1\n    RETOURNER x\nFINFONCTION\n```\nToutes les opérations coûtent O(1). Dépiler une pile vide est l'erreur à prévenir."
+        },
+        {
+          "id": "algo-e10-p1-q2",
+          "q": "On exécute : empiler 4, empiler 9, empiler 1, dépiler, empiler 6, dépiler, dépiler. Quel est le contenu final et la dernière valeur dépilée ?",
+          "points": 2,
+          "a": "Après les trois premiers empilements : [4, 9, 1]. Dépiler → 1, pile [4, 9]. Empiler 6 → [4, 9, 6]. Dépiler → 6, puis dépiler → 9. Contenu final : [4] ; dernière valeur dépilée : 9."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Parenthèses bien formées",
+      "points": 5,
+      "intro": "Une expression contient les symboles `(`, `)`, `[`, `]`, `{`, `}`.",
+      "questions": [
+        {
+          "id": "algo-e10-p2-q1",
+          "q": "Décris et écris l'algorithme qui vérifie que l'expression est bien parenthésée.",
+          "points": 3,
+          "a": "```text\nsommet ← 0 ; ok ← VRAI ; i ← 1\nTANT QUE i <= Longueur(s) ET ok FAIRE\n    c ← s[i]\n    SI c est un ouvrant ALORS Empiler(P, sommet, c)\n    SINON SI c est un fermant ALORS\n        SI sommet = 0 ALORS ok ← FAUX\n        SINON\n            o ← Depiler(P, sommet)\n            SI o ne correspond pas à c ALORS ok ← FAUX FINSI\n        FINSI\n    FINSI\n    i ← i + 1\nFINTANTQUE\nRETOURNER ok ET sommet = 0\n```\nOn rejette si un fermant trouve une pile vide, si le fermant ne correspond pas au sommet, ou s'il reste des ouvrants à la fin."
+        },
+        {
+          "id": "algo-e10-p2-q2",
+          "q": "Applique l'algorithme à `{[()]}` et à `{[(])}`.",
+          "points": 2,
+          "a": "`{[()]}` : on empile `{`, `[`, `(` ; `)` dépile `(` (correct) ; `]` dépile `[` ; `}` dépile `{` ; pile vide à la fin : correct.\n`{[(])}` : on empile `{`, `[`, `(` ; le fermant `]` dépile `(` qui ne correspond pas : incorrect."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Notation postfixée",
+      "points": 5,
+      "intro": "Dans la notation postfixée, l'opérateur suit ses deux opérandes.",
+      "questions": [
+        {
+          "id": "algo-e10-p3-q1",
+          "q": "Écris l'algorithme d'évaluation d'une expression postfixée composée d'entiers à un chiffre et des opérateurs `+`, `-`, `*`.",
+          "points": 3,
+          "a": "```text\nPOUR chaque élément e de l'expression FAIRE\n    SI e est un nombre ALORS Empiler(P, sommet, e)\n    SINON\n        b ← Depiler(P, sommet)      // opérande de droite, dépilée en premier\n        a ← Depiler(P, sommet)\n        Empiler(P, sommet, a e b)   // applique l'opérateur e\n    FINSI\nFINPOUR\nrésultat ← Depiler(P, sommet)\n```\nL'opérande de droite est dépilé en premier : pour `-`, cela évite d'inverser la soustraction."
+        },
+        {
+          "id": "algo-e10-p3-q2",
+          "q": "Évalue `7 2 3 * - 4 +` en détaillant la pile.",
+          "points": 2,
+          "a": "- 7, 2, 3 empilés : [7, 2, 3]\n- opérateur * : 2 * 3 = 6\n- opérateur - : 7 - 6 = 1\n- opérateur + : 1 + 4 = 5\nRésultat : 5 (expression infixe : 7 − 2 × 3 + 4)."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · File circulaire et problème de Josèphe",
+      "points": 5,
+      "intro": "Sept personnes numérotées de 1 à 7 forment un cercle ; on élimine une personne sur trois en comptant à partir de la personne 1, jusqu'à ce qu'il n'en reste qu'une.",
+      "questions": [
+        {
+          "id": "algo-e10-p4-q1",
+          "q": "Explique comment une file circulaire de capacité `N_MAX` avance ses indices et pourquoi cela évite de gaspiller de la place.",
+          "points": 2,
+          "a": "Les indices avancent avec `tete ← (tete MOD N_MAX) + 1` et `queue ← (queue MOD N_MAX) + 1` : après `N_MAX`, on revient en 1. Les cases libérées en tête sont ainsi réutilisées en queue, sans décaler les éléments."
+        },
+        {
+          "id": "algo-e10-p4-q2",
+          "q": "Résous le problème de Josèphe pour 7 personnes et un pas de 3 avec une file (défiler et enfiler les deux premières, éliminer la troisième). Donne l'ordre d'élimination et le survivant.",
+          "points": 3,
+          "a": "À chaque tour : défiler une personne et la réenfiler, recommencer, puis défiler la troisième sans la réenfiler. Ordre d'élimination : 3, 6, 2, 7, 5, 1. Survivant : 4."
+        }
+      ]
+    }
+  ]
+}

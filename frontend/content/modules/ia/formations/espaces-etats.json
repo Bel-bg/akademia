@@ -1,0 +1,100 @@
+{
+ "id": "espaces-etats",
+ "order": 1,
+ "title": "Espaces d'états et modélisation",
+ "tagline": "Le quadruplet (S, s0, F, Q), coût et admissibilité, et six problèmes classiques à modéliser soi-même.",
+ "emoji": "🗺️",
+ "color": "#7C3AED",
+ "level": "Débutant",
+ "minutes": 88,
+ "pitch": [
+  "Salut ! Je te présente **« Espaces d'états et modélisation »** 🗺️.",
+  "Toute l'IA « classique » tient dans une idée : transformer un problème en **graphe d'états** qu'on explore. On pose le **quadruplet (S, s0, F, Q)**, on définit coût et admissibilité, puis on modélise, l'un après l'autre, les Tours de Hanoï, les touristes et terroristes, les bidons d'eau, le monde des 4 pions, la coloration de carte et le Taquin.",
+  "À la fin, modéliser un problème dans un espace d'états sera un réflexe, pas une récitation."
+ ],
+ "benefits": [
+  "Définir sans hésiter le quadruplet (S, s0, F, Q) et l'algorithme général de recherche",
+  "Distinguer coût d'une solution, solution optimale et méthode admissible",
+  "Modéliser un état, un état initial, un but et des opérateurs pour un problème nouveau",
+  "Calculer le facteur de branchement moyen d'un espace d'états (Taquin)"
+ ],
+ "lessons": [
+  {
+   "id": "quadruplet",
+   "title": "Le quadruplet (S, s0, F, Q)",
+   "emoji": "🧮",
+   "minutes": 16,
+   "steps": [
+    {"type": "say", "text": "L'approche classique de l'IA tient en 3 étapes : **représenter** le problème symboliquement, en tirer un **espace de recherche**, puis **chercher** une solution dedans. Tout commence par une bonne représentation."},
+    {"type": "say", "text": "Un problème est défini par une situation de départ, un objectif, et un ensemble d'opérations. Formellement, l'**espace d'états** est le quadruplet **(S, s0, F, Q)** :\n- **S** : l'ensemble de tous les états possibles ;\n- **s0** : l'état initial (s0 ∈ S) ;\n- **F** : l'ensemble des états buts (F ⊆ S) ;\n- **Q** : les fonctions de transition (les opérateurs acceptables)."},
+    {"type": "choice", "q": "Dans le quadruplet (S, s0, F, Q), que représente F ?", "options": ["La fonction de coût", "L'ensemble des états solutions", "La file des nœuds explorés"], "answer": 1, "explain": "F ⊆ S est l'ensemble des positions finales ou états buts."},
+    {"type": "choice", "q": "s0 est-il toujours unique dans un espace d'états ?", "options": ["Oui, il n'y a qu'un seul état initial", "Non, F peut contenir plusieurs états mais s0 est l'état de départ unique", "Non, ni s0 ni F ne sont uniques"], "answer": 1, "explain": "s0 est **un** état donné ; en revanche F peut très bien contenir plusieurs états buts (cf. les Tours de Hanoï)."},
+    {"type": "say", "text": "Résoudre un problème se fait en 4 étapes : 1) choisir la **représentation symbolique** d'un état ; 2) déterminer les **opérateurs** acceptables (avec leurs préconditions) ; 3) fixer **s0** et **F** ; 4) choisir la **stratégie de recherche**."},
+    {"type": "code", "sql": "St ← état initial\nWHILE (St ≠ état final) DO\n    Op ← (opérateur choisi pour St selon la stratégie)\n    St ← (résultat de l'application de Op sur St)\nEND", "lang": "pseudo-code", "title": "Algorithme général de recherche"},
+    {"type": "exercise", "q": "Dans un labyrinthe, St est la position (x,y) du joueur. Quel est l'opérateur typique utilisé pour faire progresser St ?", "hints": ["Pense aux 4 directions possibles"], "accept": ["aller_nord", "aller nord", "un déplacement", "déplacement dans une direction", "nord/sud/est/ouest", "un mouvement dans une direction", "deplacement"], "solution": "aller_Nord (ou Sud/Est/Ouest), sous réserve qu'il n'y ait pas de mur", "explain": "L'opérateur choisi doit respecter une précondition (pas de mur) avant de changer St.", "placeholder": "Décris l'opérateur"},
+    {"type": "say", "text": "On ne mémorise **jamais** l'intégralité du graphe d'états à l'avance : dans la quasi-totalité des problèmes réels, l'arbre de recherche est construit **dynamiquement** au fur et à mesure de l'exploration."}
+   ]
+  },
+  {
+   "id": "cout-admissibilite",
+   "title": "Coût, optimalité, admissibilité",
+   "emoji": "⚖️",
+   "minutes": 14,
+   "steps": [
+    {"type": "say", "text": "Toutes les solutions ne se valent pas. On introduit une **fonction de coût** k, telle que k(Oᵢ) = kᵢ ∈ ℝ*, pour chaque opérateur appliqué."},
+    {"type": "exercise", "q": "Une solution applique 4 opérations de coûts respectifs 2, 1, 3 et 2. Quel est le coût total de la solution ?", "hints": ["C'est une simple somme"], "accept": ["8"], "solution": "8", "explain": "Coût de la solution = Σ kᵢ = 2+1+3+2 = 8.", "placeholder": "Un nombre"},
+    {"type": "say", "text": "Une solution est **optimale** s'il n'existe **aucune** autre solution de coût strictement inférieur. Une méthode (algorithme de recherche) est dite **admissible** si, chaque fois qu'il existe une solution optimale, elle la trouve en temps fini."},
+    {"type": "choice", "q": "Un algorithme trouve toujours UNE solution quand il en existe une, mais pas forcément la meilleure. Est-il admissible ?", "options": ["Oui, « admissible » signifie seulement qu'il trouve une solution", "Non, l'admissibilité exige de trouver LA solution optimale", "Impossible à dire sans connaître le coût"], "answer": 1, "explain": "Admissible = garantit de trouver la solution **optimale** en temps fini, pas n'importe quelle solution."},
+    {"type": "choice", "q": "Deux solutions au même problème ont pour coût 12 et 9. Laquelle (si une seule existe) peut être qualifiée d'optimale ?", "options": ["Celle de coût 12", "Celle de coût 9, si aucune autre n'a un coût inférieur", "Les deux sont optimales"], "answer": 1, "explain": "La solution optimale est celle de coût minimal, sous réserve qu'aucune autre ne fasse mieux."},
+    {"type": "exercise", "q": "Si tous les opérateurs ont un coût unitaire kᵢ = 1, à quoi est égal le coût d'une solution de longueur n (en nombre d'opérations) ?", "hints": ["Remplace kᵢ par 1 dans la somme"], "accept": ["n", "à n", "egal a n", "égal à n"], "solution": "n", "explain": "Coût = Σ 1 (n fois) = n : avec un coût unitaire, le coût d'une solution est simplement sa longueur.", "placeholder": "Exprime le coût en fonction de n"}
+   ]
+  },
+  {
+   "id": "hanoi-touristes",
+   "title": "Modéliser : Tours de Hanoï et Touristes/Terroristes",
+   "emoji": "🗼",
+   "minutes": 18,
+   "steps": [
+    {"type": "say", "text": "Passons à la pratique. **Tours de Hanoï** (version à 2 disques, 3 tours) : un état est un triplet (A, B, C), les ensembles de disques sur chaque tour. s0 = ({1,2}, ∅, ∅)."},
+    {"type": "choice", "q": "Dans la version à 2 disques des Tours de Hanoï, combien d'états finaux (buts) existe-t-il, puisque la consigne ne précise pas de tour d'arrivée ?", "options": ["1 seul", "2 (déplacer les 2 disques vers la tour 2 OU la tour 3)", "3, un par tour"], "answer": 1, "explain": "Ef2 = (∅,{1,2},∅) et Ef3 = (∅,∅,{1,2}) sont deux états buts également valides."},
+    {"type": "exercise", "q": "Dans l'état initial E0 = ({1,2}, ∅, ∅), quels déplacements mᵢⱼ sont applicables (le disque 1 est le petit, posé sur le disque 2) ?", "hints": ["Seul le sommet d'une tour peut bouger : seul le disque 1 est au sommet de la tour 1"], "accept": ["m12 et m13", "m12, m13", "m_12 et m_13", "deplacer le disque 1 vers la tour 2 ou la tour 3"], "solution": "m12 et m13 (seul le petit disque, au sommet de la tour 1, peut bouger)", "explain": "Le grand disque est sous le petit : il n'est pas au sommet, donc aucun mᵢⱼ ne peut le déplacer directement.", "placeholder": "Cite les opérateurs applicables"},
+    {"type": "say", "text": "Propriété utile : dans cet espace d'états, les opérateurs sont **inversibles**. Si m₁₂ mène de E0 à E1, alors m₂₁ appliqué à E1 ramène exactement à E0."},
+    {"type": "say", "text": "**Touristes et terroristes** : 3 touristes T, 3 terroristes X, une barque de 1 à 2 places. Contrainte vitale : sur une rive donnée, si Xᵣᵢᵥₑ > Tᵣᵢᵥₑ et Tᵣᵢᵥₑ > 0, c'est interdit (les touristes seraient tués)."},
+    {"type": "choice", "q": "Comment représenter un état du problème des touristes et terroristes ?", "options": ["Un triplet (Tg, Xg, B) : touristes à gauche, terroristes à gauche, position de la barque", "Un seul nombre : le total de personnes à gauche", "Une liste des 6 personnes avec leur rive"], "answer": 0, "explain": "(Tg, Xg, B) suffit : les quantités sur la rive droite s'en déduisent par complémentarité (3−Tg, 3−Xg)."},
+    {"type": "exercise", "q": "Un état a Tg = 1 touriste et Xg = 2 terroristes sur la rive gauche. Cet état est-il valide (réponds oui/non) ?", "hints": ["Compare Tg et Xg sur CETTE rive, en vérifiant aussi la rive droite"], "accept": ["non", "no", "invalide", "non valide", "non, invalide"], "solution": "Non : Xg(2) > Tg(1) et Tg > 0, donc les touristes de la rive gauche seraient tués.", "explain": "La contrainte (Tg = 0 ou Tg ≥ Xg) ET (Td = 0 ou Td ≥ Xd) doit être vérifiée sur les DEUX rives.", "placeholder": "oui / non"},
+    {"type": "say", "text": "La solution classique au problème se résout en **11 traversées** en alternant des transferts de terroristes seuls, de touristes seuls, et des allers-retours d'accompagnement — le détail est dans le chapitre 1.2 si tu veux le revoir."}
+   ]
+  },
+  {
+   "id": "bidons-pions",
+   "title": "Modéliser : bidons d'eau et monde des 4 pions",
+   "emoji": "🪣",
+   "minutes": 18,
+   "steps": [
+    {"type": "say", "text": "**Les deux bidons** : un bidon de 4L, un bidon de 3L sans graduation. But : obtenir exactement 2L dans le bidon 1. État = couple (x, y)."},
+    {"type": "exercise", "q": "Quel est l'état initial (x, y) du problème des deux bidons (tous deux vides) ?", "hints": ["x = bidon 1 (4L), y = bidon 2 (3L)"], "accept": ["(0,0)", "0,0", "(0, 0)"], "solution": "(0, 0)", "explain": "Les deux bidons démarrent vides.", "placeholder": "(x, y)"},
+    {"type": "choice", "q": "Combien d'opérations acceptables distinctes sont nécessaires pour modéliser complètement ce problème (remplir, vider, verser dans les deux sens, compléter dans les deux sens) ?", "options": ["4", "6", "8"], "answer": 2, "explain": "Remplir 1, Remplir 2, Vider 1, Vider 2, Verser 1→2, Verser 2→1, Compléter 1 depuis 2, Compléter 2 depuis 1 : 8 opérateurs."},
+    {"type": "exercise", "q": "L'état (4, 2) applique l'opérateur « Vider 1 ». Quel est le nouvel état ?", "hints": ["Vider 1 force x à 0 et laisse y inchangé"], "accept": ["(0,2)", "0,2", "(0, 2)"], "solution": "(0, 2)", "explain": "Vider 1 : (x,y) → (0,y) quel que soit y.", "placeholder": "(x, y)"},
+    {"type": "say", "text": "**Le monde des 4 pions** A, B, C, D sur 4 positions alignées. Contrainte physique : A doit toujours rester strictement à gauche de D. Seuls 3 échanges sont permis : échange(1,2), échange(2,3), échange(2,4)."},
+    {"type": "choice", "q": "La configuration DCBA est-elle un état valide du monde des 4 pions ?", "options": ["Oui, toutes les permutations sont valides", "Non, car A y est plus à droite que D", "Non, car l'échange(2,4) est interdit"], "answer": 1, "explain": "Dans DCBA, A est en position 4 (la plus à droite) et D en position 1 : la contrainte « A toujours avant D » est violée."},
+    {"type": "exercise", "q": "Une action du monde des 4 pions génère un état qui viole la contrainte A-avant-D. Cet état devient-il un successeur valide dans l'espace de recherche ?", "hints": ["Relis la définition de l'opérateur acceptable"], "accept": ["non", "no"], "solution": "Non : un opérateur ne génère un successeur que si l'état atteint respecte la contrainte.", "explain": "C'est une précondition sur le résultat de l'opérateur, pas seulement sur l'état de départ.", "placeholder": "oui / non"}
+   ]
+  },
+  {
+   "id": "coloration-taquin",
+   "title": "Coloration de carte et facteur de branchement du Taquin",
+   "emoji": "🧩",
+   "minutes": 22,
+   "steps": [
+    {"type": "say", "text": "**Coloration de carte (CSP)** : 3 couleurs, 5 pays P1..P5, deux pays adjacents ne doivent jamais partager la même couleur. État initial : tous non coloriés."},
+    {"type": "choice", "q": "Dans la coloration de carte, quel est le rôle de l'opérateur ?", "options": ["Échanger les couleurs de deux pays déjà coloriés", "Assigner une couleur au pays suivant sans créer de conflit avec ses voisins déjà coloriés", "Supprimer la couleur d'un pays en conflit"], "answer": 1, "explain": "On avance pays par pays, en assignant une couleur compatible avec les voisins déjà traités."},
+    {"type": "say", "text": "**Le Taquin (8-Puzzle)** : grille 3×3, cases 1 à 8 et une case vide. Les actions sont les 4 déplacements de la case vide (Haut, Bas, Gauche, Droite), mais tous ne sont pas toujours possibles."},
+    {"type": "choice", "q": "Quand la case vide est dans un coin de la grille, combien d'actions sont possibles ?", "options": ["2", "3", "4"], "answer": 0, "explain": "Dans un coin (ex : en haut à gauche), seules 2 directions mènent à une case existante (ici Droite et Bas)."},
+    {"type": "exercise", "q": "Combien d'actions sont possibles quand la case vide est sur un bord (non-coin) de la grille 3×3 ?", "hints": ["Entre le cas coin (2) et le cas centre (4)"], "accept": ["3"], "solution": "3", "explain": "Sur un bord non-coin, 3 directions mènent vers une case de la grille.", "placeholder": "Un nombre"},
+    {"type": "say", "text": "Il y a 4 coins (2 actions chacun), 4 bords non-coins (3 actions chacun), et 1 centre (4 actions). Facteur de branchement moyen :\nb_moyen = (4×2 + 4×3 + 1×4) / 9 = (8+12+4)/9 = 24/9 ≈ 2,67."},
+    {"type": "exercise", "q": "Pourquoi divise-t-on par 9 dans le calcul de b_moyen du Taquin ?", "hints": ["Combien de positions possibles pour la case vide dans une grille 3×3 ?"], "accept": ["9 positions possibles pour la case vide", "il y a 9 cases", "9 positions de la case vide", "la grille a 9 cases"], "solution": "La grille 3×3 a 9 cases, donc 9 positions possibles pour la case vide, chacune avec son propre nombre d'actions.", "explain": "b_moyen est une moyenne pondérée sur les 9 positions possibles de la case vide.", "placeholder": "Explique en une phrase"},
+    {"type": "exercise", "q": "Avec une grille 4×4 (15-Puzzle), y a-t-il plus ou moins de coins relativement au nombre total de cases que dans le Taquin 3×3 ?", "hints": ["4 coins sur 16 cases, contre 4 coins sur 9 cases"], "accept": ["moins", "proportion plus faible", "relativement moins"], "solution": "Moins : 4 coins sur 16 cases, une proportion plus faible que 4 coins sur 9 — b_moyen s'approche donc un peu plus de 4 à mesure que la grille grandit.", "explain": "Plus la grille grandit, plus la part de « bords » et de « centre » domine, et b_moyen se rapproche de 4.", "placeholder": "plus / moins"}
+   ]
+  }
+ ]
+}

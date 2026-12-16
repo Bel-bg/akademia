@@ -1,0 +1,155 @@
+{
+  "id": "bibliotheque-sqlite",
+  "order": 3,
+  "title": "La base de la bibliothèque municipale",
+  "ticket": "EV2-103",
+  "priority": "Haute",
+  "client": "Bibliothèque municipale de Cotonou",
+  "minutes": 30,
+  "level": "Avancé",
+  "chapters": [
+    "3-1-sqlite-et-sqlite3",
+    "3-2-crud-securite",
+    "3-3-projet-bibliotheque"
+  ],
+  "teaser": "Une base dans un seul fichier, des requêtes qui ne se laissent pas injecter.",
+  "dialogue": [
+    "Bonjour {user}, la bibliothèque gère encore ses prêts sur des cahiers.",
+    "Peux-tu créer la couche données du gestionnaire de livres : une base SQLite, un ajout sécurisé, une recherche et le suivi des emprunts ?"
+  ],
+  "outro": "La couche données crée la table, ajoute et recherche avec des requêtes paramétrées et bascule la disponibilité d'un livre en une requête.",
+  "context": [
+    "La base `bibliotheque.db` contient la table `livres` (id, titre, auteur, annee, disponible).",
+    "L'interface Tkinter viendra ensuite : elle appellera ces fonctions."
+  ],
+  "objectives": [
+    "Créer la table avec CREATE TABLE IF NOT EXISTS",
+    "Insérer avec une requête paramétrée et valider avec un bloc with",
+    "Rechercher avec LIKE et basculer la disponibilité en une requête"
+  ],
+  "reference": [
+    {
+      "title": "Connexion et validation",
+      "sql": "with sqlite3.connect(\"bibliotheque.db\") as conn:\n    conn.execute(\"...\", (valeur,))"
+    },
+    {
+      "title": "Requête paramétrée",
+      "sql": "conn.execute(\"INSERT INTO livres (titre, auteur, annee) VALUES (?, ?, ?)\", (titre, auteur, annee))"
+    },
+    {
+      "title": "Recherche LIKE",
+      "sql": "motif = f\"%{mot}%\"\nconn.execute(\"SELECT ... WHERE titre LIKE ?\", (motif,))"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "config",
+      "title": "Créer la table",
+      "task": "Dans `base.py`, écris `init_db()` : ouvre `bibliotheque.db` avec `with sqlite3.connect(...)` et exécute un `CREATE TABLE IF NOT EXISTS livres` avec les colonnes `id` (clé primaire auto-incrémentée), `titre`, `auteur`, `annee` (obligatoires) et `disponible` (défaut 1).",
+      "filename": "base.py",
+      "template": "import sqlite3\n\ndef init_db():\n    # TODO\n    pass\n",
+      "review": [
+        {
+          "label": "La connexion utilise with",
+          "pattern": "with\\s+sqlite3\\.connect\\("
+        },
+        {
+          "label": "La table n'est créée que si elle n'existe pas",
+          "pattern": "CREATE\\s+TABLE\\s+IF\\s+NOT\\s+EXISTS\\s+livres"
+        },
+        {
+          "label": "La clé primaire est auto-incrémentée",
+          "pattern": "id\\s+INTEGER\\s+PRIMARY\\s+KEY\\s+AUTOINCREMENT"
+        },
+        {
+          "label": "disponible vaut 1 par défaut",
+          "pattern": "disponible\\s+INTEGER\\s+DEFAULT\\s+1"
+        }
+      ],
+      "solution": "import sqlite3\n\ndef init_db():\n    with sqlite3.connect(\"bibliotheque.db\") as conn:\n        conn.execute(\"\"\"\n        CREATE TABLE IF NOT EXISTS livres (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            titre TEXT NOT NULL,\n            auteur TEXT NOT NULL,\n            annee INTEGER NOT NULL,\n            disponible INTEGER DEFAULT 1\n        )\n        \"\"\")",
+      "explain": "`IF NOT EXISTS` permet de relancer le programme sans erreur. Le bloc `with` valide la transaction à la sortie (commit automatique)."
+    },
+    {
+      "id": "s2",
+      "kind": "config",
+      "title": "Ajouter un livre en sécurité",
+      "task": "Écris `ajouter(titre, auteur, annee)` avec une **requête paramétrée** (`?`) : les trois valeurs sont passées dans un tuple, jamais collées dans la chaîne SQL.",
+      "filename": "base.py",
+      "template": "def ajouter(titre, auteur, annee):\n    with sqlite3.connect(\"bibliotheque.db\") as conn:\n        # TODO\n        pass\n",
+      "review": [
+        {
+          "label": "L'insertion utilise trois placeholders",
+          "pattern": "VALUES\\s*\\(\\s*\\?\\s*,\\s*\\?\\s*,\\s*\\?\\s*\\)"
+        },
+        {
+          "label": "La requête insère dans livres",
+          "pattern": "INSERT\\s+INTO\\s+livres\\s*\\(\\s*titre\\s*,\\s*auteur\\s*,\\s*annee\\s*\\)"
+        },
+        {
+          "label": "Les valeurs sont passées dans un tuple après la requête",
+          "pattern": ",\\s*\\(\\s*titre\\s*,\\s*auteur\\s*,\\s*annee\\s*,?\\s*\\)"
+        }
+      ],
+      "solution": "def ajouter(titre, auteur, annee):\n    with sqlite3.connect(\"bibliotheque.db\") as conn:\n        conn.execute(\n            \"INSERT INTO livres (titre, auteur, annee) VALUES (?, ?, ?)\",\n            (titre, auteur, annee),\n        )",
+      "explain": "Les `?` laissent SQLite traiter les valeurs comme des données : une saisie malveillante ne peut pas modifier la requête (injection SQL)."
+    },
+    {
+      "id": "s3",
+      "kind": "config",
+      "title": "Rechercher par mot-clé",
+      "task": "Écris `lister(motif)` : construis `motif = f\"%{motif}%\"`, puis sélectionne `id, titre, auteur, annee, disponible` des livres dont le `titre` **ou** l'`auteur` correspond (`LIKE ?`), triés par titre, et renvoie `fetchall()`.",
+      "filename": "base.py",
+      "template": "def lister(motif=\"\"):\n    # TODO\n    pass\n",
+      "review": [
+        {
+          "label": "Le motif est entouré de %",
+          "pattern": "f[\\\"']%\\{motif\\}%[\\\"']"
+        },
+        {
+          "label": "La recherche porte sur titre ou auteur",
+          "pattern": "titre\\s+LIKE\\s+\\?\\s+OR\\s+auteur\\s+LIKE\\s+\\?"
+        },
+        {
+          "label": "Le résultat est trié par titre",
+          "pattern": "ORDER\\s+BY\\s+titre"
+        },
+        {
+          "label": "Les lignes sont renvoyées avec fetchall",
+          "pattern": "return[\\s\\S]*fetchall\\(\\)"
+        }
+      ],
+      "solution": "def lister(motif=\"\"):\n    motif = f\"%{motif}%\"\n    with sqlite3.connect(\"bibliotheque.db\") as conn:\n        cur = conn.execute(\n            \"SELECT id, titre, auteur, annee, disponible FROM livres \"\n            \"WHERE titre LIKE ? OR auteur LIKE ? ORDER BY titre\",\n            (motif, motif),\n        )\n        return cur.fetchall()",
+      "explain": "Le motif `%mot%` est construit en Python puis transmis comme **paramètre** : la recherche reste protégée. Chaque `LIKE ?` reçoit sa valeur, d'où le tuple `(motif, motif)`."
+    },
+    {
+      "id": "s4",
+      "kind": "config",
+      "title": "Emprunter ou rendre en une requête",
+      "task": "Écris `basculer(livre_id)` : un seul `UPDATE` inverse `disponible` (1 devient 0, 0 devient 1) pour le livre dont l'`id` est donné, avec un paramètre `?`.",
+      "filename": "base.py",
+      "template": "def basculer(livre_id):\n    with sqlite3.connect(\"bibliotheque.db\") as conn:\n        # TODO\n        pass\n",
+      "review": [
+        {
+          "label": "L'UPDATE inverse disponible",
+          "pattern": "SET\\s+disponible\\s*=\\s*1\\s*-\\s*disponible"
+        },
+        {
+          "label": "Il cible un livre avec WHERE id = ?",
+          "pattern": "WHERE\\s+id\\s*=\\s*\\?"
+        },
+        {
+          "label": "L'identifiant est passé dans un tuple",
+          "pattern": "\\(\\s*livre_id\\s*,\\s*\\)"
+        }
+      ],
+      "solution": "def basculer(livre_id):\n    with sqlite3.connect(\"bibliotheque.db\") as conn:\n        conn.execute(\n            \"UPDATE livres SET disponible = 1 - disponible WHERE id = ?\",\n            (livre_id,),\n        )",
+      "explain": "`1 - disponible` donne 0 si le livre est disponible et 1 s'il est emprunté. Le `WHERE id = ?` est indispensable : sans lui, **tous** les livres basculeraient. Le tuple `(livre_id,)` garde sa virgule."
+    }
+  ],
+  "debrief": [
+    "`CREATE TABLE IF NOT EXISTS` et le bloc `with` rendent la couche données relançable et fiable.",
+    "Toute valeur venue de l'utilisateur passe par un `?` : c'est la parade à l'injection SQL.",
+    "Séparer les fonctions de base de la classe d'interface permet de les tester sans Tkinter."
+  ]
+}

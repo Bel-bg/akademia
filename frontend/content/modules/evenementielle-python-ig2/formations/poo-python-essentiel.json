@@ -1,0 +1,188 @@
+{
+  "id": "poo-python-essentiel",
+  "order": 1,
+  "title": "POO en Python : l'essentiel",
+  "tagline": "Classe, héritage, polymorphisme, encapsulation, abstraction : les briques de Tkinter.",
+  "emoji": "🧱",
+  "color": "#0F766E",
+  "level": "Débutant",
+  "minutes": 30,
+  "pitch": [
+    "Bonjour ! Je te propose **« POO en Python : l'essentiel »** 🧱.",
+    "Dans Tkinter, **un widget est une classe** : tu ne feras rien de solide sans maîtriser classes, objets et héritage.",
+    "On revoit les concepts, puis on les applique au TP des banques."
+  ],
+  "benefits": [
+    "Définir une classe avec attributs et méthodes",
+    "Utiliser l'héritage et super().__init__()",
+    "Distinguer polymorphisme, encapsulation et abstraction",
+    "Écrire une interface abstraite avec abc"
+  ],
+  "lessons": [
+    {
+      "id": "classes-objets",
+      "title": "Classes, objets, attributs",
+      "emoji": "📦",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une **classe** est un modèle ; un **objet** en est une **instance**. Créer l'objet s'appelle l'**instanciation**. En Python, `__init__` est appelée à l'instanciation et `self` désigne l'objet courant."
+        },
+        {
+          "type": "code",
+          "title": "Une classe simple",
+          "sql": "class Car:\n    total_cars = 0                 # attribut de classe\n\n    def __init__(self, provider, model):\n        self.provider = provider   # attributs d'instance\n        self.model = model\n        Car.total_cars += 1\n\n    def start(self):\n        print(f\"{self.provider} {self.model} started\")\n\nc1 = Car(\"Toyota\", \"Yaris\")\nc2 = Car(\"Honda\", \"Civic\")",
+          "lang": "python"
+        },
+        {
+          "type": "choice",
+          "q": "Après c1.color = 'rouge', que vaut c2.color si la classe ne définit pas color ?",
+          "options": [
+            "None",
+            "Une erreur AttributeError : l'attribut n'existe que sur c1",
+            "'rouge'"
+          ],
+          "answer": 1,
+          "explain": "Les propriétés d'un objet ne sont pas partagées. Ici, `color` n'existe que sur `c1` ; lire `c2.color` lève une AttributeError. (Si `__init__` avait initialisé `self.color = None`, on obtiendrait `None`.)"
+        },
+        {
+          "type": "choice",
+          "q": "Quelle différence entre un attribut de classe et un attribut d'instance ?",
+          "options": [
+            "De classe : privé ; d'instance : public",
+            "Aucune, ce sont des synonymes",
+            "De classe : partagé par tous les objets ; d'instance : propre à chaque objet"
+          ],
+          "answer": 2,
+          "explain": "`Car.total_cars` est partagé et compte toutes les voitures ; `self.model` est propre à chaque objet."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel mot-clé définit une classe ?",
+          "hints": [
+            "Un mot de cinq lettres, en minuscules."
+          ],
+          "accept": [
+            "class"
+          ],
+          "solution": "class",
+          "explain": "On écrit `class Nom:` ; le nom de classe suit par convention la casse CamelCase."
+        }
+      ]
+    },
+    {
+      "id": "heritage-polymorphisme",
+      "title": "Héritage et polymorphisme",
+      "emoji": "🧬",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "L'**héritage** permet à une classe fille de récupérer attributs et méthodes de sa classe mère. Le **polymorphisme** permet à des classes filles de redéfinir une même méthode : même appel, comportements différents."
+        },
+        {
+          "type": "code",
+          "title": "Héritage avec super()",
+          "sql": "class Moto:\n    def __init__(self, nbr_roues):\n        self.nbr_roues = nbr_roues\n\nclass MotoElectrique(Moto):\n    def __init__(self, nbr_roues, autonomie):\n        super().__init__(nbr_roues)   # constructeur de la mère\n        self.autonomie = autonomie",
+          "lang": "python"
+        },
+        {
+          "type": "choice",
+          "q": "Que se passe-t-il si MotoElectrique oublie super().__init__(nbr_roues) ?",
+          "options": [
+            "Python l'appelle automatiquement",
+            "L'attribut nbr_roues n'est jamais créé",
+            "Une SyntaxError est levée"
+          ],
+          "answer": 1,
+          "explain": "Définir `__init__` dans la fille remplace celui de la mère : sans appel à `super().__init__`, les attributs de la mère ne sont pas initialisés."
+        },
+        {
+          "type": "code",
+          "title": "Polymorphisme",
+          "sql": "import math\n\nclass Carre:\n    def __init__(self, cote): self.cote = cote\n    def aire(self): return self.cote ** 2\n\nclass Cercle:\n    def __init__(self, rayon): self.rayon = rayon\n    def aire(self): return math.pi * self.rayon ** 2\n\nfor forme in (Carre(3), Cercle(1)):\n    print(forme.aire())   # même appel, résultats différents",
+          "lang": "python"
+        },
+        {
+          "type": "choice",
+          "q": "Qu'illustre l'exemple ci-dessus ?",
+          "options": [
+            "L'héritage multiple",
+            "Le polymorphisme : même méthode aire(), comportements différents",
+            "L'encapsulation"
+          ],
+          "answer": 1,
+          "explain": "Chaque classe fournit sa propre implémentation de `aire()`. Le code appelant n'a pas besoin de savoir de quelle forme il s'agit."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle instruction appelle le constructeur de la classe mère ?",
+          "hints": [
+            "Elle commence par super()."
+          ],
+          "accept": [
+            "super().__init__()",
+            "super().__init__",
+            "super().__init__(...)"
+          ],
+          "solution": "super().__init__(...)",
+          "explain": "On passe à `super().__init__` les arguments attendus par la mère."
+        }
+      ]
+    },
+    {
+      "id": "encapsulation-abstraction",
+      "title": "Encapsulation et abstraction",
+      "emoji": "🔒",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "L'**encapsulation** cache les détails internes : en Python, on utilise des **conventions** (`_nom`, `__nom`). L'**abstraction** définit une interface sans implémentation avec une **classe abstraite** (module `abc`)."
+        },
+        {
+          "type": "code",
+          "title": "Interface et implémentation",
+          "sql": "import abc\n\nclass Banque(abc.ABC):\n    @abc.abstractmethod\n    def depot(self, montant): ...\n\nclass BanqueBOA(Banque):\n    def __init__(self):\n        self.__solde = 0          # « privé »\n\n    def depot(self, montant):\n        self.__solde += montant",
+          "lang": "python"
+        },
+        {
+          "type": "choice",
+          "q": "Peut-on écrire b = Banque() ?",
+          "options": [
+            "Non : une classe abstraite ne peut pas être instanciée (TypeError)",
+            "Oui, mais sans pouvoir appeler depot",
+            "Oui, comme n'importe quelle classe"
+          ],
+          "answer": 0,
+          "explain": "Tant qu'une méthode abstraite n'est pas implémentée, la classe ne peut pas être instanciée."
+        },
+        {
+          "type": "choice",
+          "q": "Que protège __solde ?",
+          "options": [
+            "Il est partagé entre toutes les banques",
+            "Il rend l'accès direct de l'extérieur difficile : Python renomme l'attribut",
+            "Il est strictement inaccessible"
+          ],
+          "answer": 1,
+          "explain": "Python applique le *name mangling*. Ce n'est pas une sécurité absolue, mais un signal fort : on passe par les méthodes."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel décorateur marque une méthode abstraite ?",
+          "hints": [
+            "Il se trouve dans le module abc."
+          ],
+          "accept": [
+            "@abc.abstractmethod",
+            "@abstractmethod"
+          ],
+          "solution": "@abc.abstractmethod",
+          "explain": "Combiné à `abc.ABC`, il impose aux classes filles d'implémenter la méthode."
+        }
+      ]
+    }
+  ]
+}

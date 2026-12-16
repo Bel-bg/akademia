@@ -1,0 +1,367 @@
+{
+  "id": "chercher-et-trier",
+  "order": 2,
+  "title": "Chercher et trier",
+  "tagline": "Recherche séquentielle, dichotomie, sélection, insertion et bulles : trace-les à la main, comprends leur coût.",
+  "emoji": "🔎",
+  "color": "#0EA5E9",
+  "level": "Intermédiaire",
+  "minutes": 45,
+  "pitch": [
+    "Bonjour ! Je te propose **« Chercher et trier »** 🔎.",
+    "Retrouver une valeur ou ranger un tableau, ce sont les deux problèmes les plus fréquents des épreuves d'algorithmique. Tu apprends ici à les résoudre ET à les tracer pas à pas, comme on te le demande à l'examen.",
+    "À chaque leçon, tu appliques l'algorithme sur un petit tableau, tu comptes les comparaisons, puis tu compares les coûts. À la fin, tu sauras choisir la bonne méthode."
+  ],
+  "benefits": [
+    "Écrire et tracer une recherche séquentielle sans accès hors du tableau",
+    "Appliquer la dichotomie sur un tableau trié et compter ses passages",
+    "Dérouler les tris par sélection, insertion et bulles étape par étape",
+    "Compter comparaisons et échanges, relier échanges et inversions",
+    "Choisir le tri adapté à la situation"
+  ],
+  "prerequisites": [
+    {
+      "formation": "logique-algorithmique-pseudo-code",
+      "why": "Elle pose la grammaire de base : affectation, conditions, boucles, tableaux et fonctions."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "recherche-sequentielle",
+      "title": "Recherche séquentielle",
+      "emoji": "🔍",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Chercher `x` dans un tableau `T` de `n` éléments, c'est examiner les cases une par une et **s'arrêter dès qu'on a trouvé**. Si on arrive au bout sans succès, `x` est absent."
+        },
+        {
+          "type": "code",
+          "title": "Recherche avec arrêt anticipé",
+          "sql": "FONCTION Rechercher(T : Tableau, n : Entier, x : Entier) : Entier\n    i ← 1\n    TANT QUE i <= n ET T[i] ≠ x FAIRE\n        i ← i + 1\n    FINTANTQUE\n    SI i <= n ALORS\n        RETOURNER i\n    SINON\n        RETOURNER 0\n    FINSI\nFINFONCTION",
+          "lang": "text",
+          "note": "On retourne 0 pour « absent » parce que les indices commencent à 1."
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi écrit-on `i <= n` AVANT `T[i] ≠ x` dans la condition de la boucle ?",
+          "options": [
+            "Pour que la boucle soit plus rapide",
+            "Parce que ET évalue toujours la condition de droite en premier",
+            "Pour ne jamais lire T[n + 1], qui n'existe pas, quand x est absent",
+            "Pour trier le tableau pendant la recherche"
+          ],
+          "answer": 2,
+          "explain": "Quand `i` dépasse `n`, lire `T[i]` serait un accès hors du tableau. On teste donc d'abord les bornes, puis la valeur."
+        },
+        {
+          "type": "exercise",
+          "q": "Pour T = [7, 3, 9, 3, 5] et x = 3, quel indice retourne la fonction ?",
+          "hints": [
+            "La boucle s'arrête à la première occurrence.",
+            "T[1] = 7 ≠ 3, T[2] = 3 : c'est trouvé."
+          ],
+          "accept": [
+            "2"
+          ],
+          "solution": "L'indice 2 (première occurrence de 3).",
+          "explain": "La recherche s'arrête dès `T[i] = x` : la deuxième occurrence (indice 4) n'est jamais examinée.",
+          "placeholder": "indice"
+        },
+        {
+          "type": "exercise",
+          "q": "Pour T = [7, 3, 9, 3, 5] et x = 5, combien de comparaisons `T[i] ≠ x` sont effectuées ?",
+          "hints": [
+            "5 est en dernière position.",
+            "Chaque case de 1 à 5 est comparée une fois."
+          ],
+          "accept": [
+            "5",
+            "5 comparaisons"
+          ],
+          "solution": "5 comparaisons (une par case).",
+          "explain": "Quand l'élément est en dernière position (ou absent), la recherche séquentielle fait `n` comparaisons : c'est le pire cas, en O(n).",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Quelle recherche choisir pour UNE seule recherche dans un tableau non trié ?",
+          "options": [
+            "La dichotomie, toujours plus rapide",
+            "La recherche séquentielle",
+            "Trier le tableau puis faire une dichotomie",
+            "Aucune des deux"
+          ],
+          "answer": 1,
+          "explain": "Trier coûte plus cher qu'une simple recherche séquentielle. La dichotomie exige un tableau trié."
+        }
+      ]
+    },
+    {
+      "id": "dichotomie",
+      "title": "Dichotomie sur un tableau trié",
+      "emoji": "✂️",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Si le tableau est **trié**, on peut éliminer la moitié des candidats à chaque étape : on compare `x` à l'élément du milieu, puis on continue dans la moitié qui peut le contenir."
+        },
+        {
+          "type": "code",
+          "title": "Dichotomie",
+          "sql": "gauche ← 1\ndroite ← n\nTANT QUE gauche <= droite FAIRE\n    milieu ← (gauche + droite) DIV 2\n    SI T[milieu] = x ALORS\n        RETOURNER milieu\n    SINON SI T[milieu] < x ALORS\n        gauche ← milieu + 1\n    SINON\n        droite ← milieu - 1\n    FINSI\nFINTANTQUE\nRETOURNER 0",
+          "lang": "text"
+        },
+        {
+          "type": "say",
+          "text": "On travaille sur le tableau trié `T = [3, 8, 12, 17, 21, 25, 30, 42]` (indices 1 à 8). Premier milieu : `(1 + 8) DIV 2 = 4`, donc `T[4] = 17`."
+        },
+        {
+          "type": "exercise",
+          "q": "On cherche 30. Quel est l'indice trouvé ?",
+          "hints": [
+            "17 < 30 : on continue à droite (gauche = 5).",
+            "Nouveau milieu : (5 + 8) DIV 2 = 6, T[6] = 25 < 30 : gauche = 7.",
+            "Milieu suivant : (7 + 8) DIV 2 = 7, T[7] = 30."
+          ],
+          "accept": [
+            "7",
+            "indice 7"
+          ],
+          "solution": "L'indice 7.",
+          "explain": "Milieux successifs : 4 (valeur 17), 6 (valeur 25), 7 (valeur 30).",
+          "placeholder": "indice"
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de passages de boucle cette recherche de 30 a-t-elle nécessités ?",
+          "hints": [
+            "Compte les valeurs successives de `milieu`.",
+            "Les milieux sont 4, 6, 7."
+          ],
+          "accept": [
+            "3"
+          ],
+          "solution": "3 passages.",
+          "explain": "La dichotomie divise la zone de recherche par deux à chaque passage.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Que risque-t-on en écrivant `gauche ← milieu` au lieu de `gauche ← milieu + 1` ?",
+          "options": [
+            "Une boucle infinie quand gauche et milieu sont égaux",
+            "Rien du tout",
+            "Un résultat plus précis",
+            "Une division par zéro"
+          ],
+          "answer": 0,
+          "explain": "Si `gauche = milieu` et `T[milieu] < x`, la zone ne rétrécit plus : l'algorithme ne s'arrête jamais. Il faut éliminer `milieu` lui-même."
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de comparaisons au maximum la dichotomie nécessite-t-elle pour 1 000 éléments ? (⌊log₂ n⌋ + 1)",
+          "hints": [
+            "2⁹ = 512 et 2¹⁰ = 1 024.",
+            "⌊log₂ 1000⌋ = 9."
+          ],
+          "accept": [
+            "10"
+          ],
+          "solution": "10 comparaisons au plus.",
+          "explain": "Contre 1 000 pour la recherche séquentielle : c'est la force de la division par 2.",
+          "placeholder": "nombre"
+        }
+      ]
+    },
+    {
+      "id": "tri-selection",
+      "title": "Tri par sélection",
+      "emoji": "🧮",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le tri par sélection cherche, à chaque étape `i`, le **plus petit** élément parmi les positions `i` à `n`, puis l'échange avec `T[i]`. Après l'étape `i`, les `i` premières cases sont définitivement à leur place."
+        },
+        {
+          "type": "code",
+          "title": "Tri par sélection",
+          "sql": "POUR i DE 1 À n - 1 FAIRE\n    imin ← i\n    POUR j DE i + 1 À n FAIRE\n        SI T[j] < T[imin] ALORS imin ← j FINSI\n    FINPOUR\n    SI imin ≠ i ALORS Echanger(T[i], T[imin]) FINSI\nFINPOUR",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "On trie A = [29, 10, 14, 37, 13]. Écris le tableau obtenu après l'étape 1 (valeurs séparées par des espaces).",
+          "hints": [
+            "Le minimum est 10, en position 2.",
+            "On l'échange avec A[1] = 29."
+          ],
+          "accept": [
+            "10 29 14 37 13",
+            "10, 29, 14, 37, 13",
+            "[10, 29, 14, 37, 13]"
+          ],
+          "solution": "10 29 14 37 13",
+          "explain": "Le minimum 10 (position 2) est échangé avec 29 : 10 29 14 37 13.",
+          "placeholder": "valeurs séparées par des espaces"
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de comparaisons le tri par sélection effectue-t-il pour n = 6, quel que soit l'ordre initial ?",
+          "hints": [
+            "Formule : n(n − 1) / 2.",
+            "6 × 5 / 2."
+          ],
+          "accept": [
+            "15"
+          ],
+          "solution": "15 comparaisons.",
+          "explain": "Le nombre de comparaisons est toujours n(n − 1)/2, même si le tableau est déjà trié : le tri par sélection n'a pas de meilleur cas.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Quel est l'avantage principal du tri par sélection ?",
+          "options": [
+            "Il est linéaire sur un tableau trié",
+            "Il utilise un tableau auxiliaire",
+            "Il est stable",
+            "Il effectue au plus n − 1 échanges"
+          ],
+          "answer": 3,
+          "explain": "Peu d'échanges : utile quand écrire dans le tableau coûte cher. En revanche, il n'est pas stable et reste quadratique."
+        }
+      ]
+    },
+    {
+      "id": "tri-insertion",
+      "title": "Tri par insertion",
+      "emoji": "🃏",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le tri par insertion fonctionne comme quand on range des cartes : on garde un préfixe trié et on **décale** chaque nouvel élément vers la gauche jusqu'à sa place."
+        },
+        {
+          "type": "code",
+          "title": "Tri par insertion",
+          "sql": "POUR i DE 2 À n FAIRE\n    x ← T[i]\n    j ← i - 1\n    TANT QUE j >= 1 ET T[j] > x FAIRE\n        T[j + 1] ← T[j]\n        j ← j - 1\n    FINTANTQUE\n    T[j + 1] ← x\nFINPOUR",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "On trie B = [5, 2, 4, 1] par insertion. Combien de décalages (exécutions de `T[j + 1] ← T[j]`) au total ?",
+          "hints": [
+            "Insertion de 2 : un décalage (5).",
+            "Insertion de 4 : un décalage (5).",
+            "Insertion de 1 : trois décalages (5, 4, 2)."
+          ],
+          "accept": [
+            "5"
+          ],
+          "solution": "5 décalages.",
+          "explain": "1 + 1 + 3 = 5 décalages : le nombre de décalages égale le nombre d'inversions du tableau.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Combien de comparaisons le tri par insertion effectue-t-il sur un tableau déjà trié de 8 éléments ?",
+          "options": [
+            "0",
+            "8",
+            "7",
+            "28"
+          ],
+          "answer": 2,
+          "explain": "Chaque élément n'est comparé qu'à son voisin de gauche : n − 1 = 7 comparaisons. Le meilleur cas est linéaire."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle propriété est vraie pour le tri par insertion ?",
+          "options": [
+            "Il est stable et très efficace sur un tableau presque trié",
+            "Il nécessite que le tableau soit déjà trié",
+            "Il ne peut pas trier un tableau de chaînes",
+            "Il est toujours en O(n log n)"
+          ],
+          "answer": 0,
+          "explain": "Stable : deux éléments égaux gardent leur ordre. Presque trié : très peu de décalages."
+        }
+      ]
+    },
+    {
+      "id": "tri-bulles",
+      "title": "Tri à bulles et choix d'un tri",
+      "emoji": "🫧",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le tri à bulles compare les **voisins** et les échange s'ils sont mal ordonnés. Un **drapeau** `echange` arrête l'algorithme dès qu'un passage ne modifie plus rien."
+        },
+        {
+          "type": "code",
+          "title": "Tri à bulles avec drapeau",
+          "sql": "REPETER\n    echange ← FAUX\n    POUR i DE 1 À n - 1 FAIRE\n        SI T[i] > T[i + 1] ALORS\n            Echanger(T[i], T[i + 1])\n            echange ← VRAI\n        FINSI\n    FINPOUR\n    n ← n - 1\nJUSQU'À echange = FAUX",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Combien d'échanges le tri à bulles effectue-t-il au total sur C = [3, 1, 2, 5, 4] ? (Pense aux inversions.)",
+          "hints": [
+            "Une inversion est une paire i < j avec T[i] > T[j].",
+            "Les inversions de C : (3,1), (3,2), (5,4)."
+          ],
+          "accept": [
+            "3"
+          ],
+          "solution": "3 échanges.",
+          "explain": "Chaque échange de voisins supprime exactement une inversion : le nombre d'échanges égale le nombre d'inversions (ici 3).",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Combien de passages le tri à bulles avec drapeau effectue-t-il sur un tableau déjà trié ?",
+          "options": [
+            "Aucun",
+            "n passages",
+            "n − 1 passages",
+            "Un seul, sans échange"
+          ],
+          "answer": 3,
+          "explain": "Le premier passage ne fait aucun échange, le drapeau reste FAUX : le tri s'arrête immédiatement. Le meilleur cas est donc linéaire."
+        },
+        {
+          "type": "exercise",
+          "q": "Si on double la taille d'un tableau à trier avec un tri en O(n²), par combien le temps est-il multiplié environ ?",
+          "hints": [
+            "(2n)² = ?"
+          ],
+          "accept": [
+            "4"
+          ],
+          "solution": "Par 4.",
+          "explain": "Un tri quadratique voit son temps multiplié par 4 quand `n` double, par 100 quand `n` est multiplié par 10 : on évite ces tris pour de grands tableaux.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Un tableau est déjà presque trié (quelques éléments seulement sont mal placés). Quel tri simple est le mieux adapté ?",
+          "options": [
+            "Aucun, il faut tout trier à la main",
+            "Le tri à bulles sans drapeau",
+            "Le tri par sélection, qui refait toujours n(n−1)/2 comparaisons",
+            "Le tri par insertion"
+          ],
+          "answer": 3,
+          "explain": "L'insertion ne décale que les rares éléments mal placés : proche de n opérations. La sélection, elle, fait toujours le même nombre de comparaisons."
+        }
+      ]
+    }
+  ],
+  "publishedAt": "2026-12-08T08:00:00.000Z"
+}

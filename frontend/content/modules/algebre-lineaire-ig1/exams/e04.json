@@ -1,0 +1,100 @@
+{
+  "n": 4,
+  "title": "Épreuve d'entraînement · Matrices, systèmes et changement de base",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Vrai ou faux, avec justification",
+      "points": 5,
+      "intro": "Pour chaque affirmation, dis si elle est vraie ou fausse et justifie ta réponse.",
+      "questions": [
+        {
+          "id": "ali-e04-p1-q1",
+          "q": "« Tout système d'équations linéaires compatible est un système de Cramer. »",
+          "points": 1,
+          "a": "Faux. Un système de Cramer doit être carré (autant d'équations que d'inconnues) et avoir un déterminant non nul. Un système compatible avec moins d'équations que d'inconnues (par exemple x+y+z=1, une seule équation à 3 inconnues) admet une infinité de solutions et n'est pas un système de Cramer."
+        },
+        {
+          "id": "ali-e04-p1-q2",
+          "q": "« Toute matrice carrée A se décompose en somme d'une matrice symétrique et d'une matrice antisymétrique. »",
+          "points": 2,
+          "a": "Vrai. En posant As = (A+Aᵀ)/2 et Aa = (A-Aᵀ)/2, on vérifie que Asᵀ=As (symétrique), Aaᵀ=-Aa (antisymétrique), et As+Aa = A. Cette décomposition existe pour toute matrice carrée."
+        },
+        {
+          "id": "ali-e04-p1-q3",
+          "q": "« La réunion de deux sous-espaces vectoriels est toujours un sous-espace vectoriel. » Justifie à l'aide d'un contre-exemple.",
+          "points": 2,
+          "a": "Faux. Dans R², prenons D1=Vect(1,0) et D2=Vect(0,1) (les deux axes). Le vecteur u=(1,0) appartient à D1 et v=(0,1) appartient à D2, donc u,v ∈ D1∪D2. Mais u+v=(1,1) n'est ni un multiple de (1,0) ni un multiple de (0,1), donc u+v ∉ D1∪D2 : la réunion n'est pas stable par addition, ce n'est pas un sous-espace vectoriel."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Système linéaire appliqué",
+      "points": 5,
+      "intro": "Une coopérative agricole vend trois produits à la tonne : maïs (prix x), haricot (prix y) et riz (prix z), en millions de FCFA. On sait que : la somme des trois prix vaut 4,5 millions ; le double du prix du maïs est égal à la somme des prix du haricot et du riz ; et 2 tonnes de maïs, 3 tonnes de haricot et 5 tonnes de riz coûtent ensemble 14 millions.",
+      "questions": [
+        {
+          "id": "ali-e04-p2-q1",
+          "q": "Traduis l'énoncé par un système de 3 équations à 3 inconnues x, y, z.",
+          "points": 1,
+          "a": "x + y + z = 4,5 ; 2x = y + z (soit 2x - y - z = 0) ; 2x + 3y + 5z = 14."
+        },
+        {
+          "id": "ali-e04-p2-q2",
+          "q": "Résous ce système par la méthode du pivot de Gauss et donne le prix d'une tonne de chaque produit.",
+          "points": 4,
+          "a": "En additionnant les deux premières équations : (x+y+z)+(2x-y-z) = 4,5+0, soit 3x = 4,5, donc x = 1,5. En reportant dans la première équation : y+z = 4,5-1,5 = 3. La troisième équation devient 2(1,5)+3y+5z=14, soit 3y+5z=11. Avec y+z=3 (donc y=3-z) : 3(3-z)+5z=11 → 9+2z=11 → z=1, puis y=2. Le maïs coûte 1,5 million/tonne, le haricot 2 millions/tonne, le riz 1 million/tonne."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Changement de base",
+      "points": 5,
+      "intro": "Dans R³ muni de sa base canonique, on pose u1=(1,0,0), u2=(1,-1,-1), u3=(-2,-1,0), et B=(u1,u2,u3).",
+      "questions": [
+        {
+          "id": "ali-e04-p3-q1",
+          "q": "Écris la matrice de passage P de la base canonique à B, et calcule det(P) pour montrer que B est une base de R³.",
+          "points": 2,
+          "a": "P = [[1,1,-2],[0,-1,-1],[0,-1,0]] (colonnes u1,u2,u3). En développant selon la première colonne : det(P) = 1×det([[-1,-1],[-1,0]]) = 1×(0-1) = -1. Comme det(P) ≠ 0, B est bien une base de R³."
+        },
+        {
+          "id": "ali-e04-p3-q2",
+          "q": "Calcule P⁻¹ à l'aide de la méthode des cofacteurs (comatrice).",
+          "points": 2,
+          "a": "En calculant les 9 cofacteurs de P puis en divisant la transposée de la comatrice par det(P)=-1, on obtient P⁻¹ = [[1,-2,3],[0,0,-1],[0,-1,1]]. On vérifie que P×P⁻¹ = I₃."
+        },
+        {
+          "id": "ali-e04-p3-q3",
+          "q": "Soit w=(-1,2,4) (coordonnées dans la base canonique). Donne les coordonnées de w dans la base B.",
+          "points": 1,
+          "a": "Les coordonnées de w dans B sont données par P⁻¹w : P⁻¹(-1,2,4) = (1×-1-2×2+3×4, 0-0-1×4, 0-1×2+1×4) = (-1-4+12, -4, -2+4) = (7,-4,2). Donc w = 7u1 - 4u2 + 2u3."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · Sous-espace des matrices de trace nulle",
+      "points": 5,
+      "intro": "On note Tr(M) = a+d la trace d'une matrice M=[[a,b],[c,d]] de M₂(R), et on pose F = {M ∈ M₂(R) | Tr(M) = 0}.",
+      "questions": [
+        {
+          "id": "ali-e04-p4-q1",
+          "q": "Montre que F est un sous-espace vectoriel de M₂(R).",
+          "points": 2,
+          "a": "La matrice nulle a une trace nulle, donc 0 ∈ F. Pour M,N ∈ F et λ∈R : Tr(M+λN) = Tr(M)+λTr(N) = 0+λ×0 = 0 (la trace est une application linéaire), donc M+λN ∈ F. F est stable par combinaison linéaire et contient 0 : c'est un sous-espace vectoriel de M₂(R)."
+        },
+        {
+          "id": "ali-e04-p4-q2",
+          "q": "Détermine une base et la dimension de F.",
+          "points": 3,
+          "a": "Une matrice M=[[a,b],[c,d]] appartient à F si et seulement si a=-d. On écrit alors M = d×C + b×E12 + c×E21 où C=[[-1,0],[0,1]], E12=[[0,1],[0,0]], E21=[[0,0],[1,0]]. La famille (C, E12, E21) est libre (3 matrices non proportionnelles, à coefficients indépendants) et engendre F : c'est une base de F, donc dim F = 3."
+        }
+      ]
+    }
+  ]
+}

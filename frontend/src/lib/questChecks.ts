@@ -3,11 +3,12 @@
  * - étape SQL : critères évalués sur l'état de la base et sur ce qui a été exécuté pendant l'étape ;
  * - étape PL/SQL : revue de code (le simulateur n'exécute pas PL/SQL), chaque critère est un motif cherché dans le source.
  */
-import type { QuestCell, QuestCheck, QuestCliStep, QuestConfigStep, QuestField, QuestFieldsStep, QuestNetCheck, QuestPlsqlStep, QuestShellCheck, QuestShellStep, QuestSqlStep } from './types';
+import type { QuestCell, QuestCheck, QuestCliStep, QuestConfigStep, QuestField, QuestFieldsStep, QuestMatchStep, QuestNetCheck, QuestPlsqlStep, QuestPseudoStep, QuestShellCheck, QuestShellStep, QuestSqlStep } from './types';
 import { canonIf, ip2n, maskLen, n2ip, net, parseCidr } from './netaddr';
 import { runningConfig } from './netcli';
 import type { NetSim } from './netsim';
 import type { OracleSession, StmtResult } from './oracleSession';
+import { runPseudoTest } from './pseudo';
 import { getEntry, resolvePath, type ShellState } from './vshell';
 
 export interface CheckItem {
@@ -301,5 +302,18 @@ export function checkConfigStep(step: QuestConfigStep, source: string): StepVerd
   const code = normalizeConfig(source);
   const items = step.review.map((r) => ({ ok: new RegExp(r.pattern, 'i').test(code), label: r.label }));
   return { pass: code.length > 0 && items.every((i) => i.ok), items };
+}
+
+// ---------------------------------------------------------------- étapes « pseudo-code exécuté »
+/** Exécute réellement le pseudo-code source contre chaque scénario de test (voir lib/pseudo.ts). */
+export function checkPseudoStep(step: QuestPseudoStep, source: string): StepVerdict {
+  const items = step.tests.map((t) => ({ ok: runPseudoTest(source, t).ok, label: t.label }));
+  return { pass: source.trim().length > 0 && items.every((i) => i.ok), items };
+}
+
+// ---------------------------------------------------------------- étapes « tableau de bord » (classement par catégorie)
+export function checkMatchStep(step: QuestMatchStep, selections: Record<string, string>): StepVerdict {
+  const items = step.items.map((it) => ({ ok: !!selections[it.id] && selections[it.id] === step.answer[it.id], label: it.label }));
+  return { pass: items.every((i) => i.ok), items };
 }
 void n2ip;

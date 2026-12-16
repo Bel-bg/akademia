@@ -1,0 +1,110 @@
+{
+  "n": 2,
+  "title": "Épreuve n° 2 · Entraînement : SQLite et application de gestion de contacts",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 : questions de cours",
+      "points": 6,
+      "intro": "Réponds avec précision. *(Sujet d'entraînement original, construit sur les cours 4 à 6.)*",
+      "questions": [
+        {
+          "id": "e02p1q1",
+          "q": "1. Citer **trois caractéristiques** de SQLite.",
+          "points": 1,
+          "a": "Sans serveur ; base stockée dans un **fichier unique** ; **zéro configuration** ; conforme à la grande majorité du **SQL standard** (trois au choix)."
+        },
+        {
+          "id": "e02p1q2",
+          "q": "2. Quelle est la différence, pour une application, entre exécuter un `INSERT` **avec** et **sans** `commit()` ?",
+          "points": 1,
+          "a": "Sans `commit()`, la modification reste **temporaire** : elle n'est pas enregistrée durablement et disparaît à la fermeture. Avec `commit()` (ou un bloc `with` sans erreur), elle est **validée** sur le disque."
+        },
+        {
+          "id": "e02p1q3",
+          "q": "3. Pourquoi `cursor.execute(f\"DELETE FROM contacts WHERE nom = '{saisie}'\")` est-il dangereux ? Écrire la version sécurisée.",
+          "points": 2,
+          "a": "La saisie est **insérée dans la requête** : une valeur comme `' OR '1'='1` change son sens et supprime tous les contacts (**injection SQL**).\n\n```python\ncursor.execute(\"DELETE FROM contacts WHERE nom = ?\", (saisie,))\n```\nLa valeur est transmise **séparément** (dans un tuple) et jamais interprétée comme du SQL."
+        },
+        {
+          "id": "e02p1q4",
+          "q": "4. Que se passe-t-il à la sortie d'un bloc `with sqlite3.connect(...) as conn` selon qu'une erreur survient ou non ? La connexion est-elle fermée ?",
+          "points": 1,
+          "a": "Sans erreur : **`commit()` automatique**. Avec erreur : **`rollback()`**. La connexion **n'est pas fermée** : il faut appeler `conn.close()` (ou `contextlib.closing`)."
+        },
+        {
+          "id": "e02p1q5",
+          "q": "5. À quoi sert `cursor.rowcount` après un `UPDATE` ?",
+          "points": 1,
+          "a": "Il donne le **nombre de lignes modifiées** : `rowcount > 0` confirme qu'au moins une ligne a été mise à jour (le `id` existait bien)."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 : couche données SQLite",
+      "points": 7,
+      "intro": "On gère un carnet de contacts dans `contacts.db`.",
+      "questions": [
+        {
+          "id": "e02p2q1",
+          "q": "1. Écrire la requête de création de la table `contacts` (`id` clé auto-incrémentée, `nom` et `telephone` obligatoires, `ville` facultative), sans erreur si elle existe déjà.",
+          "points": 1.5,
+          "a": "```sql\nCREATE TABLE IF NOT EXISTS contacts (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    nom TEXT NOT NULL,\n    telephone TEXT NOT NULL,\n    ville TEXT\n);\n```"
+        },
+        {
+          "id": "e02p2q2",
+          "q": "2. Écrire la fonction `ajouter(nom, telephone, ville)` (requête paramétrée, validation de la transaction).",
+          "points": 1.5,
+          "a": "```python\nimport sqlite3\nDB = \"contacts.db\"\n\ndef ajouter(nom, telephone, ville=None, db=DB):\n    with sqlite3.connect(db) as conn:\n        conn.execute(\n            \"INSERT INTO contacts (nom, telephone, ville) VALUES (?, ?, ?)\",\n            (nom, telephone, ville),\n        )\n```"
+        },
+        {
+          "id": "e02p2q3",
+          "q": "3. Écrire `rechercher(motif)` qui renvoie les contacts dont le **nom** ou la **ville** contient le motif, triés par nom.",
+          "points": 2,
+          "a": "```python\ndef rechercher(motif=\"\", db=DB):\n    motif = f\"%{motif}%\"\n    with sqlite3.connect(db) as conn:\n        cur = conn.execute(\n            \"SELECT id, nom, telephone, ville FROM contacts \"\n            \"WHERE nom LIKE ? OR ville LIKE ? ORDER BY nom\",\n            (motif, motif),\n        )\n        return cur.fetchall()\n```\n\nLe motif `%…%` est construit en Python et **passé comme paramètre** : le `LIKE` reste sécurisé."
+        },
+        {
+          "id": "e02p2q4",
+          "q": "4. Écrire `modifier_telephone(contact_id, nouveau)` qui renvoie `True` si un contact a bien été modifié, `False` sinon.",
+          "points": 1,
+          "a": "```python\ndef modifier_telephone(contact_id, nouveau, db=DB):\n    with sqlite3.connect(db) as conn:\n        cur = conn.execute(\n            \"UPDATE contacts SET telephone = ? WHERE id = ?\",\n            (nouveau, contact_id),\n        )\n        return cur.rowcount > 0\n```"
+        },
+        {
+          "id": "e02p2q5",
+          "q": "5. Écrire `supprimer(contact_id)`.",
+          "points": 1,
+          "a": "```python\ndef supprimer(contact_id, db=DB):\n    with sqlite3.connect(db) as conn:\n        conn.execute(\"DELETE FROM contacts WHERE id = ?\", (contact_id,))\n```\n\nLe `WHERE id = ?` est indispensable : sans lui, **tous** les contacts seraient supprimés."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 : interface Tkinter",
+      "points": 7,
+      "intro": "On relie l'interface à la couche données de la partie 2.",
+      "questions": [
+        {
+          "id": "e02p3q1",
+          "q": "1. Construire avec `grid` la fenêtre : une ligne de formulaire (Nom, Téléphone, Ville, bouton **Ajouter**), un champ de **recherche**, une `ttk.Treeview` à 3 colonnes qui s'étire avec la fenêtre.",
+          "points": 3,
+          "a": "```python\nfrom tkinter import *\nfrom tkinter import ttk, messagebox\n\nroot = Tk()\nroot.title(\"Contacts\")\nnom, tel, ville, recherche = StringVar(), StringVar(), StringVar(), StringVar()\n\nform = ttk.Frame(root, padding=8)\nform.grid(row=0, column=0, sticky=\"ew\")\nfor i, (txt, var) in enumerate([(\"Nom\", nom), (\"Téléphone\", tel), (\"Ville\", ville)]):\n    ttk.Label(form, text=txt).grid(row=0, column=2 * i, padx=3)\n    ttk.Entry(form, textvariable=var, width=14).grid(row=0, column=2 * i + 1)\nttk.Button(form, text=\"Ajouter\", command=on_ajouter).grid(row=0, column=6, padx=6)\n\nchamp = ttk.Entry(root, textvariable=recherche)\nchamp.grid(row=1, column=0, sticky=\"ew\", padx=8)\n\ntable = ttk.Treeview(root, columns=(\"nom\", \"tel\", \"ville\"), show=\"headings\")\nfor col, txt in [(\"nom\", \"Nom\"), (\"tel\", \"Téléphone\"), (\"ville\", \"Ville\")]:\n    table.heading(col, text=txt)\ntable.grid(row=2, column=0, sticky=\"nsew\", padx=8, pady=8)\n\nroot.columnconfigure(0, weight=1)\nroot.rowconfigure(2, weight=1)\n```"
+        },
+        {
+          "id": "e02p3q2",
+          "q": "2. Écrire le gestionnaire `on_ajouter` : refuser les champs `nom` ou `telephone` vides (`messagebox`), ajouter en base, vider les champs et recharger le tableau.",
+          "points": 2.5,
+          "a": "```python\ndef on_ajouter():\n    n, t, v = nom.get().strip(), tel.get().strip(), ville.get().strip()\n    if not n or not t:\n        messagebox.showwarning(\"Champs manquants\", \"Nom et téléphone sont obligatoires.\")\n        return\n    ajouter(n, t, v or None)\n    for var in (nom, tel, ville):\n        var.set(\"\")\n    rafraichir()\n\ndef rafraichir():\n    table.delete(*table.get_children())\n    for id_, n, t, v in rechercher(recherche.get()):\n        table.insert(\"\", END, iid=str(id_), values=(n, t, v or \"\"))\n```\n\n`on_ajouter` doit être **définie avant** le bouton qui s'y réfère (ou le bouton créé après)."
+        },
+        {
+          "id": "e02p3q3",
+          "q": "3. Filtrer le tableau **à chaque frappe** dans le champ de recherche.",
+          "points": 1.5,
+          "a": "```python\nchamp.bind(\"<KeyRelease>\", lambda event: rafraichir())\n```\n\n`<KeyRelease>` se déclenche après chaque touche relâchée : la `StringVar` contient alors la valeur à jour."
+        }
+      ]
+    }
+  ]
+}

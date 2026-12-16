@@ -1,0 +1,172 @@
+{
+  "id": "regle-de-droit-bases",
+  "order": 1,
+  "title": "La règle de droit : les bases",
+  "tagline": "Droit, morale, religion, règle sociale : distinguer pour ne plus se tromper.",
+  "emoji": "⚖️",
+  "color": "#B45309",
+  "level": "Débutant",
+  "minutes": 26,
+  "pitch": [
+    "Bonjour ! Je te propose **« La règle de droit : les bases »** ⚖️.",
+    "On apprend à distinguer les quatre règles de conduite avec quatre critères, puis à comprendre le droit objectif et le droit subjectif."
+  ],
+  "benefits": [
+    "Distinguer règle de droit, morale, religion et règle sociale",
+    "Citer les caractères de la règle de droit",
+    "Définir droit objectif et droit subjectif"
+  ],
+  "lessons": [
+    {
+      "id": "quatre-regles",
+      "title": "Les quatre règles de conduite",
+      "emoji": "🧭",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Quatre règles encadrent nos conduites : **droit, morale, religion, usages**. Pour les distinguer : la **source**, le **contenu**, la **sanction**, la **finalité**."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle règle est sanctionnée par l'État ?",
+          "options": [
+            "La règle religieuse",
+            "La règle de droit",
+            "La règle morale"
+          ],
+          "answer": 1,
+          "explain": "Seule la règle de droit est assortie d'une sanction étatique."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle est la sanction de la règle morale ?",
+          "options": [
+            "Le remords",
+            "La prison",
+            "L'exclusion du groupe"
+          ],
+          "answer": 0,
+          "explain": "C'est une sanction interne."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle est la finalité de la règle de droit ?",
+          "options": [
+            "Le salut de l'âme",
+            "L'ordre social",
+            "La politesse"
+          ],
+          "answer": 1,
+          "explain": "Le droit maintient l'ordre social et la sécurité juridique."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel adjectif décrit une règle de droit qui s'applique à toutes les personnes d'une même situation ? (un mot)",
+          "hints": [
+            "Elle n'est pas particulière."
+          ],
+          "accept": [
+            "générale",
+            "generale"
+          ],
+          "solution": "générale",
+          "explain": "La règle de droit est générale et impersonnelle."
+        }
+      ]
+    },
+    {
+      "id": "laicite",
+      "title": "Laïcité et usages",
+      "emoji": "🕊️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Dans un **État laïc**, la règle de droit s'applique à **tous** et prime sur la règle religieuse. La règle sociale (bienséance) est sanctionnée par le **groupe** et varie d'un village à l'autre."
+        },
+        {
+          "type": "choice",
+          "q": "Le jeûne du Ramadan est :",
+          "options": [
+            "Une obligation religieuse, pas juridique",
+            "Une obligation sanctionnée par l'État",
+            "Une règle de droit pénal"
+          ],
+          "answer": 0,
+          "explain": "L'État laïc ne sanctionne pas le non-respect d'un jeûne."
+        },
+        {
+          "type": "choice",
+          "q": "Le droit peut-il être immoral ?",
+          "options": [
+            "Seulement en temps de guerre",
+            "Non, jamais",
+            "Oui, par exemple les lois ségrégationnistes"
+          ],
+          "answer": 2,
+          "explain": "Toute règle de droit n'a pas un fondement moral."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel texte régit le mariage civil au Bénin ? (réponse courte : Code des …)",
+          "hints": [
+            "Un code sur les personnes et la famille."
+          ],
+          "accept": [
+            "Code des personnes et de la famille",
+            "code des personnes et de la famille"
+          ],
+          "solution": "Code des personnes et de la famille",
+          "explain": "Loi n° 2002-07 du 24 août 2004."
+        }
+      ]
+    },
+    {
+      "id": "objectif-subjectif",
+      "title": "Droit objectif et droit subjectif",
+      "emoji": "🧩",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**Droit objectif** : règles générales et impersonnelles (Code civil, Constitution). **Droit subjectif** : prérogative individuelle d'un sujet de droit (droit de propriété). Le droit objectif **fonde et encadre** les droits subjectifs."
+        },
+        {
+          "type": "choice",
+          "q": "Le droit de propriété d'une personne est :",
+          "options": [
+            "Une règle morale",
+            "Un droit objectif",
+            "Un droit subjectif"
+          ],
+          "answer": 2,
+          "explain": "C'est une prérogative individuelle."
+        },
+        {
+          "type": "choice",
+          "q": "La Constitution illustre :",
+          "options": [
+            "Un droit extrapatrimonial",
+            "Un droit objectif",
+            "Un droit subjectif"
+          ],
+          "answer": 1,
+          "explain": "Elle fixe des règles générales."
+        },
+        {
+          "type": "exercise",
+          "q": "De quel mot vient « subjectif » ? (un mot)",
+          "hints": [
+            "Celui qui est titulaire de droits."
+          ],
+          "accept": [
+            "sujet"
+          ],
+          "solution": "sujet",
+          "explain": "Subjectif vient de sujet : le sujet de droit."
+        }
+      ]
+    }
+  ]
+}

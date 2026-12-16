@@ -1,0 +1,1206 @@
+[
+  {
+    "id": "rx2-q001",
+    "chapter": "1-1-notions-reseau",
+    "difficulty": 1,
+    "q": "Qu'est-ce qu'un réseau informatique ?",
+    "options": [
+      "Un seul ordinateur relié à une imprimante",
+      "Un logiciel de messagerie",
+      "Un type de câble",
+      "Un ensemble d'ordinateurs qui communiquent via des supports de transmission pour partager données et ressources"
+    ],
+    "answer": 3,
+    "explain": "Ordinateurs, supports de transmission et protocoles : le but est le partage."
+  },
+  {
+    "id": "rx2-q002",
+    "chapter": "1-1-notions-reseau",
+    "difficulty": 1,
+    "q": "Que signifie LAN ?",
+    "options": [
+      "Large Area Network",
+      "Long Access Node",
+      "Local Area Network (réseau local)",
+      "Linked Area Network"
+    ],
+    "answer": 2,
+    "explain": "Un LAN couvre une salle, un bâtiment ou un campus."
+  },
+  {
+    "id": "rx2-q003",
+    "chapter": "1-1-notions-reseau",
+    "difficulty": 1,
+    "q": "Que signifie WAN ?",
+    "options": [
+      "Wide Area Network (réseau étendu)",
+      "Wireless Area Network local",
+      "Web Access Network",
+      "Wide Address Node"
+    ],
+    "answer": 0,
+    "explain": "Un WAN relie des LAN, souvent par des routeurs, sur de grandes distances."
+  },
+  {
+    "id": "rx2-q004",
+    "chapter": "1-1-notions-reseau",
+    "difficulty": 1,
+    "q": "Un WAN est-il un réseau local ?",
+    "options": [
+      "Oui, c'est un synonyme de LAN",
+      "Oui, mais seulement en entreprise",
+      "Non, c'est un réseau étendu",
+      "Cela dépend du fabricant"
+    ],
+    "answer": 2,
+    "explain": "L'affirmation « Un WAN est un réseau local » est fausse."
+  },
+  {
+    "id": "rx2-q005",
+    "chapter": "1-1-notions-reseau",
+    "difficulty": 1,
+    "q": "Internet est :",
+    "options": [
+      "Un réseau mondial, le réseau des réseaux",
+      "Un logiciel",
+      "Un réseau local",
+      "Un serveur unique"
+    ],
+    "answer": 0,
+    "explain": "Il relie des milliards de machines à travers le monde."
+  },
+  {
+    "id": "rx2-q006",
+    "chapter": "1-1-notions-reseau",
+    "difficulty": 2,
+    "q": "Pourquoi des ordinateurs avec des systèmes différents peuvent-ils communiquer ?",
+    "options": [
+      "Parce qu'ils ont la même marque",
+      "Ce n'est pas possible",
+      "Parce qu'ils utilisent le même protocole",
+      "Parce qu'ils sont dans la même pièce"
+    ],
+    "answer": 2,
+    "explain": "Windows, Linux et macOS communiquent grâce à des protocoles communs comme TCP/IP."
+  },
+  {
+    "id": "rx2-q007",
+    "chapter": "1-1-notions-reseau",
+    "difficulty": 2,
+    "q": "Comment appelle-t-on un réseau qui relie des machines de types différents ?",
+    "options": [
+      "Un réseau homogène",
+      "Un réseau point à point",
+      "Un réseau lourd",
+      "Un réseau hétérogène"
+    ],
+    "answer": 3,
+    "explain": "Hétérogène = de types différents."
+  },
+  {
+    "id": "rx2-q008",
+    "chapter": "1-1-notions-reseau",
+    "difficulty": 2,
+    "q": "Dans un réseau, comment les ordinateurs se distinguent-ils ?",
+    "options": [
+      "Par la couleur du boîtier",
+      "Par leur adresse IP",
+      "Par leur marque",
+      "Par leur nom commercial"
+    ],
+    "answer": 1,
+    "explain": "Chaque machine a une adresse IP qui l'identifie."
+  },
+  {
+    "id": "rx2-q009",
+    "chapter": "1-1-notions-reseau",
+    "difficulty": 2,
+    "q": "Que signifie le mot « modem » ?",
+    "options": [
+      "Mode de messagerie",
+      "Moniteur de réseau",
+      "Modulateur/Démodulateur",
+      "Module d'émission"
+    ],
+    "answer": 2,
+    "explain": "Il convertit les signaux numériques en analogiques et inversement."
+  },
+  {
+    "id": "rx2-q010",
+    "chapter": "1-1-notions-reseau",
+    "difficulty": 2,
+    "q": "Une connexion ADSL nécessite :",
+    "options": [
+      "Un satellite",
+      "La ligne téléphonique standard",
+      "Uniquement un câble coaxial",
+      "Une ligne spécialisée dédiée"
+    ],
+    "answer": 1,
+    "explain": "L'ADSL utilise la liaison téléphonique standard."
+  },
+  {
+    "id": "rx2-q011",
+    "chapter": "1-1-notions-reseau",
+    "difficulty": 3,
+    "q": "Pour relier deux PC proches l'un de l'autre, un modem est-il nécessaire ?",
+    "options": [
+      "Seulement en Wi-Fi",
+      "Non, un câble réseau suffit",
+      "Oui, toujours",
+      "Oui, avec un satellite"
+    ],
+    "answer": 1,
+    "explain": "Le modem sert quand le support n'est pas numérique (ligne téléphonique)."
+  },
+  {
+    "id": "rx2-q012",
+    "chapter": "1-1-notions-reseau",
+    "difficulty": 3,
+    "q": "Quelle est la meilleure définition d'un intranet ?",
+    "options": [
+      "Un réseau mondial public",
+      "Une topologie en étoile",
+      "Un réseau privé d'organisation utilisant les technologies d'Internet",
+      "Un moteur de recherche"
+    ],
+    "answer": 2,
+    "explain": "Dans le cours, il est assimilé à un réseau local (LAN)."
+  },
+  {
+    "id": "rx2-q013",
+    "chapter": "1-2-architectures-reseau",
+    "difficulty": 1,
+    "q": "Dans un réseau poste à poste (peer to peer), chaque ordinateur est :",
+    "options": [
+      "Uniquement client",
+      "À la fois client et serveur",
+      "Uniquement serveur",
+      "Un routeur"
+    ],
+    "answer": 1,
+    "explain": "C'est la définition du poste à poste."
+  },
+  {
+    "id": "rx2-q014",
+    "chapter": "1-2-architectures-reseau",
+    "difficulty": 1,
+    "q": "Un réseau « lourd » désigne un réseau :",
+    "options": [
+      "Sans fil",
+      "Poste à poste",
+      "Sans protocole",
+      "Client-serveur"
+    ],
+    "answer": 3,
+    "explain": "Il repose sur un ordinateur central qui dessert les clients."
+  },
+  {
+    "id": "rx2-q015",
+    "chapter": "1-2-architectures-reseau",
+    "difficulty": 2,
+    "q": "Pourquoi le réseau client-serveur est-il plus sécurisé ?",
+    "options": [
+      "Parce qu'il est moins cher",
+      "Parce que les clients sont des serveurs",
+      "Parce qu'il n'y a pas de câbles",
+      "On concentre la protection sur un ordinateur central bien protégé"
+    ],
+    "answer": 3,
+    "explain": "Dans un poste à poste, chaque machine est à la fois client et serveur donc plus difficile à sécuriser."
+  },
+  {
+    "id": "rx2-q016",
+    "chapter": "1-2-architectures-reseau",
+    "difficulty": 2,
+    "q": "Quel est un inconvénient du réseau client-serveur ?",
+    "options": [
+      "Si le serveur tombe, le service est interrompu",
+      "Il est impossible de partager des fichiers",
+      "Il n'a pas de sécurité",
+      "Il ne supporte qu'un seul poste"
+    ],
+    "answer": 0,
+    "explain": "Le serveur est un point central : sa panne affecte les services."
+  },
+  {
+    "id": "rx2-q017",
+    "chapter": "1-2-architectures-reseau",
+    "difficulty": 2,
+    "q": "Dans un réseau poste à poste, les ordinateurs sont-ils « soit serveurs soit clients » ?",
+    "options": [
+      "Non, ils sont les deux à la fois",
+      "Oui, c'est le principe",
+      "Oui, en alternance",
+      "Seulement le premier installé"
+    ],
+    "answer": 0,
+    "explain": "Chaque nœud joue les deux rôles."
+  },
+  {
+    "id": "rx2-q018",
+    "chapter": "1-2-architectures-reseau",
+    "difficulty": 2,
+    "q": "Que fait un serveur réseau ?",
+    "options": [
+      "Il gère le réseau, le protège et partage ses ressources",
+      "Il remplace le routeur",
+      "Il convertit les signaux",
+      "Il fabrique les câbles"
+    ],
+    "answer": 0,
+    "explain": "Ce sont ses trois rôles principaux."
+  },
+  {
+    "id": "rx2-q019",
+    "chapter": "1-2-architectures-reseau",
+    "difficulty": 2,
+    "q": "Quelle est la bonne affirmation sur les serveurs ?",
+    "options": [
+      "Le serveur de fichiers est toujours le plus lent",
+      "Le serveur web est le seul vrai serveur",
+      "Le serveur d'applications est toujours le plus performant",
+      "Aucun type de serveur n'est « le plus performant » en soi"
+    ],
+    "answer": 3,
+    "explain": "Tout dépend de la charge et du service attendu."
+  },
+  {
+    "id": "rx2-q020",
+    "chapter": "1-2-architectures-reseau",
+    "difficulty": 3,
+    "q": "Qu'est-ce qui caractérise une imprimante réseau ?",
+    "options": [
+      "Elle ne peut pas être partagée",
+      "Elle est branchée en USB à un PC",
+      "Elle utilise l'adresse du PC",
+      "Elle a une carte réseau et sa propre adresse IP"
+    ],
+    "answer": 3,
+    "explain": "Une imprimante partagée par un PC utilise l'adresse IP de ce PC."
+  },
+  {
+    "id": "rx2-q021",
+    "chapter": "1-2-architectures-reseau",
+    "difficulty": 3,
+    "q": "Un réseau poste à poste convient surtout :",
+    "options": [
+      "Aux réseaux sans câble",
+      "Aux petits réseaux",
+      "Uniquement aux réseaux mondiaux",
+      "Aux très grands réseaux d'entreprise"
+    ],
+    "answer": 1,
+    "explain": "Peu coûteux, mais difficile à administrer à grande échelle."
+  },
+  {
+    "id": "rx2-q022",
+    "chapter": "1-3-topologies",
+    "difficulty": 1,
+    "q": "Citez la liste complète des topologies de base du cours.",
+    "options": [
+      "Bus, anneau, étoile, arbre, maillée",
+      "TCP, UDP, IP",
+      "LAN, MAN, WAN",
+      "Bus, étoile, cercle, carré"
+    ],
+    "answer": 0,
+    "explain": "Ce sont les cinq topologies de base."
+  },
+  {
+    "id": "rx2-q023",
+    "chapter": "1-3-topologies",
+    "difficulty": 1,
+    "q": "Dans une topologie en étoile, que se passe-t-il si l'équipement central tombe en panne ?",
+    "options": [
+      "Tout le réseau est en panne",
+      "Rien",
+      "Seule une machine est coupée",
+      "Le réseau se reconfigure tout seul"
+    ],
+    "answer": 0,
+    "explain": "Les machines communiquent toutes via l'équipement central."
+  },
+  {
+    "id": "rx2-q024",
+    "chapter": "1-3-topologies",
+    "difficulty": 1,
+    "q": "Quelle topologie est la plus fiable ?",
+    "options": [
+      "L'étoile à un seul commutateur",
+      "L'anneau simple",
+      "Le bus",
+      "La topologie maillée"
+    ],
+    "answer": 3,
+    "explain": "Plusieurs chemins existent entre les machines."
+  },
+  {
+    "id": "rx2-q025",
+    "chapter": "1-3-topologies",
+    "difficulty": 1,
+    "q": "Internet est un réseau de topologie :",
+    "options": [
+      "En étoile unique",
+      "En anneau",
+      "Maillée",
+      "En bus"
+    ],
+    "answer": 2,
+    "explain": "Les réseaux sont interconnectés par de multiples liaisons."
+  },
+  {
+    "id": "rx2-q026",
+    "chapter": "1-3-topologies",
+    "difficulty": 2,
+    "q": "Dans une topologie en bus, la panne d'une machine :",
+    "options": [
+      "Coupe uniquement le serveur",
+      "Détruit le câble",
+      "Arrête toujours tout le réseau",
+      "N'arrête pas le réseau (c'est la rupture du câble qui le bloque)"
+    ],
+    "answer": 3,
+    "explain": "Dans un bus, les machines sont des branchements sur un câble commun."
+  },
+  {
+    "id": "rx2-q027",
+    "chapter": "1-3-topologies",
+    "difficulty": 2,
+    "q": "Pourquoi n'y a-t-il pas de collision dans un anneau à jeton ?",
+    "options": [
+      "Parce que les câbles sont blindés",
+      "Parce qu'il n'y a qu'une machine",
+      "Parce que les paquets sont chiffrés",
+      "Seule la machine qui détient le jeton peut émettre"
+    ],
+    "answer": 3,
+    "explain": "Les règles d'accès à l'anneau évitent l'émission simultanée."
+  },
+  {
+    "id": "rx2-q028",
+    "chapter": "1-3-topologies",
+    "difficulty": 2,
+    "q": "ATM est un mode de transfert :",
+    "options": [
+      "Asynchrone",
+      "Synchrone",
+      "Hybride sans cellules",
+      "Uniquement analogique"
+    ],
+    "answer": 0,
+    "explain": "ATM découpe les données en cellules de taille fixe."
+  },
+  {
+    "id": "rx2-q029",
+    "chapter": "1-3-topologies",
+    "difficulty": 2,
+    "q": "Ethernet, Token Ring, FDDI et ATM sont :",
+    "options": [
+      "Des périphériques réseau",
+      "Des technologies (normes) de réseau",
+      "Des logiciels de messagerie",
+      "Des types de câbles"
+    ],
+    "answer": 1,
+    "explain": "Ce ne sont pas des périphériques."
+  },
+  {
+    "id": "rx2-q030",
+    "chapter": "1-3-topologies",
+    "difficulty": 2,
+    "q": "Qu'est-ce qui détermine le type d'Ethernet utilisé ?",
+    "options": [
+      "La couleur du câble",
+      "La marque de l'ordinateur",
+      "Le diamètre du câble",
+      "Le type de câble (coaxial, paire torsadée, fibre)"
+    ],
+    "answer": 3,
+    "explain": "La variante dépend du support utilisé."
+  },
+  {
+    "id": "rx2-q031",
+    "chapter": "1-3-topologies",
+    "difficulty": 3,
+    "q": "Que décrit la topologie logique ?",
+    "options": [
+      "La marque du matériel",
+      "Le plan de câblage physique",
+      "La longueur des câbles",
+      "La façon dont les données circulent réellement"
+    ],
+    "answer": 3,
+    "explain": "La topologie physique décrit le câblage réel."
+  },
+  {
+    "id": "rx2-q032",
+    "chapter": "1-3-topologies",
+    "difficulty": 3,
+    "q": "Quelle topologie utilise un double anneau sur fibre optique ?",
+    "options": [
+      "FDDI",
+      "Ethernet sur bus",
+      "Wi-Fi",
+      "ADSL"
+    ],
+    "answer": 0,
+    "explain": "FDDI est un réseau à double anneau sur fibre."
+  },
+  {
+    "id": "rx2-q033",
+    "chapter": "1-4-supports-equipements",
+    "difficulty": 1,
+    "q": "Quel connecteur est utilisé pour une connexion Ethernet sur paire torsadée ?",
+    "options": [
+      "RJ45",
+      "HDMI",
+      "USB-A",
+      "BNC uniquement"
+    ],
+    "answer": 0,
+    "explain": "Le RJ45 est le connecteur standard des réseaux locaux filaires."
+  },
+  {
+    "id": "rx2-q034",
+    "chapter": "1-4-supports-equipements",
+    "difficulty": 1,
+    "q": "Sur quel type de signal repose la fibre optique ?",
+    "options": [
+      "Un signal électrique",
+      "Un signal magnétique",
+      "Un signal sonore",
+      "Un signal lumineux"
+    ],
+    "answer": 3,
+    "explain": "C'est pourquoi la fibre élimine le court-circuit."
+  },
+  {
+    "id": "rx2-q035",
+    "chapter": "1-4-supports-equipements",
+    "difficulty": 1,
+    "q": "Que signifie STP ?",
+    "options": [
+      "Simple Transfer Protocol",
+      "Standard Telephone Port",
+      "Shielded Twisted Pair (paire torsadée blindée)",
+      "Secure Transmission Path"
+    ],
+    "answer": 2,
+    "explain": "Chaque paire est entourée d'un écran en aluminium."
+  },
+  {
+    "id": "rx2-q036",
+    "chapter": "1-4-supports-equipements",
+    "difficulty": 2,
+    "q": "Pourquoi un câble STP est-il plus cher qu'un câble UTP ?",
+    "options": [
+      "Parce qu'il est plus long",
+      "À cause de son écran (blindage) en aluminium",
+      "Parce qu'il utilise la fibre",
+      "Parce qu'il est sans fil"
+    ],
+    "answer": 1,
+    "explain": "Le blindage protège le signal des perturbations électromagnétiques."
+  },
+  {
+    "id": "rx2-q037",
+    "chapter": "1-4-supports-equipements",
+    "difficulty": 2,
+    "q": "Dans un câble coaxial, le blindage :",
+    "options": [
+      "Convertit les signaux",
+      "Alimente le réseau",
+      "Transporte le signal",
+      "Protège le signal contre les parasites"
+    ],
+    "answer": 3,
+    "explain": "L'âme (conducteur central) transporte le signal."
+  },
+  {
+    "id": "rx2-q038",
+    "chapter": "1-4-supports-equipements",
+    "difficulty": 2,
+    "q": "Dans un câble coaxial, l'âme :",
+    "options": [
+      "Est le connecteur RJ45",
+      "Protège les données des parasites",
+      "N'existe pas",
+      "Est le conducteur central qui transporte le signal"
+    ],
+    "answer": 3,
+    "explain": "Dire que l'âme protège les données est faux : c'est le blindage."
+  },
+  {
+    "id": "rx2-q039",
+    "chapter": "1-4-supports-equipements",
+    "difficulty": 2,
+    "q": "Une connexion RJ45 nécessite :",
+    "options": [
+      "De la fibre uniquement",
+      "Un câble coaxial uniquement",
+      "Un câble à 4 paires torsadées",
+      "Une seule paire téléphonique"
+    ],
+    "answer": 2,
+    "explain": "La paire téléphonique ordinaire ne convient pas."
+  },
+  {
+    "id": "rx2-q040",
+    "chapter": "1-4-supports-equipements",
+    "difficulty": 2,
+    "q": "Les liaisons Internet se font :",
+    "options": [
+      "Uniquement par cuivre",
+      "Uniquement par fibre",
+      "Par cuivre, fibre optique, radio, laser, satellite…",
+      "Uniquement par satellite"
+    ],
+    "answer": 2,
+    "explain": "Il existe de nombreux supports."
+  },
+  {
+    "id": "rx2-q041",
+    "chapter": "1-4-supports-equipements",
+    "difficulty": 2,
+    "q": "Quel est le rôle d'un routeur ?",
+    "options": [
+      "Chiffrer les courriers",
+      "Convertir numérique/analogique",
+      "Relier des réseaux différents et acheminer les paquets",
+      "Protéger un seul PC"
+    ],
+    "answer": 2,
+    "explain": "Il est indispensable sur Internet."
+  },
+  {
+    "id": "rx2-q042",
+    "chapter": "1-4-supports-equipements",
+    "difficulty": 2,
+    "q": "Quel est le rôle d'un pare-feu ?",
+    "options": [
+      "Remplacer le modem",
+      "Fabriquer des adresses IP",
+      "Protéger un réseau contre les intrusions externes non autorisées",
+      "Permettre de se connecter à un réseau local"
+    ],
+    "answer": 2,
+    "explain": "Il filtre le trafic."
+  },
+  {
+    "id": "rx2-q043",
+    "chapter": "1-4-supports-equipements",
+    "difficulty": 2,
+    "q": "Qu'est-ce qu'un proxy ?",
+    "options": [
+      "La machine intermédiaire entre le web et les ordinateurs d'un réseau local",
+      "Un protocole de messagerie",
+      "Un type de câble",
+      "Un système d'exploitation"
+    ],
+    "answer": 0,
+    "explain": "Il relaie, filtre et met en cache les requêtes."
+  },
+  {
+    "id": "rx2-q044",
+    "chapter": "1-4-supports-equipements",
+    "difficulty": 3,
+    "q": "Quelles sont les deux connexions d'un modem-câble ?",
+    "options": [
+      "Coaxial (vers le réseau câblé) et Ethernet RJ45 (vers la carte réseau)",
+      "RJ45-RJ45",
+      "USB et HDMI",
+      "Coaxial-coaxial"
+    ],
+    "answer": 0,
+    "explain": "Il adapte le réseau câblé à la carte réseau de l'ordinateur."
+  },
+  {
+    "id": "rx2-q045",
+    "chapter": "1-4-supports-equipements",
+    "difficulty": 3,
+    "q": "Une connexion par satellite peut être :",
+    "options": [
+      "Impossible pour Internet",
+      "Uniquement en émission",
+      "Uniquement en réception",
+      "Bidirectionnelle (émission et réception)"
+    ],
+    "answer": 3,
+    "explain": "Elle fonctionne dans les deux sens."
+  },
+  {
+    "id": "rx2-q046",
+    "chapter": "1-4-supports-equipements",
+    "difficulty": 3,
+    "q": "Quel équipement envoie les trames uniquement vers le port concerné ?",
+    "options": [
+      "Le commutateur (switch)",
+      "Le concentrateur (hub)",
+      "Le modem",
+      "Le répéteur"
+    ],
+    "answer": 0,
+    "explain": "Le hub répète vers tous les ports ; le switch cible le destinataire."
+  },
+  {
+    "id": "rx2-q047",
+    "chapter": "2-1-protocoles-modeles",
+    "difficulty": 1,
+    "q": "Qu'est-ce qu'un protocole réseau ?",
+    "options": [
+      "Un logiciel de bureautique",
+      "Un type d'ordinateur",
+      "Un câble spécial",
+      "Un ensemble de règles et de procédures utilisées pour communiquer"
+    ],
+    "answer": 3,
+    "explain": "C'est le langage commun du réseau."
+  },
+  {
+    "id": "rx2-q048",
+    "chapter": "2-1-protocoles-modeles",
+    "difficulty": 1,
+    "q": "Que signifie HTTP ?",
+    "options": [
+      "HyperText Transmission Packet",
+      "HyperText Transfer Protocol",
+      "High Transfer Text Port",
+      "Host Transfer Technology Protocol"
+    ],
+    "answer": 1,
+    "explain": "Il sert à transférer les pages web."
+  },
+  {
+    "id": "rx2-q049",
+    "chapter": "2-1-protocoles-modeles",
+    "difficulty": 1,
+    "q": "Que signifie FTP ?",
+    "options": [
+      "Fast Transfer Port",
+      "Frame Transmission Protocol",
+      "File Transfer Protocol",
+      "File Text Packet"
+    ],
+    "answer": 2,
+    "explain": "Il sert à transférer des fichiers."
+  },
+  {
+    "id": "rx2-q050",
+    "chapter": "2-1-protocoles-modeles",
+    "difficulty": 1,
+    "q": "Que signifie TCP/IP ?",
+    "options": [
+      "Transmission Control Protocol / Internet Protocol",
+      "Transfer Cable Port / Internet Port",
+      "Terminal Control Program / Interface Program",
+      "Text Control Packet / Internet Packet"
+    ],
+    "answer": 0,
+    "explain": "C'est le jeu de protocoles d'Internet."
+  },
+  {
+    "id": "rx2-q051",
+    "chapter": "2-1-protocoles-modeles",
+    "difficulty": 2,
+    "q": "Pourquoi fragmente-t-on un message en paquets ?",
+    "options": [
+      "Pour le rendre plus long",
+      "Parce que les câbles sont trop courts",
+      "Pour supprimer les erreurs",
+      "Pour faciliter le transport : les paquets empruntent des chemins différents et sont réassemblés"
+    ],
+    "answer": 3,
+    "explain": "À l'arrivée, ils sont ré-ordonnés pour reconstituer le message."
+  },
+  {
+    "id": "rx2-q052",
+    "chapter": "2-1-protocoles-modeles",
+    "difficulty": 2,
+    "q": "OSI et TCP/IP sont :",
+    "options": [
+      "Deux navigateurs",
+      "Deux modèles d'interconnexion de réseaux",
+      "Deux adresses IP",
+      "Deux câbles"
+    ],
+    "answer": 1,
+    "explain": "Ils découpent la communication en couches."
+  },
+  {
+    "id": "rx2-q053",
+    "chapter": "2-1-protocoles-modeles",
+    "difficulty": 2,
+    "q": "Combien de couches compte le modèle OSI ?",
+    "options": [
+      "7",
+      "3",
+      "4",
+      "5"
+    ],
+    "answer": 0,
+    "explain": "TCP/IP en compte 4."
+  },
+  {
+    "id": "rx2-q054",
+    "chapter": "2-1-protocoles-modeles",
+    "difficulty": 2,
+    "q": "Quelle couche OSI correspond à IP ?",
+    "options": [
+      "Transport (couche 4)",
+      "Application (couche 7)",
+      "Physique (couche 1)",
+      "Réseau (couche 3)"
+    ],
+    "answer": 3,
+    "explain": "La couche réseau gère l'adressage et l'acheminement."
+  },
+  {
+    "id": "rx2-q055",
+    "chapter": "2-1-protocoles-modeles",
+    "difficulty": 2,
+    "q": "Quel protocole traduit un nom de domaine en adresse IP ?",
+    "options": [
+      "SMTP",
+      "FTP",
+      "ICMP",
+      "DNS"
+    ],
+    "answer": 3,
+    "explain": "Domain Name System."
+  },
+  {
+    "id": "rx2-q056",
+    "chapter": "2-1-protocoles-modeles",
+    "difficulty": 3,
+    "q": "Quel port par défaut utilise HTTPS ?",
+    "options": [
+      "21",
+      "80",
+      "25",
+      "443"
+    ],
+    "answer": 3,
+    "explain": "Le port 80 est celui de HTTP."
+  },
+  {
+    "id": "rx2-q057",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 1,
+    "q": "Combien d'octets compose une adresse IPv4 ?",
+    "options": [
+      "4",
+      "6",
+      "8",
+      "2"
+    ],
+    "answer": 0,
+    "explain": "32 bits, soit 4 octets séparés par des points."
+  },
+  {
+    "id": "rx2-q058",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 1,
+    "q": "Une adresse IP se compose de deux parties :",
+    "options": [
+      "TCP et IP",
+      "net-id et host-id",
+      "Domaine et chemin",
+      "Net IP et Host IP"
+    ],
+    "answer": 1,
+    "explain": "Réseau et machine."
+  },
+  {
+    "id": "rx2-q059",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 1,
+    "q": "La partie gauche de l'adresse IP désigne :",
+    "options": [
+      "La machine (host-id)",
+      "Le port",
+      "Le protocole",
+      "Le réseau (net-id)"
+    ],
+    "answer": 3,
+    "explain": "La partie droite désigne la machine."
+  },
+  {
+    "id": "rx2-q060",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 1,
+    "q": "Combien d'octets de net-id pour une adresse de classe A ?",
+    "options": [
+      "4",
+      "3",
+      "1",
+      "2"
+    ],
+    "answer": 2,
+    "explain": "A : 1 octet de réseau, 3 octets de machines."
+  },
+  {
+    "id": "rx2-q061",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 1,
+    "q": "Combien d'octets de net-id pour une adresse de classe B ?",
+    "options": [
+      "4",
+      "2",
+      "1",
+      "3"
+    ],
+    "answer": 1,
+    "explain": "B : 2 octets de réseau, 2 octets de machines."
+  },
+  {
+    "id": "rx2-q062",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 2,
+    "q": "Quelle classe correspond au premier octet 153 ?",
+    "options": [
+      "C",
+      "A",
+      "D",
+      "B"
+    ],
+    "answer": 3,
+    "explain": "153 = 10011001, il commence par 10."
+  },
+  {
+    "id": "rx2-q063",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 2,
+    "q": "Quelle est la représentation binaire de 153.14.0.0 ?",
+    "options": [
+      "11001001.00001110.00000000.00000000",
+      "10011001.00001111.00000000.00000000",
+      "10011001.00001110.00000000.00000000",
+      "10011000.00001110.00000000.00000000"
+    ],
+    "answer": 2,
+    "explain": "153 = 128+16+8+1 ; 14 = 8+4+2."
+  },
+  {
+    "id": "rx2-q064",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 2,
+    "q": "Quelle classe pour 193.14.0.0 ?",
+    "options": [
+      "D",
+      "C",
+      "B",
+      "A"
+    ],
+    "answer": 1,
+    "explain": "193 = 11000001 : il commence par 110."
+  },
+  {
+    "id": "rx2-q065",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 2,
+    "q": "Quelle classe pour 181.14.0.0 ?",
+    "options": [
+      "C",
+      "E",
+      "A",
+      "B"
+    ],
+    "answer": 3,
+    "explain": "181 = 10110101 : il commence par 10."
+  },
+  {
+    "id": "rx2-q066",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 2,
+    "q": "Quelle est l'adresse de diffusion du réseau 5.0.0.0 (classe A) ?",
+    "options": [
+      "5.255.255.255",
+      "5.0.0.255",
+      "255.255.255.255 seulement",
+      "5.5.5.5"
+    ],
+    "answer": 0,
+    "explain": "Tous les bits host à 1."
+  },
+  {
+    "id": "rx2-q067",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 2,
+    "q": "Quelle est l'adresse de boucle locale ?",
+    "options": [
+      "192.168.0.1",
+      "255.255.255.255",
+      "0.0.0.0",
+      "127.0.0.1"
+    ],
+    "answer": 3,
+    "explain": "Elle désigne la machine elle-même."
+  },
+  {
+    "id": "rx2-q068",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 2,
+    "q": "Quel est le nombre maximal de machines d'un réseau de classe C ?",
+    "options": [
+      "255",
+      "254",
+      "256",
+      "65 534"
+    ],
+    "answer": 1,
+    "explain": "2⁸ − 2 : on retire l'adresse réseau et l'adresse de diffusion."
+  },
+  {
+    "id": "rx2-q069",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 2,
+    "q": "Pourquoi un réseau mondial n'est-il pas de classe C ?",
+    "options": [
+      "Parce qu'elle est trop chère",
+      "Une classe C ne contient que 254 machines",
+      "Parce qu'elle est réservée aux routeurs",
+      "Parce qu'elle n'existe pas"
+    ],
+    "answer": 1,
+    "explain": "Il faut beaucoup plus d'adresses de machines."
+  },
+  {
+    "id": "rx2-q070",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 2,
+    "q": "Dans un LAN, deux machines peuvent-elles avoir la même adresse IP ?",
+    "options": [
+      "Oui, toujours",
+      "Non",
+      "Oui, si elles sont de marques différentes",
+      "Oui, si elles ont des noms différents"
+    ],
+    "answer": 1,
+    "explain": "Deux machines de deux LAN différents le peuvent, grâce aux adresses privées."
+  },
+  {
+    "id": "rx2-q071",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 3,
+    "q": "Quel est le premier octet de la plage de classe A utilisable ?",
+    "options": [
+      "128 à 191",
+      "1 à 255",
+      "0 à 127",
+      "1 à 126"
+    ],
+    "answer": 3,
+    "explain": "0 est réservé et 127 est la boucle locale."
+  },
+  {
+    "id": "rx2-q072",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 3,
+    "q": "Laquelle de ces adresses est privée ?",
+    "options": [
+      "193.14.0.1",
+      "192.168.1.10",
+      "8.8.8.8",
+      "153.14.0.1"
+    ],
+    "answer": 1,
+    "explain": "192.168.0.0/16 est une plage privée."
+  },
+  {
+    "id": "rx2-q073",
+    "chapter": "2-2-adressage-ip-classes",
+    "difficulty": 3,
+    "q": "Combien de machines au maximum dans un réseau de classe B ?",
+    "options": [
+      "254",
+      "65 534",
+      "65 536",
+      "16 777 214"
+    ],
+    "answer": 1,
+    "explain": "2¹⁶ − 2."
+  },
+  {
+    "id": "rx2-q074",
+    "chapter": "2-3-internet-web",
+    "difficulty": 1,
+    "q": "Quel est le protocole dans l'URL https://www.google.fr ?",
+    "options": [
+      "google",
+      "https",
+      "www",
+      "fr"
+    ],
+    "answer": 1,
+    "explain": "Il se trouve avant « :// »."
+  },
+  {
+    "id": "rx2-q075",
+    "chapter": "2-3-internet-web",
+    "difficulty": 1,
+    "q": "Quel est le FQDN de https://www.google.fr ?",
+    "options": [
+      "google.fr",
+      "fr",
+      "www.google.fr",
+      "https"
+    ],
+    "answer": 2,
+    "explain": "Le FQDN est le nom complet de la machine."
+  },
+  {
+    "id": "rx2-q076",
+    "chapter": "2-3-internet-web",
+    "difficulty": 1,
+    "q": "Quel est le nom de domaine de https://www.google.fr ?",
+    "options": [
+      "www.google.fr",
+      "fr",
+      "google.fr",
+      "https://www.google.fr"
+    ],
+    "answer": 2,
+    "explain": "Nom de l'organisation + classification du domaine."
+  },
+  {
+    "id": "rx2-q077",
+    "chapter": "2-3-internet-web",
+    "difficulty": 1,
+    "q": "Quel est le nom de l'organisation dans www.google.fr ?",
+    "options": [
+      "fr",
+      "www",
+      "google.fr",
+      "google"
+    ],
+    "answer": 3,
+    "explain": "La classification est fr."
+  },
+  {
+    "id": "rx2-q078",
+    "chapter": "2-3-internet-web",
+    "difficulty": 2,
+    "q": "Quel est le port par défaut d'une URL en https ?",
+    "options": [
+      "8080",
+      "80",
+      "21",
+      "443"
+    ],
+    "answer": 3,
+    "explain": "80 est le port par défaut de HTTP."
+  },
+  {
+    "id": "rx2-q079",
+    "chapter": "2-3-internet-web",
+    "difficulty": 2,
+    "q": "Dans http://ftp.monentreprise.net:8080/service/client.html, quel est le port ?",
+    "options": [
+      "80",
+      "21",
+      "8080",
+      "443"
+    ],
+    "answer": 2,
+    "explain": "Il est indiqué après les deux-points."
+  },
+  {
+    "id": "rx2-q080",
+    "chapter": "2-3-internet-web",
+    "difficulty": 2,
+    "q": "Dans la même URL, quel est le chemin d'accès à la ressource ?",
+    "options": [
+      "service/client.html",
+      "monentreprise.net",
+      "ftp",
+      "8080"
+    ],
+    "answer": 0,
+    "explain": "Le chemin suit le port."
+  },
+  {
+    "id": "rx2-q081",
+    "chapter": "2-3-internet-web",
+    "difficulty": 2,
+    "q": "À quoi sert le DNS ?",
+    "options": [
+      "Afficher les pages",
+      "Traduire un nom de domaine en adresse IP",
+      "Chiffrer les messages",
+      "Envoyer des courriers"
+    ],
+    "answer": 1,
+    "explain": "C'est l'annuaire d'Internet."
+  },
+  {
+    "id": "rx2-q082",
+    "chapter": "2-3-internet-web",
+    "difficulty": 2,
+    "q": "Quel champ permet d'envoyer un message sans que les destinataires voient les adresses des autres ?",
+    "options": [
+      "Objet",
+      "CCI (copie carbone invisible)",
+      "CC",
+      "À"
+    ],
+    "answer": 1,
+    "explain": "Les adresses en CCI sont cachées aux autres destinataires."
+  },
+  {
+    "id": "rx2-q083",
+    "chapter": "2-3-internet-web",
+    "difficulty": 2,
+    "q": "Quel opérateur de recherche donne toutes les terminaisons du mot « opéra » ?",
+    "options": [
+      "opéra*",
+      "«opéra»",
+      "site:opéra",
+      "-opéra"
+    ],
+    "answer": 0,
+    "explain": "L'astérisque remplace les terminaisons possibles."
+  },
+  {
+    "id": "rx2-q084",
+    "chapter": "2-3-internet-web",
+    "difficulty": 2,
+    "q": "Un moteur de recherche sert à :",
+    "options": [
+      "Convertir les signaux",
+      "Envoyer des courriers",
+      "Relier les réseaux",
+      "Faire des recherches sur Internet"
+    ],
+    "answer": 3,
+    "explain": "La messagerie et le navigateur ont d'autres rôles."
+  },
+  {
+    "id": "rx2-q085",
+    "chapter": "2-3-internet-web",
+    "difficulty": 3,
+    "q": "Quelle différence entre Internet et le Web ?",
+    "options": [
+      "Aucune",
+      "Internet est l'infrastructure ; le Web est un service qui fonctionne dessus",
+      "Internet est un navigateur",
+      "Le Web est plus ancien et physique"
+    ],
+    "answer": 1,
+    "explain": "La messagerie ou le FTP sont d'autres services d'Internet."
+  },
+  {
+    "id": "rx2-q086",
+    "chapter": "2-3-internet-web",
+    "difficulty": 3,
+    "q": "Dans une URL, qu'est-ce que la classification du domaine ?",
+    "options": [
+      "L'extension comme .fr, .net, .com",
+      "Le numéro du port",
+      "Le chemin de la ressource",
+      "Le nom du serveur web"
+    ],
+    "answer": 0,
+    "explain": "Elle indique le type ou le pays."
+  }
+]

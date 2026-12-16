@@ -1,0 +1,23 @@
+[
+  { "id": "stat-f001", "front": "Population statistique vs individu", "back": "La population est l'ensemble des éléments étudiés ; un individu (ou unité statistique) est un élément précis de cette population.", "tag": "Vocabulaire" },
+  { "id": "stat-f002", "front": "Caractère qualitatif vs quantitatif", "back": "Qualitatif : les valeurs (modalités) ne sont pas des nombres. Quantitatif : les valeurs sont des nombres (discret ou continu).", "tag": "Vocabulaire" },
+  { "id": "stat-f003", "front": "Qualitatif nominal vs ordinal", "back": "Nominal : les modalités ne sont pas ordonnées (sexe, filière). Ordinal : elles suivent un ordre naturel (mention au BAC).", "tag": "Vocabulaire" },
+  { "id": "stat-f004", "front": "Quantitatif discret vs continu", "back": "Discret : valeurs isolées, souvent entières (nombre d'enfants). Continu : toute valeur possible dans un intervalle (taille, salaire).", "tag": "Vocabulaire" },
+  { "id": "stat-f005", "front": "Effectif et fréquence", "back": "Effectif nᵢ = nombre d'individus concernés. Fréquence fᵢ = nᵢ/N, la proportion correspondante.", "tag": "Vocabulaire" },
+  { "id": "stat-f006", "front": "Centre de classe et amplitude", "back": "Centre xᵢ = (borne basse + borne haute)/2. Amplitude aᵢ = borne haute − borne basse.", "tag": "Tableaux" },
+  { "id": "stat-f007", "front": "Histogramme vs diagramme en bâtons", "back": "Histogramme : rectangles accolés, pour une variable continue. Bâtons : barres espacées, pour du qualitatif ou du discret.", "tag": "Représentations" },
+  { "id": "stat-f008", "front": "À quoi sert un boxplot ?", "back": "Il résume min, Q1, médiane, Q3 et max d'une variable quantitative en un seul schéma compact.", "tag": "Représentations" },
+  { "id": "stat-f009", "front": "Le mode", "back": "La valeur ou modalité la plus fréquente ; seul indicateur calculable pour un caractère qualitatif.", "tag": "Tendance centrale" },
+  { "id": "stat-f010", "front": "Calculer la médiane (N pair)", "back": "Moyenne des deux valeurs centrales, de rangs N/2 et N/2+1, dans la série triée.", "tag": "Tendance centrale" },
+  { "id": "stat-f011", "front": "Moyenne pondérée", "back": "x̄ = (1/N) Σ nᵢxᵢ : on pondère chaque valeur (ou centre de classe) par son effectif.", "tag": "Tendance centrale" },
+  { "id": "stat-f012", "front": "Qui est le plus robuste : médiane ou moyenne ?", "back": "La médiane : elle ne dépend que du rang des observations, pas de leur écart, donc résiste mieux aux valeurs extrêmes.", "tag": "Tendance centrale" },
+  { "id": "stat-f013", "front": "Formule développée de la variance", "back": "V(x) = (1/N)Σnᵢxᵢ² − x̄² : la moyenne des carrés moins le carré de la moyenne.", "tag": "Dispersion" },
+  { "id": "stat-f014", "front": "Écart-type", "back": "σ = √V(x) : revient dans l'unité d'origine de la variable, contrairement à la variance (unité au carré).", "tag": "Dispersion" },
+  { "id": "stat-f015", "front": "Coefficient de variation", "back": "CV = σ/x̄ : compare la dispersion relative de séries d'unités ou de moyennes différentes.", "tag": "Dispersion" },
+  { "id": "stat-f016", "front": "Rapport D9/D1", "back": "Compare le seuil des 10% les plus élevés à celui des 10% les plus faibles : proche de 1 = population homogène.", "tag": "Dispersion" },
+  { "id": "stat-f017", "front": "Tableau de contingence", "back": "Croise deux caractères qualitatifs : chaque case donne l'effectif conjoint nᵢⱼ ; les marges donnent les distributions marginales.", "tag": "Bivariée" },
+  { "id": "stat-f018", "front": "Principe du test du khi-deux", "back": "Comparer les effectifs observés aux effectifs théoriques (si X et Y étaient indépendants) ; si χ²calc > χ²tabulé, on rejette l'indépendance.", "tag": "Bivariée" },
+  { "id": "stat-f019", "front": "Covariance vs corrélation", "back": "La covariance dépend des unités de X et Y. Le coefficient de corrélation r = cov(X,Y)/(σX·σY) est toujours entre -1 et 1, comparable d'une étude à l'autre.", "tag": "Bivariée" },
+  { "id": "stat-f020", "front": "Limite du coefficient de corrélation", "back": "r(X,Y) ne mesure que la liaison LINÉAIRE : un lien fort mais non linéaire peut donner un r proche de 0.", "tag": "Bivariée" },
+  { "id": "stat-f021", "front": "Lien entre corrélation et régression", "back": "Pour y = a + bx, r(X,Y) = b × (σX/σY) : la pente du modèle et le coefficient de corrélation sont directement liés.", "tag": "Bivariée" }
+]

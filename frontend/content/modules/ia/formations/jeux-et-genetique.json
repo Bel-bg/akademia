@@ -1,0 +1,79 @@
+{
+ "id": "jeux-et-genetique",
+ "order": 4,
+ "title": "Jeux à deux joueurs et algorithmes génétiques",
+ "tagline": "Min-Max, élagage Alpha-Bêta sur le Morpion, puis sélection, croisement et mutation sur f(x)=x²+1 et le TSP.",
+ "emoji": "♟️",
+ "color": "#7C3AED",
+ "level": "Intermédiaire",
+ "minutes": 85,
+ "pitch": [
+  "Salut ! Je te présente **« Jeux à deux joueurs et algorithmes génétiques »** ♟️.",
+  "Deux mondes très différents, réunis dans un même chapitre. D'un côté, les jeux à somme nulle : **Min-Max** remonte les valeurs d'un arbre de jeu, et l'**élagage Alpha-Bêta** le fait deux fois plus vite sans rien perdre. De l'autre, les **algorithmes génétiques** : sélection, croisement, mutation — la sélection naturelle appliquée à l'optimisation.",
+  "On termine avec deux applications chiffrées : maximiser f(x) = x² + 1, et attaquer le voyageur de commerce (TSP)."
+ ],
+ "benefits": [
+  "Calculer une valeur Min-Max à la main sur un petit arbre de jeu",
+  "Appliquer la condition de coupure α ≥ β et distinguer coupure α et coupure β",
+  "Décrire le cycle complet d'un algorithme génétique avec son vocabulaire exact",
+  "Encoder un chromosome, calculer un fitness et simuler un croisement en un point"
+ ],
+ "lessons": [
+  {
+   "id": "minmax",
+   "title": "Min-Max : MAX, MIN, somme nulle",
+   "emoji": "🎯",
+   "minutes": 16,
+   "steps": [
+    {"type": "say", "text": "Les jeux de stratégie classiques (échecs, dames, morpion) sont modélisés comme des jeux à deux joueurs, alternés, à information complète et à **somme nulle** : le gain de l'un est exactement la perte de l'autre."},
+    {"type": "say", "text": "Deux joueurs s'affrontent : **MAX** cherche à maximiser le score, **MIN** cherche à le minimiser. Règle de calcul :\n- feuille terminale : valeur(n) = utilité(n) ;\n- nœud MAX : valeur(n) = max des valeurs des successeurs ;\n- nœud MIN : valeur(n) = min des valeurs des successeurs."},
+    {"type": "exercise", "q": "Un nœud MIN a 3 enfants de valeurs 5, 2 et 8. Quelle est la valeur remontée à ce nœud ?", "hints": ["MIN choisit la plus petite valeur"], "accept": ["2"], "solution": "2", "explain": "Un nœud MIN prend le minimum de ses enfants : min(5,2,8) = 2.", "placeholder": "Un nombre"},
+    {"type": "exercise", "q": "Un nœud MAX a 2 enfants : l'un vaut 3, l'autre est un nœud MIN avec enfants 7 et 1. Quelle est la valeur finale du nœud MAX ?", "hints": ["D'abord calcule le nœud MIN, puis compare au 3"], "accept": ["3"], "solution": "3", "explain": "Le nœud MIN vaut min(7,1)=1. Puis MAX choisit max(3,1) = 3.", "placeholder": "Un nombre"},
+    {"type": "choice", "q": "Au Morpion, quelle est la valeur d'une feuille terminale où O (MIN) a aligné trois symboles ?", "options": ["+1", "0", "-1"], "answer": 2, "explain": "Victoire de O (MIN) = -1, défaite pour X (MAX). Match nul = 0, victoire de X = +1."},
+    {"type": "say", "text": "Une fois les valeurs remontées jusqu'à la racine, MAX choisit l'action menant au successeur de valeur **maximale** : c'est le meilleur coup garanti, même face au jeu le plus brillant de l'adversaire."}
+   ]
+  },
+  {
+   "id": "alpha-beta",
+   "title": "Élagage Alpha-Bêta",
+   "emoji": "✂️",
+   "minutes": 17,
+   "steps": [
+    {"type": "say", "text": "Min-Max explore l'intégralité de l'arbre : O(b^d), impraticable pour de gros jeux. L'**élagage Alpha-Bêta** évite d'explorer des sous-arbres dont le résultat ne peut en aucun cas changer la décision finale."},
+    {"type": "say", "text": "Deux bornes :\n- **α** : la meilleure option trouvée jusqu'ici pour MAX le long du chemin (initialement -∞) ;\n- **β** : la meilleure option trouvée jusqu'ici pour MIN le long du chemin (initialement +∞)."},
+    {"type": "choice", "q": "Quelle est la condition exacte qui déclenche une coupure ?", "options": ["α > 0", "α ≥ β", "β ≥ 2α"], "answer": 1, "explain": "Dès que α ≥ β, on arrête l'exploration des enfants restants : ils ne peuvent plus influencer la décision à la racine."},
+    {"type": "exercise", "q": "Une coupure a lieu au niveau d'un nœud MIN. Comment l'appelle-t-on (coupure α ou coupure β) ?", "hints": ["Associe le type de nœud où l'arrêt a lieu"], "accept": ["coupure alpha", "coupure α"], "solution": "Coupure α", "explain": "Coupure au niveau d'un nœud MIN = coupure α ; coupure au niveau d'un nœud MAX = coupure β.", "placeholder": "coupure α ou coupure β"},
+    {"type": "choice", "q": "L'élagage Alpha-Bêta renvoie-t-il toujours la même décision que Min-Max classique à la racine ?", "options": ["Non, c'est une approximation", "Oui, exactement la même décision et la même valeur", "Seulement si l'arbre est petit"], "answer": 1, "explain": "C'est la propriété essentielle : aucune information utile n'est perdue, seule l'exploration inutile est coupée."},
+    {"type": "exercise", "q": "Dans le meilleur des cas (enfants triés du meilleur au pire), la complexité passe de O(b^d) à quelle complexité approximative ?", "hints": ["La profondeur effective est divisée par 2"], "accept": ["o(b^(d/2))", "o(b^d/2)", "b puissance d/2"], "solution": "O(b^(d/2))", "explain": "Ce qui permet, à temps de calcul égal, d'explorer environ deux fois plus profond qu'avec Min-Max seul.", "placeholder": "Une expression en O(...)"}
+   ]
+  },
+  {
+   "id": "genetique-vocabulaire",
+   "title": "Algorithmes génétiques : vocabulaire et cycle",
+   "emoji": "🧬",
+   "minutes": 17,
+   "steps": [
+    {"type": "say", "text": "Les **algorithmes génétiques** (AG), conçus par John Holland, s'inspirent de la sélection naturelle de Darwin : les individus les mieux adaptés survivent et transmettent leurs caractéristiques avantageuses."},
+    {"type": "say", "text": "Vocabulaire : **gène** (valeur élémentaire), **chromosome/individu** (solution candidate complète), **population** (N individus à une génération), **fitness** (mesure de qualité d'une solution)."},
+    {"type": "choice", "q": "Plus le fitness d'un individu est élevé…", "options": ["moins ses chances d'être sélectionné pour la reproduction", "plus ses chances d'être sélectionné pour la reproduction", "aucun lien avec la sélection"], "answer": 1, "explain": "Le fitness guide directement la sélection : les individus les mieux adaptés se reproduisent davantage."},
+    {"type": "exercise", "q": "Cite, dans l'ordre, les 6 étapes du cycle d'un algorithme génétique.", "hints": ["Ça commence par créer une population et finit par un test d'arrêt"], "accept": ["initialisation, evaluation, selection, croisement, mutation, remplacement", "init, evaluation, selection, crossover, mutation, remplacement et arret", "initialisation evaluation selection croisement mutation remplacement"], "solution": "Initialisation, Évaluation, Sélection, Croisement, Mutation, Remplacement (et test d'arrêt).", "explain": "C'est le cycle complet répété génération après génération jusqu'à convergence ou nombre max de générations.", "placeholder": "Liste les 6 étapes"},
+    {"type": "choice", "q": "À quoi sert la mutation dans un algorithme génétique ?", "options": ["À garantir la convergence vers l'optimum global", "À introduire de la diversité et éviter une convergence prématurée vers un optimum local", "À remplacer complètement la sélection"], "answer": 1, "explain": "La mutation modifie aléatoirement un gène avec une faible probabilité pm, pour préserver la diversité génétique."},
+    {"type": "exercise", "q": "Dans la sélection par roulette biaisée, quelle est la probabilité de sélection pᵢ d'un individu i ?", "hints": ["Un rapport entre son fitness et la somme des fitness"], "accept": ["fitness_i / somme des fitness", "fitnessi/somme(fitnessk)", "fitness de i divise par la somme de tous les fitness"], "solution": "pᵢ = fitnessᵢ / Σₖ fitnessₖ", "explain": "Chaque individu occupe une portion de la « roulette » proportionnelle à son fitness relatif.", "placeholder": "Une formule"}
+   ]
+  },
+  {
+   "id": "genetique-applications",
+   "title": "Appliquer un AG : f(x) = x²+1 et le TSP",
+   "emoji": "🧪",
+   "minutes": 15,
+   "steps": [
+    {"type": "say", "text": "On veut maximiser f(x) = x² + 1 sur [0, 31]. Comme 32 = 2⁵, chaque solution s'encode naturellement en **chaîne binaire de 5 bits**."},
+    {"type": "exercise", "q": "Quel est le fitness de l'individu encodé 01101 (x=13) ?", "hints": ["01101 en binaire = 8+4+1 = 13, puis applique f(x)=x²+1"], "accept": ["170"], "solution": "170", "explain": "x=13 → f(13) = 13² + 1 = 169+1 = 170.", "placeholder": "Un nombre"},
+    {"type": "exercise", "q": "Parent 1 = 01|101 (x=13), Parent 2 = 11|000 (x=24), croisement en un point après le 2ᵉ bit. Quel est l'Enfant 2 (en binaire), formé des 2 premiers bits de Parent 2 suivis des 3 derniers bits de Parent 1 ?", "hints": ["Prends les 2 premiers bits de P2 (11) puis les 3 derniers de P1 (101)"], "accept": ["11101", "11 101"], "solution": "11101 (x = 29)", "explain": "Enfant 2 = 11|101, qui combine les bits forts de P2 et les bits faibles de P1 : fitness = 29²+1 = 842, bien meilleur que les deux parents !", "placeholder": "5 bits"},
+    {"type": "say", "text": "**TSP (voyageur de commerce)** : un encodage binaire créerait des villes en double ou oubliées. On utilise un **vecteur de permutation** d'entiers sans répétition, suivi du retour à la ville de départ."},
+    {"type": "exercise", "q": "L'itinéraire 1→3→4→5→2→1 a pour distances : d(1,3)=6, d(3,4)=3, d(4,5)=10, d(5,2)=1, d(2,1)=2. Quelle est la distance totale du circuit ?", "hints": ["Additionne les 5 distances"], "accept": ["22"], "solution": "22 km", "explain": "6+3+10+1+2 = 22 km.", "placeholder": "Un nombre (km)"},
+    {"type": "choice", "q": "Le TSP est un problème de MINIMISATION de la distance. Comment construit-on alors le fitness à partir de la distance totale ?", "options": ["fitness = distance totale (directement)", "fitness inversement proportionnel à la distance (ex : 1/distance ou C − distance)", "fitness = distance² "], "answer": 1, "explain": "Puisqu'on veut minimiser la distance, le fitness doit récompenser les distances COURTES : il est inversement proportionnel à la distance."}
+   ]
+  }
+ ]
+}

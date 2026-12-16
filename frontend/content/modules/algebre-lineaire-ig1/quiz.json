@@ -90,6 +90,96 @@
     "explain": "Une équation linéaire indépendante dans R³ définit un plan passant par l'origine, de dimension 2."
   },
   {
+    "id": "ali-q015",
+    "chapter": "1-5-applications-lineaires",
+    "difficulty": 1,
+    "q": "Quelle propriété doit vérifier f pour être une application linéaire ?",
+    "options": ["f(u+v) = f(u)+f(v) et f(λu) = λf(u)", "f(0) = 1", "f est toujours bijective", "f(u) = u pour tout u"],
+    "answer": 0,
+    "explain": "Une application linéaire respecte l'addition et la multiplication par un scalaire."
+  },
+  {
+    "id": "ali-q016",
+    "chapter": "1-5-applications-lineaires",
+    "difficulty": 1,
+    "q": "Que peut-on affirmer si f(0) ≠ 0 pour une application f ?",
+    "options": ["f est certainement linéaire", "f n'est certainement pas linéaire", "f est forcément bijective", "On ne peut rien en conclure"],
+    "answer": 1,
+    "explain": "Toute application linéaire envoie nécessairement le vecteur nul sur le vecteur nul ; f(0) ≠ 0 exclut donc la linéarité."
+  },
+  {
+    "id": "ali-q017",
+    "chapter": "1-5-applications-lineaires",
+    "difficulty": 2,
+    "q": "À quelle condition une application linéaire f est-elle injective ?",
+    "options": ["Im(f) = F", "ker(f) = {0}", "dim(E) = dim(F)", "f est surjective"],
+    "answer": 1,
+    "explain": "f est injective si et seulement si son noyau est réduit au vecteur nul."
+  },
+  {
+    "id": "ali-q018",
+    "chapter": "1-5-applications-lineaires",
+    "difficulty": 2,
+    "q": "D'après le théorème du rang, pour f : E → F avec E de dimension finie, que vaut dim(E) ?",
+    "options": ["dim(ker f) × rg(f)", "dim(ker f) + rg(f)", "rg(f) − dim(ker f)", "dim(F) − rg(f)"],
+    "answer": 1,
+    "explain": "Le théorème du rang s'écrit dim(E) = dim(ker f) + rg(f)."
+  },
+  {
+    "id": "ali-q019",
+    "chapter": "1-5-applications-lineaires",
+    "difficulty": 3,
+    "q": "Pour f(x,y,z) = (x+y, y+z) de R³ dans R², le noyau est Vect(1,-1,1), de dimension 1. Quel est le rang de f ?",
+    "options": ["1", "2", "3", "0"],
+    "answer": 1,
+    "explain": "dim(E) = dim(ker f) + rg(f), donc 3 = 1 + rg(f), soit rg(f) = 2."
+  },
+  {
+    "id": "ali-q020",
+    "chapter": "1-6-determinants",
+    "difficulty": 1,
+    "q": "Que vaut det([[3,1],[2,4]]) ?",
+    "options": ["10", "14", "2", "11"],
+    "answer": 0,
+    "explain": "det = ad − bc = 3×4 − 1×2 = 12 − 2 = 10."
+  },
+  {
+    "id": "ali-q021",
+    "chapter": "1-6-determinants",
+    "difficulty": 1,
+    "q": "Qu'advient-il du déterminant quand on échange deux lignes d'une matrice ?",
+    "options": ["Il est inchangé", "Il change de signe", "Il devient nul", "Il est multiplié par 2"],
+    "answer": 1,
+    "explain": "Échanger deux lignes (ou colonnes) change le signe du déterminant."
+  },
+  {
+    "id": "ali-q022",
+    "chapter": "1-6-determinants",
+    "difficulty": 2,
+    "q": "À quelle condition une matrice carrée A est-elle inversible ?",
+    "options": ["det(A) = 0", "det(A) ≠ 0", "A est symétrique", "A est triangulaire"],
+    "answer": 1,
+    "explain": "A est inversible si et seulement si son déterminant est non nul."
+  },
+  {
+    "id": "ali-q023",
+    "chapter": "1-6-determinants",
+    "difficulty": 2,
+    "q": "Que vaut det(AB) en fonction de det(A) et det(B) ?",
+    "options": ["det(A) + det(B)", "det(A) × det(B)", "det(A) − det(B)", "On ne peut rien dire en général"],
+    "answer": 1,
+    "explain": "Le déterminant est multiplicatif : det(AB) = det(A) × det(B)."
+  },
+  {
+    "id": "ali-q024",
+    "chapter": "1-6-determinants",
+    "difficulty": 3,
+    "q": "Pour le système 2x+y=5, x−y=1 (A=[[2,1],[1,-1]], det(A)=-3), la règle de Cramer donne x = det(A₁)/det(A) avec A₁=[[5,1],[1,-1]]. Que vaut x ?",
+    "options": ["1", "2", "3", "-2"],
+    "answer": 1,
+    "explain": "det(A₁) = -5-1 = -6, donc x = -6/-3 = 2."
+  },
+  {
     "id": "ali-q011",
     "chapter": "1-4-valeurs-propres-formes",
     "difficulty": 1,

@@ -1,0 +1,197 @@
+{
+ "id": "tableaux",
+ "order": 1.5,
+ "title": "Maîtriser les tableaux",
+ "tagline": "Parcourir, calculer des statistiques, décaler et comparer — les quatre réflexes qui ouvrent la moitié des épreuves d'algorithmique.",
+ "emoji": "🗂️",
+ "color": "#7C3AED",
+ "level": "Débutant",
+ "minutes": 38,
+ "pitch": [
+  "Bonjour ! Voici **« Maîtriser les tableaux »** 🗂️.",
+  "Un tableau, c'est juste plusieurs variables de même type rangées sous un seul nom, repérées par un indice. Mais presque toute épreuve d'algorithmique de première année s'appuie dessus : statistiques, décalages, recherche de doublons.",
+  "On pratique dans l'ordre : parcourir, calculer, modifier, puis vérifier une propriété — avec les mêmes pièges que ton cours (bornes, initialisation, sens du décalage)."
+ ],
+ "benefits": [
+  "Déclarer un tableau et le parcourir sans dépasser ses bornes",
+  "Calculer une somme, une moyenne, un minimum et un maximum en un seul parcours",
+  "Insérer ou supprimer un élément en décalant dans le bon sens",
+  "Vérifier si une propriété est vraie pour tous les éléments, ou pour au moins un"
+ ],
+ "lessons": [
+  {
+   "id": "declarer-parcourir",
+   "title": "Déclarer et parcourir un tableau",
+   "emoji": "📦",
+   "minutes": 9,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Un tableau regroupe plusieurs valeurs de **même type** sous un seul nom, indexées de 1 à `n`. Deux notions à ne jamais confondre : la **capacité** réservée (`N_MAX`) et le nombre de valeurs **effectivement saisies** (`n`), avec toujours `1 ≤ n ≤ N_MAX`."
+    },
+    {
+     "type": "code",
+     "title": "Déclaration et parcours",
+     "sql": "Constante N_MAX = 100\nVariables\n    notes : Tableau[1..N_MAX] de Réel\n    n : Entier\n\nPOUR i DE 1 À n FAIRE\n    Lire(notes[i])\nFINPOUR",
+     "lang": "text"
+    },
+    {
+     "type": "choice",
+     "q": "Pourquoi parcourt-on le tableau avec `POUR i DE 1 À n` et non `POUR i DE 1 À N_MAX` ?",
+     "options": [
+      "Parce que seules les n premières cases contiennent des valeurs réellement saisies ; les cases entre n+1 et N_MAX ne sont pas initialisées et leur lecture n'a pas de sens",
+      "Parce que N_MAX est toujours plus petit que n",
+      "Cela revient au même, les deux bornes sont interchangeables"
+     ],
+     "answer": 0,
+     "explain": "N_MAX est la capacité maximale réservée en mémoire, n est le nombre de valeurs réellement présentes. Parcourir jusqu'à N_MAX lirait des cases non remplies ; parcourir jusqu'à n reste toujours correct, quel que soit le remplissage effectif du tableau."
+    },
+    {
+     "type": "exercise",
+     "q": "Un tableau T contient n=5 éléments : T = [12, 7, 9, 3, 15]. Quelle instruction affiche le dernier élément réellement saisi ?",
+     "hints": [
+      "Le dernier élément saisi est à l'indice n, pas à l'indice N_MAX.",
+      "Ici n=5."
+     ],
+     "accept": ["Afficher(T[n])", "Afficher(T[5])", "T[n]", "T[5]"],
+     "solution": "Afficher(T[n])",
+     "explain": "T[n] désigne toujours le dernier élément effectivement rempli, quelle que soit la capacité N_MAX du tableau — contrairement à T[N_MAX], qui pointerait vers une case non initialisée si n < N_MAX."
+    }
+   ]
+  },
+  {
+   "id": "statistiques",
+   "title": "Calculer des statistiques en un parcours",
+   "emoji": "📊",
+   "minutes": 11,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Somme, moyenne, minimum et maximum se calculent tous dans **le même parcours**. Piège classique : initialiser le minimum ou le maximum avec la **première valeur du tableau**, jamais avec 0 — une initialisation à 0 serait fausse si toutes les notes sont positives (pour le minimum) ou toutes négatives (pour le maximum)."
+    },
+    {
+     "type": "code",
+     "title": "Statistiques d'une série",
+     "sql": "somme ← 0\nminimum ← notes[1]\nmaximum ← notes[1]\nPOUR i DE 1 À n FAIRE\n    somme ← somme + notes[i]\n    SI notes[i] < minimum ALORS minimum ← notes[i] FINSI\n    SI notes[i] > maximum ALORS maximum ← notes[i] FINSI\nFINPOUR\nmoyenne ← somme / n",
+     "lang": "text"
+    },
+    {
+     "type": "choice",
+     "q": "Pourquoi initialise-t-on `minimum ← notes[1]` plutôt que `minimum ← 0` avant la boucle ?",
+     "options": [
+      "Parce que si toutes les notes sont strictement positives, minimum resterait à 0 à tort — 0 n'est pas forcément une valeur du tableau",
+      "Parce que notes[1] est toujours la plus petite valeur du tableau",
+      "Cela ne change rien au résultat final"
+     ],
+     "answer": 0,
+     "explain": "Le minimum doit être une valeur RÉELLEMENT présente dans le tableau. En partant de 0, si toutes les notes valent par exemple 11, 14, 18, le minimum resterait incorrectement à 0 puisque aucune note n'est jamais inférieure à 0. Partir de notes[1] garantit un point de départ valide, que la boucle corrige ensuite si besoin."
+    },
+    {
+     "type": "exercise",
+     "q": "Pour retrouver l'INDICE où se trouve le maximum (pas sa valeur), que doit-on mémoriser à la place de `maximum` ?",
+     "hints": [
+      "On compare toujours la valeur notes[i] à notes[imax], mais ce qu'on stocke change.",
+      "On veut pouvoir retrouver la position, pas seulement la valeur."
+     ],
+     "accept": ["l'indice imax", "imax", "la position du maximum (imax)"],
+     "solution": "On mémorise l'indice imax (initialisé à 1), et on compare notes[i] à notes[imax] : si notes[i] > notes[imax], alors imax ← i.",
+     "explain": "La valeur du maximum se retrouve ensuite avec notes[imax]. Mémoriser l'indice plutôt que la valeur permet de répondre à des questions comme « quel étudiant a la meilleure note ? », pas seulement « quelle est la meilleure note ? »."
+    },
+    {
+     "type": "exercise",
+     "q": "Un tableau a n=0 (aucune valeur saisie). Que se passe-t-il si on calcule quand même `moyenne ← somme / n` sans vérification préalable ?",
+     "hints": [
+      "Division par n, et n vaut 0 ici."
+     ],
+     "accept": ["division par zero", "erreur de division par zéro", "ca plante (division par 0)"],
+     "solution": "Une division par zéro, qui est une erreur à l'exécution.",
+     "explain": "Il faut toujours vérifier n > 0 avant de diviser par n. C'est un réflexe de la checklist de parcours : « diviser par le nombre d'éléments seulement s'il est non nul »."
+    }
+   ]
+  },
+  {
+   "id": "modifier-decaler",
+   "title": "Modifier un tableau : insertion et suppression",
+   "emoji": "↔️",
+   "minutes": 10,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Insérer un élément à la position `p` : il faut d'abord **faire de la place** en décalant les éléments de `n` jusqu'à `p` vers la droite — et ce décalage doit impérativement commencer **par la fin**, sinon chaque case écraserait la suivante avant d'avoir été copiée."
+    },
+    {
+     "type": "code",
+     "title": "Insérer x à la position p",
+     "sql": "POUR i DE n À p PAS -1 FAIRE\n    T[i + 1] ← T[i]\nFINPOUR\nT[p] ← x\nn ← n + 1",
+     "lang": "text"
+    },
+    {
+     "type": "choice",
+     "q": "Pourquoi la boucle de décalage va-t-elle de `n` vers `p` (PAS -1), et non de `p` vers `n` ?",
+     "options": [
+      "En partant de la fin, chaque case est copiée vers sa voisine de droite AVANT d'être elle-même écrasée ; en partant du début, T[p+1] serait écrasé par T[p] avant d'avoir copié sa propre valeur plus loin",
+      "Les deux sens de parcours donnent exactement le même résultat",
+      "Parce que les indices décroissants s'exécutent plus vite en pseudo-code"
+     ],
+     "answer": 0,
+     "explain": "C'est l'erreur la plus fréquente sur ce type d'exercice : décaler en partant du début écrase des valeurs avant de les avoir copiées, ce qui duplique la dernière valeur au lieu de décaler proprement. Partir de la fin (du haut vers le bas) évite ce problème."
+    },
+    {
+     "type": "exercise",
+     "q": "Pour SUPPRIMER l'élément à la position p (au lieu d'insérer), dans quel sens doit-on décaler les éléments de p+1 à n : en partant du début ou en partant de la fin ?",
+     "hints": [
+      "Pour la suppression, on décale vers la GAUCHE, pas vers la droite.",
+      "C'est l'opération symétrique de l'insertion : le sens de décalage s'inverse aussi."
+     ],
+     "accept": ["en partant du debut", "du début", "en commençant par p+1"],
+     "solution": "En partant du début (de p+1 vers n) : T[i] ← T[i+1] pour i allant de p+1 à n-1, puis n ← n-1.",
+     "explain": "Pour la suppression, le décalage se fait vers la gauche : commencer par le début permet de copier chaque valeur vers sa case précédente avant qu'elle ne soit écrasée — exactement l'inverse de l'insertion, où l'on décale vers la droite en partant de la fin."
+    },
+    {
+     "type": "say",
+     "text": "Pour **copier** un tableau, un simple `POUR i DE 1 À n FAIRE B[i] ← A[i] FINPOUR` est nécessaire : une affectation globale `B ← A` ne copie pas toujours réellement les valeurs selon le langage, alors qu'une boucle élément par élément fonctionne toujours."
+    }
+   ]
+  },
+  {
+   "id": "verifier-proprietes",
+   "title": "Compter, chercher, vérifier une propriété",
+   "emoji": "🔍",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Deux motifs opposés reviennent sans cesse : vérifier qu'une propriété est vraie pour **tous** les éléments (on suppose VRAI, on repasse à FAUX dès qu'un contre-exemple apparaît), ou vérifier qu'elle est vraie pour **au moins un** élément (on suppose FAUX, on repasse à VRAI dès qu'un exemple apparaît)."
+    },
+    {
+     "type": "code",
+     "title": "Le tableau est-il trié par ordre croissant ?",
+     "sql": "estTrie ← VRAI\nPOUR i DE 1 À n - 1 FAIRE\n    SI T[i] > T[i + 1] ALORS estTrie ← FAUX FINSI\nFINPOUR",
+     "lang": "text"
+    },
+    {
+     "type": "choice",
+     "q": "Pourquoi la boucle va-t-elle `DE 1 À n - 1` et non `DE 1 À n` pour tester si le tableau est trié ?",
+     "options": [
+      "Parce qu'on compare toujours T[i] à T[i+1] (des paires voisines) : écrire POUR i DE 1 À n ferait lire T[n+1], qui est hors du tableau rempli",
+      "Parce que le dernier élément ne compte jamais dans un tri",
+      "Pour que la boucle soit plus rapide"
+     ],
+     "answer": 0,
+     "explain": "Chaque itération compare T[i] à son voisin T[i+1]. Avec n éléments, il y a exactement n-1 paires voisines à comparer ; aller jusqu'à n lirait T[n+1], une case qui n'existe pas (ou n'est pas remplie)."
+    },
+    {
+     "type": "exercise",
+     "q": "Pour détecter si un tableau contient un DOUBLON (un élément qui apparaît au moins deux fois), quelle structure de boucle est nécessaire : une seule boucle, ou deux boucles imbriquées ?",
+     "hints": [
+      "Il faut comparer chaque élément avec tous ceux qui le suivent.",
+      "Une seule boucle ne permet de comparer qu'un élément à la fois à une référence fixe."
+     ],
+     "accept": ["deux boucles imbriquees", "deux boucles imbriquées", "boucle imbriquee"],
+     "solution": "Deux boucles imbriquées : pour chaque élément T[i], on compare avec chaque élément suivant T[j] (j > i), et on signale un doublon dès que T[i] = T[j].",
+     "explain": "Comparer chaque élément à ceux qui le suivent demande de faire varier deux indices indépendamment : c'est le schéma classique des boucles imbriquées, utilisé aussi pour les tris par comparaison."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,144 @@
+{
+  "id": "donnees-et-cyberattaque",
+  "order": 3,
+  "title": "Quand les données des clients fuient",
+  "ticket": "DR2-103",
+  "priority": "Haute",
+  "client": "Coopérative Agri-Bénin",
+  "minutes": 30,
+  "level": "Intermédiaire",
+  "chapters": [
+    "2-1-droit-numerique",
+    "2-2-donnees-cybersecurite"
+  ],
+  "teaser": "Qui protège les données, qui protège les systèmes, et quelles règles s'appliquent ?",
+  "dialogue": [
+    "Bonjour {user}, une coopérative agricole vient de subir une cyberattaque et des fichiers de clients ont fuité.",
+    "Aide-nous à savoir quelle institution fait quoi, et quelles règles sont en jeu."
+  ],
+  "outro": "La coopérative sait vers quelle institution se tourner et quels principes respecter pour protéger ses clients.",
+  "context": [
+    "Une cyberattaque a exposé des noms et des numéros de téléphone.",
+    "La direction découvre qu'elle devait aussi mieux informer ses clients sur l'usage de leurs données."
+  ],
+  "objectives": [
+    "Distinguer APDP et ANSSI",
+    "Rappeler les principes de protection des données",
+    "Comprendre souveraineté numérique et droit d'auteur"
+  ],
+  "reference": [
+    {
+      "title": "Institutions",
+      "sql": "APDP : protège les données personnelles\nANSSI : sécurité des systèmes d'information"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "match",
+      "title": "APDP ou ANSSI ?",
+      "task": "Associe chaque mission à l'institution concernée.",
+      "categories": [
+        {
+          "id": "apdp",
+          "label": "APDP"
+        },
+        {
+          "id": "anssi",
+          "label": "ANSSI"
+        }
+      ],
+      "items": [
+        {
+          "id": "a",
+          "label": "Veiller à la conformité des traitements de données personnelles"
+        },
+        {
+          "id": "b",
+          "label": "Contrôler le niveau de sécurité des systèmes d'information"
+        },
+        {
+          "id": "c",
+          "label": "Recevoir les plaintes sur l'usage abusif de données personnelles"
+        },
+        {
+          "id": "d",
+          "label": "Piloter la sécurité des réseaux contre les cyberattaques"
+        }
+      ],
+      "answer": {
+        "a": "apdp",
+        "b": "anssi",
+        "c": "apdp",
+        "d": "anssi"
+      },
+      "solution": "L'APDP protège les données et la vie privée ; l'ANSSI s'occupe de la sécurité technique des systèmes d'information.",
+      "explain": "Deux missions distinctes, souvent complémentaires dans un incident."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Les sigles",
+      "task": "Donne la signification des sigles APDP et ANSSI (les mots clés suffisent, sans accents si tu veux).",
+      "fields": [
+        {
+          "id": "apdp",
+          "label": "**APDP**",
+          "answer": "Autorité de Protection des Données Personnelles",
+          "accept": [
+            "autorité de protection des données personnelles",
+            "autorite de protection des donnees personnelles",
+            "autorité de protection des données à caractère personnel"
+          ],
+          "placeholder": "A… de P… des D… P…"
+        },
+        {
+          "id": "anssi",
+          "label": "**ANSSI**",
+          "answer": "Agence Nationale de la Sécurité des Systèmes d'Information",
+          "accept": [
+            "agence nationale de la sécurité des systèmes d'information",
+            "agence nationale de la securite des systemes d'information",
+            "agence nationale de la sécurité des systèmes d’information"
+          ],
+          "placeholder": "A… N… de la S… des S… d'I…"
+        }
+      ],
+      "solution": "APDP : Autorité de Protection des Données Personnelles. ANSSI : Agence Nationale de la Sécurité des Systèmes d'Information.",
+      "explain": "Le Code du numérique (loi n° 2017-20 du 20 avril 2018) organise le cadre juridique."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Quel principe a été oublié ?",
+      "task": "La coopérative collecte des numéros de téléphone sans dire à quoi ils serviront. Quel principe de protection des données est violé en premier ?",
+      "options": [
+        "Le droit d'auteur",
+        "L'information de la personne et la finalité de la collecte",
+        "La tutelle",
+        "La laïcité"
+      ],
+      "answer": 1,
+      "explain": "On doit informer la personne et collecter pour un but précis et légitime (finalité)."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "La souveraineté numérique",
+      "task": "La coopérative stocke toutes ses données chez un hébergeur étranger qu'elle ne maîtrise pas. De quoi s'inquiète-t-on au regard de la souveraineté numérique ?",
+      "options": [
+        "De la capacité à contrôler ses données et ses infrastructures",
+        "Du droit de vote",
+        "Du testament",
+        "Du contentieux pénal"
+      ],
+      "answer": 0,
+      "explain": "La souveraineté numérique est la capacité de contrôler infrastructures, technologies, données et cyberespace."
+    }
+  ],
+  "debrief": [
+    "APDP = données personnelles ; ANSSI = sécurité des systèmes d'information.",
+    "Informer, limiter la finalité, sécuriser : principes de base de la protection des données.",
+    "La souveraineté numérique : contrôler ses infrastructures, technologies et données."
+  ]
+}

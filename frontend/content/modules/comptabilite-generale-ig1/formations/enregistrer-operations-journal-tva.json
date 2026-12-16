@@ -1,0 +1,157 @@
+{
+  "id": "enregistrer-operations-journal-tva",
+  "order": 2,
+  "title": "Enregistrer les opérations : journal, grand livre, TVA",
+  "tagline": "Du journal chronologique au grand livre reclassé par compte, de la balance de contrôle jusqu'au mécanisme de la TVA sur les achats et les ventes.",
+  "emoji": "📚",
+  "color": "#DC2626",
+  "level": "Débutant → Intermédiaire",
+  "minutes": 22,
+  "pitch": [
+    "Bienvenue dans **« Enregistrer les opérations »** 📚.",
+    "Après le compte et la partie double, voici les trois outils qui transforment ces notions en pratique quotidienne : le **journal** (chronologique), le **grand livre** (reclassé par compte) et la **balance** (contrôle d'équilibre).",
+    "Vous enchaînerez avec le mécanisme de la **TVA** : pourquoi elle n'est ni une charge ni un produit pour l'entreprise, et comment comptabiliser un achat ou une vente de marchandises.",
+    "Beaucoup d'écritures à passer dans cette formation — c'est l'exercice le plus fréquent de l'examen."
+  ],
+  "benefits": [
+    "Rédiger une écriture de journal équilibrée, avec ses comptes, montants et libellé",
+    "Calculer le solde (débiteur ou créditeur) d'un compte du grand livre",
+    "Expliquer ce que vérifie — et ne vérifie pas — une balance des comptes équilibrée",
+    "Comptabiliser un achat et une vente de marchandises avec TVA, et calculer la TVA à reverser"
+  ],
+  "lessons": [
+    {
+      "id": "journal-grand-livre-balance",
+      "title": "Journal, grand livre et balance",
+      "emoji": "📖",
+      "minutes": 11,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le **journal** enregistre toutes les opérations **au jour le jour**, dans l'ordre chronologique, sous forme d'**écritures**. Chaque écriture comporte : la date, les comptes débités et crédités (avec leurs numéros), les montants, et un **libellé** expliquant l'opération. Une écriture est toujours équilibrée (total débit = total crédit)."
+        },
+        {
+          "type": "code",
+          "title": "Une écriture de journal type",
+          "sql": "01/03/2024\n601  Achats de marchandises        300 000\n      401  Fournisseurs                    300 000\n(Facture n°12, achat à crédit)",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi, en comptabilité, corrige-t-on une erreur par une nouvelle écriture plutôt qu'en effaçant l'écriture fautive ?",
+          "hints": [
+            "Pense à ce qu'il doit rester comme trace d'une correction."
+          ],
+          "accept": [
+            "pour garantir la tracabilite et la fiabilite, le journal ne tolere aucune rature, on corrige par une ecriture de regularisation",
+            "car le journal ne doit jamais etre efface, on ajoute une ecriture de regularisation pour garder une trace de tout"
+          ],
+          "solution": "Pour garantir la traçabilité et la fiabilité du journal : il ne tolère aucune rature. Toute erreur se corrige par une nouvelle écriture de régularisation, jamais en effaçant l'écriture déjà passée.",
+          "explain": "C'est un principe fondamental de la comptabilité : l'historique doit rester intact et vérifiable à tout moment, y compris les erreurs et leurs corrections."
+        },
+        {
+          "type": "say",
+          "text": "Le journal liste chronologiquement, mais il est difficile d'y suivre un seul compte. Le **grand livre** reclasse les mêmes écritures, **compte par compte** : chaque compte a sa page, avec tous ses mouvements. Cette recopie s'appelle le **report**. Le **solde** d'un compte = Total débit − Total crédit : positif, le compte est **débiteur** ; négatif (crédit supérieur), il est **créditeur**."
+        },
+        {
+          "type": "exercise",
+          "q": "Le compte « Banque » a reçu 2 000 000 F de débits et 1 300 000 F de crédits depuis l'ouverture de l'exercice. Quel est son solde, et est-il débiteur ou créditeur ?",
+          "hints": [
+            "Solde = Total débit − Total crédit."
+          ],
+          "accept": [
+            "700000 debiteur",
+            "solde de 700 000 f, debiteur"
+          ],
+          "solution": "Solde = 2 000 000 − 1 300 000 = 700 000 F, débiteur : il reste 700 000 F disponibles sur ce compte.",
+          "explain": "Un solde débiteur pour un compte de trésorerie comme Banque signifie simplement qu'il reste de l'argent disponible — logique, puisque Banque est un compte d'actif, qui augmente au débit."
+        },
+        {
+          "type": "say",
+          "text": "La **balance des comptes** récapitule, pour chaque compte, le total débit, le total crédit et le solde. Puisque toute écriture respecte la partie double, deux égalités doivent toujours s'y vérifier : Σ débits = Σ crédits, et Σ soldes débiteurs = Σ soldes créditeurs."
+        },
+        {
+          "type": "exercise",
+          "q": "Une balance équilibrée (Σ débits = Σ crédits) garantit-elle qu'aucune erreur n'a été commise dans la comptabilité de l'exercice ?",
+          "hints": [
+            "Pense à une erreur qui toucherait le débit et le crédit du même montant erroné.",
+            "Pense aussi à une écriture complètement oubliée."
+          ],
+          "accept": [
+            "non, une erreur d'inversion entre deux comptes de meme sens ou une ecriture totalement oubliee laissent la balance equilibree quand meme",
+            "non elle ne prouve que l'absence d'erreur d'equilibrage, pas l'absence de toute erreur, un oubli complet ou une inversion ne se voient pas"
+          ],
+          "solution": "Non. Une erreur d'inversion entre deux comptes de même sens, ou une écriture totalement oubliée, laissent la balance équilibrée malgré tout. L'équilibre de la balance ne prouve que l'absence d'erreur d'équilibrage, pas l'absence de toute erreur.",
+          "explain": "C'est un piège classique d'examen : « la balance est équilibrée » ne signifie pas « la comptabilité est sans erreur »."
+        }
+      ]
+    },
+    {
+      "id": "achats-ventes-tva",
+      "title": "Achats, ventes et TVA",
+      "emoji": "🧮",
+      "minutes": 11,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Deux familles de réductions sur facture, à ne pas confondre. **Réductions commerciales** (rabais, remise, ristourne) : liées à la relation commerciale, elles diminuent directement le montant brut **avant** calcul de la TVA. **Réduction financière** (escompte) : liée à un paiement anticipé, elle s'applique **après** le net commercial et ne réduit jamais le montant sur lequel la TVA est calculée — elle se comptabilise dans un compte spécifique (produit ou charge financière)."
+        },
+        {
+          "type": "say",
+          "text": "La **TVA** est un impôt indirect collecté par les entreprises pour le compte de l'État : l'entreprise n'en supporte jamais le coût final, elle agit comme un intermédiaire. À l'achat, elle paie une **TVA déductible** (récupérable) ; à la vente, elle facture une **TVA collectée** (due à l'État)."
+        },
+        {
+          "type": "code",
+          "title": "La formule centrale",
+          "sql": "TVA à décaisser = TVA collectée − TVA déductible\n\nSi le résultat est négatif : crédit de TVA (récupérable ou reportable)",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Une entreprise facture 5 900 000 F de ventes TTC sur un mois (TVA 18 %, soit 900 000 F de TVA collectée sur 5 000 000 F HT). Ses achats du mois s'élèvent à 2 360 000 F TTC (360 000 F de TVA déductible). Quelle est la TVA à reverser à l'État ?",
+          "hints": [
+            "TVA à reverser = TVA collectée − TVA déductible."
+          ],
+          "accept": [
+            "540000",
+            "540 000 f"
+          ],
+          "solution": "900 000 − 360 000 = 540 000 F.",
+          "explain": "C'est l'exercice type de ce chapitre : identifier la TVA collectée (sur les ventes) et la TVA déductible (sur les achats), puis calculer la différence."
+        },
+        {
+          "type": "exercise",
+          "q": "Passez l'écriture d'un achat de marchandises à crédit de 1 000 000 F HT, TVA 18 % (soit 180 000 F).",
+          "hints": [
+            "Le compte Achats (601, charge) est débité du montant HORS TAXE.",
+            "La TVA déductible (4452) est aussi débitée : c'est un compte de tiers, pas une charge."
+          ],
+          "accept": [
+            "debit 601 achats 1000000, debit 4452 tva deductible 180000, credit 401 fournisseurs 1180000",
+            "601 achats debite 1 000 000, 4452 tva deductible debitee 180 000, 401 fournisseurs credite 1 180 000"
+          ],
+          "solution": "601 Achats de marchandises (débit) 1 000 000 ; 4452 État, TVA déductible (débit) 180 000 ; 401 Fournisseurs (crédit) 1 180 000.",
+          "explain": "Le compte Achats est débité du montant HT uniquement : la TVA n'est jamais une charge pour l'entreprise, elle transite par le compte de tiers 4452 en attendant d'être récupérée."
+        },
+        {
+          "type": "exercise",
+          "q": "Et pour une vente à crédit de 1 500 000 F HT, TVA 18 % (soit 270 000 F) ?",
+          "hints": [
+            "Le compte Clients (actif) est débité du montant TTC.",
+            "Le compte Ventes (produit) est crédité du montant HT, et la TVA collectée (4431) est créditée séparément."
+          ],
+          "accept": [
+            "debit 411 clients 1770000, credit 701 ventes 1500000, credit 4431 tva collectee 270000",
+            "411 clients debite 1 770 000, 701 ventes credite 1 500 000, 4431 tva collectee creditee 270 000"
+          ],
+          "solution": "411 Clients (débit) 1 770 000 ; 701 Ventes de marchandises (crédit) 1 500 000 ; 4431 État, TVA collectée (crédit) 270 000.",
+          "explain": "Symétrique de l'achat : le compte Ventes est crédité du montant HT, et la TVA collectée est logée dans le compte de tiers 4431, en attendant d'être reversée à l'État."
+        },
+        {
+          "type": "say",
+          "text": "Vous savez maintenant enregistrer, reclasser et contrôler les opérations courantes avec leur TVA. Direction la partie 3, la dernière : les **travaux d'inventaire** (amortissements) et le **compte de résultat**, pour clôturer l'exercice."
+        }
+      ]
+    }
+  ]
+}

@@ -243,7 +243,37 @@ export interface QuestConfigStep extends QuestStepBase {
   review: { label: string; pattern: string }[];
   solution: string;
 }
-export type QuestStep = QuestSqlStep | QuestPlsqlStep | QuestChoiceStep | QuestShellStep | QuestCliStep | QuestFieldsStep | QuestConfigStep;
+/** Scénario exécuté pour une étape « pseudo » : état de départ, entrées, et attentes sur les sorties/variables/retour. */
+export interface PseudoTestCase {
+  label: string;
+  vars?: Record<string, number | string | boolean | (number | string)[]>;
+  inputs?: (number | string)[];
+  /** Expression d'appel évaluée après le programme principal (ex. « Factorielle(4) »). */
+  call?: string;
+  expectOutputs?: (number | string)[];
+  expectVars?: Record<string, number | string | boolean>;
+  expectResult?: number | string | boolean;
+}
+/** Pseudo-code réellement exécuté par un mini-interpréteur (voir lib/pseudo.ts), avec trace ligne par ligne. */
+export interface QuestPseudoStep extends QuestStepBase {
+  kind: 'pseudo';
+  filename: string;
+  template?: string;
+  tests: PseudoTestCase[];
+  solution: string;
+}
+/** Élément à classer dans une catégorie, pour une étape « tableau de bord » (associer agent/rôle, flux/stock…). */
+export interface QuestMatchItem { id: string; label: string }
+export interface QuestMatchCategory { id: string; label: string }
+export interface QuestMatchStep extends QuestStepBase {
+  kind: 'match';
+  categories: QuestMatchCategory[];
+  items: QuestMatchItem[];
+  /** itemId -> categoryId */
+  answer: Record<string, string>;
+  solution: string;
+}
+export type QuestStep = QuestSqlStep | QuestPlsqlStep | QuestChoiceStep | QuestShellStep | QuestCliStep | QuestFieldsStep | QuestConfigStep | QuestPseudoStep | QuestMatchStep;
 export type QuestPriority = 'Normale' | 'Haute' | 'Critique';
 export interface Quest {
   id: string;

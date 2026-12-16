@@ -1,0 +1,184 @@
+{
+  "id": "reseaux-notions-topologies",
+  "order": 1,
+  "title": "Réseaux : notions, architectures et topologies",
+  "tagline": "Réseau, LAN/WAN, poste à poste, client-serveur, topologies et pannes.",
+  "emoji": "🔌",
+  "color": "#1D4ED8",
+  "level": "Débutant",
+  "minutes": 28,
+  "pitch": [
+    "Bonjour ! Je te propose **« Réseaux : notions, architectures et topologies »** 🔌.",
+    "On part de la définition d'un réseau, puis on compare les architectures et on apprend à **prédire les pannes** selon la topologie."
+  ],
+  "benefits": [
+    "Définir un réseau et distinguer LAN, WAN, Internet",
+    "Comparer poste à poste et client-serveur",
+    "Décrire les cinq topologies et leurs pannes"
+  ],
+  "lessons": [
+    {
+      "id": "notions",
+      "title": "Notions de réseau",
+      "emoji": "🌍",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un **réseau informatique** relie des ordinateurs par des **supports de transmission** pour **partager des données et des ressources**. Selon l'étendue : **LAN** (local), **MAN** (métropolitain), **WAN** (étendu, LAN reliés par routeurs), **Internet** (mondial)."
+        },
+        {
+          "type": "choice",
+          "q": "Un WAN est :",
+          "options": [
+            "Un type de câble",
+            "Un réseau local",
+            "Un réseau étendu"
+          ],
+          "answer": 2,
+          "explain": "WAN = Wide Area Network. Un réseau local est un LAN."
+        },
+        {
+          "type": "choice",
+          "q": "Que signifie « modem » ?",
+          "options": [
+            "Module de messagerie",
+            "Modulateur/Démodulateur",
+            "Mode d'émission"
+          ],
+          "answer": 1,
+          "explain": "Il convertit les signaux numériques en analogiques et inversement."
+        },
+        {
+          "type": "choice",
+          "q": "Des ordinateurs de systèmes différents peuvent-ils communiquer dans un même réseau ?",
+          "options": [
+            "Oui, mais seulement des PC",
+            "Non, jamais",
+            "Oui, grâce à des protocoles communs"
+          ],
+          "answer": 2,
+          "explain": "Windows, Linux et macOS communiquent via TCP/IP : le réseau est dit hétérogène."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel mot désigne un réseau qui relie des machines de types différents ? (un mot, commençant par « h »)",
+          "hints": [
+            "Le contraire de homogène."
+          ],
+          "accept": [
+            "hétérogène",
+            "heterogene"
+          ],
+          "solution": "hétérogène",
+          "explain": "Un réseau hétérogène relie des machines ou réseaux de types différents."
+        }
+      ]
+    },
+    {
+      "id": "architectures",
+      "title": "Poste à poste et client-serveur",
+      "emoji": "🖥️",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Dans un réseau **poste à poste**, chaque machine est **à la fois client et serveur**. Dans un réseau **client-serveur** (« lourd »), un **serveur central** dessert les clients : la sécurité et l'administration sont centralisées."
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi le client-serveur est-il plus sécurisé ?",
+          "options": [
+            "On protège un ordinateur central",
+            "Les clients sont des serveurs",
+            "Il n'y a pas de câbles"
+          ],
+          "answer": 0,
+          "explain": "En poste à poste, chaque machine est à la fois client et serveur donc plus difficile à sécuriser."
+        },
+        {
+          "type": "choice",
+          "q": "Dans un réseau poste à poste, les ordinateurs sont :",
+          "options": [
+            "À la fois clients et serveurs",
+            "Soit serveurs, soit clients",
+            "Uniquement clients"
+          ],
+          "answer": 0,
+          "explain": "Chaque machine joue les deux rôles."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel équipement (un mot) possède une carte réseau et sa propre adresse IP quand il est « réseau » ?",
+          "hints": [
+            "On y imprime des documents."
+          ],
+          "accept": [
+            "imprimante",
+            "imprimante réseau"
+          ],
+          "solution": "imprimante",
+          "explain": "Une imprimante réseau a sa carte réseau et sa propre adresse IP."
+        }
+      ]
+    },
+    {
+      "id": "topologies",
+      "title": "Topologies et pannes",
+      "emoji": "🕸️",
+      "minutes": 11,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Les topologies de base : **bus, anneau, étoile, arbre, maillée**. En **étoile**, la panne de l'équipement central coupe tout. En **bus**, c'est la rupture du câble. En **anneau simple**, une panne peut interrompre la boucle. La **maillée** est la plus fiable : **Internet est maillé**."
+        },
+        {
+          "type": "choice",
+          "q": "Dans une étoile, que se passe-t-il si le commutateur central tombe ?",
+          "options": [
+            "Rien",
+            "Tout le réseau est en panne",
+            "Seule une machine est coupée"
+          ],
+          "answer": 1,
+          "explain": "Toutes les machines communiquent via l'équipement central."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle topologie est la plus fiable ?",
+          "options": [
+            "Anneau simple",
+            "Maillée",
+            "Bus"
+          ],
+          "answer": 1,
+          "explain": "Plusieurs chemins sont possibles entre les machines."
+        },
+        {
+          "type": "choice",
+          "q": "Ethernet, Token Ring, FDDI et ATM sont :",
+          "options": [
+            "Des câbles",
+            "Des périphériques",
+            "Des technologies de réseau"
+          ],
+          "answer": 2,
+          "explain": "Ce ne sont pas des périphériques."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle topologie (un mot) est celle d'Internet ?",
+          "hints": [
+            "Plusieurs chemins entre les machines."
+          ],
+          "accept": [
+            "maillée",
+            "maillee"
+          ],
+          "solution": "maillée",
+          "explain": "Internet est un réseau maillé : les réseaux sont interconnectés par de multiples liaisons."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "n": 12,
+  "title": "Épreuve de synthèse · Bibliothèque universitaire",
+  "durationMinutes": 150,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Modélisation et saisie",
+      "points": 5,
+      "intro": "Une bibliothèque gère au plus 500 livres. Chaque livre a un code (entier unique), un titre, une catégorie, un prix et un nombre d'exemplaires.",
+      "questions": [
+        {
+          "id": "algo-e12-p1-q1",
+          "q": "Définis le type `Livre` et le tableau `catalogue`, puis écris la procédure `Saisir` avec validation (prix positif, exemplaires ≥ 0, code unique).",
+          "points": 3,
+          "a": "```text\nConstante N_MAX = 500\nType Livre = Enregistrement\n    code : Entier\n    titre : Chaîne\n    categorie : Chaîne\n    prix : Réel\n    exemplaires : Entier\nFinEnregistrement\nVariables catalogue : Tableau[1..N_MAX] de Livre ; n : Entier\n\nPROCEDURE Saisir(VAR catalogue, VAR n)\n    REPETER Lire(n) JUSQU'À n >= 1 ET n <= N_MAX\n    POUR i DE 1 À n FAIRE\n        REPETER\n            Lire(catalogue[i].code)\n            unique ← VRAI\n            POUR j DE 1 À i - 1 FAIRE\n                SI catalogue[j].code = catalogue[i].code ALORS unique ← FAUX FINSI\n            FINPOUR\n        JUSQU'À unique\n        Lire(catalogue[i].titre, catalogue[i].categorie)\n        REPETER Lire(catalogue[i].prix) JUSQU'À catalogue[i].prix > 0\n        REPETER Lire(catalogue[i].exemplaires) JUSQU'À catalogue[i].exemplaires >= 0\n    FINPOUR\nFINPROCEDURE\n```"
+        },
+        {
+          "id": "algo-e12-p1-q2",
+          "q": "Quelle est la complexité de la vérification d'unicité des codes dans cette saisie ?",
+          "points": 2,
+          "a": "Pour le livre `i`, on compare avec les `i − 1` précédents : 0 + 1 + … + (n − 1) = n(n − 1)/2 comparaisons, soit O(n²). On pourrait la réduire à O(n log n) en triant les codes puis en comparant les voisins."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Statistiques",
+      "points": 5,
+      "intro": "",
+      "questions": [
+        {
+          "id": "algo-e12-p2-q1",
+          "q": "Écris une fonction `ValeurTotale(catalogue, n)` (somme de prix × exemplaires) et une fonction `IndiceLePlusCher(catalogue, n)`.",
+          "points": 3,
+          "a": "```text\nFONCTION ValeurTotale(catalogue, n) : Réel\n    total ← 0\n    POUR i DE 1 À n FAIRE\n        total ← total + catalogue[i].prix * catalogue[i].exemplaires\n    FINPOUR\n    RETOURNER total\nFINFONCTION\n\nFONCTION IndiceLePlusCher(catalogue, n) : Entier\n    imax ← 1\n    POUR i DE 2 À n FAIRE\n        SI catalogue[i].prix > catalogue[imax].prix ALORS imax ← i FINSI\n    FINPOUR\n    RETOURNER imax\nFINFONCTION\n```"
+        },
+        {
+          "id": "algo-e12-p2-q2",
+          "q": "Écris `NombreParCategorie(catalogue, n, cat)` qui retourne le total d'exemplaires d'une catégorie.",
+          "points": 2,
+          "a": "```text\nFONCTION NombreParCategorie(catalogue, n, cat) : Entier\n    nb ← 0\n    POUR i DE 1 À n FAIRE\n        SI catalogue[i].categorie = cat ALORS nb ← nb + catalogue[i].exemplaires FINSI\n    FINPOUR\n    RETOURNER nb\nFINFONCTION\n```\nChaque fonction est en O(n) et testable seule."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Tri et recherche dichotomique",
+      "points": 5,
+      "intro": "On veut retrouver rapidement un livre à partir de son code.",
+      "questions": [
+        {
+          "id": "algo-e12-p3-q1",
+          "q": "Écris la procédure `TrierParCode` (tri par insertion sur des enregistrements) et justifie ce choix.",
+          "points": 3,
+          "a": "```text\nPROCEDURE TrierParCode(VAR catalogue, n)\n    POUR i DE 2 À n FAIRE\n        x ← catalogue[i]\n        j ← i - 1\n        TANT QUE j >= 1 ET catalogue[j].code > x.code FAIRE\n            catalogue[j + 1] ← catalogue[j]\n            j ← j - 1\n        FINTANTQUE\n        catalogue[j + 1] ← x\n    FINPOUR\nFINPROCEDURE\n```\nLe tri par insertion est stable et très efficace si le catalogue est presque trié (nouveaux livres ajoutés en fin). Pour de très gros catalogues, un tri fusion en O(n log n) serait préférable."
+        },
+        {
+          "id": "algo-e12-p3-q2",
+          "q": "Écris `ChercherParCode(catalogue, n, c)` par dichotomie (retourne l'indice ou 0). Combien de comparaisons au maximum pour 500 livres ?",
+          "points": 2,
+          "a": "```text\nFONCTION ChercherParCode(catalogue, n, c) : Entier\n    g ← 1 ; d ← n\n    TANT QUE g <= d FAIRE\n        m ← (g + d) DIV 2\n        SI catalogue[m].code = c ALORS RETOURNER m\n        SINON SI catalogue[m].code < c ALORS g ← m + 1\n        SINON d ← m - 1 FINSI\n    FINTANTQUE\n    RETOURNER 0\nFINFONCTION\n```\nAu plus ⌊log₂ 500⌋ + 1 = 9 comparaisons, contre 500 en recherche séquentielle."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · Amélioration et analyse",
+      "points": 5,
+      "intro": "Les emprunts sont traités dans l'ordre d'arrivée des demandes.",
+      "questions": [
+        {
+          "id": "algo-e12-p4-q1",
+          "q": "Quelle structure de données convient pour la liste des demandes d'emprunt ? Quelles opérations faut-il et quel coût ont-elles ?",
+          "points": 2,
+          "a": "Une **file** (FIFO) : la première demande reçue est la première servie. `Enfiler` à l'arrivée d'une demande et `Defiler` pour la traiter, toutes deux en O(1) (implémentation circulaire)."
+        },
+        {
+          "id": "algo-e12-p4-q2",
+          "q": "Écris la procédure `Emprunter(catalogue, n, c)` qui diminue le nombre d'exemplaires d'un livre s'il est disponible, en réutilisant les fonctions précédentes.",
+          "points": 2,
+          "a": "```text\nPROCEDURE Emprunter(VAR catalogue, n, c)\n    i ← ChercherParCode(catalogue, n, c)\n    SI i = 0 ALORS Ecrire(\"Livre inconnu\")\n    SINON SI catalogue[i].exemplaires = 0 ALORS Ecrire(\"Aucun exemplaire disponible\")\n    SINON\n        catalogue[i].exemplaires ← catalogue[i].exemplaires - 1\n        Ecrire(\"Emprunt enregistré : \", catalogue[i].titre)\n    FINSI\nFINPROCEDURE\n```\nLa précondition « catalogue trié par code » est nécessaire à la dichotomie : elle doit être documentée."
+        },
+        {
+          "id": "algo-e12-p4-q3",
+          "q": "Résume le coût de l'ensemble : saisie, tri, `p` recherches. À partir de combien de recherches le tri devient-il rentable ?",
+          "points": 1,
+          "a": "Saisie O(n²) (unicité), tri par insertion O(n²) au pire, puis chaque recherche en O(log n) au lieu de O(n). Pour n = 500, le tri coûte au plus 124 750 comparaisons ; une recherche séquentielle en coûte jusqu'à 500 contre 9 pour la dichotomie, soit un gain d'environ 491 comparaisons par recherche. Le tri est rentabilisé après environ 250 recherches (cas le plus défavorable), beaucoup moins si le catalogue est presque trié."
+        }
+      ]
+    }
+  ]
+}

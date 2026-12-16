@@ -1,0 +1,106 @@
+{
+  "n": 2,
+  "title": "Épreuve d'entraînement · Applications linéaires et déterminants",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Noyau, image et linéarité",
+      "points": 6,
+      "intro": "On considère f : R³ → R² définie par f(x, y, z) = (x + y, y + z).",
+      "questions": [
+        {
+          "id": "ali-e02-p1-q1",
+          "q": "Vérifie que f est bien une application linéaire.",
+          "points": 1,
+          "a": "f(x,y,z) = (x+y, y+z) : chaque coordonnée de l'image est une combinaison linéaire des coordonnées de départ, sans terme constant. On vérifie f(u+v) = f(u)+f(v) et f(λu) = λf(u) composante par composante : f est linéaire."
+        },
+        {
+          "id": "ali-e02-p1-q2",
+          "q": "Détermine ker(f), et donne sa dimension.",
+          "points": 3,
+          "a": "ker(f) = {(x,y,z) | x+y=0 et y+z=0} = {(x,-x,x) | x∈R} = Vect(1,-1,1). C'est une droite vectorielle, de dimension 1."
+        },
+        {
+          "id": "ali-e02-p1-q3",
+          "q": "f est-elle injective ? Justifie.",
+          "points": 2,
+          "a": "Non : ker(f) ≠ {0} (il contient (1,-1,1) ≠ 0), donc f n'est pas injective."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Théorème du rang et matrice associée",
+      "points": 5,
+      "intro": "On reprend la même application f : R³ → R².",
+      "questions": [
+        {
+          "id": "ali-e02-p2-q1",
+          "q": "En utilisant le théorème du rang, calcule rg(f).",
+          "points": 2,
+          "a": "dim(E) = dim(ker f) + rg(f), soit 3 = 1 + rg(f), donc rg(f) = 2."
+        },
+        {
+          "id": "ali-e02-p2-q2",
+          "q": "f est-elle surjective ? Justifie à partir du rang trouvé.",
+          "points": 1,
+          "a": "rg(f) = 2 = dim(R²) : Im(f) = R² tout entier, donc f est surjective."
+        },
+        {
+          "id": "ali-e02-p2-q3",
+          "q": "Écris la matrice de f dans les bases canoniques de R³ et R².",
+          "points": 2,
+          "a": "f(1,0,0)=(1,0), f(0,1,0)=(1,1), f(0,0,1)=(0,1). La matrice est A = [[1, 1, 0], [0, 1, 1]], ses colonnes étant les images des vecteurs de la base canonique de départ."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Calcul de déterminants",
+      "points": 5,
+      "intro": "On considère A = [[3, 1], [2, 4]] et B = [[1, 2, 0], [0, 1, 3], [2, 0, 1]].",
+      "questions": [
+        {
+          "id": "ali-e02-p3-q1",
+          "q": "Calcule det(A).",
+          "points": 1,
+          "a": "det(A) = 3×4 - 1×2 = 12 - 2 = 10."
+        },
+        {
+          "id": "ali-e02-p3-q2",
+          "q": "A est-elle inversible ? Justifie sans la calculer explicitement.",
+          "points": 1,
+          "a": "det(A) = 10 ≠ 0, donc A est inversible."
+        },
+        {
+          "id": "ali-e02-p3-q3",
+          "q": "Calcule det(B) par la règle de Sarrus.",
+          "points": 3,
+          "a": "det(B) = (1×1×1 + 2×3×2 + 0×0×0) - (0×1×2 + 1×3×0 + 1×2×0) = (1+12+0) - (0+0+0) = 13."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · Règle de Cramer",
+      "points": 4,
+      "intro": "On considère le système 2x + y = 5, x - y = 1.",
+      "questions": [
+        {
+          "id": "ali-e02-p4-q1",
+          "q": "Écris la matrice A du système et calcule det(A).",
+          "points": 1,
+          "a": "A = [[2, 1], [1, -1]]. det(A) = 2×(-1) - 1×1 = -2-1 = -3."
+        },
+        {
+          "id": "ali-e02-p4-q2",
+          "q": "En utilisant la règle de Cramer, calcule x puis y.",
+          "points": 3,
+          "a": "A₁ = [[5,1],[1,-1]], det(A₁) = -5-1 = -6, donc x = -6/-3 = 2. A₂ = [[2,5],[1,1]], det(A₂) = 2-5 = -3, donc y = -3/-3 = 1. On retrouve (x,y) = (2,1)."
+        }
+      ]
+    }
+  ]
+}

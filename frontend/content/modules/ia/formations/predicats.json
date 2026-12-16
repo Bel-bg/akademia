@@ -1,6 +1,6 @@
 {
  "id": "predicats",
- "order": 1,
+ "order": 6,
  "title": "Prédicats et quantificateurs",
  "tagline": "∀, ∃, Morgan, skolémisation, résolution : traduis le français en logique et prouve.",
  "emoji": "🔣",

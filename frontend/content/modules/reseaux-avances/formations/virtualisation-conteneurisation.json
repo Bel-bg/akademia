@@ -1,0 +1,247 @@
+{
+  "id": "virtualisation-conteneurisation",
+  "order": 13,
+  "title": "Virtualisation et conteneurisation",
+  "tagline": "Hyperviseurs, KVM/QEMU/libvirt, Docker en profondeur, et la gestion de cluster.",
+  "emoji": "📦",
+  "color": "#A855F7",
+  "level": "Intermédiaire → Avancé",
+  "minutes": 36,
+  "pitch": [
+    "Salut ! Aujourd'hui : **« Virtualisation et conteneurisation »** 📦.",
+    "Un serveur physique n'utilise en moyenne que 15% de ses capacités. La virtualisation et les conteneurs permettent de mutualiser ce potentiel, de réduire les coûts, et de redéployer en quelques minutes en cas de sinistre.",
+    "On part des hyperviseurs (type 1 vs type 2), on descend dans la pile KVM/QEMU/libvirt, on approfondit Docker (images, volumes, docker-compose), puis on termine par la gestion de cluster avec Ganeti et Proxmox.",
+    "Chaque leçon est interactive, avec des questions et un exercice à la fin."
+  ],
+  "benefits": [
+    "Distinguer hyperviseur de type 1 et de type 2, et choisir le bon",
+    "Comprendre le rôle de KVM, QEMU et libvirt, et utiliser virsh",
+    "Approfondir Docker : images, volumes, docker-compose",
+    "Savoir quand passer à une gestion de cluster (Ganeti, Proxmox)"
+  ],
+  "lessons": [
+    {
+      "id": "hyperviseurs-type1-type2",
+      "title": "Hyperviseurs : type 1 vs type 2",
+      "emoji": "🖥️",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "L'**hyperviseur** émule le matériel pour faire coexister plusieurs OS invités sur un même serveur physique. Type 1 (natif/bare metal) s'exécute directement sur le matériel ; type 2 (hébergé) s'exécute comme une application à l'intérieur d'un OS existant."
+        },
+        {
+          "type": "code",
+          "title": "Exemples par type",
+          "sql": "Type 1 (bare metal) : Proxmox, Xen, VMware ESXi, Hyper-V, KVM\nType 2 (hébergé)    : VirtualBox, VMware Workstation, VirtualPC",
+          "lang": "text"
+        },
+        {
+          "type": "choice",
+          "q": "Qu'est-ce qui distingue un hyperviseur de type 1 d'un hyperviseur de type 2 ?",
+          "options": [
+            "Le type 1 s'exécute directement sur le matériel, le type 2 à l'intérieur d'un OS hôte",
+            "Le type 1 virtualise uniquement Linux",
+            "Le type 2 est toujours plus rapide",
+            "Il n'y a pas de différence"
+          ],
+          "answer": 0,
+          "explain": "Type 1 (natif) s'exécute directement sur le matériel ; type 2 (hébergé) s'exécute comme une application à l'intérieur d'un OS existant."
+        },
+        {
+          "type": "choice",
+          "q": "Une machine virtuelle (VM) est aussi appelée, dans le vocabulaire de la virtualisation, le/la... ?",
+          "options": [
+            "Hôte",
+            "Invité (guest)",
+            "Hyperviseur",
+            "Noyau"
+          ],
+          "answer": 1,
+          "explain": "Le serveur physique est l'« hôte » ; chaque machine virtuelle est un « invité » (guest)."
+        },
+        {
+          "type": "exercise",
+          "q": "VirtualBox est un hyperviseur de quel type ?",
+          "hints": [
+            "Il s'installe comme une application sur un système d'exploitation existant (Windows, Linux, macOS)."
+          ],
+          "accept": [
+            "type 2",
+            "type2",
+            "2"
+          ],
+          "solution": "Type 2",
+          "explain": "VirtualBox s'exécute à l'intérieur d'un OS hôte (Windows, Linux, macOS) : c'est un hyperviseur de type 2 (hébergé)."
+        }
+      ]
+    },
+    {
+      "id": "kvm-qemu-libvirt",
+      "title": "KVM, QEMU et libvirt",
+      "emoji": "⚙️",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Sous Linux, la pile de référence associe trois briques : **KVM** (module noyau qui transforme Linux en hyperviseur de type 1), **QEMU** (émule le matériel, accélère via KVM), et **libvirt** (API/démon qui uniformise l'administration)."
+        },
+        {
+          "type": "code",
+          "title": "Commandes virsh courantes",
+          "sql": "virsh list --all          # lister toutes les VM\nvirsh start vm1           # démarrer\nvirsh shutdown vm1        # arrêt propre\nvirsh destroy vm1         # extinction immédiate\nvirsh autostart vm1       # démarrage automatique au boot de l'hôte",
+          "lang": "bash"
+        },
+        {
+          "type": "choice",
+          "q": "Quel rôle joue QEMU dans la pile de virtualisation Linux ?",
+          "options": [
+            "Il transforme le noyau en hyperviseur de type 1",
+            "Il émule le matériel et accélère l'exécution via KVM",
+            "Il uniformise l'administration de plusieurs hyperviseurs",
+            "Il gère uniquement les conteneurs"
+          ],
+          "answer": 1,
+          "explain": "QEMU émule diverses architectures et périphériques ; KVM accélère cette émulation grâce aux instructions de virtualisation matérielle du processeur."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle commande virsh arrête immédiatement une VM (extinction brutale) ?",
+          "options": [
+            "virsh shutdown vm1",
+            "virsh destroy vm1",
+            "virsh reboot vm1",
+            "virsh undefine vm1"
+          ],
+          "answer": 1,
+          "explain": "'virsh destroy' force l'extinction immédiate, contrairement à 'shutdown' qui demande un arrêt propre au système invité."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle commande shell permet de vérifier que le processeur d'un serveur supporte la virtualisation matérielle avant d'installer KVM ?",
+          "hints": [
+            "Il faut chercher les instructions 'svm' (AMD-V) ou 'vmx' (Intel VT) dans les informations du processeur."
+          ],
+          "accept": [
+            "grep -E 'svm|vmx' /proc/cpuinfo",
+            "grep -E \"svm|vmx\" /proc/cpuinfo"
+          ],
+          "solution": "grep -E 'svm|vmx' /proc/cpuinfo",
+          "explain": "'vmx' signale le support Intel VT, 'svm' le support AMD-V : l'un des deux doit apparaître pour que KVM fonctionne correctement."
+        }
+      ]
+    },
+    {
+      "id": "docker-images-volumes-compose",
+      "title": "Docker en profondeur",
+      "emoji": "🐳",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un **conteneur** ne virtualise pas un matériel complet : il isole un processus en partageant le noyau de l'hôte, ce qui le rend bien plus léger et rapide à démarrer qu'une VM."
+        },
+        {
+          "type": "code",
+          "title": "Vocabulaire Docker",
+          "sql": "Image      : modèle immuable (Dockerfile), à partir duquel on instancie des conteneurs\nConteneur  : une instance en cours d'exécution d'une image\nVolume     : stockage persistant, en dehors du système de fichiers éphémère du conteneur\ndocker-compose : décrit plusieurs conteneurs liés dans un seul fichier YAML",
+          "lang": "text"
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi un conteneur Docker démarre-t-il beaucoup plus vite qu'une VM ?",
+          "options": [
+            "Il n'a pas de système de fichiers",
+            "Il partage le noyau de l'hôte au lieu d'émuler un matériel complet",
+            "Il n'a pas besoin de réseau",
+            "Il tourne uniquement en RAM"
+          ],
+          "answer": 1,
+          "explain": "Un conteneur isole un processus tout en partageant le noyau de l'hôte, contrairement à une VM qui émule un matériel complet."
+        },
+        {
+          "type": "choice",
+          "q": "À quoi sert docker-compose ?",
+          "options": [
+            "À compresser les images Docker",
+            "À décrire et démarrer ensemble plusieurs conteneurs liés depuis un fichier YAML",
+            "À remplacer un hyperviseur de type 1",
+            "À chiffrer les volumes"
+          ],
+          "answer": 1,
+          "explain": "docker-compose définit, dans un fichier YAML, un ensemble de conteneurs, leurs réseaux et leurs volumes, pour les lancer d'une seule commande."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi utilise-t-on un volume Docker plutôt que de stocker les données directement dans le système de fichiers du conteneur ?",
+          "hints": [
+            "Pense à ce qui se passe quand on supprime un conteneur."
+          ],
+          "accept": [
+            "pour que les donnees survivent a la suppression du conteneur",
+            "persistance",
+            "les donnees doivent persister apres suppression du conteneur"
+          ],
+          "solution": "Pour que les données survivent à la suppression du conteneur (persistance)",
+          "explain": "Le système de fichiers d'un conteneur est éphémère : un volume stocke les données en dehors de ce cycle de vie, pour qu'elles persistent."
+        }
+      ]
+    },
+    {
+      "id": "cluster-ganeti-proxmox",
+      "title": "Gérer un cluster : Ganeti et Proxmox",
+      "emoji": "🏢",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Au-delà d'un seul hyperviseur, un datacenter gère un **parc** de serveurs en grappe (cluster), avec haute disponibilité et migration de VM d'un hôte à l'autre. **Ganeti** (Google, en ligne de commande, simple et robuste) et **Proxmox VE** (interface web complète, KVM + conteneurs LXC) sont deux solutions de référence."
+        },
+        {
+          "type": "code",
+          "title": "Ce qu'ajoute une couche de cluster",
+          "sql": "Un seul hyperviseur (KVM)  : virtualise UN serveur\nUn cluster (Ganeti/Proxmox) : gère PLUSIEURS serveurs comme un seul pool\n                              + migration de VM entre hôtes\n                              + haute disponibilité\n                              + stockage partagé, sauvegardes centralisées",
+          "lang": "text"
+        },
+        {
+          "type": "choice",
+          "q": "Quelle est la différence essentielle entre Ganeti/Proxmox et un simple hyperviseur comme KVM ?",
+          "options": [
+            "Ganeti et Proxmox ne supportent pas KVM",
+            "Ils ajoutent une couche de gestion de cluster (plusieurs hôtes, haute disponibilité, migration) par-dessus un hyperviseur",
+            "Ce sont des conteneurs, pas des hyperviseurs",
+            "Il n'y a aucune différence"
+          ],
+          "answer": 1,
+          "explain": "KVM/QEMU virtualisent un seul hôte ; Ganeti et Proxmox gèrent un parc de serveurs en grappe, avec migration de VM entre hôtes."
+        },
+        {
+          "type": "choice",
+          "q": "Proxmox VE combine quelles deux technologies d'isolation ?",
+          "options": [
+            "KVM (VM complètes) et conteneurs LXC",
+            "Uniquement Docker",
+            "Uniquement VirtualBox",
+            "Uniquement des VM VMware"
+          ],
+          "answer": 0,
+          "explain": "Proxmox combine l'hyperviseur KVM (machines virtuelles complètes) et les conteneurs système légers LXC."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel est l'avantage principal d'un cluster de virtualisation (Ganeti/Proxmox) en cas de panne d'un serveur physique ?",
+          "hints": [
+            "Pense à ce qui arrive aux VM qui tournaient sur le serveur en panne."
+          ],
+          "accept": [
+            "migration des VM vers un autre hote",
+            "haute disponibilite",
+            "les vm peuvent migrer vers un autre serveur"
+          ],
+          "solution": "La migration des VM vers un autre hôte du cluster (haute disponibilité)",
+          "explain": "Un cluster permet de déplacer ou de redémarrer automatiquement les VM d'un hôte en panne vers un autre hôte du pool."
+        }
+      ]
+    }
+  ]
+}

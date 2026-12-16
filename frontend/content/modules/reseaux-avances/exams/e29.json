@@ -1,0 +1,131 @@
+{
+  "n": 29,
+  "title": "Épreuve n° 29 · Réseau Avancé RIM (sujet réel ENEAM 2018)",
+  "durationMinutes": 90,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "QCM de culture réseau",
+      "points": 12,
+      "questions": [
+        {
+          "id": "e29p1q1",
+          "q": "Un réseau de masque /m a combien de fois moins d'adresses d'hôte qu'un réseau de masque /n (avec m > n) ?",
+          "points": 1,
+          "a": "**2^(m−n) fois moins.** Un /m contient 2^(32−m) adresses, un /n contient 2^(32−n) ; le rapport (nombre d'adresses du /n divisé par celui du /m) vaut 2^(32−n)/2^(32−m) = 2^(m−n). Exemple : un /24 a 2^(24−16)=256 fois moins d'adresses qu'un /16."
+        },
+        {
+          "id": "e29p1q2",
+          "q": "Laquelle de ces commandes iptables redirige une connexion entrante depuis Internet vers une machine locale (port forwarding/DNAT) ?",
+          "points": 1,
+          "a": "**`iptables -t nat -A PREROUTING -i eth1 -d 1.2.3.4 -p tcp --dport 2222 -j DNAT --to 10.0.0.200:22`**. C'est la règle qui s'applique en PREROUTING (avant le routage, sur les paquets entrants) avec une cible DNAT, pour rediriger vers une IP/port interne. MASQUERADE fait du NAT sortant, DROP filtre, et la règle FORWARD sans NAT ne redirige rien."
+        },
+        {
+          "id": "e29p1q3",
+          "q": "Quel masque de sous-réseau est applicable à la plage 4.0.0.0 à 5.255.255.255 ?",
+          "points": 1,
+          "a": "**254.0.0.0** (soit /7) : cette plage regroupe exactement deux blocs /8 consécutifs (4.0.0.0/8 et 5.0.0.0/8), donc un bloc /7."
+        },
+        {
+          "id": "e29p1q4",
+          "q": "Quelle est la forme compressée de l'adresse IPv6 2003:0000:0000:face:bebe:0000:0000:0000 ?",
+          "points": 1,
+          "a": "**2003:0:0:face:bebe::**. Seule la plus longue suite de groupes nuls consécutifs peut être remplacée par « :: » (ici les 3 derniers groupes) ; les zéros isolés restants (2e et 3e groupe) s'écrivent chacun « 0 » sans « :: » supplémentaire, car une adresse ne peut contenir qu'un seul « :: »."
+        },
+        {
+          "id": "e29p1q5",
+          "q": "Laquelle de ces adresses représente une adresse de réseau (et non l'adresse d'une machine) : 192.168.1.0/23, 192.168.32.32/26, 192.168.16.16/27, ou 192.168.1.192/255.255.255.192 ?",
+          "points": 1,
+          "a": "**192.168.1.192/255.255.255.192** (/26, blocs de 64 dans le dernier octet : 0,64,128,192 — 192 est bien une frontière de bloc, donc une adresse réseau). Les trois autres tombent à l'intérieur d'un bloc (192.168.1.0/23 est en réalité une adresse hôte du réseau 192.168.0.0/23 puisque le 3e octet impair «1» n'est pas une frontière de bloc /23 ; 192.168.32.32/26 et 192.168.16.16/27 ne sont pas non plus alignées sur une frontière de bloc)."
+        },
+        {
+          "id": "e29p1q6",
+          "q": "Pour la connexion Source = 10.0.0.200:22, Destination = 10.0.0.1:43268, qu'est-ce qui est vrai ?",
+          "points": 1,
+          "a": "**La source est un serveur, et la destination est un client.** Le port 22 (SSH) est un port de service bien connu utilisé côté source : c'est donc le serveur qui répond. Le port 43268, un port éphémère élevé côté destination, est typique d'un client."
+        },
+        {
+          "id": "e29p1q7",
+          "q": "Le DNS utilise-t-il uniquement le protocole UDP et le port 53 ?",
+          "points": 1,
+          "a": "**Faux.** Le DNS utilise principalement UDP/53, mais bascule sur **TCP/53** pour les réponses trop volumineuses (plus de 512 octets, ou en EDNS) et pour les transferts de zone entre serveurs DNS."
+        },
+        {
+          "id": "e29p1q8",
+          "q": "La norme 802.11a fonctionne-t-elle en 5 GHz ?",
+          "points": 1,
+          "a": "**Vrai.** 802.11a est la norme Wi-Fi historique qui opère en bande 5 GHz (contrairement à 802.11b/g qui opèrent en 2,4 GHz)."
+        },
+        {
+          "id": "e29p1q9",
+          "q": "Le routeur se trouve-t-il au niveau 3 du modèle TCP/IP ?",
+          "points": 1,
+          "a": "**Vrai.** Le routeur prend ses décisions d'acheminement sur la base de l'adresse IP, donc au niveau Internet (couche 3 du modèle TCP/IP / couche réseau du modèle OSI)."
+        },
+        {
+          "id": "e29p1q10",
+          "q": "Quels sont les ports utilisés par le service DHCP ?",
+          "points": 1,
+          "a": "**67 et 68** (67 côté serveur, 68 côté client). 1812/1813 sont les ports RADIUS, 20/21 sont ceux de FTP."
+        },
+        {
+          "id": "e29p1q11",
+          "q": "Au sujet d'une adresse MAC, laquelle de ces affirmations n'est PAS vraie : qu'elle est codée sur 48 bits, 12 caractères hexadécimaux ou 6 octets, qu'elle se trouve au niveau 2 du modèle OSI, qu'elle se définit comme Media Access Control, ou qu'on ne peut jamais trouver la même adresse MAC sur deux équipements réseaux différents ?",
+          "points": 1,
+          "a": "**« On ne peut jamais trouver la même adresse MAC sur deux équipements réseaux différents »** est la proposition fausse : en pratique des adresses MAC dupliquées existent (erreurs de fabrication, adresses administrées localement, machines virtuelles clonées, usurpation/spoofing volontaire). Les autres affirmations (48 bits = 12 hex = 6 octets, couche 2 OSI, Media Access Control) sont toutes exactes."
+        },
+        {
+          "id": "e29p1q12",
+          "q": "Un signal représenté avec des variations à la fois d'amplitude et de déphasage à chaque instant symbole correspond à quel type de modulation ?",
+          "points": 1,
+          "a": "**Modulation d'amplitude et de phase** (comme la QAM, *Quadrature Amplitude Modulation*, qui combine ASK et PSK pour coder plusieurs bits par symbole)."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Analyse de trame Ethernet (capture Wireshark)",
+      "points": 8,
+      "intro": "Trame hexadécimale capturée sur une machine du réseau :\n```\n9a dd ea 21 4c 6c 10 4a 7d c3 01 36 08 00 45 00\n00 41 2d 1c 40 00 40 11 10 f4 0a 00 02 e4 08 08\n08 08 b1 89 00 35 00 2d be e8 34 e8 01 00 00 01\n00 00 00 00 00 00 02 77 34 03 77 65 62 08 77 68\n61 74 73 61 70 70 03 63 6f 6d 00 00 1c 00 01\n```\nEn s'appuyant sur les en-têtes Ethernet/IPv4/UDP standard (EtherType 0x0800 = IPv4, champ protocole IPv4 0x11 = UDP), détaillez cette trame.",
+      "questions": [
+        {
+          "id": "e29p2q1",
+          "q": "Identifiez les adresses MAC et l'EtherType.",
+          "points": 1,
+          "a": "**MAC destination = 9a:dd:ea:21:4c:6c**, **MAC source = 10:4a:7d:c3:01:36**, **EtherType = 0x0800** → le paquet encapsulé est de l'**IPv4**."
+        },
+        {
+          "id": "e29p2q2",
+          "q": "Décodez l'en-tête IPv4 : version, longueur d'en-tête, longueur totale, TTL, protocole, IP source et IP destination.",
+          "points": 2,
+          "a": "Octet `45` → **version 4**, **IHL = 5** (en-tête de 20 octets, pas d'options). Longueur totale = `00 41` = **65 octets**. TTL = `40` = **64**. Champ protocole = `11` = **0x11 = UDP**. IP source = `0a 00 02 e4` = **10.0.2.228**. IP destination = `08 08 08 08` = **8.8.8.8** (le résolveur DNS public de Google)."
+        },
+        {
+          "id": "e29p2q3",
+          "q": "Décodez l'en-tête UDP : ports source et destination, longueur.",
+          "points": 1,
+          "a": "Port source = `b1 89` = **45449** (port éphémère élevé, côté client). Port destination = `00 35` = **53** (DNS). Longueur UDP = `00 2d` = **45 octets** (en-tête UDP de 8 octets + 37 octets de données DNS)."
+        },
+        {
+          "id": "e29p2q4",
+          "q": "Décodez l'en-tête DNS : ID de transaction, type de message, et nombre de questions.",
+          "points": 1,
+          "a": "ID de transaction = `34 e8`. Flags = `01 00` → bit **QR=0** (c'est une **requête**, pas une réponse) avec le bit **RD** (*Recursion Desired*) activé. QDCOUNT = `00 01` = **1 question**, ANCOUNT=NSCOUNT=ARCOUNT = 0 (aucune réponse/autorité/info additionnelle, normal pour une requête)."
+        },
+        {
+          "id": "e29p2q5",
+          "q": "Décodez le nom de domaine demandé, ainsi que le type et la classe de l'enregistrement interrogé.",
+          "points": 2,
+          "a": "Les étiquettes DNS (longueur-préfixée) donnent : `02 77 34` → « **w4** », `03 77 65 62` → « **web** », `08 77 68 61 74 73 61 70 70` → « **whatsapp** », `03 63 6f 6d` → « **com** », puis l'octet `00` termine le nom. **Nom interrogé = `w4.web.whatsapp.com`** (un sous-domaine réel de répartition de charge utilisé par WhatsApp Web). Type = `00 1c` = **28 = AAAA** (adresse IPv6), Classe = `00 01` = **IN** (Internet)."
+        },
+        {
+          "id": "e29p2q6",
+          "q": "Vérifiez la cohérence des longueurs annoncées dans les en-têtes avec la taille réelle de la trame.",
+          "points": 1,
+          "a": "Longueur totale IPv4 (65) = en-tête IPv4 (20) + UDP (8+37=45) ✓. Longueur UDP (45) = en-tête UDP (8) + données DNS (37 = 12 octets d'en-tête + 21 octets de nom + 2 octets de type + 2 octets de classe) ✓. Taille totale de la trame = Ethernet (14) + IPv4 total (65) = **79 octets**, ce qui correspond exactement aux 79 octets hexadécimaux fournis."
+        }
+      ]
+    }
+  ]
+}

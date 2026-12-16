@@ -1,0 +1,89 @@
+{
+  "id": "inventaire-atelier-kponou",
+  "order": 1,
+  "title": "Remettre de l'ordre dans l'inventaire de l'atelier",
+  "ticket": "ALG1-101",
+  "priority": "Normale",
+  "client": "Atelier de menuiserie Kponou",
+  "minutes": 28,
+  "level": "Fondamental",
+  "chapters": ["1-1-matrices", "1-2-systemes-gauss"],
+  "context": [
+    "L'atelier Kponou fabrique deux types de meubles : des tabourets et des étagères. Le patron note, chaque semaine, le nombre de pièces produites dans un tableau — en clair, une matrice — mais il mélange souvent les lignes et les colonnes.",
+    "{user}, on te demande d'abord de vérifier ses tableaux de production, puis de l'aider à retrouver combien de tabourets et d'étagères produire pour respecter une commande précise de planches et de vis."
+  ],
+  "objectives": [
+    "Lire les dimensions d'une matrice et vérifier qu'un produit matriciel est défini",
+    "Calculer un produit matriciel",
+    "Mettre un problème concret sous la forme d'un système linéaire AX = B",
+    "Résoudre un système 2×2 par la méthode de Gauss"
+  ],
+  "reference": [
+    { "title": "Produit matriciel", "sql": "A (m×n) × B (n×p) = résultat (m×p). Le nombre de colonnes de A doit égaler le nombre de lignes de B." },
+    { "title": "Système → Gauss", "sql": "AX = B. Échanger deux lignes, multiplier une ligne par un nombre non nul, ajouter un multiple d'une ligne à une autre : l'ensemble des solutions ne change pas." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Deux tableaux à croiser",
+      "task": "Le patron a une matrice P (2×3) : production de 3 semaines pour 2 produits. Il veut la multiplier par une matrice C (3×1) donnant le coût matière par semaine, pour obtenir un coût total par produit. Ce produit P×C est-il défini, et quelle est sa taille s'il l'est ?",
+      "options": [
+        "Oui : les colonnes de P (3) correspondent aux lignes de C (3) ; le résultat est de taille 2×1",
+        "Non : il faudrait d'abord transposer C",
+        "Oui, mais le résultat serait de taille 3×3"
+      ],
+      "answer": 0,
+      "explain": "P est 2×3, C est 3×1 : les colonnes de P (3) correspondent aux lignes de C (3), le produit est donc défini et sa taille reprend les lignes de P et les colonnes de C, soit 2×1 — un coût total par produit, exactement ce que cherche le patron."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Calculer le coût total par produit",
+      "task": "P = [[4, 5, 3], [2, 6, 4]] (tabourets puis étagères, sur 3 semaines) et C = [[1000], [1200], [900]] (coût matière par semaine, en francs, pour une unité moyenne). Calcule P × C : donne le coût total pour les tabourets puis pour les étagères.",
+      "fields": [
+        { "id": "tabourets", "label": "**Coût total — tabourets** (ligne 1 de P×C)", "answer": "12700" },
+        { "id": "etageres", "label": "**Coût total — étagères** (ligne 2 de P×C)", "answer": "12800" }
+      ],
+      "solution": "Ligne 1 : 4×1000 + 5×1200 + 3×900 = 4000 + 6000 + 2700 = 12700. Ligne 2 : 2×1000 + 6×1200 + 4×900 = 2000 + 7200 + 3600 = 12800.",
+      "explain": "Chaque ligne de P se combine avec l'unique colonne de C, terme à terme puis sommée : c'est exactement la définition du produit matriciel, même quand l'une des matrices n'a qu'une colonne."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Poser puis résoudre la commande",
+      "task": "Une commande nécessite 2 planches par tabouret et 1 planche par étagère, pour un total de 19 planches ; elle nécessite aussi 1 vis par tabouret et 1 vis par étagère, pour un total de 12 vis. En notant t le nombre de tabourets et e le nombre d'étagères, pose le système puis résous-le par Gauss. Donne (t, e).",
+      "fields": [
+        { "id": "t", "label": "**t** (tabourets)", "answer": "7" },
+        { "id": "e", "label": "**e** (étagères)", "answer": "5" }
+      ],
+      "solution": "Système : 2t + e = 19 et t + e = 12, matrice augmentée [[2, 1 | 19], [1, 1 | 12]]. L1 ← L1 - 2L2 donne [[0, -1 | -5], [1, 1 | 12]], soit e = 5, puis t = 12 - 5 = 7.",
+      "explain": "Soustraire un multiple d'une ligne à une autre élimine une inconnue sans changer l'ensemble des solutions : ici, L1 - 2L2 fait disparaître t de la première ligne et isole directement e. Vérification : 2(7)+5=19 ✓ et 7+5=12 ✓."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Une ligne suspecte",
+      "task": "En échelonnant un autre système de l'atelier, tu obtiens la ligne « 0 = -2 » après les opérations élémentaires. Que dis-tu au patron ?",
+      "options": [
+        "Le système de contraintes qu'il a posé est incompatible : aucune combinaison de quantités ne peut satisfaire toutes les contraintes à la fois, il faut revoir les chiffres de départ",
+        "Il suffit de continuer à résoudre normalement, la ligne n'a pas d'importance",
+        "Cela veut dire qu'il existe une infinité de solutions"
+      ],
+      "answer": 0,
+      "explain": "Une ligne de coefficients nuls à gauche et non nuls à droite (0 = -2) est une contradiction logique, pas une absence d'information : aucune valeur des inconnues ne peut la vérifier. C'est le signe qu'une des données de départ (quantités, coûts) est incohérente avec les autres."
+    }
+  ],
+  "debrief": [
+    "Avant tout produit matriciel, vérifie les dimensions : colonnes de la première = lignes de la seconde.",
+    "Un produit de matrices se calcule ligne par colonne, terme à terme puis en sommant — jamais terme à terme entre deux lignes.",
+    "Mettre un problème concret en système AX = B impose de bien identifier qui sont X (les inconnues) et B (ce qui est fixé par la contrainte).",
+    "Une ligne « 0 = k » avec k ≠ 0 signale une contradiction : le système n'a aucune solution, et c'est souvent le signe d'une erreur dans les données d'origine."
+  ],
+  "teaser": "Des tableaux de production qui ne s'accordent jamais entre eux.",
+  "dialogue": [
+    "{user}, je note tout dans des tableaux mais je m'y perds dès qu'il faut croiser deux tableaux ou poser une équation.",
+    "Peux-tu vérifier mes calculs de coûts, et m'aider à poser clairement mes commandes en équations ?"
+  ],
+  "outro": "Tableaux vérifiés, système posé clairement : le patron sait enfin quand ses propres chiffres ne collent pas."
+}

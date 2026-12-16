@@ -1,0 +1,207 @@
+{
+ "id": "limites-derivees-integrales-edo",
+ "order": 1,
+ "title": "Limites, dérivées, intégrales et équations différentielles",
+ "tagline": "Le trajet complet d'une fonction : d'abord son comportement local, puis sa variation, son aire, et son évolution dans le temps.",
+ "emoji": "📈",
+ "color": "#0B7285",
+ "level": "Débutant",
+ "minutes": 42,
+ "pitch": [
+  "Bonjour ! Je te propose **« Limites, dérivées, intégrales et équations différentielles »** 📈.",
+  "L'analyse d'IG1 suit toujours la même progression : comprendre une limite, en déduire une dérivée, généraliser à plusieurs variables, calculer une aire, puis résoudre une évolution dans le temps.",
+  "On enchaîne les cinq étapes avec les mêmes réflexes de méthode que ton cours, pour que la méthode devienne automatique."
+ ],
+ "benefits": [
+  "Lever une forme indéterminée 0/0 par factorisation",
+  "Étudier les variations d'une fonction à partir du signe de sa dérivée",
+  "Calculer une dérivée partielle et un gradient",
+  "Décider si une intégrale impropre converge",
+  "Résoudre une équation différentielle linéaire du second ordre"
+ ],
+ "lessons": [
+  {
+   "id": "limites-continuite",
+   "title": "Limites et continuité",
+   "emoji": "🔍",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Avant toute limite : vérifie le domaine, essaie la substitution directe. Si tu obtiens `0/0`, c'est une **forme indéterminée** — il faut transformer l'expression, pas t'arrêter là."
+    },
+    {
+     "type": "code",
+     "title": "Lever une indétermination par factorisation",
+     "sql": "f(x) = (x² - 1)/(x - 1)\nx² - 1 = (x - 1)(x + 1)\npour x ≠ 1 : f(x) = x + 1\nlim(x→1) f(x) = 1 + 1 = 2",
+     "lang": "text"
+    },
+    {
+     "type": "exercise",
+     "q": "Calcule lim(x→2) de (x² - 4)/(x - 2), en factorisant d'abord le numérateur.",
+     "hints": [
+      "x² - 4 est une différence de carrés : x² - 4 = (x-2)(x+2).",
+      "Simplifie par (x-2) pour x ≠ 2, puis substitue x = 2."
+     ],
+     "accept": ["4"],
+     "solution": "4",
+     "explain": "(x²-4)/(x-2) = (x-2)(x+2)/(x-2) = x+2 pour x≠2. En substituant x=2 dans l'expression simplifiée : 2+2 = 4."
+    },
+    {
+     "type": "choice",
+     "q": "f(3) = 7, mais lim(x→3) f(x) = 5. f est-elle continue en 3 ?",
+     "options": [
+      "Non : la continuité exige que la limite existe ET soit égale à f(3), ce qui n'est pas le cas ici (5 ≠ 7)",
+      "Oui, puisque f(3) et la limite existent toutes les deux",
+      "On ne peut pas savoir sans connaître l'expression de f"
+     ],
+     "answer": 0,
+     "explain": "La continuité en un point impose trois conditions : f(a) définie, la limite existante, ET l'égalité entre les deux. Ici la valeur (7) et la limite (5) existent mais diffèrent : f présente une discontinuité « évitable » en 3, malgré elle-même y être définie."
+    }
+   ]
+  },
+  {
+   "id": "derivees-extrema",
+   "title": "Dérivées et étude de variations",
+   "emoji": "📉",
+   "minutes": 9,
+   "steps": [
+    {
+     "type": "code",
+     "title": "De la dérivée aux variations",
+     "sql": "f(x) = x² - 4x + 1\nf'(x) = 2x - 4\nf'(x) < 0 pour x < 2  → f décroît\nf'(x) > 0 pour x > 2  → f croît\nminimum : f(2) = -3",
+     "lang": "text"
+    },
+    {
+     "type": "exercise",
+     "q": "Pour f(x) = x² - 6x + 5, calcule f'(x), trouve le point critique, puis la valeur de f en ce point.",
+     "hints": [
+      "f'(x) = 2x - 6.",
+      "Résous f'(x) = 0 pour trouver le point critique.",
+      "Remplace ensuite x par ce point dans f(x), pas dans f'(x)."
+     ],
+     "accept": ["x=3, f(3)=-4", "3, -4", "minimum -4 en x=3"],
+     "solution": "f'(x) = 2x - 6, nul en x = 3. f(3) = 9 - 18 + 5 = -4 : c'est un minimum, car f' passe de négatif à positif en x = 3.",
+     "explain": "Un point critique (f'=0) ne suffit jamais à lui seul : c'est le changement de signe de f' autour de ce point qui confirme un minimum (- puis +) ou un maximum (+ puis -)."
+    },
+    {
+     "type": "choice",
+     "q": "g(x) = x³ a une dérivée nulle en x = 0 (g'(0) = 0). Est-ce un extremum ?",
+     "options": [
+      "Non : g'(x) = 3x² est positive de part et d'autre de 0 (sauf en 0), donc g continue de croître — un point critique sans extremum",
+      "Oui, c'est forcément un minimum local",
+      "Oui, c'est forcément un maximum local"
+     ],
+     "answer": 0,
+     "explain": "g'(0)=0 ne garantit rien : il faut regarder le signe de g' de part et d'autre. Ici g'(x)=3x²≥0 partout, sans changement de signe : g croît avant ET après 0, ce point critique est un simple point d'inflexion, pas un extremum — exactement l'exemple du cours."
+    }
+   ]
+  },
+  {
+   "id": "plusieurs-variables",
+   "title": "Fonctions de plusieurs variables",
+   "emoji": "🧭",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Une dérivée partielle se calcule comme une dérivée normale, en traitant **toutes les autres variables comme des constantes**."
+    },
+    {
+     "type": "exercise",
+     "q": "Pour f(x, y) = x³y - 2y², calcule ∂f/∂x et ∂f/∂y, puis leurs valeurs au point (2, 1).",
+     "hints": [
+      "∂f/∂x : dérive par rapport à x en traitant y comme une constante.",
+      "∂f/∂y : dérive par rapport à y en traitant x comme une constante.",
+      "∂f/∂x = 3x²y ; ∂f/∂y = x³ - 4y."
+     ],
+     "accept": ["12 et 4", "(12, 4)", "12,4"],
+     "solution": "∂f/∂x = 3x²y, qui vaut 3×4×1 = 12 en (2,1). ∂f/∂y = x³ - 4y, qui vaut 8 - 4 = 4 en (2,1).",
+     "explain": "Pour ∂f/∂x, y=1 est traité comme une constante multiplicative : seul x³ se dérive, donnant 3x²·y. Le gradient en (2,1) est donc ∇f(2,1) = (12, 4) : la direction de plus forte croissance de f en ce point."
+    },
+    {
+     "type": "choice",
+     "q": "En un point (a, b), les deux dérivées partielles de f existent, mais rien n'est dit sur leur continuité autour de ce point. Peux-tu conclure que f est différentiable en (a, b) ?",
+     "options": [
+      "Non : l'existence des seules dérivées partielles au point ne suffit pas ; il faut qu'elles soient continues dans un voisinage pour garantir la différentiabilité",
+      "Oui, l'existence des deux dérivées partielles suffit toujours",
+      "Non, il faudrait en plus que f soit un polynôme"
+     ],
+     "answer": 0,
+     "explain": "Le critère suffisant de différentiabilité exige la continuité des dérivées partielles dans un voisinage du point, pas seulement leur existence ponctuelle — une nuance que le cours souligne explicitement."
+    }
+   ]
+  },
+  {
+   "id": "integrales",
+   "title": "Intégrales définies et impropres",
+   "emoji": "∫",
+   "minutes": 9,
+   "steps": [
+    {
+     "type": "exercise",
+     "q": "Calcule ∫[1,3] (2x + 1) dx.",
+     "hints": [
+      "Trouve d'abord une primitive de 2x+1 : F(x) = x² + x.",
+      "Applique F(3) - F(1)."
+     ],
+     "accept": ["10"],
+     "solution": "F(x) = x² + x. F(3) - F(1) = (9+3) - (1+1) = 12 - 2 = 10.",
+     "explain": "Une fois la primitive trouvée, l'intégrale définie n'est qu'une soustraction : F(b) - F(a). Vérifier en dérivant F évite l'erreur de primitive la plus fréquente."
+    },
+    {
+     "type": "choice",
+     "q": "∫[1,+∞[ 1/x³ dx est-elle convergente, et pourquoi ?",
+     "options": [
+      "Oui : c'est une intégrale de référence 1/xᵖ avec p=3 > 1, donc convergente (sa valeur est 1/2)",
+      "Non : toute intégrale sur un intervalle infini diverge",
+      "On ne peut pas savoir sans calculer explicitement la limite"
+     ],
+     "answer": 0,
+     "explain": "Le critère de référence (∫[1,+∞[ 1/xᵖ dx converge si et seulement si p>1) s'applique directement ici avec p=3. Le calcul confirme : une primitive est -1/(2x²), et la limite en +∞ de -1/(2x²)+1/2 vaut 1/2."
+    },
+    {
+     "type": "say",
+     "text": "Piège classique : trouver une primitive ne suffit jamais à conclure sur une intégrale impropre. Il faut explicitement écrire la limite et vérifier qu'elle est finie — une primitive peut très bien exister alors que l'intégrale diverge."
+    }
+   ]
+  },
+  {
+   "id": "equations-differentielles",
+   "title": "Équations différentielles linéaires",
+   "emoji": "🌀",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "code",
+     "title": "Racines complexes → oscillation",
+     "sql": "y'' + 4y = 0\nr² + 4 = 0  →  r = ±2i\ny(t) = C₁cos(2t) + C₂sin(2t)",
+     "lang": "text"
+    },
+    {
+     "type": "exercise",
+     "q": "Résous y'' + y = 0 avec les conditions initiales y(0) = 1 et y'(0) = 0. Donne y(t).",
+     "hints": [
+      "L'équation caractéristique est r² + 1 = 0, de racines ±i : la solution générale est y(t) = C₁cos(t) + C₂sin(t).",
+      "Utilise y(0) = 1 pour trouver C₁.",
+      "Dérive y(t), puis utilise y'(0) = 0 pour trouver C₂."
+     ],
+     "accept": ["y(t) = cos(t)", "cos(t)", "y=cos(t)"],
+     "solution": "y(0) = C₁ = 1. y'(t) = -C₁sin(t) + C₂cos(t), donc y'(0) = C₂ = 0. La solution est y(t) = cos(t).",
+     "explain": "Les conditions initiales se substituent dans la solution générale ET dans sa dérivée : deux équations pour trouver C₁ et C₂, jamais une seule. Ici, le résultat est l'oscillation la plus simple possible."
+    },
+    {
+     "type": "choice",
+     "q": "Pour y'' + 4y = t², on cherche une solution particulière polynomiale yₚ = At² + Bt + C. Pourquoi essaie-t-on un polynôme, et pas une exponentielle ou un cosinus ?",
+     "options": [
+      "Parce que le second membre g(t) = t² est lui-même un polynôme : on essaie toujours une solution particulière de la même famille que g(t)",
+      "Parce que les équations différentielles n'admettent que des solutions polynomiales",
+      "Le choix de la forme d'essai est arbitraire, n'importe quelle fonction dérivable deux fois conviendrait"
+     ],
+     "answer": 0,
+     "explain": "La méthode des coefficients indéterminés essaie une solution particulière de la même forme que le second membre (polynôme pour un second membre polynomial, exponentielle pour un second membre exponentiel, etc.), puis identifie les coefficients. Ici, l'identification donne A=1/4, B=0, C=-1/8."
+    }
+   ]
+  }
+ ]
+}

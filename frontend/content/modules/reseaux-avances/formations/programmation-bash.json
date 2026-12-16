@@ -1,0 +1,244 @@
+{
+  "id": "programmation-bash",
+  "order": 14,
+  "title": "Programmation Bash : scripts, find et xargs",
+  "tagline": "Variables, structures de contrôle, boucles, fonctions, et les deux commandes qui automatisent tout.",
+  "emoji": "🐚",
+  "color": "#0D9488",
+  "level": "Intermédiaire",
+  "minutes": 36,
+  "pitch": [
+    "Salut ! Aujourd'hui : **« Programmation Bash »** 🐚.",
+    "Un script bien écrit t'évite de refaire la même tâche à la main chaque semaine. On va voir les deux commandes complexes qui traitent des fichiers en masse (find, xargs), puis la syntaxe des scripts : variables, conditions, boucles, fonctions.",
+    "Chaque leçon est interactive, avec des questions et un exercice à la fin."
+  ],
+  "benefits": [
+    "Rechercher et traiter des fichiers en masse avec find et xargs",
+    "Manipuler variables, arguments positionnels et arithmétique",
+    "Écrire des conditions (if/case) et des boucles (for/while/until)",
+    "Structurer un script avec des fonctions et la bonne portée des variables"
+  ],
+  "lessons": [
+    {
+      "id": "find-xargs",
+      "title": "find et xargs",
+      "emoji": "🔍",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**find** recherche des fichiers selon des critères et peut exécuter une action sur chaque résultat. **xargs** construit une commande à partir de l'entrée standard — souvent plus rapide que `-exec` sur de grandes listes."
+        },
+        {
+          "type": "code",
+          "title": "find et xargs",
+          "sql": "find ~/ -name '*.txt'                      # cherche les .txt\nfind ~/ -mtime -1                          # modifiés durant les dernières 24h\nfind ~/ -name 'core*' -exec rm {} \\;       # supprime chaque résultat ({} = le chemin trouvé)\nfind . -name \"*.txt\" | xargs rm            # équivalent, souvent plus rapide, avec xargs",
+          "lang": "bash"
+        },
+        {
+          "type": "choice",
+          "q": "Que fait `find ~/ -name 'core*' -exec rm {} \\;` ?",
+          "options": [
+            "Affiche les fichiers commençant par 'core'",
+            "Supprime chaque fichier trouvé commençant par 'core'",
+            "Renomme les fichiers trouvés",
+            "Compte les fichiers"
+          ],
+          "answer": 1,
+          "explain": "-exec rm {} \\; exécute rm sur chaque fichier trouvé, {} étant remplacé par son chemin complet."
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi utiliser xargs plutôt que -exec pour traiter une longue liste de fichiers ?",
+          "options": [
+            "xargs est le seul à pouvoir utiliser grep",
+            "xargs regroupe les éléments pour lancer la commande moins souvent, ce qui est souvent plus rapide",
+            "xargs ne fonctionne qu'avec rm",
+            "Il n'y a aucune différence"
+          ],
+          "answer": 1,
+          "explain": "xargs regroupe les éléments reçus pour lancer la commande moins de fois, ce qui la rend en général plus rapide sur de grandes listes."
+        },
+        {
+          "type": "exercise",
+          "q": "Écris la commande qui cherche tous les fichiers .log dans /var puis affiche, pour chacun, le résultat de la commande 'file' (via xargs).",
+          "hints": [
+            "Utilise find pour chercher, puis un pipe vers xargs file."
+          ],
+          "accept": [
+            "find /var -name '*.log' | xargs file",
+            "find /var -name \"*.log\" | xargs file"
+          ],
+          "solution": "find /var -name '*.log' | xargs file",
+          "explain": "find cherche les fichiers .log, et xargs applique 'file' à chacun des résultats reçus sur l'entrée standard."
+        }
+      ]
+    },
+    {
+      "id": "variables-arguments-arithmetique",
+      "title": "Variables, arguments et arithmétique",
+      "emoji": "🔢",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une affectation bash s'écrit **sans espace** autour du `=`. Les arguments d'un script se lisent avec `$1`, `$2`... La **sous-exécution** `$(commande)` capture la sortie d'une commande, et `$((expression))` calcule une expression arithmétique entière."
+        },
+        {
+          "type": "code",
+          "title": "Variables et arithmétique",
+          "sql": "nom=\"Akademia\"                  # pas d'espace autour du =\necho \"$nom\"                      # lecture, entre guillemets\necho \"$1\" \"$2\" \"$#\"              # arguments positionnels, et leur nombre\nfichiers=$(ls /var/log)         # sous-exécution : capture une sortie\ntotal=$((3 + 4 * 2))            # arithmétique entière → 11",
+          "lang": "bash"
+        },
+        {
+          "type": "choice",
+          "q": "Dans un script bash, que représente `$1` ?",
+          "options": [
+            "Le nom du script",
+            "Le premier argument passé au script",
+            "Le code de retour",
+            "Le nombre total d'arguments"
+          ],
+          "answer": 1,
+          "explain": "$1, $2... désignent les arguments positionnels ; $0 est le nom du script, $# leur nombre total."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle syntaxe calcule une expression arithmétique entière en bash ?",
+          "options": [
+            "$[expression]",
+            "$(expression)",
+            "$((expression))",
+            "{{expression}}"
+          ],
+          "answer": 2,
+          "explain": "La double parenthèse $(( expression )) effectue une évaluation arithmétique entière."
+        },
+        {
+          "type": "exercise",
+          "q": "Écris la ligne bash qui stocke dans la variable 'nb' le résultat de 5 multiplié par 6.",
+          "hints": [
+            "Utilise la syntaxe $(( expression )) pour l'arithmétique."
+          ],
+          "accept": [
+            "nb=$((5 * 6))",
+            "nb=$((5*6))"
+          ],
+          "solution": "nb=$((5 * 6))",
+          "explain": "$(( expression )) évalue l'arithmétique entière ; ici le résultat (30) est stocké dans la variable nb."
+        }
+      ]
+    },
+    {
+      "id": "structures-controle-boucles",
+      "title": "Conditions et boucles",
+      "emoji": "🔁",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "`if/elif/else/fi` teste une condition. `case/esac` compare une valeur à plusieurs motifs (l'équivalent d'un `switch`). `for` itère sur une liste, `while` répète tant qu'une condition est vraie, `until` répète jusqu'à ce qu'elle le devienne."
+        },
+        {
+          "type": "code",
+          "title": "if et case",
+          "sql": "if [ \"$1\" = \"start\" ]; then\n    echo \"Démarrage\"\nelif [ \"$1\" = \"stop\" ]; then\n    echo \"Arrêt\"\nelse\n    echo \"Usage : $0 {start|stop}\"\nfi\n\ncase \"$1\" in\n    start) echo \"Démarrage\" ;;\n    stop)  echo \"Arrêt\" ;;\n    *)     echo \"Usage invalide\" ;;\nesac",
+          "lang": "bash"
+        },
+        {
+          "type": "choice",
+          "q": "Quelle structure de contrôle bash est l'équivalent d'un switch (comparaison à plusieurs motifs) ?",
+          "options": [
+            "if/elif/else",
+            "for",
+            "case/esac",
+            "while"
+          ],
+          "answer": 2,
+          "explain": "case compare une valeur à plusieurs motifs, avec '*' comme motif par défaut, et se termine par esac."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle est la différence entre while et until en bash ?",
+          "options": [
+            "Elles sont strictement identiques",
+            "while répète tant que la condition est vraie, until répète jusqu'à ce qu'elle devienne vraie",
+            "until ne fonctionne qu'avec des fichiers",
+            "while ne peut pas contenir de sleep"
+          ],
+          "answer": 1,
+          "explain": "while continue tant que sa condition reste vraie ; until continue tant que sa condition reste fausse."
+        },
+        {
+          "type": "exercise",
+          "q": "Écris la ligne de test bash (crochets) qui vérifie que le fichier /etc/passwd existe.",
+          "hints": [
+            "Utilise le test -f, qui vérifie qu'un chemin existe ET est un fichier normal."
+          ],
+          "accept": [
+            "[ -f /etc/passwd ]",
+            "[ -f /etc/passwd  ]"
+          ],
+          "solution": "[ -f /etc/passwd ]",
+          "explain": "[ -f fichier ] est vrai si le chemin existe et désigne un fichier normal (pas un dossier)."
+        }
+      ]
+    },
+    {
+      "id": "fonctions",
+      "title": "Les fonctions et la portée locale",
+      "emoji": "🧩",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une **fonction** regroupe des instructions réutilisables. Ses arguments se lisent comme ceux d'un script (`$1`, `$2`...). Le mot-clé `local` limite la portée d'une variable à l'intérieur de la fonction — sans lui, une variable modifiée dans une fonction reste modifiée globalement, une source classique de bugs."
+        },
+        {
+          "type": "code",
+          "title": "Une fonction bash",
+          "sql": "sauvegarder() {\n    local repertoire=\"$1\"\n    tar -czf \"backup-$(date +%Y%m%d).tar.gz\" \"$repertoire\"\n    echo \"Sauvegarde de $repertoire terminée\"\n}\n\nsauvegarder /etc",
+          "lang": "bash"
+        },
+        {
+          "type": "choice",
+          "q": "À quoi sert le mot-clé `local` à l'intérieur d'une fonction bash ?",
+          "options": [
+            "À rendre la fonction plus rapide",
+            "À limiter la portée d'une variable à l'intérieur de la fonction",
+            "À déclarer une fonction récursive",
+            "À importer une variable d'environnement"
+          ],
+          "answer": 1,
+          "explain": "Sans 'local', une variable modifiée dans une fonction reste modifiée globalement après son exécution."
+        },
+        {
+          "type": "choice",
+          "q": "Comment une fonction bash lit-elle son premier argument ?",
+          "options": [
+            "Avec une variable nommée 'arg1'",
+            "Avec $1, exactement comme dans un script",
+            "Les fonctions bash ne prennent pas d'arguments",
+            "Avec func.arg(1)"
+          ],
+          "answer": 1,
+          "explain": "Les arguments d'une fonction se lisent exactement comme ceux d'un script : $1, $2, $#..."
+        },
+        {
+          "type": "exercise",
+          "q": "Dans la fonction sauvegarder() ci-dessus, pourquoi la ligne commence-t-elle par 'local repertoire=\"$1\"' plutôt que simplement 'repertoire=\"$1\"' ?",
+          "hints": [
+            "Pense à ce qui se passerait si une variable globale s'appelait aussi 'repertoire'."
+          ],
+          "accept": [
+            "pour eviter d'ecraser une variable globale de meme nom",
+            "pour limiter la portee de la variable a la fonction",
+            "eviter les effets de bord sur une variable globale"
+          ],
+          "solution": "Pour limiter la portée de la variable à l'intérieur de la fonction et éviter d'écraser une variable globale du même nom",
+          "explain": "'local' garantit que la variable 'repertoire' n'existe que pendant l'exécution de la fonction, sans effet de bord sur le reste du script."
+        }
+      ]
+    }
+  ]
+}

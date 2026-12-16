@@ -1,0 +1,307 @@
+{
+  "id": "piles-files-listes",
+  "order": 6,
+  "title": "Piles, files et listes chaînées",
+  "tagline": "LIFO, FIFO, parenthèses, notation postfixée, file circulaire et liste chaînée : choisir la bonne structure.",
+  "emoji": "📚",
+  "color": "#6366F1",
+  "level": "Avancé",
+  "minutes": 44,
+  "pitch": [
+    "Bonjour ! Je te propose **« Piles, files et listes chaînées »** 📚.",
+    "Un tableau ne convient pas à tout. Selon l'ordre dans lequel tu ajoutes et retires les données, tu choisis une pile, une file ou une liste chaînée. Tu apprends à les manipuler et à reconnaître leur coût.",
+    "Les exercices reprennent les applications classiques : parenthèses bien formées, évaluation postfixée, file d'attente circulaire, problème de Josèphe."
+  ],
+  "benefits": [
+    "Manipuler une pile (LIFO) et une file (FIFO)",
+    "Vérifier des parenthèses avec une pile",
+    "Évaluer une expression postfixée",
+    "Comprendre la file circulaire avec MOD",
+    "Comparer tableau et liste chaînée"
+  ],
+  "prerequisites": [
+    {
+      "formation": "logique-algorithmique-pseudo-code",
+      "why": "Elle pose la grammaire de base : affectation, conditions, boucles, tableaux et fonctions."
+    },
+    {
+      "formation": "chercher-et-trier",
+      "why": "Elle t'habitue au vocabulaire de coût (comparaisons, O(n)) utilisé ici."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "pile",
+      "title": "La pile (LIFO)",
+      "emoji": "🥞",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une **pile** fonctionne comme une pile d'assiettes : le **dernier** élément ajouté est le **premier** retiré (*Last In, First Out*). Les opérations sont `Empiler`, `Depiler`, `Sommet` et `EstVide`, toutes en O(1)."
+        },
+        {
+          "type": "code",
+          "title": "Pile dans un tableau",
+          "sql": "PROCEDURE Empiler(VAR T, VAR sommet, x)\n    SI sommet = N_MAX ALORS Ecrire(\"Pile pleine\")\n    SINON\n        sommet ← sommet + 1\n        T[sommet] ← x\n    FINSI\nFINPROCEDURE\n\nFONCTION Depiler(T, VAR sommet) : Entier\n    x ← T[sommet]\n    sommet ← sommet - 1\n    RETOURNER x\nFINFONCTION",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "On exécute : empiler 4, empiler 9, empiler 1, dépiler, empiler 6, dépiler, dépiler. Quelle est la dernière valeur dépilée ?",
+          "hints": [
+            "Après trois empilements : [4, 9, 1].",
+            "Dépiler → 1, puis [4, 9] ; empiler 6 → [4, 9, 6].",
+            "Dépiler → 6, puis dépiler → ?"
+          ],
+          "accept": [
+            "9"
+          ],
+          "solution": "9.",
+          "explain": "Dépilages successifs : 1, 6, puis 9. Il reste [4] dans la pile.",
+          "placeholder": "valeur"
+        },
+        {
+          "type": "choice",
+          "q": "Quelle erreur faut-il toujours prévenir avec `Depiler` ?",
+          "options": [
+            "Dépiler un nombre pair",
+            "Dépiler une pile vide",
+            "Dépiler deux fois de suite",
+            "Dépiler un nombre négatif"
+          ],
+          "answer": 1,
+          "explain": "Sans précondition `NON EstVide`, on lirait `T[0]`, hors du tableau."
+        },
+        {
+          "type": "choice",
+          "q": "Quel usage correspond à une pile ?",
+          "options": [
+            "Une table de multiplication",
+            "Un annuaire trié par nom",
+            "La file d'attente d'une imprimante",
+            "Le bouton « annuler » d'un éditeur de texte"
+          ],
+          "answer": 3,
+          "explain": "On annule toujours la dernière action effectuée : dernier entré, premier sorti."
+        }
+      ]
+    },
+    {
+      "id": "parentheses",
+      "title": "Parenthèses bien formées",
+      "emoji": "🧮",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Pour vérifier qu'une expression est bien parenthésée : on **empile** chaque ouvrant ; pour chaque fermant, on **dépile** et on vérifie qu'il correspond. À la fin, la pile doit être **vide**."
+        },
+        {
+          "type": "choice",
+          "q": "Laquelle de ces expressions est correctement parenthésée ?",
+          "options": [
+            "(()",
+            "a + b)(",
+            "(a + [b * c])",
+            "([)]"
+          ],
+          "answer": 2,
+          "explain": "Dans `([)]`, le fermant `)` trouve `[` au sommet. Dans `(()`, il reste un ouvrant. Dans `)(`, le premier fermant trouve une pile vide."
+        },
+        {
+          "type": "exercise",
+          "q": "L'expression `([)]` est-elle bien parenthésée ? (réponse : oui ou non)",
+          "hints": [
+            "Empile ( puis [.",
+            "Le fermant ) trouve quel symbole au sommet ?"
+          ],
+          "accept": [
+            "non",
+            "incorrect",
+            "non, incorrecte",
+            "non incorrecte"
+          ],
+          "solution": "Non.",
+          "explain": "Au `)`, le sommet est `[` et non `(` : les parenthèses se croisent au lieu de s'emboîter.",
+          "placeholder": "oui ou non"
+        },
+        {
+          "type": "choice",
+          "q": "Dans quels cas rejette-t-on une expression ?",
+          "options": [
+            "Seulement si elle contient plus de 10 symboles",
+            "Jamais",
+            "Fermant sur pile vide, fermant qui ne correspond pas, ouvrant restant à la fin",
+            "Seulement si elle contient des lettres"
+          ],
+          "answer": 2,
+          "explain": "Ces trois situations correspondent aux trois façons d'être mal parenthésée."
+        }
+      ]
+    },
+    {
+      "id": "postfixe",
+      "title": "Notation postfixée",
+      "emoji": "➕",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Dans la notation **postfixée**, l'opérateur suit ses deux opérandes : `3 4 +` signifie 3 + 4. On l'évalue avec une pile : chaque nombre est empilé ; un opérateur dépile **deux** valeurs (la droite en premier), applique l'opération et empile le résultat."
+        },
+        {
+          "type": "exercise",
+          "q": "Évalue l'expression postfixée `6 2 3 + * 4 -`.",
+          "hints": [
+            "2 3 + → 5.",
+            "6 5 * → 30.",
+            "30 4 - → ?"
+          ],
+          "accept": [
+            "26"
+          ],
+          "solution": "26",
+          "explain": "Pile : [6, 2, 3] → `+` : [6, 5] → `*` : [30] → [30, 4] → `-` : [26]. Équivalent infixe : 6 × (2 + 3) − 4.",
+          "placeholder": "résultat"
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi l'opérande de droite est-il dépilé EN PREMIER ?",
+          "options": [
+            "Parce qu'il a été empilé en dernier, et que a − b n'est pas b − a",
+            "Ce n'est pas important",
+            "Parce que la pile est triée",
+            "Pour gagner du temps"
+          ],
+          "answer": 0,
+          "explain": "Pour `a b -`, `b` est au sommet : on le dépile d'abord, puis `a`, et on calcule bien a − b."
+        }
+      ]
+    },
+    {
+      "id": "file",
+      "title": "La file (FIFO) et la file circulaire",
+      "emoji": "🚶",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une **file** fonctionne comme une file d'attente : le **premier** arrivé est le **premier** servi (*First In, First Out*). On `Enfile` en queue et on `Defile` en tête."
+        },
+        {
+          "type": "code",
+          "title": "Avancer circulairement",
+          "sql": "queue ← (queue MOD N_MAX) + 1\ntete  ← (tete  MOD N_MAX) + 1",
+          "lang": "text",
+          "note": "Après N_MAX, les indices reviennent à 1 : les cases libérées en tête sont réutilisées."
+        },
+        {
+          "type": "exercise",
+          "q": "Dans une file circulaire de capacité N_MAX = 6, que devient `queue` si elle vaut 6 et qu'on applique `queue ← (queue MOD N_MAX) + 1` ?",
+          "hints": [
+            "6 MOD 6 = 0.",
+            "Ajoute 1."
+          ],
+          "accept": [
+            "1"
+          ],
+          "solution": "1.",
+          "explain": "On revient au début du tableau grâce au MOD.",
+          "placeholder": "indice"
+        },
+        {
+          "type": "say",
+          "text": "**Problème de Josèphe** : n personnes en cercle, on élimine une personne sur k jusqu'à ce qu'il n'en reste qu'une. Avec une file : défiler et réenfiler `k − 1` personnes, puis défiler la suivante sans la réenfiler."
+        },
+        {
+          "type": "exercise",
+          "q": "Avec 5 personnes (1 à 5) et un pas de 2, qui est le survivant ?",
+          "hints": [
+            "Ordre d'élimination : 2, 4, 1, 5."
+          ],
+          "accept": [
+            "3"
+          ],
+          "solution": "3",
+          "explain": "On élimine 2, 4, 1, 5 : la personne 3 survit.",
+          "placeholder": "numéro"
+        },
+        {
+          "type": "choice",
+          "q": "Quel usage correspond à une file ?",
+          "options": [
+            "Le bouton « annuler »",
+            "Les parenthèses d'une expression",
+            "La pile d'appels d'une fonction",
+            "La file d'attente d'une imprimante"
+          ],
+          "answer": 3,
+          "explain": "Les travaux sont traités dans l'ordre d'arrivée : premier entré, premier sorti."
+        }
+      ]
+    },
+    {
+      "id": "liste",
+      "title": "La liste chaînée",
+      "emoji": "🔗",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Dans une **liste chaînée**, chaque cellule contient une valeur et un **pointeur** vers la cellule suivante ; le dernier pointeur vaut `NIL`. On garde un pointeur `debut` vers la première cellule."
+        },
+        {
+          "type": "code",
+          "title": "Parcours et insertion en tête",
+          "sql": "p ← debut\nTANT QUE p ≠ NIL FAIRE\n    Ecrire(p^.valeur)\n    p ← p^.suivant\nFINTANTQUE\n\n// insertion en tête\nc^.suivant ← debut\ndebut ← c",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est la complexité de l'insertion en tête d'une liste chaînée ? (réponse sous la forme O(...))",
+          "hints": [
+            "On crée une cellule et on change deux pointeurs."
+          ],
+          "accept": [
+            "o(1)",
+            "1",
+            "constante"
+          ],
+          "solution": "O(1).",
+          "explain": "Aucun élément n'est déplacé, contrairement à l'insertion au début d'un tableau (O(n)).",
+          "placeholder": "O(...)"
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est la complexité de l'accès à la k-ième cellule d'une liste chaînée ? (réponse sous la forme O(...))",
+          "hints": [
+            "On ne peut pas sauter directement : il faut suivre les pointeurs."
+          ],
+          "accept": [
+            "o(k)",
+            "k",
+            "o(n)",
+            "n"
+          ],
+          "solution": "O(k).",
+          "explain": "Un tableau accède à la k-ième case en O(1) ; la liste chaînée doit parcourir k cellules.",
+          "placeholder": "O(...)"
+        },
+        {
+          "type": "choice",
+          "q": "Dans quel cas préfère-t-on une liste chaînée à un tableau ?",
+          "options": [
+            "Quand la taille est connue à l'avance",
+            "Quand on accède souvent à l'élément numéro i",
+            "Quand on insère et supprime souvent en tête, et qu'on accède rarement à une position précise",
+            "Quand on veut une dichotomie"
+          ],
+          "answer": 2,
+          "explain": "Insertion en tête en O(1) ; en revanche, pas d'accès direct ni de dichotomie."
+        }
+      ]
+    }
+  ],
+  "publishedAt": "2026-12-08T08:00:00.000Z"
+}

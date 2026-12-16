@@ -1,0 +1,18 @@
+[
+  {
+    "n": 1,
+    "title": "Épreuve n° 1 · Entraînement : lois de probabilité",
+    "scenario": "Lois discrètes et continues",
+    "cas": "Chapitres 1.1 à 1.4 : v.a., binomiale, Poisson, hypergéométrique, exponentielle, normale",
+    "durationMinutes": 90,
+    "points": 20
+  },
+  {
+    "n": 2,
+    "title": "Épreuve n° 2 · Entraînement : échantillonnage, estimation et tests",
+    "scenario": "Inférence statistique",
+    "cas": "Chapitres 2.1 à 2.4 : échantillonnage, intervalles de confiance, tests",
+    "durationMinutes": 120,
+    "points": 20
+  }
+]

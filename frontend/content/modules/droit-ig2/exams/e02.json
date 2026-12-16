@@ -1,0 +1,110 @@
+{
+  "n": 2,
+  "title": "Épreuve n° 2 · Entraînement : droit numérique",
+  "durationMinutes": 90,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 : questions de cours",
+      "points": 8,
+      "intro": "*(Sujet d'entraînement original, construit sur les chapitres 2.1 et 2.2.)*",
+      "questions": [
+        {
+          "id": "dr2p1q1",
+          "q": "1. Qu'entend-on par **droits numériques** ?",
+          "points": 1,
+          "a": "Les **droits de l'homme dans le domaine numérique** : liberté d'expression, accès à l'information, vie privée, exercés aussi en ligne."
+        },
+        {
+          "id": "dr2p1q2",
+          "q": "2. Pourquoi dit-on que l'internet associé au téléphone portable est l'outil d'information le plus important au monde ?",
+          "points": 1,
+          "a": "Parce que les technologies en ligne **bouleversent la manière dont des milliards de personnes exercent** leur **liberté d'expression** et leur **accès à l'information**."
+        },
+        {
+          "id": "dr2p1q3",
+          "q": "3. Pourquoi les technologies numériques menacent-elles certains droits, en particulier la vie privée ?",
+          "points": 1,
+          "a": "Elles permettent de **nouvelles formes de surveillance numérique** et de **collecte de données**."
+        },
+        {
+          "id": "dr2p1q4",
+          "q": "4. Que visent les lois sur la **protection des données personnelles** ?",
+          "points": 1,
+          "a": "Garantir que les informations des individus sont **collectées, traitées et stockées de manière sécurisée et confidentielle**."
+        },
+        {
+          "id": "dr2p1q5",
+          "q": "5. Définissez l'**APDP** et citez l'une de ses missions.",
+          "points": 1,
+          "a": "**Autorité de Protection des Données Personnelles** ; autorité administrative indépendante. Mission : assurer la **protection des données à caractère personnel** des citoyens (sensibiliser, informer, recevoir déclarations et plaintes, contrôler)."
+        },
+        {
+          "id": "dr2p1q6",
+          "q": "6. Définissez l'**ANSSI** et précisez sa mission.",
+          "points": 1,
+          "a": "**Agence Nationale de la Sécurité des Systèmes d'Information** : responsable de la **sécurité des systèmes d'information** (elle contrôle leur niveau de sécurité)."
+        },
+        {
+          "id": "dr2p1q7",
+          "q": "7. Quelle finalité poursuivent les **lois sur la cybersécurité** ?",
+          "points": 1,
+          "a": "**Protéger les systèmes d'information et les réseaux contre les cyberattaques et les cybercrimes** : prévention, détection et réponse aux incidents."
+        },
+        {
+          "id": "dr2p1q8",
+          "q": "8. Qu'est-ce que la **souveraineté numérique** ?",
+          "points": 1,
+          "a": "La **capacité d'un État, d'une organisation ou d'un citoyen à contrôler ses infrastructures, ses technologies, ses données et son cyberespace**."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 : cas pratiques",
+      "points": 6,
+      "intro": "Qualifie, rappelle la règle, applique, conclus.",
+      "questions": [
+        {
+          "id": "dr2p2q1",
+          "q": "1. Une application de livraison collecte les noms, numéros de téléphone et la localisation de ses clients sans les informer de l'usage fait de ces données. 1) Quelle autorité peut intervenir ? 2) Quels principes de protection sont violés ?",
+          "points": 3,
+          "a": "1) L'**APDP**, qui veille à la conformité des traitements au Livre 5 du Code du numérique.\n2) Les principes d'**information** (consentement), de **finalité** (but précis et légitime), de **proportionnalité** et de **confidentialité/sécurité** des données."
+        },
+        {
+          "id": "dr2p2q2",
+          "q": "2. Un étudiant télécharge sur un site pirate un film récent. 1) Comment appelle-t-on ce comportement ? 2) Pourquoi est-il illégal ? 3) Quel droit protège l'œuvre ?",
+          "points": 3,
+          "a": "1) Le **téléchargement illégal**.\n2) Il consiste à acquérir ou à accéder à une œuvre protégée **sans l'autorisation des détenteurs des droits**.\n3) Le **droit d'auteur** (droits moraux et droits patrimoniaux des créateurs)."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 : synthèse",
+      "points": 6,
+      "intro": "Réponds avec précision.",
+      "questions": [
+        {
+          "id": "dr2p3q1",
+          "q": "1. Associez chaque litige à un type de contentieux : a) un impayé entre deux commerçants ; b) la contestation d'une décision d'un ministère ; c) une poursuite pour escroquerie ; d) un différend de succession.",
+          "points": 2,
+          "a": "a) **Commercial** ; b) **Administratif** ; c) **Pénal** ; d) **Civil**."
+        },
+        {
+          "id": "dr2p3q2",
+          "q": "2. Une entreprise subit une cyberattaque. Citez les trois temps d'une politique de cybersécurité et l'organisme chargé de contrôler la sécurité technique des systèmes.",
+          "points": 2,
+          "a": "**Prévention**, **détection**, **réponse** aux incidents de sécurité. L'organisme est l'**ANSSI** (Agence Nationale de la Sécurité des Systèmes d'Information)."
+        },
+        {
+          "id": "dr2p3q3",
+          "q": "3. Donnez trois exemples concrets de ce que recouvre la souveraineté numérique d'un État.",
+          "points": 2,
+          "a": "Par exemple : le contrôle des **infrastructures** (câbles, centres de données, réseaux), la maîtrise des **technologies et logiciels** utilisés, la localisation et la protection des **données**, la capacité de fixer ses **règles** dans le cyberespace."
+        }
+      ]
+    }
+  ]
+}

@@ -6,5 +6,93 @@
     "cas": "Sujet inédit couvrant les notions et structures algorithmiques du recueil IG1",
     "durationMinutes": 120,
     "points": 20
+  },
+  {
+    "n": 2,
+    "title": "Épreuve · Boucles et suites numériques",
+    "scenario": "Boucles, accumulateurs et propriétés des nombres",
+    "cas": "Chiffres, nombres remarquables, suite de Syracuse et PGCD",
+    "durationMinutes": 120,
+    "points": 20
+  },
+  {
+    "n": 3,
+    "title": "Épreuve · Tableaux : statistiques, insertion et doublons",
+    "scenario": "Parcours, modifications et complexité sur les tableaux",
+    "cas": "Statistiques, décalages, suppression de doublons et rotation",
+    "durationMinutes": 120,
+    "points": 20
+  },
+  {
+    "n": 4,
+    "title": "Épreuve · Fonctions, procédures et décomposition",
+    "scenario": "Sous-programmes, passage de paramètres et portée",
+    "cas": "Décomposition d'un programme de gestion en fonctions et procédures",
+    "durationMinutes": 120,
+    "points": 20
+  },
+  {
+    "n": 5,
+    "title": "Épreuve · Chaînes de caractères",
+    "scenario": "Parcours, comparaison et codage de chaînes",
+    "cas": "Voyelles, palindromes, César, anagrammes et compression",
+    "durationMinutes": 120,
+    "points": 20
+  },
+  {
+    "n": 6,
+    "title": "Épreuve · Tris et recherches : traçages",
+    "scenario": "Exécution à la main des tris élémentaires et de la dichotomie",
+    "cas": "Sélection, insertion, bulles, dichotomie et comparaison des coûts",
+    "durationMinutes": 120,
+    "points": 20
+  },
+  {
+    "n": 7,
+    "title": "Épreuve · Récursivité",
+    "scenario": "Écriture et exécution de fonctions récursives",
+    "cas": "Puissance, PGCD, Fibonacci, palindrome, Hanoï et dichotomie récursive",
+    "durationMinutes": 120,
+    "points": 20
+  },
+  {
+    "n": 8,
+    "title": "Épreuve · Matrices et enregistrements",
+    "scenario": "Parcours bidimensionnels, produit et structures",
+    "cas": "Sommes, matrice magique, transposition, produit, Pascal et enregistrements",
+    "durationMinutes": 120,
+    "points": 20
+  },
+  {
+    "n": 9,
+    "title": "Épreuve · Complexité et correction d'algorithmes",
+    "scenario": "Analyse du coût et preuves de correction",
+    "cas": "Calculs de complexité, invariants, jeux d'essai et comparaison d'algorithmes",
+    "durationMinutes": 120,
+    "points": 20
+  },
+  {
+    "n": 10,
+    "title": "Épreuve · Piles, files et listes",
+    "scenario": "Structures linéaires et leurs applications",
+    "cas": "Pile en tableau, parenthèses, notation postfixée, file circulaire et problème de Josèphe",
+    "durationMinutes": 120,
+    "points": 20
+  },
+  {
+    "n": 11,
+    "title": "Épreuve · Stratégies : glouton, programmation dynamique et retour sur trace",
+    "scenario": "Choisir et appliquer une stratégie de conception",
+    "cas": "Rendu de monnaie, plus grande somme contiguë et sélection d'activités",
+    "durationMinutes": 120,
+    "points": 20
+  },
+  {
+    "n": 12,
+    "title": "Épreuve de synthèse · Bibliothèque universitaire",
+    "scenario": "Cas complet d'expert : structures, tris, recherches, fonctions et complexité",
+    "cas": "Gestion d'un catalogue avec enregistrements, tri, dichotomie, statistiques et amélioration",
+    "durationMinutes": 150,
+    "points": 20
   }
 ]

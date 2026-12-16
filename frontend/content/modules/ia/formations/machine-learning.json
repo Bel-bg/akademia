@@ -1,0 +1,82 @@
+{
+ "id": "machine-learning",
+ "order": 9,
+ "title": "Introduction au Machine Learning",
+ "tagline": "Notions et objectifs, apprentissage supervisé et non supervisé, généralisation, matrice de confusion.",
+ "emoji": "🤖",
+ "color": "#7C3AED",
+ "level": "Débutant",
+ "minutes": 80,
+ "pitch": [
+  "Salut ! Je te présente **« Introduction au Machine Learning »** 🤖.",
+  "Jusqu'ici, c'était le programmeur qui écrivait les règles. Avec le Machine Learning, c'est l'inverse : on fournit des **exemples**, et la machine en tire elle-même le modèle.",
+  "On pose les 4 objectifs du ML, on distingue supervisé et non supervisé, on parle de généralisation et de sur-apprentissage, puis on termine avec l'outil d'évaluation numéro un : la **matrice de confusion**."
+ ],
+ "benefits": [
+  "Expliquer quand et pourquoi utiliser le Machine Learning plutôt qu'une approche classique",
+  "Distinguer les 4 objectifs du ML (classification, prédiction, association, segmentation) et les relier à prédictif/descriptif",
+  "Différencier apprentissage supervisé et non supervisé à partir de la présence ou non d'étiquettes",
+  "Calculer rappel, précision, F-mesure et accuracy à partir d'une matrice de confusion"
+ ],
+ "lessons": [
+  {
+   "id": "notions",
+   "title": "Qu'est-ce que le Machine Learning ?",
+   "emoji": "💡",
+   "minutes": 14,
+   "steps": [
+    {"type": "say", "text": "Le **Machine Learning** (apprentissage automatique) est une branche de l'IA. Jusqu'ici dans ce module, le programmeur écrivait les règles (espaces d'états, heuristiques, bases de règles). Ici, c'est l'inverse : on fournit des **exemples**, et la machine en tire elle-même le modèle."},
+    {"type": "say", "text": "On utilise le ML pour des problèmes qu'on ne sait pas résoudre (prédiction d'achats), qu'on sait résoudre sans savoir **formaliser** comment (reconnaissance d'images), ou dont les procédures classiques seraient trop gourmandes en ressources."},
+    {"type": "choice", "q": "Le ML est particulièrement utile quand…", "options": ["les données sont rares et les connaissances déjà bien formalisées", "les données sont abondantes mais les connaissances peu accessibles ou peu développées", "on dispose déjà d'un algorithme exact et rapide"], "answer": 1, "explain": "C'est la condition clé : beaucoup de données, mais peu de règles explicites qu'on saurait écrire à la main."},
+    {"type": "exercise", "q": "De quels DEUX piliers un modèle de Machine Learning a-t-il besoin pour être construit ?", "hints": ["Un pilier qu'on fournit, un pilier qu'on fait tourner dessus"], "accept": ["les donnees et l'algorithme d'apprentissage", "donnees + algorithme", "des donnees et un algorithme"], "solution": "Les données (les exemples) et l'algorithme d'apprentissage (la procédure qui en tire un modèle).", "explain": "Données + algorithme → entraînement → modèle. Un bon algorithme sur des données non pertinentes ne donne rien de bon, et réciproquement.", "placeholder": "Les deux piliers"},
+    {"type": "choice", "q": "Comment appelle-t-on le fait de faire tourner un algorithme d'apprentissage sur un jeu de données ?", "options": ["La validation", "L'entraînement", "La segmentation"], "answer": 1, "explain": "Entraînement = données + algorithme → modèle."}
+   ]
+  },
+  {
+   "id": "objectifs",
+   "title": "Les 4 objectifs du ML",
+   "emoji": "🎯",
+   "minutes": 16,
+   "steps": [
+    {"type": "say", "text": "4 objectifs classiques :\n- **Classification** : attribuer une classe (accorder ou non un prêt) ;\n- **Prédiction** : prédire une valeur numérique future (score de qualité) ;\n- **Association** : trouver des attributs corrélés (panier de la ménagère) ;\n- **Segmentation** : former des groupes homogènes dans une population."},
+    {"type": "choice", "q": "« Décider d'accorder ou non un prêt à un client » relève de quel objectif ?", "options": ["Classification", "Association", "Segmentation"], "answer": 0, "explain": "On attribue une CLASSE (accorder / refuser) : c'est de la classification."},
+    {"type": "choice", "q": "« Évaluer des employés en 4 groupes : mauvais, bon, très bon, excellent » relève de quel objectif ?", "options": ["Prédiction", "Segmentation", "Classification"], "answer": 1, "explain": "On forme des groupes homogènes dans une population : c'est de la segmentation (même si le résultat ressemble à des « classes », l'objectif est de découvrir des groupes, pas de prédire une étiquette connue)."},
+    {"type": "exercise", "q": "Quelle est LA différence essentielle entre classification et prédiction (régression) ?", "hints": ["Regarde la nature de la sortie : une catégorie ou un nombre"], "accept": ["classification renvoie une categorie, prediction renvoie une valeur numerique", "classification = categorie, prediction = valeur numerique", "la classification donne une classe, la prediction donne un nombre"], "solution": "La classification renvoie une CATÉGORIE (accorder/refuser) ; la prédiction (régression) renvoie une VALEUR NUMÉRIQUE (un montant, un score).", "explain": "C'est la distinction la plus fréquemment testée en QCM sur ce chapitre.", "placeholder": "Explique en une phrase"},
+    {"type": "choice", "q": "Classification et prédiction relèvent d'un modèle…, tandis que segmentation et association relèvent d'un modèle…", "options": ["prédictif / descriptif", "descriptif / prédictif", "prédictif / prédictif"], "answer": 0, "explain": "Modèle prédictif = classification + prédiction (on utilise des résultats connus pour prédire du nouveau). Modèle descriptif = segmentation + association (on décrit les données existantes)."}
+   ]
+  },
+  {
+   "id": "supervise-non-supervise",
+   "title": "Supervisé, non supervisé, généralisation",
+   "emoji": "🧭",
+   "minutes": 22,
+   "steps": [
+    {"type": "say", "text": "**Apprentissage supervisé** : les exemples contiennent entrées ET sorties (étiquettes). But : trouver f : X → Y telle que f(x) ≈ y. Si Y=ℝ → régression ; si Y={0,1} → classification binaire ; si Y={1..C}, C>2 → classification multi-classe."},
+    {"type": "choice", "q": "Un jeu d'apprentissage ne contient QUE des données d'entrée, sans aucune étiquette. De quel type d'apprentissage s'agit-il ?", "options": ["Supervisé", "Non supervisé", "Par renforcement"], "answer": 1, "explain": "L'absence d'étiquette est le signe distinctif de l'apprentissage non supervisé : le but devient de regrouper les exemples en clusters."},
+    {"type": "exercise", "q": "Pour prédire si un client remboursera son prêt (étiquette y ∈ {0,1}), quel type de problème est-ce ?", "hints": ["Y a exactement 2 valeurs possibles"], "accept": ["classification binaire", "classification binaire supervisee"], "solution": "Classification binaire (supervisée).", "explain": "Y = {0,1} avec des exemples déjà étiquetés (remboursé / non remboursé) : classification binaire supervisée.", "placeholder": "Type de problème"},
+    {"type": "say", "text": "**Généralisation** : capacité d'un modèle à faire des prédictions correctes sur des données NOUVELLES, jamais vues à l'entraînement. **Sur-apprentissage** (overfitting) : le modèle capture le bruit, pas la vraie structure. **Sous-apprentissage** (underfitting) : le modèle est trop simple, même sur l'entraînement."},
+    {"type": "choice", "q": "Un modèle obtient 99% de bonnes réponses sur les données d'entraînement, mais seulement 55% sur de nouvelles données jamais vues. Quel est le diagnostic ?", "options": ["Sous-apprentissage", "Sur-apprentissage (overfitting)", "Bonne généralisation"], "answer": 1, "explain": "Écart énorme entre entraînement et nouvelles données = signe classique de sur-apprentissage : le modèle a mémorisé le bruit plutôt que la vraie structure."},
+    {"type": "exercise", "q": "Un modèle obtient de mauvais résultats À LA FOIS sur l'entraînement ET sur les nouvelles données. Quel est le diagnostic ?", "hints": ["Pas de mémorisation ici : le modèle échoue partout, y compris où il a 'révisé'"], "accept": ["sous-apprentissage", "underfitting"], "solution": "Sous-apprentissage (underfitting) : le modèle est trop simple pour capturer la structure, même sur les données qu'il a vues.", "explain": "Un bon modèle doit être bon à la fois sur l'entraînement ET sur des données nouvelles : c'est le signe d'une bonne généralisation.", "placeholder": "sur-apprentissage / sous-apprentissage"},
+    {"type": "choice", "q": "Pourquoi réserve-t-on un jeu de TEST séparé du jeu d'entraînement ?", "options": ["Pour accélérer l'entraînement", "Pour mesurer la vraie capacité de généralisation, car la performance sur l'entraînement seul ne prouve rien", "Ce n'est jamais nécessaire"], "answer": 1, "explain": "Un modèle qui apprend « par cœur » obtient 100% sur l'entraînement sans rien généraliser : seul un jeu de test jamais vu donne une mesure honnête."}
+   ]
+  },
+  {
+   "id": "matrice-confusion",
+   "title": "Évaluer un classifieur : la matrice de confusion",
+   "emoji": "📊",
+   "minutes": 28,
+   "steps": [
+    {"type": "say", "text": "Les performances d'un classifieur se résument dans une **matrice de confusion**. Cas binaire :\n\n| | Réel 0 | Réel 1 |\n|---|---|---|\n| **Prédit 0** | TN | FN |\n| **Prédit 1** | FP | TP |"},
+    {"type": "choice", "q": "Que représente FP (faux positif) ?", "options": ["Un exemple positif correctement classé", "Un exemple NÉGATIF étiqueté positif par erreur", "Un exemple négatif correctement classé"], "answer": 1, "explain": "FP = fausse alarme = erreur de type I : le modèle crie « positif » alors que c'est négatif."},
+    {"type": "exercise", "q": "Que représente FN (faux négatif) ?", "hints": ["C'est l'erreur de type II"], "accept": ["un exemple positif etiquete negatif par erreur", "un positif classe comme negatif", "exemple positif predit negatif"], "solution": "Un exemple POSITIF étiqueté négatif par erreur (le modèle « rate » un vrai positif).", "explain": "FN = erreur de type II : dangereux par exemple en dépistage médical, où l'on rate un vrai cas positif.", "placeholder": "Explique en une phrase"},
+    {"type": "say", "text": "Formules clés :\nRappel = TP/(TP+FN)  ·  Précision = TP/(TP+FP)  ·  F-mesure = 2·TP/(2TP+FP+FN)  ·  Spécificité = TN/(TN+FP)  ·  Accuracy = (TP+TN)/(TP+TN+FP+FN)"},
+    {"type": "exercise", "q": "Sur 100 clients : TP=40, FP=10, FN=20, TN=30. Calcule le Rappel (3 décimales).", "hints": ["Rappel = TP/(TP+FN)"], "accept": ["0.667", "0,667", "40/60", "2/3", "0.67"], "solution": "0,667", "explain": "Rappel = 40/(40+20) = 40/60 ≈ 0,667.", "placeholder": "Un nombre entre 0 et 1"},
+    {"type": "exercise", "q": "Avec les mêmes chiffres (TP=40, FP=10, FN=20, TN=30), calcule la Précision.", "hints": ["Précision = TP/(TP+FP)"], "accept": ["0.8", "0,8", "0.80", "40/50", "4/5"], "solution": "0,80", "explain": "Précision = 40/(40+10) = 0,80.", "placeholder": "Un nombre entre 0 et 1"},
+    {"type": "exercise", "q": "Toujours avec TP=40, FP=10, FN=20, TN=30, calcule l'Accuracy.", "hints": ["Accuracy = (TP+TN)/total"], "accept": ["0.7", "0,7", "0.70", "70/100", "70%"], "solution": "0,70", "explain": "Accuracy = (40+30)/100 = 0,70.", "placeholder": "Un nombre entre 0 et 1"},
+    {"type": "choice", "q": "Pour dépister une maladie grave, on veut éviter à tout prix de rater un vrai malade (faux négatif). Quel critère privilégier ?", "options": ["La précision", "Le rappel", "La spécificité"], "answer": 1, "explain": "Un rappel élevé signifie peu de faux négatifs : on préfère quelques fausses alertes à un cas raté."},
+    {"type": "choice", "q": "Pour un filtre anti-spam qui ne doit surtout pas bloquer de vrais messages importants (faux positifs), quel critère privilégier ?", "options": ["La précision", "Le rappel", "Le nombre total d'emails"], "answer": 0, "explain": "Une précision élevée signifie peu de faux positifs : peu de vrais messages bloqués à tort."},
+    {"type": "exercise", "q": "En anglais, on distingue 'precision' et 'accuracy', deux mots qui se traduisent tous deux par « précision » en français. Laquelle des deux formules est l'accuracy : TP/(TP+FP) ou (TP+TN)/(TP+TN+FP+FN) ?", "hints": ["Accuracy regarde TOUTES les prédictions correctes, pas seulement les positives"], "accept": ["(tp+tn)/(tp+tn+fp+fn)", "tp+tn/total", "la deuxieme"], "solution": "(TP+TN)/(TP+TN+FP+FN) est l'accuracy ; TP/(TP+FP) est la precision (valeur prédictive positive).", "explain": "En cas de doute entre les deux traductions, il faut toujours vérifier la formule exacte visée.", "placeholder": "La formule de l'accuracy"}
+   ]
+  }
+ ]
+}

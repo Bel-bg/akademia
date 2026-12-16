@@ -70,5 +70,413 @@
     "front": "Cas de base de la factorielle",
     "back": "0! = 1. Pour n ≥ 1, n! = n × (n-1)!.",
     "tag": "Sous-programmes"
+  },
+  {
+    "id": "algo-f013",
+    "front": "Les 5 qualités d'un bon algorithme",
+    "back": "Finitude, précision (déterminisme), généralité, correction, efficacité.",
+    "tag": "Bases"
+  },
+  {
+    "id": "algo-f014",
+    "front": "Algorithme et programme : différence ?",
+    "back": "L'algorithme est la méthode indépendante du langage ; le programme est sa traduction exécutable dans un langage.",
+    "tag": "Bases"
+  },
+  {
+    "id": "algo-f015",
+    "front": "Étapes de résolution d'un problème",
+    "back": "Comprendre, spécifier (entrées/sorties), concevoir, écrire le pseudo-code, tracer, améliorer.",
+    "tag": "Bases"
+  },
+  {
+    "id": "algo-f016",
+    "front": "Quand utiliser le type Réel ou Entier ?",
+    "back": "Entier pour compter ou indexer ; Réel pour une valeur avec partie décimale (moyenne, prix).",
+    "tag": "Bases"
+  },
+  {
+    "id": "algo-f017",
+    "front": "Priorité des opérateurs arithmétiques",
+    "back": "Parenthèses, puis * / DIV MOD (de gauche à droite), puis + et −.",
+    "tag": "Instructions"
+  },
+  {
+    "id": "algo-f018",
+    "front": "Utilités de DIV et MOD",
+    "back": "Parité (n MOD 2 = 0), dernier chiffre (n MOD 10), retirer le dernier chiffre (n DIV 10), cycles (heures, jours).",
+    "tag": "Instructions"
+  },
+  {
+    "id": "algo-f019",
+    "front": "Permuter a et b",
+    "back": "temp ← a ; a ← b ; b ← temp (une variable temporaire est indispensable).",
+    "tag": "Instructions"
+  },
+  {
+    "id": "algo-f020",
+    "front": "Lois de De Morgan",
+    "back": "NON (A ET B) = (NON A) OU (NON B) ; NON (A OU B) = (NON A) ET (NON B).",
+    "tag": "Conditions"
+  },
+  {
+    "id": "algo-f021",
+    "front": "Année bissextile",
+    "back": "(annee MOD 4 = 0 ET annee MOD 100 ≠ 0) OU annee MOD 400 = 0.",
+    "tag": "Conditions"
+  },
+  {
+    "id": "algo-f022",
+    "front": "Ordre des tests enchaînés",
+    "back": "Du plus précis au plus général : la première condition vraie ferme les autres branches.",
+    "tag": "Conditions"
+  },
+  {
+    "id": "algo-f023",
+    "front": "Cas à traiter dans ax² + bx + c = 0",
+    "back": "a = 0 (premier degré), puis Δ > 0 (deux solutions), Δ = 0 (une solution), Δ < 0 (aucune solution réelle).",
+    "tag": "Conditions"
+  },
+  {
+    "id": "algo-f024",
+    "front": "POUR, TANT QUE ou RÉPÉTER ?",
+    "back": "POUR : nombre connu ; TANT QUE : test avant (peut ne pas s'exécuter) ; RÉPÉTER : au moins un passage, avec condition d'arrêt.",
+    "tag": "Boucles"
+  },
+  {
+    "id": "algo-f025",
+    "front": "Schéma de lecture avec sentinelle",
+    "back": "Lire(x) avant la boucle, TANT QUE x ≠ sentinelle : traiter(x) ; Lire(x).",
+    "tag": "Boucles"
+  },
+  {
+    "id": "algo-f026",
+    "front": "Somme des chiffres d'un entier",
+    "back": "TANT QUE n > 0 : s ← s + n MOD 10 ; n ← n DIV 10.",
+    "tag": "Boucles"
+  },
+  {
+    "id": "algo-f027",
+    "front": "Nombre de passages de deux boucles imbriquées",
+    "back": "Le produit des passages ; si la boucle intérieure va de 1 à i : n(n + 1)/2.",
+    "tag": "Boucles"
+  },
+  {
+    "id": "algo-f028",
+    "front": "Initialiser un minimum ou un maximum",
+    "back": "Avec la première valeur du tableau, jamais avec 0.",
+    "tag": "Tableaux"
+  },
+  {
+    "id": "algo-f029",
+    "front": "Insérer dans un tableau",
+    "back": "Décaler vers la droite en partant de la FIN, puis T[p] ← x et n ← n + 1.",
+    "tag": "Tableaux"
+  },
+  {
+    "id": "algo-f030",
+    "front": "Supprimer dans un tableau",
+    "back": "Décaler vers la gauche en partant de la position supprimée, puis n ← n − 1.",
+    "tag": "Tableaux"
+  },
+  {
+    "id": "algo-f031",
+    "front": "Vérifier une propriété pour tous les éléments",
+    "back": "Supposer VRAI, passer à FAUX au premier contre-exemple.",
+    "tag": "Tableaux"
+  },
+  {
+    "id": "algo-f032",
+    "front": "Passage par valeur ou par référence ?",
+    "back": "Valeur : copie, l'original ne change pas. Référence (VAR) : le sous-programme modifie la variable de l'appelant.",
+    "tag": "Fonctions"
+  },
+  {
+    "id": "algo-f033",
+    "front": "Fonction ou procédure ?",
+    "back": "Fonction : calcule et retourne une valeur. Procédure : effectue une action (affichage, modification).",
+    "tag": "Fonctions"
+  },
+  {
+    "id": "algo-f034",
+    "front": "Précondition et postcondition",
+    "back": "Précondition : ce qui doit être vrai à l'appel. Postcondition : ce que la fonction garantit au retour.",
+    "tag": "Fonctions"
+  },
+  {
+    "id": "algo-f035",
+    "front": "Recherche séquentielle : coût",
+    "back": "O(n) au pire, 1 comparaison au mieux. Tester i <= n AVANT T[i].",
+    "tag": "Recherche"
+  },
+  {
+    "id": "algo-f036",
+    "front": "Dichotomie : condition et coût",
+    "back": "Tableau TRIÉ obligatoire ; au plus ⌊log₂ n⌋ + 1 comparaisons, soit O(log n).",
+    "tag": "Recherche"
+  },
+  {
+    "id": "algo-f037",
+    "front": "Dichotomie : pièges",
+    "back": "Écrire milieu + 1 / milieu − 1 pour les bornes ; tester gauche <= droite ; ne jamais l'appliquer à un tableau non trié.",
+    "tag": "Recherche"
+  },
+  {
+    "id": "algo-f038",
+    "front": "Fusion de deux tableaux triés",
+    "back": "Deux indices ; on copie le plus petit des deux éléments courants ; puis le reste de l'un des tableaux. Coût n + m.",
+    "tag": "Recherche"
+  },
+  {
+    "id": "algo-f039",
+    "front": "Tri par sélection",
+    "back": "Chercher le minimum de T[i..n] et l'échanger avec T[i]. Toujours n(n−1)/2 comparaisons, au plus n − 1 échanges.",
+    "tag": "Tris"
+  },
+  {
+    "id": "algo-f040",
+    "front": "Tri par insertion",
+    "back": "Insérer T[i] dans le préfixe trié en décalant. O(n) si déjà trié, O(n²) au pire, stable.",
+    "tag": "Tris"
+  },
+  {
+    "id": "algo-f041",
+    "front": "Tri à bulles avec drapeau",
+    "back": "Échanger les voisins mal ordonnés ; arrêt si un passage n'échange rien. Nombre d'échanges = nombre d'inversions.",
+    "tag": "Tris"
+  },
+  {
+    "id": "algo-f042",
+    "front": "Tri stable",
+    "back": "Un tri qui conserve l'ordre relatif des éléments égaux.",
+    "tag": "Tris"
+  },
+  {
+    "id": "algo-f043",
+    "front": "Deux ingrédients d'une fonction récursive",
+    "back": "Un cas de base et un appel sur un problème strictement plus petit.",
+    "tag": "Récursivité"
+  },
+  {
+    "id": "algo-f044",
+    "front": "Nombre de déplacements de Hanoï",
+    "back": "H(n) = 2·H(n − 1) + 1, soit 2ⁿ − 1 (7 pour 3 disques, 1 023 pour 10).",
+    "tag": "Récursivité"
+  },
+  {
+    "id": "algo-f045",
+    "front": "Pourquoi Fibonacci récursif est lent",
+    "back": "Les mêmes sous-problèmes sont recalculés : complexité exponentielle ; Fib(5) fait 15 appels.",
+    "tag": "Récursivité"
+  },
+  {
+    "id": "algo-f046",
+    "front": "Pgcd récursif",
+    "back": "Pgcd(a, 0) = a ; Pgcd(a, b) = Pgcd(b, a MOD b).",
+    "tag": "Récursivité"
+  },
+  {
+    "id": "algo-f047",
+    "front": "Tri fusion : idée et coût",
+    "back": "Couper en deux, trier chaque moitié, fusionner. O(n log n) dans tous les cas, mémoire O(n).",
+    "tag": "Récursivité"
+  },
+  {
+    "id": "algo-f048",
+    "front": "Notation O : règle",
+    "back": "Garder le terme dominant et ignorer les constantes : 3n + 7 → O(n) ; n² + 100n → O(n²).",
+    "tag": "Complexité"
+  },
+  {
+    "id": "algo-f049",
+    "front": "Classes usuelles dans l'ordre",
+    "back": "O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(n³) < O(2ⁿ).",
+    "tag": "Complexité"
+  },
+  {
+    "id": "algo-f050",
+    "front": "Coût d'une boucle qui divise n par 2",
+    "back": "O(log n).",
+    "tag": "Complexité"
+  },
+  {
+    "id": "algo-f051",
+    "front": "Coût des tris simples et du tri fusion",
+    "back": "Sélection, insertion, bulles : O(n²) ; tri fusion : O(n log n).",
+    "tag": "Complexité"
+  },
+  {
+    "id": "algo-f052",
+    "front": "Invariant de boucle",
+    "back": "Propriété vraie avant la boucle, conservée à chaque passage, qui donne le résultat à la sortie.",
+    "tag": "Preuves"
+  },
+  {
+    "id": "algo-f053",
+    "front": "Variant de boucle",
+    "back": "Quantité entière positive qui décroît strictement à chaque passage : elle prouve la terminaison.",
+    "tag": "Preuves"
+  },
+  {
+    "id": "algo-f054",
+    "front": "Un bon jeu d'essai contient…",
+    "back": "Un cas ordinaire, les cas limites (vide, un élément, tous égaux, bornes), les cas particuliers et les cas invalides.",
+    "tag": "Preuves"
+  },
+  {
+    "id": "algo-f055",
+    "front": "Erreur « off-by-one »",
+    "back": "Borne ou indice décalé d'un cran (1 à n − 1 au lieu de 1 à n, T[n + 1]…).",
+    "tag": "Preuves"
+  },
+  {
+    "id": "algo-f056",
+    "front": "Chiffrement de César de décalage k",
+    "back": "Car(65 + (Code(c) − 65 + k) MOD 26) pour chaque lettre majuscule.",
+    "tag": "Chaînes"
+  },
+  {
+    "id": "algo-f057",
+    "front": "Détecter des anagrammes",
+    "back": "Comparer les tableaux de fréquences des lettres : O(n).",
+    "tag": "Chaînes"
+  },
+  {
+    "id": "algo-f058",
+    "front": "Palindrome : comparaisons nécessaires",
+    "back": "s[i] avec s[n + 1 − i] pour i de 1 à n DIV 2.",
+    "tag": "Chaînes"
+  },
+  {
+    "id": "algo-f059",
+    "front": "Compression RLE",
+    "back": "Remplacer chaque série de caractères identiques par le caractère et sa longueur : AAABBC → A3B2C1.",
+    "tag": "Chaînes"
+  },
+  {
+    "id": "algo-f060",
+    "front": "Parcourir une matrice n × n",
+    "back": "Deux boucles imbriquées : n² passages, O(n²).",
+    "tag": "Matrices"
+  },
+  {
+    "id": "algo-f061",
+    "front": "Diagonales d'une matrice carrée",
+    "back": "Principale : M[i, i] ; secondaire : M[i, n + 1 − i].",
+    "tag": "Matrices"
+  },
+  {
+    "id": "algo-f062",
+    "front": "Produit de matrices A(n×p) × B(p×m)",
+    "back": "Résultat n × m ; P[i, j] = Σ A[i, k]·B[k, j] ; coût O(n·m·p), soit O(n³) pour des matrices carrées.",
+    "tag": "Matrices"
+  },
+  {
+    "id": "algo-f063",
+    "front": "Pourquoi un enregistrement ?",
+    "back": "Pour regrouper des données de types différents qui décrivent un même objet, au lieu de tableaux parallèles.",
+    "tag": "Matrices"
+  },
+  {
+    "id": "algo-f064",
+    "front": "Pile (LIFO)",
+    "back": "Dernier entré, premier sorti : Empiler, Dépiler, Sommet, EstVide, tous en O(1).",
+    "tag": "Structures"
+  },
+  {
+    "id": "algo-f065",
+    "front": "File (FIFO)",
+    "back": "Premier entré, premier sorti : Enfiler, Défiler. En tableau, utiliser une file circulaire avec MOD.",
+    "tag": "Structures"
+  },
+  {
+    "id": "algo-f066",
+    "front": "Liste chaînée : forces et faiblesses",
+    "back": "Insertion en tête O(1), mais accès à la k-ième cellule en O(k).",
+    "tag": "Structures"
+  },
+  {
+    "id": "algo-f067",
+    "front": "Parenthèses bien formées avec une pile",
+    "back": "Empiler les ouvrants ; un fermant dépile et doit correspondre ; pile vide à la fin.",
+    "tag": "Structures"
+  },
+  {
+    "id": "algo-f068",
+    "front": "Glouton : attention",
+    "back": "Il choisit le meilleur coup local ; il n'est pas toujours optimal (pièces {1, 3, 4} pour 6).",
+    "tag": "Stratégies"
+  },
+  {
+    "id": "algo-f069",
+    "front": "Sélection d'activités",
+    "back": "Trier par heure de fin croissante, garder chaque activité compatible avec la dernière choisie.",
+    "tag": "Stratégies"
+  },
+  {
+    "id": "algo-f070",
+    "front": "Programmation dynamique",
+    "back": "Mémoriser les solutions de sous-problèmes qui se répètent pour ne les calculer qu'une fois.",
+    "tag": "Stratégies"
+  },
+  {
+    "id": "algo-f071",
+    "front": "Kadane : plus grande somme contiguë",
+    "back": "courant ← MAX(T[i], courant + T[i]) ; meilleur ← MAX(meilleur, courant) ; O(n).",
+    "tag": "Stratégies"
+  },
+  {
+    "id": "algo-f072",
+    "front": "Retour sur trace",
+    "back": "Construire pas à pas ; en cas d'impasse, revenir en arrière et essayer un autre choix ; élaguer dès qu'une contrainte est violée.",
+    "tag": "Stratégies"
+  },
+  {
+    "id": "algo-f073",
+    "front": "Puissance rapide",
+    "back": "x^n = (x^(n/2))² si n est pair, x × (x^(n/2))² sinon : O(log n) multiplications.",
+    "tag": "Stratégies"
+  },
+  {
+    "id": "algo-f074",
+    "front": "Algorithme d'Euclide",
+    "back": "PGCD(a, b) = PGCD(b, a MOD b) jusqu'à b = 0 ; PPCM = (a DIV PGCD) × b.",
+    "tag": "Arithmétique"
+  },
+  {
+    "id": "algo-f075",
+    "front": "Test de primalité",
+    "back": "Tester les diviseurs d de 2 tant que d × d <= n : O(√n) ; 0 et 1 ne sont pas premiers.",
+    "tag": "Arithmétique"
+  },
+  {
+    "id": "algo-f076",
+    "front": "Crible d'Ératosthène",
+    "back": "Barrer les multiples de chaque premier p à partir de p × p ; il reste les nombres premiers.",
+    "tag": "Arithmétique"
+  },
+  {
+    "id": "algo-f077",
+    "front": "Décimal vers binaire",
+    "back": "Diviser par 2 en notant les restes, lus à l'envers : 45 = 101101₂.",
+    "tag": "Arithmétique"
+  },
+  {
+    "id": "algo-f078",
+    "front": "Méthode de Horner",
+    "back": "v ← v × B + chiffre, de gauche à droite : convertit n'importe quelle base vers le décimal.",
+    "tag": "Arithmétique"
+  },
+  {
+    "id": "algo-f079",
+    "front": "Racine carrée par Newton",
+    "back": "x ← (x + a / x) / 2 jusqu'à stabilisation ; √2 : 1, 1,5, 1,41667, 1,41422…",
+    "tag": "Arithmétique"
+  },
+  {
+    "id": "algo-f080",
+    "front": "Plan d'épreuve en 7 étapes",
+    "back": "Lire, reformuler, tester à la main, choisir les structures, écrire, tracer, relire.",
+    "tag": "Méthode"
   }
 ]

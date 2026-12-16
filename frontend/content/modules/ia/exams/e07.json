@@ -1,0 +1,144 @@
+{
+  "n": 7,
+  "title": "Épreuve n° 7 · Session normale ENEAM (L3 AIP/ARI, 30/11/2024)",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "e07p1",
+      "title": "I. QCM — Notions fondamentales d'IA",
+      "points": 4,
+      "intro": "Chaque question vaut 0,5 point. Donne la bonne réponse et une courte justification.",
+      "questions": [
+        {
+          "id": "e07p1q1",
+          "q": "Qu'est-ce que l'intelligence artificielle ?",
+          "a": "L'intelligence artificielle est un domaine qui vise à développer des machines intelligentes, c'est-à-dire capables de reproduire des comportements associés à l'intelligence humaine (raisonnement, apprentissage, perception, décision).",
+          "points": 0.5
+        },
+        {
+          "id": "e07p1q2",
+          "q": "Qui est l'inventeur du terme « Intelligence Artificielle » ?",
+          "a": "John McCarthy, qui a introduit ce terme en 1956 lors de la conférence de Dartmouth. (Linus Torvalds est le créateur de Linux, Rasmus Lerdorf celui de PHP, James Gosling celui de Java.)",
+          "points": 0.5
+        },
+        {
+          "id": "e07p1q3",
+          "q": "Lequel des éléments suivants est une branche de l'intelligence artificielle ?",
+          "a": "Le Machine Learning (apprentissage automatique) : la cybercriminalité, le réseau social et le networking ne sont pas des branches de l'IA.",
+          "points": 0.5
+        },
+        {
+          "id": "e07p1q4",
+          "q": "Lequel des éléments suivants n'est pas une application de l'intelligence artificielle ?",
+          "a": "Le système de gestion des bases de données (SGBD) : la vision par ordinateur, le traitement du langage naturel et les assistants digitaux sont au contraire des applications typiques de l'IA.",
+          "points": 0.5
+        },
+        {
+          "id": "e07p1q5",
+          "q": "Lequel de ces langages n'est pas couramment utilisé pour l'IA ?",
+          "a": "Perl. PROLOG, LISP et Python sont au contraire des langages historiquement ou actuellement très utilisés en intelligence artificielle (Prolog et Lisp pour la représentation symbolique, Python pour le Machine Learning).",
+          "points": 0.5
+        },
+        {
+          "id": "e07p1q6",
+          "q": "Comment s'appelle la technique mise au point pour déterminer si une machine peut ou non faire preuve d'intelligence ?",
+          "a": "Le Test de Turing, proposé par Alan Turing en 1950 : une machine « réussit » le test si un évaluateur humain ne peut pas la distinguer de façon fiable d'un être humain à travers une conversation.",
+          "points": 0.5
+        },
+        {
+          "id": "e07p1q7",
+          "q": "Quels sont les composants d'un système expert ?",
+          "a": "Toutes les réponses sont vraies : un système expert comprend une base de connaissances, un moteur d'inférence et une interface utilisateur.",
+          "points": 0.5
+        },
+        {
+          "id": "e07p1q8",
+          "q": "Dans quel type de problème de recherche, pour trouver le chemin le plus court, chaque ville doit être visitée une seule fois ?",
+          "a": "Le problème du voyageur de commerce (TSP) : il s'agit de trouver le circuit de coût minimal qui visite chaque ville exactement une fois avant de revenir au point de départ.",
+          "points": 0.5
+        }
+      ]
+    },
+    {
+      "id": "e07p2",
+      "title": "II. Raisonnement logique",
+      "points": 4,
+      "context": "Bossou, Djossou et Sagbo, trois commerçants accusés d'avoir vendu un produit prohibé, jurent sur l'honneur et déclarent : Bossou : « Djossou est coupable, et Sagbo est innocent » ; Djossou : « si Bossou est coupable, Sagbo l'est aussi » ; Sagbo : « je suis innocent, mais au moins un des deux autres est coupable ». On note B, D, S les propositions « Bossou est innocent », « Djossou est innocent », « Sagbo est innocent ».",
+      "questions": [
+        {
+          "id": "e07p2q1",
+          "q": "Exprime par une formule logique chacune des trois déclarations.",
+          "a": "Déclaration de Bossou (¬D ∧ S) : « Djossou est coupable » s'écrit ¬D, « Sagbo est innocent » s'écrit S, donc Bossou affirme ¬D ∧ S.\nDéclaration de Djossou (¬B ⇒ ¬S) : « Bossou est coupable » s'écrit ¬B, « Sagbo l'est aussi » s'écrit ¬S, donc Djossou affirme ¬B ⇒ ¬S.\nDéclaration de Sagbo (S ∧ (¬B ∨ ¬D)) : « je suis innocent » s'écrit S, « au moins un des deux autres est coupable » s'écrit ¬B ∨ ¬D, donc Sagbo affirme S ∧ (¬B ∨ ¬D).",
+          "points": 2
+        },
+        {
+          "id": "e07p2q2",
+          "q": "Si tout le monde est innocent (B, D, S tous vrais), qui a fait une fausse déclaration ?",
+          "a": "Avec B=D=S=vrai : la déclaration de Bossou ¬D ∧ S = faux ∧ vrai = FAUX (puisque Djossou n'est en réalité pas coupable). La déclaration de Djossou ¬B ⇒ ¬S = faux ⇒ faux = VRAIE (une implication dont l'antécédent est faux est toujours vraie). La déclaration de Sagbo S ∧ (¬B ∨ ¬D) = vrai ∧ (faux ∨ faux) = FAUX (puisqu'en réalité personne d'autre n'est coupable). Conclusion : Bossou et Sagbo ont chacun fait une fausse déclaration ; seule celle de Djossou se révèle vraie dans ce scénario.",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "e07p3",
+      "title": "III. Technique de preuve — Chaînage avant",
+      "points": 4,
+      "context": "Base de règles : R1 : (¬A ⇒ B) ⇒ P ; R2 : (P ∧ Q) ⇒ F ; R3 : (C ⇒ A) ⇒ Q ; R4 : F ⇒ (D ⇒ K) ; R5 : K ⇒ (M ∧ L). Base initiale de faits : (A, D).",
+      "questions": [
+        {
+          "id": "e07p3q1",
+          "q": "Prouve le fait M par chaînage avant, en détaillant chaque règle déclenchée.",
+          "a": "1) A est un fait connu, donc ¬A est faux : l'implication (¬A ⇒ B) est vraie quelle que soit B (antécédent faux). L'antécédent de R1 est donc vrai → R1 se déclenche et ajoute le fait P.\n2) A est un fait connu, donc (C ⇒ A) est vraie quelle que soit C (conséquent vrai). L'antécédent de R3 est donc vrai → R3 se déclenche et ajoute le fait Q.\n3) P et Q sont maintenant tous deux des faits connus, donc (P ∧ Q) est vrai → R2 se déclenche et ajoute le fait F.\n4) F est un fait connu → R4 se déclenche et ajoute le fait (D ⇒ K). Or D est déjà un fait connu de la base initiale : par modus ponens sur (D ⇒ K) et D, on obtient le fait K.\n5) K est un fait connu → R5 se déclenche et ajoute le fait (M ∧ L), ce qui établit en particulier M.\nLe fait M est donc prouvé par la chaîne A, D → P, Q → F → K → M (et L).",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "e07p4",
+      "title": "IV. Programmation en Prolog",
+      "points": 4,
+      "intro": "Écris en Prolog les instructions pour calculer la longueur d'une liste.",
+      "questions": [
+        {
+          "id": "e07p4q1",
+          "q": "Donne un prédicat Prolog longueur/2 qui calcule la longueur d'une liste.",
+          "a": "longueur([], 0).\nlongueur([_|T], N) :- longueur(T, N1), N is N1 + 1.\n\nLe premier fait est le cas de base : la liste vide a pour longueur 0. La deuxième règle est le cas récursif : pour une liste dont on sépare la tête (_) et la queue (T), on calcule d'abord récursivement la longueur N1 de la queue T, puis on ajoute 1 pour la tête retirée, ce qui donne N = N1 + 1.",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "e07p5",
+      "title": "V. Apprentissage automatique",
+      "points": 4,
+      "intro": "Remplis le tableau relatif à 4 tâches différentes de l'apprentissage automatique (nom de la tâche, objectif, type d'apprentissage, exemple d'algorithme, modèle prédictif ou descriptif).",
+      "questions": [
+        {
+          "id": "e07p5q1",
+          "q": "Classification : objectif, type d'apprentissage, exemple d'algorithme, modèle concerné.",
+          "a": "Objectif : affecter une observation à l'une des catégories prédéfinies parmi un ensemble fini de classes. Type d'apprentissage : supervisé (on dispose d'exemples déjà étiquetés). Exemple d'algorithme : arbre de décision (ou k-NN, Naïve Bayes). Modèle concerné : prédictif.",
+          "points": 1
+        },
+        {
+          "id": "e07p5q2",
+          "q": "Régression : objectif, type d'apprentissage, exemple d'algorithme, modèle concerné.",
+          "a": "Objectif : prédire une valeur numérique continue à partir de variables d'entrée. Type d'apprentissage : supervisé. Exemple d'algorithme : régression linéaire. Modèle concerné : prédictif.",
+          "points": 1
+        },
+        {
+          "id": "e07p5q3",
+          "q": "Clustering (segmentation) : objectif, type d'apprentissage, exemple d'algorithme, modèle concerné.",
+          "a": "Objectif : regrouper des observations similaires en groupes homogènes, sans étiquette connue à l'avance. Type d'apprentissage : non supervisé. Exemple d'algorithme : K-means. Modèle concerné : descriptif.",
+          "points": 1
+        },
+        {
+          "id": "e07p5q4",
+          "q": "Association : objectif, type d'apprentissage, exemple d'algorithme, modèle concerné.",
+          "a": "Objectif : découvrir des règles de co-occurrence fréquentes entre variables ou articles (ex. « qui achète X achète souvent aussi Y »). Type d'apprentissage : non supervisé. Exemple d'algorithme : Apriori. Modèle concerné : descriptif.",
+          "points": 1
+        }
+      ]
+    }
+  ]
+}

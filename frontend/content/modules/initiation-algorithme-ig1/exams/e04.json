@@ -1,0 +1,88 @@
+{
+  "n": 4,
+  "title": "Épreuve · Fonctions, procédures et décomposition",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Primalité et listes de nombres premiers",
+      "points": 5,
+      "intro": "On veut afficher tous les nombres premiers inférieurs ou égaux à `N`.",
+      "questions": [
+        {
+          "id": "algo-e04-p1-q1",
+          "q": "Écris la fonction `EstPremier(n)` qui teste uniquement les diviseurs `d` tels que `d × d ≤ n`.",
+          "points": 3,
+          "a": "```text\nFONCTION EstPremier(n : Entier) : Booléen\n    SI n < 2 ALORS RETOURNER FAUX FINSI\n    d ← 2\n    TANT QUE d * d <= n FAIRE\n        SI n MOD d = 0 ALORS RETOURNER FAUX FINSI\n        d ← d + 1\n    FINTANTQUE\n    RETOURNER VRAI\nFINFONCTION\n```\nSi `n` avait un diviseur supérieur à √n, il en aurait aussi un inférieur à √n : tester jusqu'à √n suffit. Les cas `0`, `1` et négatifs sont traités au début."
+        },
+        {
+          "id": "algo-e04-p1-q2",
+          "q": "Écris la procédure `AfficherPremiers(N)` qui utilise la fonction précédente, puis donne les nombres affichés pour `N = 30`.",
+          "points": 2,
+          "a": "```text\nPROCEDURE AfficherPremiers(N : Entier)\n    POUR i DE 2 À N FAIRE\n        SI EstPremier(i) ALORS Ecrire(i) FINSI\n    FINPOUR\nFINPROCEDURE\n```\nPour N = 30 : 2, 3, 5, 7, 11, 13, 17, 19, 23, 29 (dix nombres). La procédure agit (elle affiche) ; la fonction calcule (elle décide)."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Passage par référence",
+      "points": 5,
+      "intro": "Une fonction ne peut retourner qu'une seule valeur.",
+      "questions": [
+        {
+          "id": "algo-e04-p2-q1",
+          "q": "Écris une procédure `MinMax(T, n, VAR min, VAR max)` qui retourne à la fois le minimum et le maximum d'un tableau non vide.",
+          "points": 3,
+          "a": "```text\nPROCEDURE MinMax(T, n, VAR min, VAR max)\n    min ← T[1]\n    max ← T[1]\n    POUR i DE 2 À n FAIRE\n        SI T[i] < min ALORS min ← T[i] FINSI\n        SI T[i] > max ALORS max ← T[i] FINSI\n    FINPOUR\nFINPROCEDURE\n```\nLes paramètres `min` et `max` sont passés par référence (VAR) : la procédure écrit directement dans les variables de l'appelant."
+        },
+        {
+          "id": "algo-e04-p2-q2",
+          "q": "Que se passerait-il si `min` et `max` étaient passés par valeur ? Donne la trace de l'appel `MinMax(T, 4, a, b)` avec `T = [6, 2, 9, 4]`.",
+          "points": 2,
+          "a": "Par valeur, la procédure modifierait des copies : `a` et `b` resteraient inchangés dans l'appelant.\nPar référence, la trace donne : (min, max) = (6, 6) → (2, 6) → (2, 9) → (2, 9). Après l'appel, `a = 2` et `b = 9`."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Gestion d'un stock",
+      "points": 5,
+      "intro": "Trois tableaux parallèles `codes[1..n]`, `quantites[1..n]` et `prix[1..n]` décrivent un stock.",
+      "questions": [
+        {
+          "id": "algo-e04-p3-q1",
+          "q": "Écris une fonction `ValeurStock(quantites, prix, n)` qui retourne la valeur totale du stock.",
+          "points": 2,
+          "a": "```text\nFONCTION ValeurStock(quantites, prix, n) : Réel\n    total ← 0\n    POUR i DE 1 À n FAIRE\n        total ← total + quantites[i] * prix[i]\n    FINPOUR\n    RETOURNER total\nFINFONCTION\n```"
+        },
+        {
+          "id": "algo-e04-p3-q2",
+          "q": "Écris une fonction `Chercher(codes, n, c)` qui retourne l'indice de l'article de code `c` ou 0 s'il n'existe pas, puis une procédure `Vendre(...)` qui retire `q` unités si le stock est suffisant.",
+          "points": 3,
+          "a": "```text\nFONCTION Chercher(codes, n, c) : Entier\n    i ← 1\n    TANT QUE i <= n ET codes[i] ≠ c FAIRE i ← i + 1 FINTANTQUE\n    SI i <= n ALORS RETOURNER i SINON RETOURNER 0 FINSI\nFINFONCTION\n\nPROCEDURE Vendre(codes, VAR quantites, n, c, q)\n    i ← Chercher(codes, n, c)\n    SI i = 0 ALORS Ecrire(\"Article inconnu\")\n    SINON SI quantites[i] < q ALORS Ecrire(\"Stock insuffisant\")\n    SINON quantites[i] ← quantites[i] - q FINSI\nFINPROCEDURE\n```\nLa procédure réutilise `Chercher` : on décompose pour ne jamais recopier une même logique."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · Portée et effets de bord",
+      "points": 5,
+      "intro": "Soit une variable globale `g` initialisée à 10 et la fonction suivante :\n```text\nFONCTION F(x : Entier) : Entier\n    g ← g + x\n    RETOURNER g * 2\nFINFONCTION\n```",
+      "questions": [
+        {
+          "id": "algo-e04-p4-q1",
+          "q": "Que s'affiche-t-il avec `a ← F(1) ; b ← F(2) ; Ecrire(a, b, g)` ?",
+          "points": 3,
+          "a": "Premier appel : `g = 10 + 1 = 11`, la fonction retourne 22. Deuxième appel : `g = 11 + 2 = 13`, retour 26. Affichage : `22 26 13`.\nLe résultat de `F(2)` dépend de l'appel précédent : c'est un effet de bord."
+        },
+        {
+          "id": "algo-e04-p4-q2",
+          "q": "Pourquoi cette fonction est-elle difficile à tester et comment la corriger ?",
+          "points": 2,
+          "a": "Elle modifie une variable extérieure : son résultat dépend de l'historique des appels. On la rend pure en passant `g` en paramètre et en retournant le résultat : `F(g, x) = (g + x) * 2`. Chaque appel donne alors toujours le même résultat pour les mêmes arguments."
+        }
+      ]
+    }
+  ]
+}

@@ -6,5 +6,29 @@
     "cas": "Sujet inédit construit autour des notions récurrentes du recueil d'épreuves IG1",
     "durationMinutes": 120,
     "points": 20
+  },
+  {
+    "n": 2,
+    "title": "Épreuve d'entraînement · Applications linéaires et déterminants",
+    "scenario": "Noyau, image, théorème du rang, matrice d'une application linéaire, calcul de déterminants et règle de Cramer",
+    "cas": "Sujet inédit couvrant les deux chapitres les plus récents du module, dans l'esprit du cours effectivement suivi à l'ENEAM",
+    "durationMinutes": 120,
+    "points": 20
+  },
+  {
+    "n": 3,
+    "title": "Épreuve d'entraînement · Sous-espaces vectoriels et diagonalisation",
+    "scenario": "Intersection et somme de sous-espaces, diagonalisation d'une matrice 3×3, réduction d'une forme quadratique",
+    "cas": "Sujet inspiré d'épreuves réelles d'Algèbre linéaire IG1 (recueil ENEAM), avec calculs entièrement revérifiés",
+    "durationMinutes": 120,
+    "points": 20
+  },
+  {
+    "n": 4,
+    "title": "Épreuve d'entraînement · Matrices, systèmes et changement de base",
+    "scenario": "Vrai/faux justifiés, système linéaire appliqué, changement de base par comatrice, sous-espace des matrices de trace nulle",
+    "cas": "Sujet inspiré d'épreuves réelles d'Algèbre linéaire IG1 (recueil ENEAM), avec calculs entièrement revérifiés",
+    "durationMinutes": 120,
+    "points": 20
   }
 ]

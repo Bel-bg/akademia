@@ -1,0 +1,88 @@
+{
+  "n": 1,
+  "title": "Épreuve d'entraînement · Statistiques descriptives IG1",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Vocabulaire et tableaux",
+      "points": 5,
+      "intro": "Réponds avec des définitions précises et des calculs justifiés.",
+      "questions": [
+        {
+          "id": "stat-e01-p1-q1",
+          "q": "Définis population statistique, caractère quantitatif discret et caractère quantitatif continu, avec un exemple pour chaque notion.",
+          "points": 3,
+          "a": "La population statistique est l'ensemble des individus étudiés. Un caractère quantitatif discret prend des valeurs isolées, souvent entières (ex : nombre d'enfants). Un caractère quantitatif continu peut prendre toute valeur d'un intervalle (ex : salaire, durée)."
+        },
+        {
+          "id": "stat-e01-p1-q2",
+          "q": "Pour la classe de salaire [2000 - 2200[ avec un effectif de 4, donne le centre de classe et l'amplitude.",
+          "points": 2,
+          "a": "Centre de classe = (2000+2200)/2 = 2100. Amplitude = 2200-2000 = 200."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Tendance centrale",
+      "points": 5,
+      "intro": "Justifie chaque résultat par un calcul explicite.",
+      "questions": [
+        {
+          "id": "stat-e01-p2-q1",
+          "q": "Une série de 9 notes triées est : 05, 08, 10, 11, 13, 14, 15, 17, 19. Détermine la médiane, puis explique pourquoi elle est jugée plus robuste que la moyenne face aux valeurs extrêmes.",
+          "points": 3,
+          "a": "N=9 est impair : la médiane est la valeur de rang (9+1)/2 = 5, soit 13. Elle est plus robuste car elle ne dépend que du rang des observations, non de leur valeur exacte ; une valeur extrême déplacerait fortement la moyenne sans changer la médiane."
+        },
+        {
+          "id": "stat-e01-p2-q2",
+          "q": "Un quartier de 48 logements a une valeur locative moyenne de 60 000 F. On y ajoute 2 logements de 30 000 F et 90 000 F. Calcule la nouvelle moyenne du quartier (50 logements).",
+          "points": 2,
+          "a": "Nouvelle moyenne = (48×60 000 + 30 000 + 90 000)/50 = (2 880 000 + 120 000)/50 = 3 000 000/50 = 60 000 F."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Dispersion",
+      "points": 5,
+      "intro": "Détaille les étapes de calcul.",
+      "questions": [
+        {
+          "id": "stat-e01-p3-q1",
+          "q": "Une série a pour moyenne des carrés (1/N)Σnᵢxᵢ² = 2500 et pour moyenne x̄ = 48. Calcule la variance puis l'écart-type (arrondi à 0,1 près).",
+          "points": 3,
+          "a": "V(x) = 2500 - 48² = 2500 - 2304 = 196. Écart-type σ = √196 = 14."
+        },
+        {
+          "id": "stat-e01-p3-q2",
+          "q": "Deux ateliers ont le même écart-type de production (σ=20 pièces/jour), mais des moyennes différentes : 100 et 400 pièces/jour. Lequel est le plus homogène relativement à sa moyenne ? Justifie avec le coefficient de variation.",
+          "points": 2,
+          "a": "CV1 = 20/100 = 20%. CV2 = 20/400 = 5%. L'atelier de moyenne 400 est le plus homogène (CV plus faible), bien que l'écart-type absolu soit identique."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · Statistique bivariée",
+      "points": 5,
+      "intro": "Mobilise le test du khi-deux et la corrélation.",
+      "questions": [
+        {
+          "id": "stat-e01-p4-q1",
+          "q": "Un test d'indépendance du khi-deux donne χ²calc = 5,1 pour une valeur tabulée de 7,82. Que conclure sur le lien entre les deux caractères étudiés ?",
+          "points": 2,
+          "a": "χ²calc (5,1) ≤ χ²tabulé (7,82) : on ne peut pas rejeter l'hypothèse d'indépendance, aucun lien significatif n'est détecté entre les deux caractères à ce seuil."
+        },
+        {
+          "id": "stat-e01-p4-q2",
+          "q": "Un modèle de régression linéaire simple donne y = 20 + 0,6x, avec σx = 3 et σy = 2,25. Calcule le coefficient de corrélation r(X,Y) et commente son intensité.",
+          "points": 3,
+          "a": "r = b × σx/σy = 0,6 × 3/2,25 = 0,8. C'est une liaison linéaire assez forte entre X et Y."
+        }
+      ]
+    }
+  ]
+}

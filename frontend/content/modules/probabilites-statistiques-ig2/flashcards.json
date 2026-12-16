@@ -1,0 +1,248 @@
+[
+  {
+    "id": "ps2-f001",
+    "front": "Variable aléatoire",
+    "back": "Fonction qui associe un nombre au résultat d'une expérience aléatoire ; discrète ou continue",
+    "tag": "Bases"
+  },
+  {
+    "id": "ps2-f002",
+    "front": "Espérance (discrète)",
+    "back": "E(X) = Σ xᵢ pᵢ",
+    "tag": "Bases"
+  },
+  {
+    "id": "ps2-f003",
+    "front": "Variance",
+    "back": "V(X) = E(X²) − [E(X)]² ; V(aX + b) = a² V(X)",
+    "tag": "Bases"
+  },
+  {
+    "id": "ps2-f004",
+    "front": "Variance d'une somme",
+    "back": "Pour X et Y indépendantes : V(X + Y) = V(X) + V(Y) ; les écarts-types ne s'additionnent pas",
+    "tag": "Bases"
+  },
+  {
+    "id": "ps2-f005",
+    "front": "Combinaison",
+    "back": "C(n, k) = n! / (k! (n − k)!) ; C(52, 5) = 2 598 960",
+    "tag": "Bases"
+  },
+  {
+    "id": "ps2-f006",
+    "front": "Loi binomiale B(n, p)",
+    "back": "P(Y = k) = C(n, k) pᵏ qⁿ⁻ᵏ ; E = np ; V = npq",
+    "tag": "Lois discrètes"
+  },
+  {
+    "id": "ps2-f007",
+    "front": "Loi hypergéométrique",
+    "back": "Tirage sans remise : P(X = k) = C(K, k) C(N − K, n − k) / C(N, n)",
+    "tag": "Lois discrètes"
+  },
+  {
+    "id": "ps2-f008",
+    "front": "Loi de Poisson P(λ)",
+    "back": "P(X = k) = e⁻λ λᵏ / k! ; E = V = λ ; λ proportionnel à la durée",
+    "tag": "Lois discrètes"
+  },
+  {
+    "id": "ps2-f009",
+    "front": "Approximation binomiale → Poisson",
+    "back": "n grand (> 30), p petit (< 0,1) : B(n, p) ≈ P(np)",
+    "tag": "Lois discrètes"
+  },
+  {
+    "id": "ps2-f010",
+    "front": "Au moins un",
+    "back": "P(au moins un) = 1 − P(aucun) ; P(X ≥ 2) = 1 − [P(0) + P(1)]",
+    "tag": "Lois discrètes"
+  },
+  {
+    "id": "ps2-f011",
+    "front": "Loi uniforme sur [a, b]",
+    "back": "f = 1/(b − a) ; E = (a + b)/2 ; V = (b − a)²/12",
+    "tag": "Lois continues"
+  },
+  {
+    "id": "ps2-f012",
+    "front": "Loi exponentielle (λ)",
+    "back": "f = λe^(−λx) ; F = 1 − e^(−λx) ; E = σ = 1/λ ; P(X > x) = e^(−λx)",
+    "tag": "Lois continues"
+  },
+  {
+    "id": "ps2-f013",
+    "front": "Propriété sans mémoire",
+    "back": "P(X > s + t | X > s) = P(X > t)",
+    "tag": "Lois continues"
+  },
+  {
+    "id": "ps2-f014",
+    "front": "Loi normale N(μ, σ)",
+    "back": "Courbe en cloche symétrique ; standardisation T = (X − μ)/σ",
+    "tag": "Loi normale"
+  },
+  {
+    "id": "ps2-f015",
+    "front": "Symétrie de la loi normale centrée réduite",
+    "back": "Π(−t) = 1 − Π(t) ; P(|T| ≤ t) = 2Π(t) − 1 ; P(|T| > t) = 2(1 − Π(t))",
+    "tag": "Loi normale"
+  },
+  {
+    "id": "ps2-f016",
+    "front": "Valeurs de z usuelles",
+    "back": "90 % : 1,645 ; 95 % : 1,96 ; 99 % : 2,576",
+    "tag": "Loi normale"
+  },
+  {
+    "id": "ps2-f017",
+    "front": "Somme de normales indépendantes",
+    "back": "Moyennes additionnées, variances additionnées : σ = √(σ₁² + σ₂²)",
+    "tag": "Loi normale"
+  },
+  {
+    "id": "ps2-f018",
+    "front": "Règle 68-95-99,7",
+    "back": "≈ 68 % dans μ ± σ ; ≈ 95 % dans μ ± 1,96σ ; ≈ 99,7 % dans μ ± 3σ",
+    "tag": "Loi normale"
+  },
+  {
+    "id": "ps2-f019",
+    "front": "Paramètre vs statistique",
+    "back": "Paramètre : valeur inconnue de la population (μ, σ, p) ; statistique : valeur calculée sur l'échantillon (x̄, s, p̂)",
+    "tag": "Échantillonnage"
+  },
+  {
+    "id": "ps2-f020",
+    "front": "Échantillonnage aléatoire simple",
+    "back": "Chaque échantillon possible a la même probabilité ; sans remise sur 5 éléments, taille 2 : 10 échantillons",
+    "tag": "Échantillonnage"
+  },
+  {
+    "id": "ps2-f021",
+    "front": "Distribution de la moyenne",
+    "back": "E(X̄) = μ ; σ(X̄) = σ/√n ; sans remise : facteur √((N − n)/(N − 1))",
+    "tag": "Échantillonnage"
+  },
+  {
+    "id": "ps2-f022",
+    "front": "Théorème central limite",
+    "back": "n ≥ 30 : X̄ ≈ N(μ, σ/√n), quelle que soit la loi de la population",
+    "tag": "Échantillonnage"
+  },
+  {
+    "id": "ps2-f023",
+    "front": "Distribution d'une proportion",
+    "back": "p̂ ≈ N(p, √(p(1 − p)/n)) si n ≥ 30, np ≥ 5 et nq ≥ 5",
+    "tag": "Échantillonnage"
+  },
+  {
+    "id": "ps2-f024",
+    "front": "Estimateurs sans biais",
+    "back": "x̄ pour μ ; s² = Σ(x − x̄)²/(n − 1) pour σ² ; p̂ pour p",
+    "tag": "Estimation"
+  },
+  {
+    "id": "ps2-f025",
+    "front": "IC d'une moyenne (z)",
+    "back": "x̄ ± z · s/√n avec z = 1,96 à 95 %",
+    "tag": "Estimation"
+  },
+  {
+    "id": "ps2-f026",
+    "front": "IC d'une moyenne (Student)",
+    "back": "x̄ ± t(α/2 ; n − 1) · s/√n pour un petit échantillon normal",
+    "tag": "Estimation"
+  },
+  {
+    "id": "ps2-f027",
+    "front": "IC d'une proportion",
+    "back": "p̂ ± z √(p̂(1 − p̂)/n)",
+    "tag": "Estimation"
+  },
+  {
+    "id": "ps2-f028",
+    "front": "Effet du niveau de confiance",
+    "back": "Un risque plus faible donne un intervalle plus large ; un n plus grand le rétrécit (en 1/√n)",
+    "tag": "Estimation"
+  },
+  {
+    "id": "ps2-f029",
+    "front": "Taille d'échantillon",
+    "back": "Moyenne : n ≥ (zσ/e)² ; proportion (pire cas) : n ≥ z²/(4e²)",
+    "tag": "Estimation"
+  },
+  {
+    "id": "ps2-f030",
+    "front": "Loi du khi-deux",
+    "back": "Somme de k carrés de N(0, 1) ; E = k ; V = 2k ; asymétrique sur [0, +∞[",
+    "tag": "Lois dérivées"
+  },
+  {
+    "id": "ps2-f031",
+    "front": "Loi de Student",
+    "back": "T = Z/√(χ²ₖ/k) ; symétrique ; tend vers N(0, 1) quand k grandit",
+    "tag": "Lois dérivées"
+  },
+  {
+    "id": "ps2-f032",
+    "front": "Loi de Fisher-Snedecor",
+    "back": "F = (χ²_d1/d1)/(χ²_d2/d2) ; sert à comparer deux variances",
+    "tag": "Lois dérivées"
+  },
+  {
+    "id": "ps2-f033",
+    "front": "Valeurs critiques à connaître",
+    "back": "χ²(0,05 ; 3) = 7,815 ; t(0,025 ; 9) = 2,262 ; F(0,025 ; 9, 14) = 3,21",
+    "tag": "Lois dérivées"
+  },
+  {
+    "id": "ps2-f034",
+    "front": "Hypothèses H₀ et H₁",
+    "back": "H₀ : l'affirmation de départ ; H₁ : l'alternative qu'on veut mettre en évidence",
+    "tag": "Tests"
+  },
+  {
+    "id": "ps2-f035",
+    "front": "Erreurs d'un test",
+    "back": "1ʳᵉ espèce : rejeter H₀ vraie (probabilité α) ; 2ᵉ espèce : garder H₀ fausse (probabilité β)",
+    "tag": "Tests"
+  },
+  {
+    "id": "ps2-f036",
+    "front": "Démarche d'un test",
+    "back": "H₀/H₁ → α → statistique → comparaison à la valeur critique → conclusion",
+    "tag": "Tests"
+  },
+  {
+    "id": "ps2-f037",
+    "front": "Test d'adéquation du khi-deux",
+    "back": "χ² = Σ (O − E)²/E ; ddl = catégories − 1 ; rejeter si χ² > valeur critique",
+    "tag": "Tests"
+  },
+  {
+    "id": "ps2-f038",
+    "front": "Test de Fisher",
+    "back": "F = s₁²/s₂² (plus grande variance au numérateur) ; ddl = n₁ − 1 et n₂ − 1",
+    "tag": "Tests"
+  },
+  {
+    "id": "ps2-f039",
+    "front": "Test sur une moyenne",
+    "back": "z (ou t) = (x̄ − μ₀)/(s/√n) ; rejeter si |z| > 1,96 à 5 %",
+    "tag": "Tests"
+  },
+  {
+    "id": "ps2-f040",
+    "front": "p-valeur",
+    "back": "Probabilité, sous H₀, d'un résultat au moins aussi extrême ; p < α : on rejette H₀",
+    "tag": "Tests"
+  },
+  {
+    "id": "ps2-f041",
+    "front": "Ne pas rejeter H₀",
+    "back": "Ce n'est pas prouver H₀ : les données ne permettent pas de la rejeter",
+    "tag": "Tests"
+  }
+]

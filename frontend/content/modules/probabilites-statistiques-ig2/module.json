@@ -1,0 +1,137 @@
+{
+  "id": "probabilites-statistiques-ig2",
+  "title": "Probabilités et statistiques",
+  "subtitle": "Lois usuelles, échantillonnage, estimation et tests · ENEAM · IG2",
+  "description": "Des lois de probabilité à l'inférence : variables aléatoires, lois discrètes et continues, loi normale, échantillonnage, intervalles de confiance, lois du khi-deux, de Student et de Fisher, tests d'hypothèses.",
+  "emoji": "🎲",
+  "color": "#7C3AED",
+  "level": "Licence 2",
+  "estimatedHours": 10,
+  "cursus": [
+    "IG2"
+  ],
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 · Variables aléatoires et lois usuelles",
+      "chapters": [
+        "1-1-variables-aleatoires",
+        "1-2-lois-discretes",
+        "1-3-lois-continues",
+        "1-4-loi-normale"
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 · Statistique inférentielle",
+      "chapters": [
+        "2-1-echantillonnage",
+        "2-2-estimation",
+        "2-3-lois-derivees",
+        "2-4-tests-hypotheses"
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 · Entraînement",
+      "chapters": [
+        "3-1-exercices-corriges"
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Annexe · Méthode d'examen",
+      "chapters": [
+        "a-methode-examen"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "1-1-variables-aleatoires",
+      "number": "1.1",
+      "title": "Variables aléatoires, espérance et variance",
+      "summary": "Discrète et continue, loi, espérance, variance, combinaisons.",
+      "minutes": 9,
+      "file": "1-1-variables-aleatoires.md"
+    },
+    {
+      "id": "1-2-lois-discretes",
+      "number": "1.2",
+      "title": "Lois discrètes : binomiale, hypergéométrique, Poisson",
+      "summary": "Lois, exemples (cartes, urne, appels), approximation de la binomiale par Poisson.",
+      "minutes": 14,
+      "file": "1-2-lois-discretes.md"
+    },
+    {
+      "id": "1-3-lois-continues",
+      "number": "1.3",
+      "title": "Lois continues : uniforme et exponentielle",
+      "summary": "Densités, espérance, propriété sans mémoire.",
+      "minutes": 10,
+      "file": "1-3-lois-continues.md"
+    },
+    {
+      "id": "1-4-loi-normale",
+      "number": "1.4",
+      "title": "La loi normale",
+      "summary": "Centrée réduite, standardisation, somme de normales, table.",
+      "minutes": 12,
+      "file": "1-4-loi-normale.md"
+    },
+    {
+      "id": "2-1-echantillonnage",
+      "number": "2.1",
+      "title": "Échantillonnage",
+      "summary": "EAS, tables aléatoires, distribution de la moyenne et d'une proportion, TCL.",
+      "minutes": 14,
+      "file": "2-1-echantillonnage.md"
+    },
+    {
+      "id": "2-2-estimation",
+      "number": "2.2",
+      "title": "Estimation et intervalles de confiance",
+      "summary": "Estimateurs, IC d'une moyenne (z et t), d'une proportion, taille d'échantillon.",
+      "minutes": 15,
+      "file": "2-2-estimation.md"
+    },
+    {
+      "id": "2-3-lois-derivees",
+      "number": "2.3",
+      "title": "Khi-deux, Student et Fisher-Snedecor",
+      "summary": "Définitions, degrés de liberté, lecture des tables.",
+      "minutes": 8,
+      "file": "2-3-lois-derivees.md"
+    },
+    {
+      "id": "2-4-tests-hypotheses",
+      "number": "2.4",
+      "title": "Tests d'hypothèses",
+      "summary": "H₀/H₁, erreurs, khi-deux, Fisher, test sur une moyenne.",
+      "minutes": 15,
+      "file": "2-4-tests-hypotheses.md"
+    },
+    {
+      "id": "3-1-exercices-corriges",
+      "number": "3.1",
+      "title": "Exercices corrigés",
+      "summary": "20 exercices du cours avec corrections des erreurs du corrigé.",
+      "minutes": 16,
+      "file": "3-1-exercices-corriges.md"
+    },
+    {
+      "id": "a-methode-examen",
+      "number": "a",
+      "title": "Annexe : méthode et réflexes d'examen",
+      "summary": "Cartographie, 12 réflexes, mini-méthode.",
+      "minutes": 6,
+      "file": "a-methode-examen.md"
+    }
+  ],
+  "features": {
+    "quiz": true,
+    "blitz": true,
+    "exams": true,
+    "flashcards": true
+  }
+}

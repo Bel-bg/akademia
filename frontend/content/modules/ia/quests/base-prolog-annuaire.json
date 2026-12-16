@@ -1,0 +1,103 @@
+{
+  "id": "base-prolog-annuaire",
+  "order": 8,
+  "title": "Débugger un annuaire en Prolog",
+  "ticket": "IA-108",
+  "priority": "Normale",
+  "client": "Association des anciens de l'ENEAM",
+  "minutes": 30,
+  "level": "Avancé",
+  "chapters": ["5-5-prolog"],
+  "context": [
+    "L'association a commencé à coder son annuaire généalogique en Prolog mais certaines questions ne renvoient pas ce qu'on attend.",
+    "{user}, le bénévole qui a écrit le programme te demande de l'aider à comprendre pourquoi, avant de l'ouvrir aux membres."
+  ],
+  "objectives": [
+    "Distinguer variable, atome et terme composé dans un programme réel",
+    "Prédire la réponse de Prolog à une question donnée",
+    "Repérer une clause de Horn mal formée",
+    "Écrire une procédure récursive à deux clauses sur une liste"
+  ],
+  "reference": [
+    { "title": "Termes", "sql": "Variable : majuscule ou _. Terme élémentaire : minuscule ou nombre. Terme composé : foncteur(t1,...,tn)." },
+    { "title": "Clause de Horn", "sql": "Une seule conclusion : A :- B, C. (jamais A, B :- C.)" },
+    { "title": "Récursion sur listes", "sql": "Cas de base sur [] ou [X|_], cas récursif qui appelle la même relation sur la queue Q." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Identifier les termes",
+      "task": "Dans le fait `habite(Nom, \"Cotonou\")`, identifie le type de chacun des deux arguments : Nom et \"Cotonou\".",
+      "fields": [
+        { "id": "nom", "label": "Type de Nom", "answer": "variable" },
+        { "id": "cotonou", "label": "Type de \"Cotonou\"", "answer": "terme élémentaire", "accept": ["terme elementaire", "chaine", "terme élémentaire (chaîne)"] }
+      ],
+      "solution": "Nom commence par une majuscule : c'est une variable. \"Cotonou\" est une chaîne entre guillemets : un terme élémentaire.",
+      "explain": "Ce fait, mal formé en l'état (une variable seule dans un fait est universellement quantifiée, donc ce 'fait' dirait que N'IMPORTE QUI habite Cotonou), devrait en réalité être écrit avec un atome fixe : habite(ama, \"Cotonou\")."
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Une clause mal formée",
+      "task": "Le bénévole a écrit : `pere(X, Y), mere(X, Z) :- parent(X, Y), parent(X, Z).` et s'étonne que Prolog refuse de charger ce fichier. Quel est le problème ?",
+      "options": [
+        "Cette clause a DEUX conclusions (pere(X,Y) ET mere(X,Z)) avant :- : ce n'est pas une clause de Horn valide, qui n'autorise qu'UNE seule tête",
+        "Le problème vient des majuscules utilisées pour X, Y, Z",
+        "Il manque un point final à la clause"
+      ],
+      "answer": 0,
+      "explain": "Une clause de Horn n'a qu'une seule conclusion. Il faut écrire deux clauses séparées : pere(X,Y) :- parent(X,Y), ... et mere(X,Z) :- parent(X,Z), ..."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Prédire une réponse",
+      "task": "La base contient : ancien(ama)., ancien(koffi)., promo(ama, 2020)., promo(koffi, 2021). Que répond Prolog à `?- ancien(X), promo(X, 2020).` ?",
+      "fields": [
+        { "id": "reponse", "label": "Valeur(s) de X", "answer": "X = ama", "accept": ["ama"] }
+      ],
+      "solution": "X = ama : c'est le seul ancien dont la promo est 2020.",
+      "explain": "La question combine deux conditions séparées par une virgule (ET logique) : X doit satisfaire ancien(X) ET promo(X, 2020) simultanément.",
+      "placeholder": "X = ..."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Le piège des règles implicites",
+      "task": "Un membre demande `?- collegue(ama, koffi).` mais la base ne contient AUCUNE règle définissant collegue/2. Prolog répond-il automatiquement 'no' avec certitude que ama et koffi ne sont pas collègues ?",
+      "options": [
+        "Prolog répond no (ou échec), mais cela signifie seulement que rien dans la base ne permet de le prouver — pas que c'est faux dans la réalité : une base ne contient que ce qu'on y écrit",
+        "Prolog répond automatiquement yes par défaut",
+        "Prolog refuse de répondre et affiche une erreur de syntaxe"
+      ],
+      "answer": 0,
+      "explain": "C'est la leçon du chapitre 5.4 appliquée à Prolog : sans clause pour collegue/2, la question échoue (no), ce qui ne prouve rien sur le monde réel — il faut ajouter la règle manquante si on veut cette information."
+    },
+    {
+      "id": "s5",
+      "kind": "fields",
+      "title": "Écrire une relation récursive sur liste",
+      "task": "L'association veut une relation `compte_membres(Liste, N)` qui donne le nombre d'éléments de Liste. Sur le modèle de `longliste`, complète les DEUX clauses : le cas de base (liste vide) et le cas récursif.",
+      "fields": [
+        { "id": "base", "label": "Clause de base", "answer": "compte_membres([], 0).", "accept": ["compte_membres([],0).", "compte_membres([], 0)."] },
+        { "id": "recursif", "label": "Clause récursive", "answer": "compte_membres([_|Q], N) :- compte_membres(Q, N1), N is N1 + 1.", "accept": ["compte_membres([_|q], n) :- compte_membres(q, n1), n is n1 + 1."] }
+      ],
+      "solution": "compte_membres([], 0).\ncompte_membres([_|Q], N) :- compte_membres(Q, N1), N is N1 + 1.",
+      "explain": "C'est exactement le patron de longliste : un cas de base sur la liste vide, un cas récursif qui traite la tête et délègue le reste à la queue Q."
+    }
+  ],
+  "debrief": [
+    "Une variable (majuscule) seule dans un fait est universellement quantifiée : attention aux faits mal formés.",
+    "Une clause de Horn n'a qu'UNE seule conclusion avant :- ; jamais une conjonction de têtes.",
+    "Une question avec plusieurs atomes séparés par des virgules exige que TOUTES les conditions soient vraies simultanément.",
+    "Une base Prolog ne répond que de ce qu'elle contient : un échec (no) n'est pas une preuve du contraire dans le monde réel.",
+    "Toute relation sur les listes suit le même patron : cas de base sur [], cas récursif sur [T|Q] qui délègue à Q."
+  ],
+  "teaser": "Un annuaire généalogique codé en Prolog, des réponses inattendues, et un bénévole qui a besoin d'aide avant l'ouverture aux membres.",
+  "dialogue": [
+    "{user}, mon programme Prolog ne charge même pas, et certaines questions ne renvoient rien alors que je suis sûr que c'est vrai.",
+    "Regarde mon code et dis-moi ce qui cloche avant qu'on l'ouvre à toute l'association."
+  ],
+  "outro": "Le programme charge sans erreur et répond correctement : l'annuaire généalogique est prêt pour les membres."
+}

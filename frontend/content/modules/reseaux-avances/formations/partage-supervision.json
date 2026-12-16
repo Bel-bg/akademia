@@ -1,0 +1,197 @@
+{
+  "id": "partage-supervision",
+  "order": 19,
+  "title": "Partage de fichiers et supervision",
+  "tagline": "SFTP, NFS, SAMBA côté partage, puis Prometheus et Grafana pour voir venir une panne avant les utilisateurs.",
+  "emoji": "📊",
+  "color": "#059669",
+  "level": "Intermédiaire",
+  "minutes": 32,
+  "pitch": [
+    "Bienvenue dans **« Partage de fichiers et supervision »** 📊.",
+    "Deux compétences très demandées en entretien d'administration système : savoir partager des fichiers proprement (FTP/SFTP, NFS, SAMBA) et savoir surveiller une infrastructure avant que les utilisateurs ne s'en plaignent.",
+    "On termine le module par le duo Prometheus (collecte en mode *pull*) + Grafana (tableaux de bord) — l'architecture de supervision la plus répandue aujourd'hui.",
+    "Dernier module de la Partie 6 : après ça, tous les services réseau Linux du programme sont couverts."
+  ],
+  "benefits": [
+    "Choisir entre FTP/SFTP, NFS et SAMBA selon le contexte (Unix, Windows, sécurité)",
+    "Savoir pourquoi certains ports de partage ne doivent jamais sortir sur Internet",
+    "Comprendre l'architecture pull de Prometheus et le rôle de node_exporter",
+    "Relier Grafana à Prometheus et lire une requête PromQL simple"
+  ],
+  "lessons": [
+    {
+      "id": "ftp-nfs-samba",
+      "title": "FTP/SFTP, NFS, SAMBA",
+      "emoji": "🗄️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**FTP** (20/21) n'est pas sécurisé — préférer **SFTP** par SSH (même port 22, rien à exposer en plus). **NFS** (2049, `/etc/exports`) partage entre systèmes Unix. **SAMBA** (445 + NetBIOS 137-139) partage à la Windows — et ne doit **jamais** sortir sur Internet (vecteur de WannaCry)."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi préfère-t-on SFTP à FTP classique, alors que les deux servent à transférer des fichiers ?",
+          "hints": [
+            "FTP transmet-il ses données chiffrées ou en clair ?",
+            "SFTP passe par quel protocole déjà chiffré, sans ouvrir de nouveau port ?"
+          ],
+          "accept": [
+            "parce que ftp transmet tout en clair alors que sftp passe par ssh deja chiffre sans nouveau port",
+            "sftp est chiffre via ssh, ftp est en clair"
+          ],
+          "solution": "FTP transmet tout en clair ; SFTP passe par SSH (déjà chiffré) sur le même port 22, sans exposer de service supplémentaire",
+          "explain": "SFTP profite du chiffrement et de l'authentification déjà en place pour SSH, évitant d'exposer un service FTP non sécurisé en plus."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi les ports 445 et 137-139 (SAMBA/NetBIOS) doivent-ils être bloqués vers Internet ?",
+          "hints": [
+            "Pense à un rançongiciel célèbre qui a exploité une faille de ce protocole."
+          ],
+          "accept": [
+            "car ils ont servi de vecteur a des ranconngiciels comme wannacry",
+            "ils ont ete exploites par wannacry pour se propager"
+          ],
+          "solution": "Parce que ces ports ont servi de vecteur à plusieurs rançongiciels, dont WannaCry, qui exploitait une faille du protocole SMB",
+          "explain": "Exposer SAMBA/NetBIOS directement sur Internet a historiquement permis la propagation massive de rançongiciels comme WannaCry ; ces ports doivent rester strictement internes."
+        },
+        {
+          "type": "choice",
+          "q": "Quel fichier de configuration définit, côté serveur NFS, les répertoires partagés et leurs droits d'accès ?",
+          "options": [
+            "/etc/exports",
+            "/etc/samba/smb.conf",
+            "/etc/fstab"
+          ],
+          "answer": 0,
+          "explain": "/etc/exports liste les répertoires exportés par NFS et les clients ou réseaux autorisés, avec leurs droits (rw, sync...). smb.conf est l'équivalent pour SAMBA ; fstab sert à monter un partage de façon permanente côté client."
+        }
+      ]
+    },
+    {
+      "id": "pourquoi-superviser-architecture",
+      "title": "Pourquoi superviser, et l'architecture pull",
+      "emoji": "📡",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Superviser permet de **détecter une panne avant les utilisateurs**, suivre les ressources, dimensionner, et garder un historique. **Prometheus** interroge lui-même les machines (modèle **pull**) via **node_exporter** (port 9100, un par machine) ; **Grafana** visualise en se connectant à Prometheus comme source de données."
+        },
+        {
+          "type": "exercise",
+          "q": "Dans le modèle « pull » de Prometheus, qui initie la collecte des métriques : le serveur Prometheus, ou chaque machine surveillée ?",
+          "hints": [
+            "\"Pull\" veut dire \"tirer\" : qui va chercher l'information chez qui ?"
+          ],
+          "accept": [
+            "c'est prometheus qui interroge (tire) chaque machine, jamais l'inverse",
+            "prometheus lui-meme interroge les machines"
+          ],
+          "solution": "C'est Prometheus qui interroge (« tire ») chaque machine surveillée via HTTP (/metrics), jamais l'inverse",
+          "explain": "Le modèle pull signifie que Prometheus va chercher activement les métriques sur chaque cible, contrairement à un modèle push où chaque machine enverrait ses métriques de son côté."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi ne faut-il jamais exposer les ports 9090 (Prometheus) et 9100 (node_exporter) sur Internet ?",
+          "hints": [
+            "Ces services demandent-ils une authentification par défaut ?"
+          ],
+          "accept": [
+            "car ils ne demandent aucune authentification par defaut, n'importe qui pourrait lire les metriques",
+            "aucune authentification par defaut donc n'importe qui lirait les metriques detaillees"
+          ],
+          "solution": "Parce qu'ils ne demandent aucune authentification par défaut : n'importe qui pourrait lire les métriques détaillées des machines",
+          "explain": "Sans authentification native, exposer ces ports publiquement revient à publier librement l'état interne détaillé de toute l'infrastructure. On les restreint strictement au réseau interne."
+        },
+        {
+          "type": "choice",
+          "q": "Pour quelle raison Prometheus doit-il tourner sous un utilisateur système dédié, sans shell (/sbin/nologin), plutôt qu'en root ?",
+          "options": [
+            "En cas de faille, l'attaquant n'obtient que des droits limités, sans possibilité de connexion interactive",
+            "C'est une obligation technique imposée par le binaire lui-même",
+            "Pour accélérer le démarrage du service"
+          ],
+          "answer": 0,
+          "explain": "C'est une bonne pratique systématique pour tout démon réseau : limiter l'impact d'une éventuelle faille en restreignant les droits du processus au strict nécessaire, sans shell exploitable."
+        }
+      ]
+    },
+    {
+      "id": "grafana-promql",
+      "title": "Grafana et PromQL",
+      "emoji": "📈",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Grafana se connecte à Prometheus comme **source de données**, puis importe un tableau de bord prêt à l'emploi (le n°**1860**, « Node Exporter Full »). PromQL est le langage de requête de Prometheus ; `rate()` transforme un compteur cumulatif en vitesse par seconde."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi faut-il appliquer rate() à node_cpu_seconds_total pour obtenir un pourcentage d'utilisation CPU exploitable, plutôt que de lire la métrique brute ?",
+          "hints": [
+            "node_cpu_seconds_total est un compteur qui ne fait qu'augmenter : que signifie sa valeur brute toute seule ?"
+          ],
+          "accept": [
+            "car c'est un compteur cumulatif qui n'augmente qu'avec le temps, seule sa variation (vitesse) donne une information utile",
+            "le compteur brut ne dit rien, seule sa variation dans le temps est utile"
+          ],
+          "solution": "Parce que c'est un compteur qui ne fait qu'augmenter : sa valeur brute ne dit rien en elle-même, c'est sa variation (vitesse par seconde, calculée par rate()) qui donne l'information utile (le pourcentage d'utilisation)",
+          "explain": "Un compteur cumulatif prend tout son sens une fois transformé en débit via rate() ; c'est la base de quasi toutes les requêtes PromQL utiles sur des compteurs."
+        },
+        {
+          "type": "exercise",
+          "q": "Après avoir modifié /etc/prometheus/prometheus.yml, quelle commande permet de vérifier la validité de la syntaxe AVANT de l'appliquer ?",
+          "hints": [
+            "Un outil en ligne de commande livré avec Prometheus, spécifiquement pour valider la config."
+          ],
+          "accept": [
+            "promtool check config",
+            "promtool check config /etc/prometheus/prometheus.yml"
+          ],
+          "solution": "promtool check config /etc/prometheus/prometheus.yml",
+          "explain": "promtool valide la syntaxe du fichier avant de recharger le service, évitant de casser la collecte de métriques avec une erreur de configuration non détectée."
+        },
+        {
+          "type": "choice",
+          "q": "Si une cible (target) apparaît DOWN dans Prometheus, quelles sont les deux premières vérifications à faire ?",
+          "options": [
+            "Le service node_exporter tourne-t-il sur la cible, et le port 9100 est-il ouvert dans le pare-feu ?",
+            "Grafana est-il bien installé ?",
+            "Le mot de passe admin a-t-il été changé ?"
+          ],
+          "answer": 0,
+          "explain": "Une cible DOWN signifie généralement que Prometheus ne parvient pas à joindre /metrics sur cette machine : il faut d'abord vérifier que node_exporter tourne, puis que le pare-feu autorise bien le port 9100 depuis le serveur Prometheus."
+        }
+      ]
+    },
+    {
+      "id": "defi-partage-supervision",
+      "title": "Défi : partage et supervision combinés",
+      "emoji": "🏆",
+      "minutes": 7,
+      "steps": [
+        {
+          "type": "exercise",
+          "q": "Les graphes Grafana semblent décalés entre plusieurs machines surveillées. Avant même de regarder Prometheus, quel service faut-il vérifier sur toutes les machines ?",
+          "hints": [
+            "Repense au chapitre sur la synchronisation des horloges."
+          ],
+          "accept": [
+            "ntp",
+            "le service ntp"
+          ],
+          "solution": "NTP (horloges désynchronisées entre les machines)",
+          "explain": "Des graphes de supervision décalés entre machines sont un symptôme classique d'horloges désynchronisées : NTP doit être vérifié en premier, avant de chercher une erreur côté Prometheus ou Grafana."
+        },
+        {
+          "type": "say",
+          "text": "Partage de fichiers et supervision maîtrisés : FTP/SFTP, NFS, SAMBA d'un côté ; Prometheus, node_exporter et Grafana de l'autre. Avec ce module, toute la Partie 6 « Services réseau Linux (approfondi) » est couverte."
+        }
+      ]
+    }
+  ]
+}

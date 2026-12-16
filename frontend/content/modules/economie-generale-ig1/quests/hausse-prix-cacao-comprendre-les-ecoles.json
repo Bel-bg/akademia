@@ -1,0 +1,97 @@
+{
+  "id": "hausse-prix-cacao-comprendre-les-ecoles",
+  "order": 2,
+  "title": "Expliquer une hausse de prix selon plusieurs écoles",
+  "ticket": "ECO1-102",
+  "priority": "Haute",
+  "client": "Coopérative de planteurs de cacao",
+  "minutes": 30,
+  "level": "Intermédiaire",
+  "chapters": ["1-3-ecoles-de-pensee", "1-4-valeur-equilibre"],
+  "context": [
+    "Le prix du cacao vient de grimper fortement sur le marché local. Lors d'une réunion de la coopérative, chacun explique la hausse à sa façon — l'un parle de rareté des terres, un autre de spéculation, un autre encore du travail des planteurs.",
+    "{user}, le président te demande de clarifier ce que chaque explication doit réellement à telle ou telle école de pensée économique, sans tout mélanger."
+  ],
+  "objectives": [
+    "Distinguer les conceptions de la richesse des mercantilistes et des physiocrates",
+    "Relier le raisonnement de Ricardo à la rente et aux profits",
+    "Comparer les théories de la valeur (classique, néoclassique, marxiste)",
+    "Distinguer équilibre partiel et équilibre général"
+  ],
+  "reference": [
+    { "title": "Trois théories de la valeur", "sql": "Classique : production et travail nécessaire. Néoclassique : utilité, rareté, choix à la marge. Marxiste : travail socialement nécessaire, valeur d'usage et valeur d'échange." },
+    { "title": "Équilibre", "sql": "Partiel : un marché isolé, ceteris paribus. Général : plusieurs marchés et leurs interdépendances." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Un planteur invoque l'agriculture comme source de richesse",
+      "task": "Un vieux planteur affirme : « la vraie richesse vient de la terre et de l'agriculture, pas du commerce ». À quelle école historique cette idée se rattache-t-elle le plus directement ?",
+      "options": [
+        "Aux physiocrates, qui placent l'agriculture et le produit net au centre de la richesse, dans un ordre naturel",
+        "Aux mercantilistes, qui associent la richesse au commerce extérieur et à l'accumulation contrôlée par l'État",
+        "À l'école historique, qui s'intéresse avant tout aux institutions"
+      ],
+      "answer": 0,
+      "explain": "C'est précisément l'opposition du cours entre mercantilistes (commerce, accumulation, rôle de l'État) et physiocrates (agriculture, produit net, ordre naturel) : l'idée du planteur correspond à la seconde école, pas à la première."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Les terres s'épuisent, la rente grimpe",
+      "task": "Un autre planteur remarque que les meilleures terres sont déjà cultivées, et qu'il faut maintenant exploiter des terres moins productives pour produire plus de cacao. D'après le raisonnement de Ricardo, que peut-il se passer pour la rente et pour les profits ?",
+      "fields": [
+        { "id": "rente", "label": "**La rente tend à...**", "answer": "augmenter" },
+        { "id": "profits", "label": "**Les profits tendent à...**", "answer": "diminuer" }
+      ],
+      "solution": "La rente tend à augmenter, les profits tendent à diminuer — un résultat lié aux hypothèses précises de Ricardo (rendements décroissants des terres), pas une loi universelle.",
+      "explain": "C'est exactement le mécanisme décrit par Ricardo : étendre la culture à des terres moins productives accroît la rente des meilleures terres tout en pesant sur les profits — un résultat théorique, à ne jamais présenter comme une prévision certaine pour toute économie."
+    },
+    {
+      "id": "s3",
+      "kind": "match",
+      "title": "Trois explications du même prix",
+      "task": "Quatre membres de la coopérative expliquent la hausse du prix du cacao chacun à sa façon. Range chaque explication sous la théorie de la valeur à laquelle elle correspond.",
+      "categories": [
+        { "id": "classique", "label": "Classique" },
+        { "id": "neoclassique", "label": "Néoclassique" },
+        { "id": "marxiste", "label": "Marxiste" }
+      ],
+      "items": [
+        { "id": "travail", "label": "« Le travail nécessaire pour produire le cacao a augmenté »" },
+        { "id": "marge", "label": "« Les acheteurs en veulent plus et sont prêts à payer plus cher, à la marge »" },
+        { "id": "rapport", "label": "« C'est le rapport de force entre planteurs et négociants qui a changé »" },
+        { "id": "production", "label": "« C'est la quantité de cacao qu'il a fallu produire qui compte »" }
+      ],
+      "answer": { "travail": "classique", "marge": "neoclassique", "rapport": "marxiste", "production": "classique" },
+      "solution": "« Travail nécessaire » et « quantité à produire » renvoient au mécanisme classique (production et travail) ; « choix à la marge » au mécanisme néoclassique (utilité) ; « rapport de force entre classes » à l'approche marxiste (rapports sociaux de production).",
+      "explain": "La production et le travail nécessaire sont le mécanisme classique ; l'utilité et les choix à la marge (les acheteurs prêts à payer plus) sont le mécanisme néoclassique ; le rapport de force entre classes (planteurs/négociants) renvoie à l'approche marxiste, centrée sur les rapports sociaux de production."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Un seul marché, ou toute l'économie ?",
+      "task": "Un économiste étudie uniquement l'effet de la hausse du cacao sur le revenu des planteurs, en supposant inchangés les prix du café et du coton. Un autre étudie comment cette même hausse pourrait, par ricochet, modifier les revenus et les choix sur CES AUTRES marchés aussi. Quelle analyse fait chacun ?",
+      "options": [
+        "Le premier fait un équilibre partiel (ceteris paribus, un seul marché) ; le second fait un équilibre général (plusieurs marchés interdépendants)",
+        "Les deux font un équilibre général, puisqu'ils étudient tous les deux un marché réel",
+        "Le premier fait un équilibre général ; le second un équilibre partiel"
+      ],
+      "answer": 0,
+      "explain": "« En supposant inchangés les prix des autres biens » est la signature exacte de l'équilibre partiel. Étudier les répercussions sur d'autres marchés relève de l'équilibre général, qui examine les interdépendances entre marchés plutôt qu'un marché isolé."
+    }
+  ],
+  "debrief": [
+    "Mercantilistes (commerce, État) et physiocrates (agriculture, ordre naturel) ne situent pas la richesse au même endroit.",
+    "Le raisonnement de Ricardo (terres moins productives → rente en hausse, profits en baisse) est un résultat théorique lié à ses hypothèses, pas une loi universelle.",
+    "Un même prix peut être « expliqué » par trois mécanismes différents selon la théorie de la valeur mobilisée (production/travail, utilité/marge, rapports sociaux) : toujours préciser lequel.",
+    "L'équilibre partiel isole un marché (ceteris paribus) ; l'équilibre général étudie les interdépendances entre plusieurs marchés."
+  ],
+  "teaser": "Un prix qui grimpe, et une réunion où chacun l'explique à sa façon.",
+  "dialogue": [
+    "{user}, le prix du cacao a bondi, et à la réunion de coopérative, chacun donne sa propre explication — rareté des terres, demande des acheteurs, rapport de force avec les négociants.",
+    "Avant qu'on écrive notre communiqué, je veux que chaque explication soit rattachée correctement à ce qu'elle doit vraiment, sans mélanger les écoles de pensée."
+  ],
+  "outro": "Communiqué rédigé avec des explications clairement distinguées : la coopérative évite de mélanger des théories qui ne disent pas la même chose."
+}

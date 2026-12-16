@@ -1,0 +1,99 @@
+{
+  "id": "audit-regles-admission",
+  "order": 6,
+  "title": "Auditer une base de règles d'admission",
+  "ticket": "IA-106",
+  "priority": "Haute",
+  "client": "Service de scolarité ENEAM",
+  "minutes": 30,
+  "level": "Intermédiaire",
+  "chapters": ["5-1-logique-propositions", "5-2-inference-chainage", "5-3-regles-inference-resolution"],
+  "context": [
+    "Le service de scolarité a numérisé ses règles d'admission sous forme de base de faits et de règles logiques, mais veut vérifier qu'elles sont cohérentes avant la mise en production.",
+    "{user}, le responsable te transmet un extrait de la base et te demande de vérifier le raisonnement avant que les décisions d'admission ne s'appuient dessus."
+  ],
+  "objectives": [
+    "Appliquer le chaînage avant sur une base de faits et de règles",
+    "Mettre une clause sous forme clausale avant résolution",
+    "Appliquer le modus ponens et reconnaître un syllogisme disjonctif",
+    "Mener une preuve par réfutation jusqu'à la clause vide"
+  ],
+  "reference": [
+    { "title": "Chaînage avant", "sql": "On applique les règles dont les prémisses sont déjà connues, jusqu'à saturation des faits." },
+    { "title": "Résolution", "sql": "À partir de A v B et ~A v C, on déduit B v C. Preuve par réfutation : nier le but, dériver ⊥." },
+    { "title": "Forme clausale", "sql": "A => B ≡ ~A v B. Une base se traduit en un ensemble de disjonctions de littéraux." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Mettre en forme clausale",
+      "task": "La base contient la règle : « dossier_complet(x) ET moyenne_suffisante(x) => admis(x) ». Écris cette règle sous forme clausale (disjonction de littéraux).",
+      "fields": [
+        { "id": "clause", "label": "Forme clausale", "answer": "~dossier_complet(x) v ~moyenne_suffisante(x) v admis(x)", "accept": ["non dossier_complet(x) ou non moyenne_suffisante(x) ou admis(x)"] }
+      ],
+      "solution": "A ^ B => C ≡ ~(A^B) v C ≡ ~A v ~B v C, donc : ~dossier_complet(x) v ~moyenne_suffisante(x) v admis(x).",
+      "explain": "C'est l'application directe de la loi de Morgan et de l'équivalence A=>B ≡ ~A v B, étendue à une conjonction de prémisses."
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Chaînage avant",
+      "task": "La base contient : dossier_complet(ama)=vrai, moyenne_suffisante(ama)=vrai, et la règle ci-dessus. Que produit le chaînage avant ?",
+      "options": [
+        "On déduit admis(ama), car les deux prémisses de la règle sont déjà des faits connus",
+        "On ne peut rien déduire sans poser de question explicite à la base",
+        "On déduit non admis(ama), par défaut"
+      ],
+      "answer": 0,
+      "explain": "Le chaînage avant applique les règles dont toutes les prémisses sont satisfaites par les faits connus : ici, les deux conditions sont vraies, donc admis(ama) est ajouté aux faits."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Un syllogisme disjonctif",
+      "task": "La base contient : candidat_boursier(ama) v candidat_payant(ama) (l'un ou l'autre, exclusif) et la constatation ~candidat_boursier(ama). Quelle conclusion le syllogisme disjonctif permet-il de tirer ?",
+      "fields": [
+        { "id": "conclusion", "label": "Conclusion", "answer": "candidat_payant(ama)" }
+      ],
+      "solution": "candidat_payant(ama), par syllogisme disjonctif : de (A v B) et (~A), on déduit B.",
+      "explain": "Le syllogisme disjonctif A v B, ~A ⊢ B n'est qu'un cas particulier de la règle de résolution, comme le précise le cours."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Preuve par réfutation",
+      "task": "Pour prouver que admis(ama) est une conséquence logique de la base, quelle est la méthode de la résolution par réfutation ?",
+      "options": [
+        "Ajouter la NÉGATION du but (~admis(ama)) aux clauses, puis dériver par résolution la clause vide (⊥), ce qui prouve que le but était bien une conséquence",
+        "Essayer d'ajouter directement admis(ama) comme nouveau fait sans vérification",
+        "Supprimer toutes les règles qui ne parlent pas d'ama"
+      ],
+      "answer": 0,
+      "explain": "C'est le principe de la réfutation : si la négation du but, combinée aux clauses de la base, conduit à une contradiction (⊥), alors le but était nécessairement vrai."
+    },
+    {
+      "id": "s5",
+      "kind": "fields",
+      "title": "Un piège d'audit",
+      "task": "Un candidat réel a un dossier incomplet, mais la base ne contient AUCUNE règle explicite disant quoi faire dans ce cas. Le système en déduit-il automatiquement « non admis » ?",
+      "fields": [
+        { "id": "reponse", "label": "La base déduit-elle 'non admis' automatiquement ?", "answer": "non", "accept": ["non, il faut l'expliciter", "non"] }
+      ],
+      "solution": "Non : une base de connaissances ne contient que ce qu'on y écrit explicitement. Sans règle couvrant ce cas, aucune conclusion ne peut être dérivée — il faut ajouter la règle manquante.",
+      "explain": "C'est exactement la leçon de l'exercice du grand-père (chapitre 5.4) : le 'bon sens' doit être modélisé explicitement, sinon la base reste silencieuse sur un cas non couvert."
+    }
+  ],
+  "debrief": [
+    "A ^ B => C se traduit en clause par ~A v ~B v C (loi de Morgan étendue).",
+    "Le chaînage avant sature les faits en appliquant toute règle dont les prémisses sont déjà vraies.",
+    "Le syllogisme disjonctif (A v B, ~A ⊢ B) n'est qu'un cas particulier de la résolution.",
+    "Une base de connaissances ne répond que de ce qu'elle contient : un cas non couvert ne produit AUCUNE conclusion, ni positive ni négative."
+  ],
+  "teaser": "Un service de scolarité, une base de règles numérisée, et un audit à mener avant la mise en production.",
+  "dialogue": [
+    "{user}, avant qu'on bascule les admissions sur ce système, il faut vérifier que les règles raisonnent correctement.",
+    "Vérifie chaque déduction, et dis-moi si un cas peut nous échapper."
+  ],
+  "outro": "L'audit est concluant et le point aveugle sur les dossiers incomplets est documenté : la base peut être corrigée avant mise en service."
+}

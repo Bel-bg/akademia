@@ -1,0 +1,84 @@
+{
+  "id": "mathematiques-informatique-ig1",
+  "title": "Mathématiques pour l'informatique",
+  "subtitle": "Logique, ensembles, relations, dénombrement, arithmétique et graphes · ENEAM · IG1",
+  "description": "Un parcours de première année sur les mathématiques discrètes utiles à l'informaticien : logique propositionnelle et raisonnement, théorie des ensembles, relations et fonctions, dénombrement et combinatoire, arithmétique et congruences, puis une introduction aux graphes. Ces notions forment le socle formel de l'algorithmique, des bases de données et de la cryptographie étudiées dans les modules suivants.",
+  "emoji": "🧮",
+  "color": "#4F46E5",
+  "level": "Licence 1",
+  "estimatedHours": 13,
+  "cursus": ["IG1"],
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 · Logique et ensembles",
+      "chapters": ["1-1-logique-propositionnelle", "1-2-ensembles"]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 · Relations, dénombrement et arithmétique",
+      "chapters": ["1-3-relations-fonctions", "1-4-denombrement-combinatoire", "1-5-arithmetique-congruences"]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 · Introduction aux graphes",
+      "chapters": ["1-6-graphes-introduction"]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "1-1-logique-propositionnelle",
+      "number": "1.1",
+      "title": "Logique propositionnelle et raisonnement",
+      "summary": "Propositions, connecteurs logiques, tables de vérité, lois de De Morgan, implication et réciproque, modes de raisonnement (contraposée, absurde, récurrence).",
+      "minutes": 14,
+      "file": "1-1-logique-propositionnelle.md"
+    },
+    {
+      "id": "1-2-ensembles",
+      "number": "1.2",
+      "title": "Théorie des ensembles",
+      "summary": "Appartenance et inclusion, opérations (union, intersection, complémentaire, différence), ensemble des parties, produit cartésien, cardinal.",
+      "minutes": 12,
+      "file": "1-2-ensembles.md"
+    },
+    {
+      "id": "1-3-relations-fonctions",
+      "number": "1.3",
+      "title": "Relations et fonctions",
+      "summary": "Relations binaires, propriétés (réflexivité, symétrie, transitivité), relation d'équivalence et classes, relation d'ordre, fonctions injectives, surjectives, bijectives.",
+      "minutes": 14,
+      "file": "1-3-relations-fonctions.md"
+    },
+    {
+      "id": "1-4-denombrement-combinatoire",
+      "number": "1.4",
+      "title": "Dénombrement et combinatoire",
+      "summary": "Principe additif et principe multiplicatif, arrangements, permutations, combinaisons, triangle de Pascal et binôme de Newton.",
+      "minutes": 16,
+      "file": "1-4-denombrement-combinatoire.md"
+    },
+    {
+      "id": "1-5-arithmetique-congruences",
+      "number": "1.5",
+      "title": "Arithmétique et congruences",
+      "summary": "Divisibilité, division euclidienne, nombres premiers, PGCD et PPCM (algorithme d'Euclide), congruences modulo n et leurs applications en informatique.",
+      "minutes": 16,
+      "file": "1-5-arithmetique-congruences.md"
+    },
+    {
+      "id": "1-6-graphes-introduction",
+      "number": "1.6",
+      "title": "Introduction aux graphes",
+      "summary": "Graphe orienté et non orienté, sommets et arêtes, degré, chemin et cycle, connexité, matrice d'adjacence, exemples d'usage en informatique.",
+      "minutes": 16,
+      "file": "1-6-graphes-introduction.md"
+    }
+  ],
+  "features": {
+    "quiz": true,
+    "blitz": true,
+    "exams": true,
+    "flashcards": true
+  }
+}

@@ -1,0 +1,236 @@
+[
+  {
+    "id": "dr2-f001",
+    "front": "Les quatre règles de conduite",
+    "back": "Règle de droit, règle morale, règle religieuse, règle sociale",
+    "tag": "Règle de droit"
+  },
+  {
+    "id": "dr2-f002",
+    "front": "Quatre critères de distinction",
+    "back": "Source, contenu, sanction, finalité",
+    "tag": "Règle de droit"
+  },
+  {
+    "id": "dr2-f003",
+    "front": "Règle de droit : source, sanction, finalité",
+    "back": "État (loi, décret, coutume) ; sanction étatique (amende, prison, dommages-intérêts) ; ordre social et sécurité juridique",
+    "tag": "Règle de droit"
+  },
+  {
+    "id": "dr2-f004",
+    "front": "Règle morale : source, sanction, finalité",
+    "back": "Conscience individuelle ; sanction interne (remords, culpabilité) ; perfection de l'individu",
+    "tag": "Règle de droit"
+  },
+  {
+    "id": "dr2-f005",
+    "front": "Règle religieuse : source, sanction, finalité",
+    "back": "Dieu, texte sacré, autorité religieuse ; sanction divine (péché, enfer, paradis) ; salut de l'âme",
+    "tag": "Règle de droit"
+  },
+  {
+    "id": "dr2-f006",
+    "front": "Règle sociale : source, sanction, finalité",
+    "back": "Groupe, usage ; sanction sociale (rejet, moquerie, exclusion) ; cohésion du groupe, bienséance",
+    "tag": "Règle de droit"
+  },
+  {
+    "id": "dr2-f007",
+    "front": "Caractères de la règle de droit",
+    "back": "Générale, impersonnelle, obligatoire, coercitive",
+    "tag": "Règle de droit"
+  },
+  {
+    "id": "dr2-f008",
+    "front": "Pourquoi la règle de droit est générale",
+    "back": "Elle a vocation à s'appliquer à toutes les personnes qui forment le corps social",
+    "tag": "Règle de droit"
+  },
+  {
+    "id": "dr2-f009",
+    "front": "Droit et laïcité",
+    "back": "Dans un État laïc, la règle de droit prime sur la règle religieuse et s'applique à tous, croyants ou non",
+    "tag": "Règle de droit"
+  },
+  {
+    "id": "dr2-f010",
+    "front": "Le droit peut-il être immoral ?",
+    "back": "Oui : par exemple les lois ségrégationnistes ; toute règle morale n'est pas une règle de droit",
+    "tag": "Règle de droit"
+  },
+  {
+    "id": "dr2-f011",
+    "front": "Coutume, jurisprudence, équité",
+    "back": "Coutume : règle sociale pouvant devenir règle de droit ; jurisprudence : source du droit ; équité : sentiment moral qui guide le juge",
+    "tag": "Règle de droit"
+  },
+  {
+    "id": "dr2-f012",
+    "front": "Droit objectif",
+    "back": "Ensemble de règles générales, abstraites et impersonnelles (Code civil, Constitution)",
+    "tag": "Droits"
+  },
+  {
+    "id": "dr2-f013",
+    "front": "Droit subjectif",
+    "back": "Prérogative individuelle d'un sujet de droit, reconnue et protégée par le droit objectif (droit de propriété)",
+    "tag": "Droits"
+  },
+  {
+    "id": "dr2-f014",
+    "front": "Lien droit objectif / droit subjectif",
+    "back": "Le droit objectif fonde et encadre les droits subjectifs",
+    "tag": "Droits"
+  },
+  {
+    "id": "dr2-f015",
+    "front": "Limites du droit subjectif",
+    "back": "Droit objectif, intérêt général, droits subjectifs des autres",
+    "tag": "Droits"
+  },
+  {
+    "id": "dr2-f016",
+    "front": "Droits patrimoniaux",
+    "back": "Valeur pécuniaire, appréciables en argent ; actif du patrimoine",
+    "tag": "Droits"
+  },
+  {
+    "id": "dr2-f017",
+    "front": "Droits extrapatrimoniaux",
+    "back": "Attachés à la personne, hors patrimoine : incessibles, intransmissibles, insaisissables, imprescriptibles",
+    "tag": "Droits"
+  },
+  {
+    "id": "dr2-f018",
+    "front": "Exemples de droits extrapatrimoniaux",
+    "back": "Droit au nom, à l'image, à la vie privée, à l'honneur",
+    "tag": "Droits"
+  },
+  {
+    "id": "dr2-f019",
+    "front": "Acte authentique",
+    "back": "Acte juridique établi par un officier public (notaire, officier d'état civil)",
+    "tag": "Actes et personnes"
+  },
+  {
+    "id": "dr2-f020",
+    "front": "Acte sous seing privé",
+    "back": "Acte écrit et signé par des personnes privées, sans officier public",
+    "tag": "Actes et personnes"
+  },
+  {
+    "id": "dr2-f021",
+    "front": "Testament",
+    "back": "Document écrit par lequel une personne dispose de ses biens après son décès",
+    "tag": "Actes et personnes"
+  },
+  {
+    "id": "dr2-f022",
+    "front": "Testament olographe",
+    "back": "Entièrement écrit à la main, daté et signé par le testateur",
+    "tag": "Actes et personnes"
+  },
+  {
+    "id": "dr2-f023",
+    "front": "Testament mystique",
+    "back": "Écrit à la main, remis à un notaire dans une enveloppe fermée et cachetée devant deux témoins",
+    "tag": "Actes et personnes"
+  },
+  {
+    "id": "dr2-f024",
+    "front": "Identification d'une personne physique",
+    "back": "Nom, prénoms, domicile, nationalité",
+    "tag": "Actes et personnes"
+  },
+  {
+    "id": "dr2-f025",
+    "front": "Domicile / résidence",
+    "back": "Domicile : lieu du principal établissement ; résidence : lieu de séjour provisoire",
+    "tag": "Actes et personnes"
+  },
+  {
+    "id": "dr2-f026",
+    "front": "Personne morale",
+    "back": "Regroupement de personnes œuvrant vers un but commun, ayant une existence juridique",
+    "tag": "Actes et personnes"
+  },
+  {
+    "id": "dr2-f027",
+    "front": "Tutelle",
+    "back": "Mesure judiciaire de protection d'une personne majeure et/ou de son patrimoine, lorsqu'elle ne peut plus veiller sur ses intérêts",
+    "tag": "Actes et personnes"
+  },
+  {
+    "id": "dr2-f028",
+    "front": "Tuteur",
+    "back": "Personne désignée pour exercer une mesure de protection d'un majeur ou d'un mineur",
+    "tag": "Actes et personnes"
+  },
+  {
+    "id": "dr2-f029",
+    "front": "Types de contentieux",
+    "back": "Civil, administratif, commercial, pénal",
+    "tag": "Actes et personnes"
+  },
+  {
+    "id": "dr2-f030",
+    "front": "Droits numériques",
+    "back": "Les droits de l'homme dans le domaine numérique",
+    "tag": "Droit numérique"
+  },
+  {
+    "id": "dr2-f031",
+    "front": "Internet et téléphone portable",
+    "back": "Outil d'information le plus important au monde : ils bouleversent l'exercice de la liberté d'expression et de l'accès à l'information",
+    "tag": "Droit numérique"
+  },
+  {
+    "id": "dr2-f032",
+    "front": "Menaces du numérique",
+    "back": "Nouvelles formes de surveillance et de collecte de données, atteinte à la vie privée",
+    "tag": "Droit numérique"
+  },
+  {
+    "id": "dr2-f033",
+    "front": "Code du numérique du Bénin",
+    "back": "Loi n° 2017-20 du 20 avril 2018, modifiée par la loi n° 2020-35 du 6 janvier 2021 ; Livre 5 : données personnelles",
+    "tag": "Droit numérique"
+  },
+  {
+    "id": "dr2-f034",
+    "front": "Protection des données personnelles",
+    "back": "Garantir que les informations des individus sont collectées, traitées et stockées de façon sécurisée et confidentielle",
+    "tag": "Droit numérique"
+  },
+  {
+    "id": "dr2-f035",
+    "front": "APDP",
+    "back": "Autorité de Protection des Données Personnelles ; autorité administrative indépendante qui protège les données à caractère personnel",
+    "tag": "Droit numérique"
+  },
+  {
+    "id": "dr2-f036",
+    "front": "ANSSI",
+    "back": "Agence Nationale de la Sécurité des Systèmes d'Information ; responsable de la sécurité des systèmes d'information",
+    "tag": "Droit numérique"
+  },
+  {
+    "id": "dr2-f037",
+    "front": "Finalité des lois sur la cybersécurité",
+    "back": "Protéger systèmes d'information et réseaux contre cyberattaques et cybercrimes : prévention, détection, réponse",
+    "tag": "Droit numérique"
+  },
+  {
+    "id": "dr2-f038",
+    "front": "Téléchargement illégal",
+    "back": "Acquérir ou accéder à des œuvres protégées par le droit d'auteur sans l'autorisation des détenteurs de droits",
+    "tag": "Droit numérique"
+  },
+  {
+    "id": "dr2-f039",
+    "front": "Souveraineté numérique",
+    "back": "Capacité d'un État, d'une organisation ou d'un citoyen à contrôler ses infrastructures, technologies, données et cyberespace",
+    "tag": "Droit numérique"
+  }
+]

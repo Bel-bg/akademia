@@ -1,0 +1,102 @@
+{
+  "id": "relance-ou-attendre-zone-industrielle",
+  "order": 3,
+  "title": "Faut-il relancer l'activité de la zone industrielle ?",
+  "ticket": "ECO1-103",
+  "priority": "Haute",
+  "client": "Chambre de commerce et d'industrie",
+  "minutes": 28,
+  "level": "Intermédiaire",
+  "chapters": ["1-5-keynes-nouveaux-classiques"],
+  "context": [
+    "Plusieurs usines de la zone industrielle tournent au ralenti depuis des mois : commandes en baisse, machines sous-utilisées, embauches gelées. La Chambre de commerce débat d'une politique de soutien budgétaire pour relancer la demande.",
+    "{user}, deux membres du bureau défendent des lectures opposées de la situation, et on te demande d'exposer clairement ce que dit chaque raisonnement, sans trancher à la place des faits."
+  ],
+  "objectives": [
+    "Expliquer le rôle de la demande anticipée chez Keynes",
+    "Relier l'investissement à l'efficacité marginale du capital et aux anticipations",
+    "Expliquer le raisonnement des nouveaux classiques sur les anticipations et les politiques annoncées",
+    "Distinguer une politique budgétaire de soutien d'une politique de freinage, selon la conjoncture"
+  ],
+  "reference": [
+    { "title": "Demande effective (Keynes)", "sql": "La production et l'emploi dépendent de la demande anticipée par les entreprises ; une demande insuffisante peut laisser des capacités inutilisées sans ajustement automatique vers le plein emploi." },
+    { "title": "Nouveaux classiques", "sql": "Anticipations rationnelles : les agents tiennent compte des politiques annoncées. Les conclusions dépendent des hypothèses du modèle, pas d'une règle universelle." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Pourquoi les machines tournent au ralenti ?",
+      "task": "Un membre du bureau explique : « les entreprises produisent moins parce qu'elles anticipent une demande faible pour leurs produits, pas parce qu'elles manquent de capacité technique ». À quelle idée du cours ce raisonnement correspond-il le plus directement ?",
+      "options": [
+        "À la demande effective chez Keynes : la production et l'emploi dépendent de la demande anticipée par les entreprises, pas seulement des capacités techniques disponibles",
+        "À l'efficacité marginale du capital, qui ne concerne que le coût du financement",
+        "Aux anticipations rationnelles des nouveaux classiques sur les politiques annoncées"
+      ],
+      "answer": 0,
+      "explain": "C'est exactement la notion de demande effective : chez Keynes, ce que les entreprises anticipent comme demande future pèse sur leur production et leur emploi, même si les capacités techniques existent — une demande insuffisante peut laisser ces capacités inutilisées sans correction automatique."
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Un projet d'investissement reporté",
+      "task": "Une usine a un projet d'agrandissement techniquement prêt, mais la dirigeante le reporte en expliquant : « le rendement attendu de cet investissement, compte tenu de mes ventes futures incertaines, ne couvre plus le coût de financement ». Quelle notion du cours décrit cette comparaison ?",
+      "options": [
+        "L'efficacité marginale du capital : le rendement anticipé d'un investissement supplémentaire, comparé au coût de son financement",
+        "La politique budgétaire de freinage",
+        "Le produit net des physiocrates"
+      ],
+      "answer": 0,
+      "explain": "L'efficacité marginale du capital relie précisément les revenus futurs attendus au prix d'offre de l'équipement, comparés au coût du financement. Une dégradation des perspectives de ventes peut faire reporter un projet même si la capacité technique existe déjà — exactement le cas de cette usine."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Soutenir ou freiner ?",
+      "task": "La zone industrielle traverse un ralentissement (capacités inutilisées, commandes en baisse). D'après le cours, la Chambre devrait-elle plutôt recommander une politique budgétaire de soutien ou de freinage dans ce contexte précis ?",
+      "fields": [
+        { "id": "politique", "label": "**Politique recommandée dans ce contexte**", "answer": "soutien", "accept": ["de soutien", "politique de soutien"] }
+      ],
+      "solution": "Une politique de soutien (hausse des dépenses publiques ou baisse de certains prélèvements) peut accroître la demande pendant un ralentissement ; une politique de freinage se justifie plutôt en période de surchauffe, pas dans la situation décrite ici.",
+      "explain": "Le cours insiste sur la « modulation du budget en fonction de la conjoncture » : ce n'est pas un choix de principe entre soutien et freinage, mais une adaptation à l'état réel de l'activité. Ici, le ralentissement décrit correspond au cas où une politique de soutien est envisagée."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "L'autre membre du bureau n'est pas convaincu",
+      "task": "Le second membre répond : « si la Chambre annonce son soutien à l'avance, les entreprises et les ménages pourraient ajuster leurs propres décisions en tenant compte de cette annonce, et l'effet sur l'activité réelle pourrait être différent de ce qu'on espère ». Quelle approche reflète le mieux cet argument ?",
+      "options": [
+        "L'approche des nouveaux classiques : les agents tiennent compte des politiques annoncées dans leurs propres décisions, ce qui peut modifier l'effet attendu de la politique",
+        "La demande effective de Keynes, qui ignore les anticipations des agents",
+        "Le produit net des physiocrates"
+      ],
+      "answer": 0,
+      "explain": "C'est le cœur de l'apport des nouveaux classiques : des agents qui raisonnent avec des anticipations (souvent modélisées comme rationnelles) peuvent réagir à une politique annoncée, ce qui peut changer son effet par rapport à un monde où les agents ne réagiraient pas à l'avance."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "Avant d'écrire la recommandation finale",
+      "task": "Avant de trancher entre les deux lectures pour le rapport de la Chambre, que recommande le cours ?",
+      "options": [
+        "Exposer clairement les hypothèses de chaque raisonnement avant de conclure, car les conclusions des nouveaux classiques comme de Keynes dépendent des hypothèses retenues, et aucune des deux écoles ne prouve que toute politique est automatiquement efficace ou totalement sans effet",
+        "Retenir uniquement Keynes, puisque c'est la demande qui compte toujours en premier",
+        "Retenir uniquement les nouveaux classiques, puisque les anticipations rationnelles annulent toujours l'effet des politiques publiques"
+      ],
+      "answer": 0,
+      "explain": "Le cours est explicite sur ce point : les conclusions des nouveaux classiques dépendent des hypothèses du modèle et ne signifient pas que toute politique publique est sans effet ; symétriquement, la demande effective de Keynes ne garantit pas non plus qu'une politique de soutien agisse de la même façon en toutes circonstances. Pour une question de politique, il faut exposer les hypothèses avant de conclure."
+    }
+  ],
+  "debrief": [
+    "La demande effective chez Keynes relie la production et l'emploi à la demande anticipée par les entreprises, pas seulement à leurs capacités techniques.",
+    "L'efficacité marginale du capital compare le rendement attendu d'un investissement au coût de son financement ; une dégradation des anticipations peut faire reporter un projet techniquement prêt.",
+    "Une politique budgétaire se module selon la conjoncture : soutien pendant un ralentissement, freinage en période de surchauffe — jamais un choix figé indépendant du contexte.",
+    "Les nouveaux classiques soulignent que des agents aux anticipations rationnelles peuvent réagir à une politique annoncée ; leurs conclusions, comme celles de Keynes, dépendent des hypothèses retenues et n'impliquent pas que toute politique soit automatiquement efficace ou inefficace."
+  ],
+  "teaser": "Des machines au ralenti, et deux lectures opposées du même ralentissement.",
+  "dialogue": [
+    "{user}, la zone industrielle tourne au ralenti et le bureau de la Chambre est divisé entre relancer la demande et rester prudent face aux réactions des entreprises.",
+    "Je ne te demande pas de trancher à notre place : expose-moi clairement ce que dit chaque raisonnement, avec ses hypothèses, avant qu'on décide."
+  ],
+  "outro": "Rapport rédigé avec les deux raisonnements clairement exposés, hypothèses à l'appui : la Chambre peut décider en connaissance de cause."
+}

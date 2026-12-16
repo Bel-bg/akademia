@@ -1,0 +1,193 @@
+{
+  "id": "lois-usuelles-probabilites",
+  "order": 1,
+  "title": "Lois usuelles : choisir et calculer",
+  "tagline": "Binomiale, Poisson, exponentielle et normale : la bonne loi, le bon calcul.",
+  "emoji": "🎲",
+  "color": "#7C3AED",
+  "level": "Intermédiaire",
+  "minutes": 32,
+  "pitch": [
+    "Bonjour ! Je te propose **« Lois usuelles : choisir et calculer »** 🎲.",
+    "On apprend à reconnaître la loi qui correspond à une situation, puis à calculer espérance et probabilités."
+  ],
+  "benefits": [
+    "Reconnaître la loi adaptée à une situation",
+    "Calculer espérance et variance d'une binomiale",
+    "Adapter λ de Poisson à la durée",
+    "Lire la loi normale et l'exponentielle"
+  ],
+  "lessons": [
+    {
+      "id": "discretes",
+      "title": "Binomiale et Poisson",
+      "emoji": "🔢",
+      "minutes": 11,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**Binomiale** B(n, p) : nombre de succès sur n essais indépendants, E = np et V = npq. **Poisson** P(λ) : nombre d'événements dans un intervalle, E = V = λ, avec λ proportionnel à la durée."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle loi pour le nombre de pièces défectueuses dans un échantillon de 5 pièces tirées d'une très grande production ?",
+          "options": [
+            "Exponentielle",
+            "Normale",
+            "Binomiale"
+          ],
+          "answer": 2,
+          "explain": "Épreuves indépendantes de même probabilité de succès : binomiale B(5 ; p)."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est l'espérance d'une loi binomiale B(10 ; 0,3) ? (nombre)",
+          "hints": [
+            "E = np"
+          ],
+          "accept": [
+            "3",
+            "3,0",
+            "3.0"
+          ],
+          "solution": "3",
+          "explain": "E(X) = 10 × 0,3 = 3."
+        },
+        {
+          "type": "exercise",
+          "q": "Un standard reçoit 120 appels par heure. Quel est λ pour 5 minutes ? (nombre)",
+          "hints": [
+            "120 appels par heure = ? par minute"
+          ],
+          "accept": [
+            "10",
+            "10,0"
+          ],
+          "solution": "10",
+          "explain": "120/60 = 2 par minute, donc 2 × 5 = 10."
+        },
+        {
+          "type": "choice",
+          "q": "Comment s'écrit P(X ≥ 2) pour une loi de Poisson ?",
+          "options": [
+            "1 − [P(0) + P(1)]",
+            "P(0) + P(1)",
+            "1 − [P(0) − P(1)]"
+          ],
+          "answer": 0,
+          "explain": "On additionne les probabilités exclues avant le complémentaire."
+        }
+      ]
+    },
+    {
+      "id": "continues",
+      "title": "Exponentielle et uniforme",
+      "emoji": "⏱️",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "La **loi exponentielle** de paramètre λ modélise une attente : E = σ = 1/λ et P(X > x) = e^(−λx). La **loi uniforme** sur [a, b] a pour espérance (a + b)/2 et variance (b − a)²/12."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est l'espérance d'une loi exponentielle de paramètre λ = 0,25 ? (nombre)",
+          "hints": [
+            "E = 1/λ"
+          ],
+          "accept": [
+            "4",
+            "4,0"
+          ],
+          "solution": "4",
+          "explain": "E = 1/0,25 = 4."
+        },
+        {
+          "type": "choice",
+          "q": "Que dit la propriété sans mémoire ?",
+          "options": [
+            "P(X > s + t) = P(X > s)",
+            "P(X = s) = 0",
+            "P(X > s + t | X > s) = P(X > t)"
+          ],
+          "answer": 2,
+          "explain": "L'âge déjà atteint n'influence pas la durée de vie restante dans ce modèle."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est l'espérance d'une loi uniforme sur [2 ; 5] ? (nombre)",
+          "hints": [
+            "(a + b)/2"
+          ],
+          "accept": [
+            "3,5",
+            "3.5"
+          ],
+          "solution": "3,5",
+          "explain": "(2 + 5)/2 = 3,5."
+        }
+      ]
+    },
+    {
+      "id": "normale",
+      "title": "Loi normale et table",
+      "emoji": "🔔",
+      "minutes": 12,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**Standardiser** : T = (X − μ)/σ suit N(0, 1). **Symétrie** : Π(−t) = 1 − Π(t). Pour deux normales indépendantes, ce sont les **variances** qui s'ajoutent."
+        },
+        {
+          "type": "exercise",
+          "q": "Pour X ~ N(12 ; 3), quelle est la valeur standardisée de x = 15 ? (nombre)",
+          "hints": [
+            "(x − μ)/σ"
+          ],
+          "accept": [
+            "1",
+            "1,0"
+          ],
+          "solution": "1",
+          "explain": "(15 − 12)/3 = 1."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle valeur de h vérifie P(|T| ≤ h) = 0,95 ? (nombre)",
+          "hints": [
+            "Π(h) = 0,975"
+          ],
+          "accept": [
+            "1,96",
+            "1.96"
+          ],
+          "solution": "1,96",
+          "explain": "Π(h) = 0,975 donne h = 1,96."
+        },
+        {
+          "type": "exercise",
+          "q": "Deux ateliers indépendants ont des écarts-types 150 et 200. Quel est l'écart-type du total ? (nombre)",
+          "hints": [
+            "√(150² + 200²)"
+          ],
+          "accept": [
+            "250"
+          ],
+          "solution": "250",
+          "explain": "√62 500 = 250."
+        },
+        {
+          "type": "choice",
+          "q": "Que vaut Π(−1) ?",
+          "options": [
+            "Π(1)",
+            "1 − Π(1)",
+            "−Π(1)"
+          ],
+          "answer": 1,
+          "explain": "Symétrie de la loi normale centrée réduite."
+        }
+      ]
+    }
+  ]
+}

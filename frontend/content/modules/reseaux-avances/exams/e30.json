@@ -1,0 +1,184 @@
+{
+  "n": 30,
+  "title": "Épreuve n° 30 · Réseaux avancés (2 h 30, sujet réel ENEAM 2024)",
+  "durationMinutes": 150,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 : le protocole Spanning Tree",
+      "points": 4,
+      "intro": "Réseau de 9 commutateurs et 2 concentrateurs (un concentrateur relie plusieurs liens physiques en un seul domaine de collision, sans filtrage).",
+      "questions": [
+        {
+          "id": "e30p1q1",
+          "q": "Quelle est la méthode pour construire un arbre recouvrant (spanning tree) sur un réseau de commutateurs maillé comportant des boucles ?",
+          "points": 2,
+          "a": "Le protocole STP (*Spanning Tree Protocol*) élit d'abord un **pont racine** (le commutateur avec le plus petit identifiant de pont — priorité + adresse MAC), puis chaque commutateur détermine son **port racine** (le port avec le coût de chemin le plus court vers la racine). Sur chaque segment, un **port désigné** est élu (coût le plus faible vers la racine) ; tous les autres ports redondants passent en état **bloqué** (*blocking*) pour supprimer les boucles tout en gardant une connectivité de secours. Un concentrateur ne participe pas à l'élection (il n'est pas un pont), donc tous les commutateurs qui lui sont reliés sont vus comme étant sur le même segment partagé."
+        },
+        {
+          "id": "e30p1q2",
+          "q": "Si les communications majoritaires ont lieu entre deux commutateurs précis du réseau, l'arbre recouvrant calculé automatiquement par STP est-il nécessairement optimal pour ce trafic, et comment peut-on l'adapter ?",
+          "points": 2,
+          "a": "**Pas nécessairement.** STP optimise uniquement la suppression des boucles et le chemin vers la racine, pas le trafic réel entre deux commutateurs quelconques : si le chemin le plus court entre ces deux commutateurs passe par une liaison bloquée, le trafic est détourné par un chemin plus long via la racine. Pour adapter la situation, on peut **ajuster les coûts de port ou les priorités de pont** (en abaissant le coût du lien direct entre les deux commutateurs concernés, ou en rapprochant l'un des deux de la racine en diminuant sa priorité de pont) afin que STP recalcule un arbre où ce lien reste actif plutôt que bloqué."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 : lecture de trame (capture Wireshark)",
+      "points": 4,
+      "intro": "Trame hexadécimale :\n```\n40 b9 3c bf aa 6f 98 90 96 a2 69 0d 08 00 45 00\n00 38 27 66 00 00 80 11 02 49 ac 10 40 03 c0 a8\n64 4a f0 01 00 35 00 24 4f 62 99 4f 01 00 00 01\n00 00 00 00 00 00 06 65 63 6f 73 69 61 03 6f 72\n67 00 00 01 00 01\n```",
+      "questions": [
+        {
+          "id": "e30p2q1",
+          "q": "Identifiez les protocoles encapsulés à chaque niveau.",
+          "points": 1,
+          "a": "EtherType `08 00` → **IPv4** ; champ protocole IPv4 `11` (hex) → **UDP** ; port destination `00 35` = 53 → **DNS**. Pile complète : Ethernet → IPv4 → UDP → DNS."
+        },
+        {
+          "id": "e30p2q2",
+          "q": "Donnez les adresses MAC, IP et les ports source/destination.",
+          "points": 1.5,
+          "a": "**MAC destination** = 40:b9:3c:bf:aa:6f, **MAC source** = 98:90:96:a2:69:0d. **IP source** = `ac 10 40 03` = **172.16.64.3**, **IP destination** = `c0 a8 64 4a` = **192.168.100.74**. **Port source** = `f0 01` = **61441** (port éphémère), **port destination** = `00 35` = **53 (DNS)**."
+        },
+        {
+          "id": "e30p2q3",
+          "q": "Décodez le message DNS transporté (type de message, nom demandé, type et classe d'enregistrement).",
+          "points": 1.5,
+          "a": "Flags `01 00` → **requête** (QR=0) avec récursion demandée (RD=1), 1 question. Le nom est encodé par étiquettes longueur-préfixées : `06 65 63 6f 73 69 61` → « **ecosia** » (6 lettres), `03 6f 72 67` → « **org** » (3 lettres), puis `00` termine le nom : **nom demandé = `ecosia.org`**. Type = `00 01` = **1 = A** (adresse IPv4), classe = `00 01` = **IN**."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 : sous-réseau et agrandissement",
+      "points": 4,
+      "intro": "On considère l'adresse IP 198.162.25.44/28, celle d'une machine dans un réseau.",
+      "questions": [
+        {
+          "id": "e30p3q1",
+          "q": "Combien de machines ce réseau peut-il supporter, et quel est le masque au format décimal ?",
+          "points": 1,
+          "a": "Un /28 laisse 4 bits pour la partie hôte : 2⁴ − 2 = **14 machines utilisables**. Masque décimal = **255.255.255.240**."
+        },
+        {
+          "id": "e30p3q2",
+          "q": "La machine 198.162.25.46 appartient-elle à ce réseau ? Donnez l'adresse de diffusion.",
+          "points": 1,
+          "a": "Le bloc /28 contenant .44 est 198.162.25.32–198.162.25.47 (réseau **198.162.25.32/28**). **Oui**, 198.162.25.46 appartient à ce bloc. **Adresse de diffusion = 198.162.25.47**."
+        },
+        {
+          "id": "e30p3q3",
+          "q": "On double le nombre de machines du réseau en conservant les adresses déjà utilisées : quelle est l'adresse du nouveau réseau, et la nouvelle plage d'adresses utilisables ?",
+          "points": 2,
+          "a": "Doubler un /28 (16 adresses) donne un **/27** (32 adresses). Pour conserver le bloc existant (198.162.25.32–47), le nouveau réseau doit être **198.162.25.32/27** (le bloc /27 192.162.25.32–63 contient bien l'ancien bloc /28 en son sein). **Plage utilisable = 198.162.25.33 à 198.162.25.62** (adresse réseau .32, diffusion .63)."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "QCM et questions ouvertes",
+      "points": 8,
+      "intro": "Le schéma de l'annexe montre deux routeurs reliés point à point : Routeur A (192.168.2.1 côté PC A, 10.2.0.2 côté liaison inter-routeurs) — Routeur B (10.2.0.1 côté liaison, 192.168.1.1 côté PC B) ; PC A = 192.168.2.10 sur 192.168.2.0/24, PC B = 192.168.1.10 sur 192.168.1.0/24.",
+      "questions": [
+        {
+          "id": "e30p4q1",
+          "q": "La commande sed utilise-t-elle presque toutes les lettres de l'alphabet comme option ?",
+          "points": 0.5,
+          "a": "**Faux.** sed ne propose qu'une poignée d'options à une lettre (`-n`, `-e`, `-i`, `-r`/`-E`, `-s`, `-u`, `-z`...), loin de couvrir la quasi-totalité de l'alphabet."
+        },
+        {
+          "id": "e30p4q2",
+          "q": "La commande awk agit-elle sur les champs tandis que sed agit sur les lignes ?",
+          "points": 0.5,
+          "a": "**Vrai.** awk découpe chaque ligne en champs (séparés par défaut par des espaces) et travaille champ par champ, tandis que sed applique ses commandes (substitution, suppression…) ligne par ligne sans notion de champ."
+        },
+        {
+          "id": "e30p4q3",
+          "q": "Quelle est la première ligne d'un script bash ?",
+          "points": 0.5,
+          "a": "**`#!/bin/bash`** (le « shebang »), qui indique au système quel interpréteur utiliser pour exécuter le script."
+        },
+        {
+          "id": "e30p4q4",
+          "q": "Quels sont les ports utilisés par le protocole DHCP ?",
+          "points": 0.5,
+          "a": "**67** (serveur) et **68** (client)."
+        },
+        {
+          "id": "e30p4q5",
+          "q": "Quel est le format décimal d'un masque /25 ?",
+          "points": 0.5,
+          "a": "**255.255.255.128**."
+        },
+        {
+          "id": "e30p4q6",
+          "q": "Combien d'octets compte une adresse IPv6 ?",
+          "points": 0.5,
+          "a": "Une adresse IPv6 fait 128 bits = **16 octets**."
+        },
+        {
+          "id": "e30p4q7",
+          "q": "Parmi 192.168.1.0/23, 192.168.2.4/30, 10.10.2.0/22, 192.168.1.4/29, 192.168.2.6/30 et 10.10.1.0/20, laquelle de ces adresses est une véritable adresse de réseau ?",
+          "points": 0.5,
+          "a": "**192.168.2.4/30.** Les blocs /30 ont une taille de 4 et sont alignés sur des multiples de 4 dans le dernier octet (0, 4, 8…) : .4 est bien une frontière de bloc. Toutes les autres adresses tombent à l'intérieur d'un bloc sans en être la frontière basse (ex. 192.168.1.0/23 appartient en réalité au réseau 192.168.0.0/23, 10.10.2.0/22 au réseau 10.10.0.0/22, etc.)."
+        },
+        {
+          "id": "e30p4q8",
+          "q": "Quelle option de la commande sed permet de modifier directement le fichier passé en argument ?",
+          "points": 0.5,
+          "a": "**`-i`** (*in-place*) : `sed -i 's/ancien/nouveau/' fichier` réécrit directement le fichier au lieu d'afficher le résultat sur la sortie standard."
+        },
+        {
+          "id": "e30p4q9",
+          "q": "Quelle est la relation entre le nombre M d'adresses IP machines utilisables d'un réseau /N et le nombre d'adresses utilisables N' d'un réseau /N+1 ?",
+          "points": 0.5,
+          "a": "**M + 2 = 2(N' + 2).** Un /N a M = 2^(32−N) − 2 adresses utilisables, un /N+1 en a N' = 2^(32−N−1) − 2 = (M+2)/2 − 2, d'où M+2 = 2(N'+2) (vérifié numériquement : pour N=24, M=254 et N'=126, 254+2=256=2×(126+2))."
+        },
+        {
+          "id": "e30p4q10",
+          "q": "D'après le schéma de l'annexe, quel masque de sous-réseau est approprié pour la liaison point à point entre le routeur A (10.2.0.2) et le routeur B (10.2.0.1) ?",
+          "points": 0.5,
+          "a": "**/30** (255.255.255.252) : c'est le masque standard pour un lien point à point entre deux routeurs, puisqu'il ne nécessite que 2 adresses utilisables (ici .1 et .2 dans le bloc 10.2.0.0/30, diffusion 10.2.0.3)."
+        },
+        {
+          "id": "e30p4q11",
+          "q": "Si le routeur B reçoit une nouvelle liaison vers Internet, combien de lignes contiendra sa table de routage STATIQUE ?",
+          "points": 0.5,
+          "a": "**2 lignes.** Avant la nouvelle liaison, Routeur B n'a besoin que d'une route statique pour joindre le réseau distant 192.168.2.0/24 (via 10.2.0.2, côté Routeur A) — ses réseaux directement connectés (10.2.0.0/30 et 192.168.1.0/24) ne sont pas des routes statiques. Avec la nouvelle liaison Internet, on ajoute une **route par défaut** (0.0.0.0/0) vers cette liaison, ce qui porte le total à 2 routes statiques."
+        },
+        {
+          "id": "e30p4q12",
+          "q": "Donnez la table de routage de PC A et celle de PC B pour cette même figure.",
+          "points": 0.5,
+          "a": "Un poste de travail simple n'a pas de route statique explicite : sa table de routage se limite à son réseau **directement connecté** et à sa **passerelle par défaut**. **PC A** (192.168.2.10) : réseau connecté 192.168.2.0/24, passerelle par défaut = 192.168.2.1 (Routeur A) pour toute autre destination. **PC B** (192.168.1.10) : réseau connecté 192.168.1.0/24, passerelle par défaut = 192.168.1.1 (Routeur B)."
+        },
+        {
+          "id": "e30p4q13",
+          "q": "Que fait la règle `iptables -A INPUT -o ens13 -p ICMP -j DROP` ?",
+          "points": 0.5,
+          "a": "**Règle incorrecte avec l'option -o.** La chaîne INPUT concerne les paquets entrant à destination de la machine locale, et ne dispose pas d'interface de sortie associée : l'option `-o` (interface de sortie) n'a de sens que dans les chaînes FORWARD et OUTPUT. Pour filtrer les paquets ICMP entrants sur une interface, il aurait fallu utiliser `-i ens13`."
+        },
+        {
+          "id": "e30p4q14",
+          "q": "L'application nginx sous Linux est utilisée pour quel service ?",
+          "points": 0.5,
+          "a": "**Le service web** (serveur HTTP/HTTPS, également utilisé comme reverse proxy et load balancer)."
+        },
+        {
+          "id": "e30p4q15",
+          "q": "Quel est le format /n du masque 255.192.0.0 ?",
+          "points": 0.5,
+          "a": "255 = 8 bits à 1, 192 = 11000000 = 2 bits à 1 → **/10**."
+        },
+        {
+          "id": "e30p4q16",
+          "q": "Quelle est la différence entre IGP et EGP ? Citez un exemple de chacun.",
+          "points": 0.5,
+          "a": "Un **IGP** (*Interior Gateway Protocol*) distribue les routes **à l'intérieur d'un même système autonome** (ex. **OSPF**, RIP, EIGRP). Un **EGP** (*Exterior Gateway Protocol*) distribue les routes **entre systèmes autonomes différents** (ex. **BGP**, l'unique EGP réellement utilisé aujourd'hui sur Internet)."
+        }
+      ]
+    }
+  ]
+}

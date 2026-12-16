@@ -1,0 +1,90 @@
+{
+  "id": "etude-structure-toiture",
+  "order": 2,
+  "title": "Vérifier les directions d'une charpente",
+  "ticket": "ALG1-102",
+  "priority": "Haute",
+  "client": "Bureau d'études Horizon Bâti",
+  "minutes": 30,
+  "level": "Intermédiaire",
+  "chapters": ["1-3-espaces-vectoriels"],
+  "context": [
+    "Horizon Bâti conçoit la charpente d'un hangar. Trois barres obliques doivent soutenir la toiture, chacune selon une direction donnée par un vecteur dans l'espace. Le chef de chantier s'inquiète : si les trois directions sont en réalité dans un même plan, la structure ne tient pas en volume.",
+    "{user}, l'ingénieure te confie la vérification mathématique avant que les barres ne soient coupées."
+  ],
+  "objectives": [
+    "Vérifier qu'un ensemble de vecteurs forme un sous-espace vectoriel",
+    "Décider si une famille de vecteurs est libre ou liée",
+    "Trouver une base et la dimension d'un sous-espace",
+    "Appliquer la formule dim(E + F) = dim(E) + dim(F) - dim(E ∩ F)"
+  ],
+  "reference": [
+    { "title": "Sous-espace", "sql": "F est un sous-espace si 0 ∈ F et si au + bv ∈ F pour tous u, v ∈ F et scalaires a, b." },
+    { "title": "Famille libre", "sql": "λ₁u₁ + … + λₖuₖ = 0 ⟹ tous les λᵢ = 0. Sinon la famille est liée." },
+    { "title": "Dimensions", "sql": "dim(E + F) = dim(E) + dim(F) - dim(E ∩ F)" }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Le plan de référence du hangar",
+      "task": "Le plan de pose de la toiture est F = {(x, y, z) ∈ R³ | x + y + z = 0}. Pourquoi F est-il un sous-espace vectoriel de R³ ?",
+      "options": [
+        "Il contient (0,0,0), et la somme de deux vecteurs qui vérifient x+y+z=0 vérifie encore cette équation, tout comme leur multiple par un scalaire",
+        "Parce que tout ensemble défini par une équation est automatiquement un sous-espace vectoriel",
+        "Parce que F contient des vecteurs non nuls"
+      ],
+      "answer": 0,
+      "explain": "Il faut vérifier les deux conditions explicitement : le vecteur nul vérifie 0+0+0=0, et si (x,y,z) et (x',y',z') vérifient l'équation, alors a(x,y,z)+b(x',y',z') la vérifie aussi, pour tous scalaires a et b. Une équation non homogène (par exemple x+y+z=1) ne contiendrait pas le vecteur nul et ne définirait donc pas un sous-espace."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Une base du plan de pose",
+      "task": "F = {(x, y, z) | x + y + z = 0} admet pour base {(1, 0, -1), (0, 1, -1)}. Quelle est la dimension de F, et le vecteur (2, -1, -1) appartient-il à F (ses coordonnées vérifient-elles x+y+z=0) ?",
+      "fields": [
+        { "id": "dimension", "label": "**Dimension** de F", "answer": "2" },
+        { "id": "appartenance", "label": "**(2,-1,-1) appartient-il à F ?** (oui/non)", "answer": "oui" }
+      ],
+      "solution": "dim(F) = 2, car sa base a deux vecteurs. 2 + (-1) + (-1) = 0 : (2, -1, -1) vérifie bien l'équation, il appartient à F.",
+      "explain": "La dimension d'un sous-espace est le nombre de vecteurs d'une de ses bases (ce nombre est le même pour toutes les bases). Pour tester l'appartenance à F, il suffit de vérifier l'équation qui le définit, coordonnée par coordonnée."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Les trois directions de barres",
+      "task": "Les trois barres ont pour directions u₁ = (1, 2, 1), u₂ = (2, 1, 3) et u₃ = (3, 3, 4). Calcule u₁ + u₂ et compare-le à u₃. La famille {u₁, u₂, u₃} est-elle libre ou liée ?",
+      "fields": [
+        { "id": "somme", "label": "**u₁ + u₂**", "answer": "(3, 3, 4)", "accept": ["3,3,4", "[3,3,4]"] },
+        { "id": "nature", "label": "**libre ou liée ?**", "answer": "liée", "accept": ["liee"] }
+      ],
+      "solution": "u₁ + u₂ = (1+2, 2+1, 1+3) = (3, 3, 4) = u₃ exactement. Donc u₁ + u₂ - u₃ = 0 avec des coefficients non tous nuls : la famille est liée.",
+      "explain": "u₃ est une combinaison linéaire de u₁ et u₂ : les trois directions sont donc coplanaires, elles n'engendrent qu'un plan (dimension 2) et non tout l'espace (dimension 3). Exactement le risque que redoutait le chef de chantier : la troisième barre n'apporte aucun soutien hors de ce plan."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "La conclusion pour le chantier",
+      "task": "u₁, u₂, u₃ engendrent donc un sous-espace E de dimension 2 (un plan), pas R³ tout entier. Le plan de pose F (de la toiture) a lui aussi pour dimension 2, et E ∩ F est une droite (dimension 1). Que vaut dim(E + F), et qu'est-ce que cela signifie pour le chantier ?",
+      "options": [
+        "dim(E+F) = 2+2-1 = 3 : les deux plans, réunis, couvrent tout l'espace — mais cela ne change rien au problème : les trois barres, à elles seules, restent dans un même plan et ne soutiennent rien en dehors",
+        "dim(E+F) = 2+2-1 = 3, ce qui prouve que les trois barres suffisent à soutenir la toiture dans toutes les directions",
+        "dim(E+F) ne peut pas se calculer sans connaître les coordonnées exactes de F"
+      ],
+      "answer": 0,
+      "explain": "La formule donne bien dim(E+F)=3, mais E+F décrit l'espace couvert par la réunion de DEUX sous-espaces (les barres ET le plan de toiture) — cela ne dit rien sur E seul, qui reste un plan de dimension 2. Le diagnostic reste celui de l'étape précédente : il faut changer la direction d'au moins une des trois barres pour sortir du plan."
+    }
+  ],
+  "debrief": [
+    "Pour qu'un ensemble défini par une équation soit un sous-espace vectoriel, il faut vérifier explicitement qu'il contient le vecteur nul et qu'il est stable par combinaison linéaire — une équation non homogène échoue au premier test.",
+    "Une famille est liée dès qu'un de ses vecteurs est une combinaison linéaire des autres ; dans l'espace, trois vecteurs liés restent dans un plan, même si chacun pris isolément semble pointer dans une direction différente.",
+    "La dimension d'un sous-espace est invariante : elle ne dépend pas de la base choisie pour la calculer.",
+    "dim(E + F) = dim(E) + dim(F) - dim(E ∩ F) décrit l'espace réuni par deux sous-espaces, pas la richesse de chacun pris séparément."
+  ],
+  "teaser": "Trois barres, un hangar, et un chef de chantier qui s'inquiète avant la découpe.",
+  "dialogue": [
+    "{user}, mon chef de chantier a un doute : il trouve que nos trois barres de soutien ont des directions qui « se ressemblent trop ».",
+    "Avant qu'on les coupe, j'ai besoin d'une vérification mathématique claire : est-ce qu'elles tiennent vraiment la structure en volume, ou sont-elles à plat dans un même plan ?"
+  ],
+  "outro": "Diagnostic confirmé : une des trois barres doit changer de direction avant la découpe. Le chantier évite une structure instable."
+}

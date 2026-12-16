@@ -1,0 +1,101 @@
+{
+  "id": "ia-joueur-morpion",
+  "order": 4,
+  "title": "Rendre le Morpion imbattable",
+  "ticket": "IA-104",
+  "priority": "Normale",
+  "client": "Studio de jeux éducatifs Ludo-Bénin",
+  "minutes": 28,
+  "level": "Intermédiaire",
+  "chapters": ["4-1-jeux-minmax-alpha-beta"],
+  "context": [
+    "Le studio développe un jeu de Morpion pour une application éducative. Le joueur IA doit être imbattable : jamais perdant, au pire match nul.",
+    "{user}, le développeur a implémenté un arbre de jeu mais doute de ses calculs Min-Max. Il te demande de vérifier avant la mise en ligne."
+  ],
+  "objectives": [
+    "Calculer une valeur Min-Max en remontant un petit arbre de jeu",
+    "Appliquer la condition de coupure Alpha-Bêta α ≥ β",
+    "Distinguer coupure α et coupure β",
+    "Expliquer pourquoi l'élagage ne change jamais la décision finale"
+  ],
+  "reference": [
+    { "title": "Min-Max", "sql": "Feuille : valeur = utilité. Nœud MAX : max des enfants. Nœud MIN : min des enfants." },
+    { "title": "Alpha-Bêta", "sql": "α = meilleure option pour MAX trouvée jusqu'ici ; β = meilleure pour MIN. Coupure dès que α ≥ β." },
+    { "title": "Morpion", "sql": "+1 victoire de X (MAX), 0 match nul, -1 victoire de O (MIN)." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Remonter les valeurs",
+      "task": "Un nœud MIN a 3 enfants-feuilles de valeurs +1, -1 et 0 (c'est au tour de O de choisir). Puis un nœud MAX (la racine) a pour unique autre enfant une feuille de valeur -1. Donne la valeur du nœud MIN, puis la valeur finale remontée à la racine MAX.",
+      "fields": [
+        { "id": "min", "label": "Valeur du nœud MIN", "answer": "-1" },
+        { "id": "racine", "label": "Valeur à la racine MAX", "answer": "-1" }
+      ],
+      "solution": "Nœud MIN : min(+1,-1,0) = -1. Racine MAX : max(-1, -1) = -1 (les deux enfants valent -1).",
+      "explain": "O (MIN) choisira toujours la pire option pour X, donc -1. Si les deux branches de la racine valent -1, le résultat garanti pour X est une défaite quel que soit son choix à cette étape."
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Un développeur sceptique",
+      "task": "Le développeur se demande : « Si j'ajoute l'élagage Alpha-Bêta à mon Min-Max, est-ce que ça risque de changer la décision de mon IA au Morpion ? »",
+      "options": [
+        "Non : l'élagage Alpha-Bêta renvoie exactement la même décision et la même valeur à la racine que Min-Max standard, il élague seulement les sous-arbres inutiles",
+        "Oui, l'élagage peut faire rater la meilleure décision dans certains cas rares",
+        "Cela dépend de la taille de l'arbre de jeu"
+      ],
+      "answer": 0,
+      "explain": "C'est une propriété garantie du cours : Alpha-Bêta n'altère jamais la décision finale, il accélère seulement l'exploration en coupant des branches qui ne peuvent de toute façon pas influencer le résultat."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Où est la coupure ?",
+      "task": "Pendant l'exploration, à un nœud MIN, on a déjà trouvé un enfant de valeur 2 (donc β=2 pour ce nœud). Le chemin vers la racine donne α=3 au niveau MAX parent. Doit-on couper l'exploration des enfants restants de ce nœud MIN ? Donne oui/non et le type de coupure si oui.",
+      "fields": [
+        { "id": "couper", "label": "Faut-il couper ?", "answer": "oui" },
+        { "id": "type", "label": "Type de coupure (si oui)", "answer": "coupure alpha", "accept": ["coupure α", "alpha"] }
+      ],
+      "solution": "Oui : α(3) ≥ β(2), donc on coupe. L'arrêt a lieu au niveau d'un nœud MIN : c'est une coupure α.",
+      "explain": "Dès que α ≥ β, la suite de l'exploration à ce nœud ne peut plus influencer la décision à la racine — c'est exactement la condition du cours."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Pourquoi couper ici est sûr",
+      "task": "Le développeur ne comprend pas pourquoi on peut couper sans risquer de rater une meilleure option. Quelle est la bonne explication ?",
+      "options": [
+        "Parce que MAX a déjà une alternative garantissant au moins 3 ailleurs dans l'arbre ; ce nœud MIN ne peut déjà plus offrir mieux que 2 à MAX, donc MAX ne le choisira jamais, quel que soit le reste de ses enfants",
+        "Parce qu'on suppose que l'adversaire ne joue pas de façon optimale",
+        "Parce que les feuilles restantes ont forcément une valeur plus faible"
+      ],
+      "answer": 0,
+      "explain": "C'est le cœur du raisonnement Alpha-Bêta : ce nœud MIN offre déjà au plus 2 (et ne peut que baisser avec d'autres enfants), alors que MAX a une alternative à 3 ailleurs — MAX ne choisira donc jamais ce sous-arbre, peu importe ce qu'on y découvrirait de plus."
+    },
+    {
+      "id": "s5",
+      "kind": "fields",
+      "title": "Le rapport pour le studio",
+      "task": "Dans le meilleur des cas (enfants bien triés), quelle est la complexité en temps de l'élagage Alpha-Bêta, comparée à O(b^d) pour Min-Max pur ?",
+      "fields": [
+        { "id": "complexite", "label": "Complexité dans le meilleur des cas", "answer": "O(b^(d/2))", "accept": ["o(b^(d/2))", "b^(d/2)", "o(b puissance d/2)"] }
+      ],
+      "solution": "O(b^(d/2)) : l'élagage peut, dans le meilleur des cas, permettre d'explorer environ deux fois plus profond pour le même temps de calcul.",
+      "explain": "C'est un gain considérable qui justifie pleinement d'ajouter l'élagage, sans aucun risque sur la qualité de la décision finale."
+    }
+  ],
+  "debrief": [
+    "Une valeur Min-Max se calcule toujours de bas en haut : feuille → min ou max selon le type de nœud.",
+    "Alpha-Bêta ne change JAMAIS la décision finale : il élague seulement des sous-arbres qui ne peuvent plus influer dessus.",
+    "La condition de coupure est stricte : α ≥ β, coupure α au niveau MIN, coupure β au niveau MAX.",
+    "Le gain dans le meilleur des cas passe de O(b^d) à O(b^(d/2)) : une profondeur doublée pour le même budget de calcul."
+  ],
+  "teaser": "Un jeu de Morpion pour enfants, un arbre de décision à vérifier, et un studio qui veut un adversaire imbattable.",
+  "dialogue": [
+    "{user}, mon IA de Morpion perd parfois et je ne comprends pas pourquoi. Peux-tu vérifier mes calculs Min-Max avant qu'on publie ?",
+    "Et dis-moi si je peux ajouter l'élagage sans risquer de casser la logique."
+  ],
+  "outro": "Les calculs sont validés et l'élagage est en place : l'IA du studio ne perdra plus jamais une partie."
+}

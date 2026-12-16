@@ -1,0 +1,210 @@
+{
+ "id": "fondements-courants-economiques",
+ "order": 1,
+ "title": "Fondements et grands courants de l'économie",
+ "tagline": "De la rareté aux grandes écoles de pensée — les repères qui structurent toute réponse d'économie générale.",
+ "emoji": "🏛️",
+ "color": "#B45309",
+ "level": "Débutant",
+ "minutes": 40,
+ "pitch": [
+  "Bonjour ! Je te propose **« Fondements et grands courants de l'économie »** 🏛️.",
+  "L'économie générale d'IG1 part toujours de la même question — la rareté et les choix qu'elle impose — avant de montrer comment différents courants l'ont expliquée, chacun avec ses propres hypothèses.",
+  "On pose les repères de base, puis on compare les écoles sans jamais leur prêter les mêmes idées : c'est exactement ce qu'une bonne réponse d'examen doit faire."
+ ],
+ "benefits": [
+  "Distinguer un bien économique d'un bien marchand",
+  "Identifier les agents et les flux d'un circuit économique",
+  "Comparer mercantilistes, physiocrates, classiques et école historique",
+  "Distinguer les théories de la valeur (classique, néoclassique, marxiste)",
+  "Expliquer la demande effective chez Keynes et son opposition aux nouveaux classiques"
+ ],
+ "lessons": [
+  {
+   "id": "rarete-agents-flux",
+   "title": "Rareté, agents et flux",
+   "emoji": "🔄",
+   "minutes": 10,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Tout part de la **rareté** : les ressources sont limitées par rapport aux besoins, ce qui impose des choix. Chaque choix a un **coût d'opportunité** : la valeur de la meilleure option à laquelle on renonce — même sans aucun paiement monétaire."
+    },
+    {
+     "type": "choice",
+     "q": "Un étudiant passe sa soirée à réviser plutôt qu'à travailler un petit job rémunéré. Quel est son coût d'opportunité ?",
+     "options": [
+      "Le revenu qu'il aurait gagné au job, puisque c'est la meilleure option à laquelle il renonce en choisissant de réviser",
+      "Zéro, puisqu'il n'a dépensé aucun argent en révisant",
+      "Le prix de ses livres de révision"
+     ],
+     "answer": 0,
+     "explain": "Le coût d'opportunité ne se limite pas à une dépense monétaire : c'est la valeur de l'alternative non choisie. Ici, réviser ne coûte rien en espèces, mais a un coût réel — le revenu non perçu."
+    },
+    {
+     "type": "exercise",
+     "q": "Une bibliothèque municipale prête des livres gratuitement. Est-ce un bien économique ? Est-ce un bien marchand ? Réponds par deux mots (oui/non, oui/non).",
+     "hints": [
+      "« Économique » renvoie à la rareté et aux ressources mobilisées pour produire le service, pas à son prix.",
+      "« Marchand » renvoie au mode de fourniture : est-il vendu sur un marché à un prix ?"
+     ],
+     "accept": ["oui, non", "oui/non"],
+     "solution": "Oui (service économique : il mobilise des ressources — bâtiment, personnel, livres), non (non marchand : fourni gratuitement, sans prix de marché).",
+     "explain": "C'est exactement la distinction que le cours met en garde de ne pas confondre : « économique » et « marchand » répondent à deux questions différentes. Une bibliothèque mobilise des ressources rares (donc économique) sans pour autant vendre ses services sur un marché (donc non marchand)."
+    },
+    {
+     "type": "code",
+     "title": "Flux réel et flux monétaire",
+     "sql": "Entreprise → bien → Ménage        (flux réel)\nMénage → paiement → Entreprise    (flux monétaire, sens inverse)",
+     "lang": "text"
+    },
+    {
+     "type": "choice",
+     "q": "Le patrimoine total d'un ménage à la fin du mois, et le salaire qu'il a perçu durant ce mois : ces deux grandeurs sont-elles directement comparables ?",
+     "options": [
+      "Non : le patrimoine est un stock (mesuré à un instant), le salaire est un flux (mesuré sur une période) — ce sont des unités différentes",
+      "Oui, les deux se mesurent en francs, donc elles sont comparables",
+      "Non, car le patrimoine ne peut jamais varier"
+     ],
+     "answer": 0,
+     "explain": "Un stock se lit à une date précise (le patrimoine au 31 du mois), un flux se mesure sur une durée (le salaire perçu pendant le mois). Comparer les deux directement reviendrait à confondre une photo et une vitesse."
+    }
+   ]
+  },
+  {
+   "id": "mercantilistes-classiques-historique",
+   "title": "Des mercantilistes à l'école historique",
+   "emoji": "📜",
+   "minutes": 10,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Trois courants anciens, trois conceptions différentes de la richesse : les **mercantilistes** misent sur le commerce extérieur et l'autorité publique ; les **physiocrates** placent l'agriculture au centre ; les **classiques** (Smith, Ricardo) étudient la production, la répartition et la croissance."
+    },
+    {
+     "type": "choice",
+     "q": "Un mercantiliste et un physiocrate débattent de l'origine principale de la richesse. Qu'oppose principalement leurs positions ?",
+     "options": [
+      "Le mercantiliste met l'accent sur le commerce extérieur et l'accumulation contrôlée par l'État ; le physiocrate place l'agriculture et le produit net au centre, dans un ordre naturel",
+      "Les deux courants partagent exactement la même analyse, seul le vocabulaire diffère",
+      "Le physiocrate défend le commerce extérieur, le mercantiliste défend l'agriculture"
+     ],
+     "answer": 0,
+     "explain": "Ne pas confondre les deux : le Tableau économique de Quesnay (physiocrate) représente les circulations centrées sur l'agriculture, tandis que la pensée mercantiliste associe la puissance de l'État au commerce et à l'accumulation de richesses."
+    },
+    {
+     "type": "exercise",
+     "q": "Chez Ricardo, que peut provoquer la croissance de la population combinée à l'extension de la culture vers des terres moins productives, sur la rente et sur les profits ? Réponds en deux mots (ex : « rente, profits » avec le sens de variation pour chacun).",
+     "hints": [
+      "Des terres moins productives coûtent plus cher à exploiter, ce qui change la répartition entre rente et profits.",
+      "Le cours indique que la rente peut augmenter tandis que les profits peuvent diminuer."
+     ],
+     "accept": ["rente augmente, profits diminuent", "hausse de la rente, baisse des profits", "rente en hausse profits en baisse"],
+     "solution": "La rente tend à augmenter, et les profits tendent à diminuer — ce qui peut, dans le raisonnement de Ricardo, mener vers un état stationnaire si les profits deviennent insuffisants pour soutenir l'accumulation.",
+     "explain": "C'est un résultat théorique lié aux hypothèses précises de Ricardo (rendements décroissants des terres), pas une prévision universelle valable pour toute économie — le cours insiste explicitement sur cette nuance."
+    },
+    {
+     "type": "choice",
+     "q": "L'école historique reproche aux classiques de formuler des lois trop générales. Que faut-il comprendre de cette critique ?",
+     "options": [
+      "Elle rappelle que les résultats économiques dépendent aussi du contexte, des institutions et de la période étudiée — sans pour autant dire que toute théorie est inutile",
+      "Elle affirme que toute théorie économique est fausse et inutile",
+      "Elle propose d'abandonner toute analyse théorique au profit de l'observation pure, sans aucune utilité des modèles"
+     ],
+     "answer": 0,
+     "explain": "La nuance est importante : l'école historique insiste sur le contexte (institutions, coutumes, période), mais cela ne rend pas les lois économiques générales totalement inutiles — cela rappelle seulement qu'elles doivent être resituées."
+    }
+   ]
+  },
+  {
+   "id": "theories-valeur-equilibre",
+   "title": "Théories de la valeur et équilibre",
+   "emoji": "⚖️",
+   "minutes": 10,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Trois façons d'expliquer le prix d'un bien : les **classiques** regardent la production et le travail nécessaire ; les **néoclassiques** regardent l'utilité, la rareté et les choix à la marge ; **Marx** distingue valeur d'usage et valeur d'échange, avec le travail socialement nécessaire au centre."
+    },
+    {
+     "type": "choice",
+     "q": "Dans l'analyse marxiste, que désigne la plus-value ?",
+     "options": [
+      "La valeur produite par les travailleurs au-delà de la valeur de leur force de travail, appropriée par le détenteur du capital",
+      "Le profit comptable total d'une entreprise, quelle que soit son origine",
+      "La différence entre le prix de vente et le coût des matières premières uniquement"
+     ],
+     "answer": 0,
+     "explain": "La plus-value, dans la théorie marxiste, s'inscrit précisément dans le rapport de production entre travail et capital : c'est la valeur créée par le travail qui dépasse ce qui est versé en salaire, et qui revient au détenteur du capital."
+    },
+    {
+     "type": "exercise",
+     "q": "Un auteur néoclassique explique un prix par l'utilité et les choix à la marge. Un auteur classique explique un prix différemment. Par quoi ? Réponds en quelques mots.",
+     "hints": [
+      "Le cours oppose explicitement ces deux mécanismes.",
+      "Les classiques regardent la production, pas la demande ou l'utilité."
+     ],
+     "accept": ["par la production et le travail nécessaire", "production et travail", "le travail et la production"],
+     "solution": "Par la production et le travail nécessaire à sa fabrication, en particulier pour expliquer les prix à long terme et la répartition des revenus.",
+     "explain": "C'est l'attention explicite du cours : dans une comparaison, il faut toujours préciser le mécanisme mis en avant par chaque courant — production/travail pour les classiques, utilité/marge pour les néoclassiques, rapports sociaux/travail pour Marx — jamais les confondre ou les fusionner."
+    },
+    {
+     "type": "choice",
+     "q": "Un économiste étudie uniquement le marché du café, en supposant inchangés les prix de tous les autres biens. De quel type d'analyse s'agit-il ?",
+     "options": [
+      "Un équilibre partiel (ceteris paribus) : un marché isolé, les autres facteurs supposés inchangés",
+      "Un équilibre général, puisqu'il étudie un marché réel",
+      "Ni l'un ni l'autre, ces catégories ne s'appliquent qu'à des marchés financiers"
+     ],
+     "answer": 0,
+     "explain": "« Ceteris paribus » (toutes choses égales par ailleurs) est la signature de l'équilibre partiel : isoler un marché en supposant les autres inchangés. L'équilibre général, à l'inverse, examine plusieurs marchés et leurs interdépendances simultanément."
+    }
+   ]
+  },
+  {
+   "id": "keynes-nouveaux-classiques",
+   "title": "Keynes face aux nouveaux classiques",
+   "emoji": "📊",
+   "minutes": 10,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Pour Keynes, c'est la **demande globale anticipée** par les entreprises qui pilote la production et l'emploi à court terme : une demande insuffisante peut laisser des capacités inutilisées et entretenir le chômage, sans ajustement automatique garantissant le plein emploi."
+    },
+    {
+     "type": "choice",
+     "q": "Chez Keynes, qu'est-ce qui détermine principalement la décision d'une entreprise d'investir ou non ?",
+     "options": [
+      "Elle compare l'efficacité marginale du capital (le rendement anticipé) au coût du financement ; les anticipations de ventes futures sont centrales",
+      "Uniquement le niveau actuel des taux d'intérêt, sans aucune anticipation",
+      "Exclusivement les capacités techniques disponibles, indépendamment des perspectives de vente"
+     ],
+     "answer": 0,
+     "explain": "Même avec des capacités techniques disponibles, un projet peut être reporté si les perspectives de ventes et de revenus futurs se dégradent : les anticipations sont au cœur de la décision d'investir, pas seulement les capacités techniques ou le taux d'intérêt isolément."
+    },
+    {
+     "type": "exercise",
+     "q": "Que signifie « moduler le budget en fonction de la conjoncture », en une phrase ?",
+     "hints": [
+      "Il ne s'agit pas d'un budget identique quelles que soient les circonstances.",
+      "Pense au contraste soutien pendant un ralentissement / freinage en période de surchauffe."
+     ],
+     "accept": ["adapter les dépenses et prélèvements publics selon l'état de l'activité économique", "adapter la politique budgétaire selon la conjoncture"],
+     "solution": "Adapter l'action budgétaire (dépenses publiques, prélèvements) à l'état de l'activité : soutenir la demande pendant un ralentissement, freiner les tensions en période de surchauffe.",
+     "explain": "Le cours précise que l'effet dépend toujours du contexte, du financement et des réactions des ménages et entreprises — la modulation n'est pas un mécanisme automatique et uniforme."
+    },
+    {
+     "type": "choice",
+     "q": "Les nouveaux classiques insistent sur les anticipations rationnelles des agents. Que faut-il éviter de conclure de leurs modèles ?",
+     "options": [
+      "Qu'ils démontreraient que toute politique publique est toujours sans effet : les conclusions dépendent des hypothèses retenues dans chaque modèle",
+      "Qu'ils s'intéressent aux anticipations des agents économiques",
+      "Qu'ils modélisent des décisions individuelles"
+     ],
+     "answer": 0,
+     "explain": "Le cours met en garde contre cette généralisation abusive : les nouveaux classiques donnent une place importante aux anticipations et à l'ajustement par les prix, mais leurs conclusions restent liées à des hypothèses précises — elles ne signifient pas que toute politique publique serait nécessairement inefficace."
+    }
+   ]
+  }
+ ]
+}

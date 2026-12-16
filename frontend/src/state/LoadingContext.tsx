@@ -109,7 +109,8 @@ export function getApiLoadingMessage(url: string, method: string = 'GET'): strin
   if (cleanUrl.includes('/auth/signin')) return 'Connexion en cours…';
   if (cleanUrl.includes('/auth/signup')) return 'Création de votre compte…';
   if (cleanUrl.includes('/auth/refresh')) return 'Actualisation de la session…';
-  if (cleanUrl.includes('/auth/reset-password')) return 'Envoi des instructions de réinitialisation…';
+  if (cleanUrl.includes('/auth/forgot-password/verify')) return 'Vérification du code…';
+  if (cleanUrl.includes('/auth/forgot-password')) return 'Envoi du code par e-mail…';
   if (cleanUrl.includes('/auth/update-password')) return 'Mise à jour du mot de passe…';
   if (cleanUrl.includes('/progress/sync') || cleanUrl.includes('/progress/save')) return 'Synchronisation de votre progression…';
   if (cleanUrl.includes('/quiz/submit')) return 'Vérification de vos réponses…';
@@ -136,7 +137,7 @@ export function isBlockingRequest(url: string, method: string = 'GET'): boolean 
   const u = url.toLowerCase();
   if (method.toUpperCase() === 'GET') return false;
   return (
-    u.includes('/auth/signin') || u.includes('/auth/signup') || u.includes('/auth/reset-password') || u.includes('/auth/update-password') ||
+    u.includes('/auth/signin') || u.includes('/auth/signup') || u.includes('/auth/forgot-password') || u.includes('/auth/update-password') ||
     /supabase\.co\/auth\/v1\/(token|signup|recover)/.test(u)
   );
 }

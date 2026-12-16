@@ -1,0 +1,102 @@
+{
+  "id": "boite-outils-reutilisables",
+  "order": 3,
+  "title": "Construire une boîte à outils réutilisable",
+  "ticket": "ALGO1-103",
+  "priority": "Haute",
+  "client": "Centre de formation Perspectives",
+  "minutes": 30,
+  "level": "Intermédiaire",
+  "chapters": ["1-6-fonctions-procedures"],
+  "context": [
+    "Le centre répète souvent les mêmes petits calculs dans ses algorithmes : une factorielle pour les probabilités du cours de statistiques, un nombre de combinaisons pour les tirages du jeu-concours de fin d'année. À chaque fois, quelqu'un réécrit le calcul depuis zéro, avec parfois une erreur différente.",
+    "{user}, on te demande d'écrire ces calculs une bonne fois pour toutes, sous forme de fonctions réutilisables et testées."
+  ],
+  "objectives": [
+    "Distinguer une fonction (retourne une valeur) d'une procédure (effectue une action)",
+    "Écrire une fonction qui utilise correctement RETOURNER",
+    "Tracer un calcul qui s'appuie sur un cas plus petit (factorielle)",
+    "Réutiliser une fonction existante dans le calcul d'une autre"
+  ],
+  "reference": [
+    { "title": "Fonction", "sql": "FONCTION Nom(param : Type) : TypeRetour\n    RETOURNER expression\nFINFONCTION" },
+    { "title": "Factorielle", "sql": "Factorielle(0) = 1\nFactorielle(n) = n × Factorielle(n-1), pour n >= 1" }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Fonction ou procédure ?",
+      "task": "Le centre veut un sous-programme `AfficherResultatConcours(nom, note)` qui se contente d'afficher une ligne à l'écran, sans valeur à récupérer ensuite. Doit-on l'écrire comme une fonction ou une procédure ?",
+      "options": [
+        "Une procédure : elle effectue une action (afficher) sans être appelée pour obtenir une valeur réutilisable",
+        "Une fonction, car elle prend des paramètres",
+        "Cela n'a aucune importance, les deux termes désignent la même chose"
+      ],
+      "answer": 0,
+      "explain": "Le critère n'est pas le nombre de paramètres, mais l'usage : ici, personne n'écrit `x ← AfficherResultatConcours(...)`. C'est une action, donc une procédure. Dès qu'un sous-programme doit retourner une valeur utilisable dans un calcul, c'est une fonction."
+    },
+    {
+      "id": "s2",
+      "kind": "pseudo",
+      "title": "Écrire la fonction Factorielle",
+      "task": "Écris la fonction Factorielle(n : Entier) : Entier qui retourne 1 si n vaut 0, et n × Factorielle(n-1) sinon. Le simulateur appellera réellement ta fonction avec plusieurs valeurs de n.",
+      "filename": "factorielle.pseudo",
+      "template": "FONCTION Factorielle(n : Entier) : Entier\n    // TODO\nFINFONCTION\n",
+      "tests": [
+        { "label": "Factorielle(0) = 1 (cas de base)", "call": "Factorielle(0)", "expectResult": 1 },
+        { "label": "Factorielle(4) = 24", "call": "Factorielle(4)", "expectResult": 24 },
+        { "label": "Factorielle(6) = 720", "call": "Factorielle(6)", "expectResult": 720 }
+      ],
+      "solution": "FONCTION Factorielle(n : Entier) : Entier\n    SI n = 0 ALORS\n        RETOURNER 1\n    SINON\n        RETOURNER n * Factorielle(n - 1)\n    FINSI\nFINFONCTION",
+      "explain": "Le cas de base (n=0) arrête la succession d'appels ; sans lui, la fonction s'appellerait indéfiniment. RETOURNER est indispensable dans chaque branche : calculer une valeur sans la retourner la rendrait invisible à l'extérieur de la fonction."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Tracer Factorielle(4) avant de la diffuser",
+      "task": "Avant d'utiliser cette fonction dans le vrai cours, trace Factorielle(4) à la main : déroule les appels jusqu'au cas de base, puis remonte les multiplications.",
+      "fields": [
+        { "id": "resultat", "label": "**Factorielle(4)**", "answer": "24" }
+      ],
+      "solution": "Factorielle(4) = 4×Factorielle(3) = 4×3×Factorielle(2) = 4×3×2×Factorielle(1) = 4×3×2×1×Factorielle(0) = 4×3×2×1×1 = 24.",
+      "explain": "Chaque appel se ramène à un cas plus petit jusqu'au cas de base (Factorielle(0)=1), puis les résultats remontent en se multipliant un à un : 1, puis 1, puis 2, puis 6, puis 24."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Réutiliser Factorielle pour le jeu-concours",
+      "task": "Le jeu-concours tire 2 gagnants parmi 5 participants, sans tenir compte de l'ordre. En réutilisant Factorielle dans Combinaisons(n, k) = n! / (k! × (n-k)!), calcule le nombre de tirages possibles pour n=5, k=2.",
+      "fields": [
+        { "id": "combinaisons", "label": "**Nombre de tirages possibles**", "answer": "10" }
+      ],
+      "solution": "Combinaisons(5,2) = 5! / (2! × 3!) = 120 / (2 × 6) = 120 / 12 = 10.",
+      "explain": "Réutiliser une fonction déjà testée (Factorielle) dans une autre évite de réécrire le même calcul trois fois dans la formule — et évite de réintroduire une erreur déjà corrigée une première fois."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "Avant de diffuser la boîte à outils",
+      "task": "Avant de livrer ces fonctions au centre, que recommande le cours de vérifier en priorité ?",
+      "options": [
+        "Tester chaque fonction isolément, avec des cas simples (Factorielle(0)) et des cas limites, avant de les combiner entre elles",
+        "Il suffit de tester la fonction la plus complexe (Combinaisons), les autres fonctionnent forcément si elle fonctionne",
+        "Aucun test n'est nécessaire si le pseudo-code a été relu une fois"
+      ],
+      "answer": 0,
+      "explain": "Tester chaque sous-programme indépendamment, y compris ses cas limites, permet de localiser une erreur dans la bonne fonction plutôt que de la découvrir plus tard, noyée dans un calcul qui en combine plusieurs."
+    }
+  ],
+  "debrief": [
+    "Le critère fonction/procédure est l'usage (une valeur est-elle récupérée ?), jamais le nombre de paramètres.",
+    "Une fonction récursive a toujours besoin d'un cas de base qui arrête la succession d'appels.",
+    "RETOURNER est obligatoire dans chaque branche d'une fonction : une valeur seulement calculée en interne reste invisible à l'extérieur.",
+    "Réutiliser une fonction déjà testée dans une autre réduit le risque d'erreur, à condition de l'avoir d'abord validée isolément."
+  ],
+  "teaser": "Le même calcul réécrit, et une erreur différente à chaque fois.",
+  "dialogue": [
+    "{user}, à chaque cours on recalcule une factorielle ou un nombre de combinaisons à la main, et il y a toujours une petite erreur qui traîne.",
+    "Peux-tu m'écrire ces fonctions une bonne fois pour toutes, et me montrer qu'elles marchent avant qu'on les diffuse à toute l'équipe pédagogique ?"
+  ],
+  "outro": "Fonctions testées et réutilisables : le centre peut enfin arrêter de recalculer les mêmes formules à la main."
+}

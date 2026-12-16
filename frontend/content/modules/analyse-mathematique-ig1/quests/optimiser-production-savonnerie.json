@@ -1,0 +1,88 @@
+{
+  "id": "optimiser-production-savonnerie",
+  "order": 1,
+  "title": "Trouver la production la plus rentable",
+  "ticket": "ANA1-101",
+  "priority": "Normale",
+  "client": "Savonnerie artisanale Nonvignon",
+  "minutes": 28,
+  "level": "Fondamental",
+  "chapters": ["1-1-limites-continuite", "1-2-derivees"],
+  "context": [
+    "La savonnerie Nonvignon vend des savons par lots de 100 unités. La gérante a une formule pour le profit selon le nombre de lots produits, mais ne sait pas combien de lots produire pour maximiser son profit — ni même si sa formule est bien définie partout.",
+    "{user}, elle te transmet aussi un calcul de rendement moyen qui semble buter sur une division par zéro à un endroit précis."
+  ],
+  "objectives": [
+    "Lever une forme indéterminée 0/0 par factorisation",
+    "Dériver une fonction polynomiale",
+    "Trouver un point critique et déterminer s'il s'agit d'un maximum",
+    "Relier le signe de la dérivée aux variations d'une fonction"
+  ],
+  "reference": [
+    { "title": "Dérivée d'un polynôme", "sql": "(axⁿ)' = n·a·xⁿ⁻¹" },
+    { "title": "Extremum", "sql": "f'(x)=0 : point critique. Signe de f' : + → - indique un maximum ; - → + indique un minimum." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Le profit en fonction des lots",
+      "task": "Le profit (en milliers de francs) selon le nombre x de lots produits est P(x) = -2x² + 40x - 150. Calcule P'(x), puis le point critique (où P'(x) = 0).",
+      "fields": [
+        { "id": "derivee", "label": "**P'(x)**", "answer": "-4x + 40", "accept": ["40-4x", "-4x+40"] },
+        { "id": "critique", "label": "**Point critique** (valeur de x)", "answer": "10" }
+      ],
+      "solution": "P'(x) = -4x + 40. P'(x) = 0 donne x = 10.",
+      "explain": "La dérivée d'un polynôme se calcule terme à terme : (-2x²)' = -4x, (40x)' = 40, (-150)' = 0. Le point critique x=10 est le seul candidat à un extremum pour cette parabole."
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Maximum ou minimum ?",
+      "task": "En x = 10, P'(x) passe de positif (pour x < 10) à négatif (pour x > 10). Que peux-tu en conclure, et quel est le profit maximal ?",
+      "options": [
+        "C'est un maximum : P croît jusqu'à 10 lots puis décroît. Le profit maximal est P(10) = -200+400-150 = 50 (milliers de francs)",
+        "C'est un minimum, car la dérivée s'annule",
+        "On ne peut rien conclure sans calculer la dérivée seconde"
+      ],
+      "answer": 0,
+      "explain": "Un changement de signe de + vers - confirme un maximum (la fonction croissait, elle décroît ensuite) — pas besoin de dérivée seconde quand le signe de P' suffit déjà à trancher. P(10) = -2(100)+400-150 = 50 : la gérante a intérêt à produire exactement 10 lots."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Le rendement moyen qui semblait indéfini",
+      "task": "Le rendement moyen par unité suit R(x) = (x² - 9)/(x - 3), que la gérante n'arrive pas à évaluer pour x proche de 3 (division par zéro apparente). Factorise le numérateur, simplifie, puis donne lim(x→3) R(x).",
+      "fields": [
+        { "id": "limite", "label": "**lim(x→3) R(x)**", "answer": "6" }
+      ],
+      "solution": "x² - 9 = (x-3)(x+3). Pour x≠3, R(x) = x+3. lim(x→3) R(x) = 3+3 = 6.",
+      "explain": "R(x) est bien une forme 0/0 en x=3 — pas une vraie division par zéro impossible à traiter, mais une indétermination qui se lève par factorisation. R peut même se prolonger par continuité en posant R(3)=6."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Expliquer le résultat à la gérante",
+      "task": "Comment expliques-tu simplement à la gérante ce qui se passe en x=3 pour R(x) = (x²-9)/(x-3) ?",
+      "options": [
+        "La formule R(3) n'est pas calculable telle quelle (0/0), mais la limite existe et vaut 6 : on peut combler ce « trou » en décidant que R(3) = 6, sans que cela change le comportement de R ailleurs",
+        "Il n'y a simplement aucune information disponible pour x=3, la gérante doit éviter ce niveau de production",
+        "La fonction R est discontinue partout, pas seulement en x=3"
+      ],
+      "answer": 0,
+      "explain": "C'est exactement la différence entre la valeur f(a) et la limite en a, soulignée par le cours : ici la formule brute ne définit pas R(3), mais son comportement tout autour de 3 est parfaitement régulier et tend vers 6 — un trou comblable, pas une vraie singularité."
+    }
+  ],
+  "debrief": [
+    "Une dérivée nulle signale un point critique ; c'est le changement de signe de la dérivée autour de ce point qui confirme un maximum ou un minimum.",
+    "Une forme 0/0 n'est jamais une impasse : factoriser puis simplifier révèle presque toujours la vraie limite.",
+    "Une fonction non définie en un point peut tout de même avoir une limite finie en ce point — on peut alors la prolonger par continuité.",
+    "Le maximum d'une parabole concave (coefficient négatif devant x²) se trouve toujours au sommet, exactement là où la dérivée s'annule."
+  ],
+  "teaser": "Une formule de profit, et un calcul de rendement qui semble buter sur une division par zéro.",
+  "dialogue": [
+    "{user}, j'ai une formule de profit selon le nombre de lots, mais je ne sais pas combien produire pour gagner le plus.",
+    "Et en plus, un de mes calculs de rendement plante sur une division par zéro à un endroit précis — je ne sais pas si je peux lui faire confiance ailleurs."
+  ],
+  "outro": "Production optimale trouvée, et le calcul de rendement enfin éclairci : la savonnerie sait désormais combien de lots produire."
+}

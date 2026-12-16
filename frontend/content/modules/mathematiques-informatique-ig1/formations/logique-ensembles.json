@@ -1,0 +1,220 @@
+{
+  "id": "logique-ensembles",
+  "order": 1,
+  "title": "Logique et ensembles",
+  "tagline": "Connecteurs logiques, tables de vérité, modes de raisonnement et opérations sur les ensembles — le socle de tout le reste.",
+  "emoji": "🧠",
+  "color": "#4F46E5",
+  "level": "Débutant",
+  "minutes": 32,
+  "pitch": [
+    "Bienvenue dans **« Logique et ensembles »** 🧠.",
+    "Avant de manipuler des relations, de compter des combinaisons ou de parler de graphes, il faut maîtriser le langage de base : propositions, connecteurs logiques, et ensembles.",
+    "C'est le chapitre le plus transversal du module — on le retrouve derrière chaque `if`, chaque `WHERE` en SQL, chaque preuve par récurrence.",
+    "On enchaîne les deux notions avec les mêmes réflexes de raisonnement, pour que la logique devienne un outil, pas un obstacle."
+  ],
+  "benefits": [
+    "Construire une table de vérité et appliquer les lois de De Morgan",
+    "Distinguer réciproque et contraposée d'une implication",
+    "Choisir le bon mode de raisonnement (contraposée, absurde, récurrence)",
+    "Manipuler union, intersection, complémentaire et calculer un cardinal"
+  ],
+  "lessons": [
+    {
+      "id": "connecteurs-tables-verite",
+      "title": "Connecteurs logiques et tables de vérité",
+      "emoji": "🔢",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une **proposition** a une valeur de vérité unique : vrai ou faux. Les connecteurs $\\lnot, \\land, \\lor, \\Rightarrow, \\Leftrightarrow$ permettent d'en construire de nouvelles. Le piège classique : l'implication $p \\Rightarrow q$ n'est **fausse** que dans un seul cas, quand $p$ est vrai et $q$ faux."
+        },
+        {
+          "type": "choice",
+          "q": "« S'il pleut, la route est mouillée » reste-t-elle vraie un jour sans pluie où la route est sèche ?",
+          "options": [
+            "Oui, car p est faux : l'implication est automatiquement vraie",
+            "Non, car la route n'est pas mouillée",
+            "Impossible à dire sans plus d'informations"
+          ],
+          "answer": 0,
+          "explain": "p ⇒ q n'est fausse que si p est vrai ET q est faux. Ici p (il pleut) est faux, donc l'implication est vraie, quelle que soit la route."
+        },
+        {
+          "type": "exercise",
+          "q": "Construis la table de vérité de p ∨ (¬q) : quelle est sa valeur quand p est faux et q est faux ?",
+          "hints": [
+            "¬q est vrai quand q est faux.",
+            "p ∨ (¬q) est vrai dès que l'un des deux est vrai."
+          ],
+          "accept": [
+            "vrai",
+            "v"
+          ],
+          "solution": "Vrai",
+          "explain": "p est faux mais ¬q est vrai (car q est faux) : p ∨ (¬q) vaut vrai dès que l'un des deux termes est vrai."
+        },
+        {
+          "type": "say",
+          "text": "Les **lois de De Morgan** : nier « p et q » donne « non p, ou non q » ; nier « p ou q » donne « non p, et non q ». C'est exactement la logique derrière `!(a && b)` ≡ `!a || !b` en programmation."
+        }
+      ]
+    },
+    {
+      "id": "reciproque-contraposee-raisonnement",
+      "title": "Réciproque, contraposée et modes de raisonnement",
+      "emoji": "🔁",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Pour p ⇒ q, la **contraposée** ((¬q) ⇒ (¬p)) est **toujours équivalente** à l'implication de départ. La **réciproque** (q ⇒ p) ne l'est généralement **pas** : c'est la confusion la plus fréquente."
+        },
+        {
+          "type": "exercise",
+          "q": "« S'il pleut, le sol est mouillé » : écris la contraposée de cette implication.",
+          "hints": [
+            "La contraposée inverse les deux propositions ET les nie toutes les deux.",
+            "¬q devient le nouveau p, ¬p devient le nouveau q."
+          ],
+          "accept": [
+            "si le sol n'est pas mouillé, il ne pleut pas",
+            "le sol n'est pas mouille donc il ne pleut pas"
+          ],
+          "solution": "Si le sol n'est pas mouillé, il ne pleut pas",
+          "explain": "La contraposée de p⇒q est (¬q)⇒(¬p) : on nie et on inverse les deux propositions. Elle est toujours équivalente à l'implication d'origine."
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi la réciproque « Si le sol est mouillé, il pleut » peut-elle être fausse alors que l'implication de départ est vraie ?",
+          "options": [
+            "Un arrosage peut aussi mouiller le sol sans qu'il pleuve : réciproque et implication ne sont pas équivalentes",
+            "Ce n'est jamais possible, réciproque et implication sont toujours équivalentes",
+            "Parce que la contraposée est fausse"
+          ],
+          "answer": 0,
+          "explain": "La réciproque n'est pas logiquement liée à l'implication de départ : il existe d'autres causes possibles au sol mouillé (arrosage, rosée...) que la pluie."
+        },
+        {
+          "type": "say",
+          "text": "Trois modes de démonstration s'appuient sur ces équivalences : **contraposée** (prouver (¬q)⇒(¬p) au lieu de p⇒q), **absurde** (supposer ¬p et aboutir à une contradiction), **récurrence** (initialisation + hérédité, pour une propriété indexée par n)."
+        },
+        {
+          "type": "exercise",
+          "q": "Pour prouver par récurrence que 1+2+...+n = n(n+1)/2, quelle est la première étape obligatoire avant l'hérédité ?",
+          "hints": [
+            "On vérifie d'abord un cas de base, typiquement n=1."
+          ],
+          "accept": [
+            "l'initialisation",
+            "verifier le cas n=1",
+            "initialisation au rang 1"
+          ],
+          "solution": "L'initialisation (vérifier la propriété pour n=1)",
+          "explain": "Une récurrence nécessite toujours une initialisation (le cas de base) avant de prouver l'hérédité (si P(n) vraie alors P(n+1) vraie)."
+        }
+      ]
+    },
+    {
+      "id": "operations-ensembles",
+      "title": "Opérations sur les ensembles",
+      "emoji": "⭕",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Union ($A \\cup B$), intersection ($A \\cap B$), différence ($A \\setminus B$) et complémentaire ($\\overline{A}$) se combinent exactement comme les connecteurs logiques, via les lois de De Morgan version ensembles : $\\overline{A \\cup B} = \\overline{A} \\cap \\overline{B}$."
+        },
+        {
+          "type": "exercise",
+          "q": "Soit E = {1,...,10}, A = {2,4,6,8,10} et B = {1,2,3,5,7}. Calcule A ∩ B.",
+          "hints": [
+            "Cherche les éléments présents à la fois dans A et dans B."
+          ],
+          "accept": [
+            "{2}",
+            "2"
+          ],
+          "solution": "A ∩ B = {2}",
+          "explain": "Le seul élément commun aux deux listes est 2 : il est pair (dans A) et présent dans B."
+        },
+        {
+          "type": "exercise",
+          "q": "Dans une classe de 50 étudiants, 30 aiment les maths, 25 aiment l'info, 15 aiment les deux. Combien aiment au moins l'une des deux matières ?",
+          "hints": [
+            "Utilise le principe d'inclusion-exclusion : |A∪B| = |A|+|B|-|A∩B|."
+          ],
+          "accept": [
+            "40"
+          ],
+          "solution": "40",
+          "explain": "|A∪B| = 30 + 25 - 15 = 40 : on retire les 15 comptés deux fois (dans les deux groupes)."
+        },
+        {
+          "type": "choice",
+          "q": "Pour un ensemble E à 4 éléments, combien son ensemble des parties P(E) contient-il d'éléments ?",
+          "options": [
+            "8",
+            "16",
+            "4"
+          ],
+          "answer": 1,
+          "explain": "|P(E)| = 2^n. Pour n=4, 2^4 = 16 parties possibles (y compris l'ensemble vide et E lui-même)."
+        }
+      ]
+    },
+    {
+      "id": "defi-logique-ensembles",
+      "title": "Défi : logique et ensembles combinés",
+      "emoji": "🏆",
+      "minutes": 7,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Dernier tour : on combine logique et ensembles, comme dans une épreuve réelle."
+        },
+        {
+          "type": "exercise",
+          "q": "Nie la proposition : « Le fichier existe et il est lisible ». Écris le résultat.",
+          "hints": [
+            "Applique la loi de De Morgan sur la conjonction."
+          ],
+          "accept": [
+            "le fichier n'existe pas, ou il n'est pas lisible",
+            "le fichier n'existe pas ou n'est pas lisible"
+          ],
+          "solution": "Le fichier n'existe pas, ou il n'est pas lisible",
+          "explain": "¬(p∧q) ≡ (¬p)∨(¬q) : nier une conjonction donne une disjonction des négations."
+        },
+        {
+          "type": "exercise",
+          "q": "Soit A = {1,2} et B = {x,y,z}. Combien d'éléments contient A × B ?",
+          "hints": [
+            "Le cardinal d'un produit cartésien est le produit des cardinaux."
+          ],
+          "accept": [
+            "6"
+          ],
+          "solution": "6",
+          "explain": "|A × B| = |A| × |B| = 2 × 3 = 6."
+        },
+        {
+          "type": "choice",
+          "q": "A × B est-il en général égal à B × A ?",
+          "options": [
+            "Non, car l'ordre des coordonnées des couples compte",
+            "Oui, toujours",
+            "Seulement si A et B ont le même cardinal"
+          ],
+          "answer": 0,
+          "explain": "Le produit cartésien n'est pas commutatif dès que A et B contiennent chacun au moins deux éléments distincts : (a,b) et (b,a) sont des couples différents."
+        },
+        {
+          "type": "say",
+          "text": "Bravo ! Logique et ensembles sont désormais des réflexes. La suite : relations, fonctions, et dénombrement, qui réutilisent constamment ce vocabulaire."
+        }
+      ]
+    }
+  ]
+}

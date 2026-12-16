@@ -1,0 +1,167 @@
+{
+  "id": "personnes-actes-patrimoine",
+  "order": 2,
+  "title": "Personnes, actes et patrimoine",
+  "tagline": "Droits patrimoniaux, actes authentiques, testaments, personnes, tutelle.",
+  "emoji": "📜",
+  "color": "#B45309",
+  "level": "Intermédiaire",
+  "minutes": 30,
+  "prerequisites": [
+    {
+      "formation": "regle-de-droit-bases"
+    }
+  ],
+  "pitch": [
+    "Bonjour ! Je te propose **« Personnes, actes et patrimoine »** 📜.",
+    "On voit qui sont les sujets de droit, quels droits ils ont et comment on prouve et transmet ses volontés."
+  ],
+  "benefits": [
+    "Distinguer droits patrimoniaux et extrapatrimoniaux",
+    "Distinguer acte authentique et sous seing privé",
+    "Comprendre testament, domicile, personne morale et tutelle"
+  ],
+  "lessons": [
+    {
+      "id": "droits",
+      "title": "Patrimoniaux ou extrapatrimoniaux ?",
+      "emoji": "💰",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Les droits **patrimoniaux** ont une valeur pécuniaire (actif du patrimoine). Les droits **extrapatrimoniaux** sont attachés à la personne : **incessibles, intransmissibles, insaisissables, imprescriptibles**."
+        },
+        {
+          "type": "choice",
+          "q": "Le droit au nom est :",
+          "options": [
+            "Un droit réel",
+            "Un droit extrapatrimonial",
+            "Un droit patrimonial"
+          ],
+          "answer": 1,
+          "explain": "Il est attaché à la personne."
+        },
+        {
+          "type": "choice",
+          "q": "Peut-on céder son droit à l'image ?",
+          "options": [
+            "Non, il est incessible",
+            "Oui, aux héritiers",
+            "Oui, toujours"
+          ],
+          "answer": 0,
+          "explain": "Les droits extrapatrimoniaux sont incessibles."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel adjectif signifie « qui ne peut pas être vendu » ? (commence par « in »)",
+          "hints": [
+            "Incess…"
+          ],
+          "accept": [
+            "incessible",
+            "incessibles"
+          ],
+          "solution": "incessible",
+          "explain": "Les droits extrapatrimoniaux sont incessibles."
+        }
+      ]
+    },
+    {
+      "id": "actes",
+      "title": "Actes et testaments",
+      "emoji": "🖋️",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "L'acte **authentique** est établi par un **officier public** ; l'acte **sous seing privé** est écrit et signé entre particuliers. Le testament **olographe** est écrit à la main, daté et signé ; le **mystique** est remis clos à un notaire devant deux témoins."
+        },
+        {
+          "type": "choice",
+          "q": "Un acte reçu par un notaire est :",
+          "options": [
+            "Oral",
+            "Sous seing privé",
+            "Authentique"
+          ],
+          "answer": 2,
+          "explain": "Un officier public l'établit."
+        },
+        {
+          "type": "choice",
+          "q": "Un testament écrit à la main, daté et signé, sans notaire :",
+          "options": [
+            "Olographe",
+            "Authentique",
+            "Mystique"
+          ],
+          "answer": 0,
+          "explain": "Il est écrit entièrement à la main."
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de témoins pour un testament mystique remis au notaire ? (nombre)",
+          "hints": [
+            "Pas un seul."
+          ],
+          "accept": [
+            "2",
+            "deux"
+          ],
+          "solution": "2",
+          "explain": "Le testateur remet l'enveloppe cachetée au notaire devant deux témoins."
+        }
+      ]
+    },
+    {
+      "id": "personnes",
+      "title": "Personnes, domicile, tutelle",
+      "emoji": "👥",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Les personnes physiques s'identifient par nom, prénoms, domicile, nationalité. **Domicile** = principal établissement ; **résidence** = séjour provisoire. La **tutelle** est une mesure **judiciaire** de protection ; le **tuteur** l'exerce."
+        },
+        {
+          "type": "choice",
+          "q": "Vacances chez un cousin : domicile ou résidence ?",
+          "options": [
+            "Domicile",
+            "Nationalité",
+            "Résidence"
+          ],
+          "answer": 2,
+          "explain": "Séjour provisoire."
+        },
+        {
+          "type": "choice",
+          "q": "Qui décide d'une tutelle ?",
+          "options": [
+            "Les voisins",
+            "Le juge",
+            "Le notaire seul"
+          ],
+          "answer": 1,
+          "explain": "C'est une mesure judiciaire."
+        },
+        {
+          "type": "exercise",
+          "q": "Comment appelle-t-on un regroupement de personnes ayant une existence juridique ? (personne …)",
+          "hints": [
+            "Pas physique."
+          ],
+          "accept": [
+            "morale",
+            "personne morale"
+          ],
+          "solution": "morale",
+          "explain": "Une association régulièrement créée est une personne morale."
+        }
+      ]
+    }
+  ]
+}

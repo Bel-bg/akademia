@@ -1,0 +1,101 @@
+{
+  "id": "skolemiser-reglement-interne",
+  "order": 7,
+  "title": "Traduire un règlement en logique des prédicats",
+  "ticket": "IA-107",
+  "priority": "Normale",
+  "client": "Direction des études ENEAM",
+  "minutes": 28,
+  "level": "Avancé",
+  "chapters": ["5-4-logique-predicats"],
+  "context": [
+    "La direction veut traduire quelques phrases de son règlement intérieur en logique des prédicats, pour les intégrer à un futur système expert.",
+    "{user}, le juriste-rédacteur n'est pas familier des quantificateurs et te demande de vérifier ses traductions avant publication."
+  ],
+  "objectives": [
+    "Associer correctement ∀ avec => et ∃ avec ^",
+    "Appliquer les lois de Morgan généralisées sur les quantificateurs",
+    "Repérer une non-commutativité entre ∃x∀y et ∀y∃x",
+    "Skolémiser une phrase avec un ∃ à l'intérieur d'un ∀"
+  ],
+  "reference": [
+    { "title": "Bon connecteur", "sql": "∀x (P(x) => Q(x)) ; ∃x (P(x) ^ Q(x))." },
+    { "title": "Morgan généralisé", "sql": "∀x P(x) ≡ ¬∃x ¬P(x) ; ∃x P(x) ≡ ¬∀x ¬P(x)." },
+    { "title": "Skolémisation", "sql": "∃ dans un ∀ → fonction de Skolem f(x). ∃ hors de tout ∀ → constante." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Un connecteur mal choisi",
+      "task": "Le juriste a écrit : « ∀x (étudiant(x) ^ boursier(x)) » pour dire « tous les étudiants sont boursiers ». Que dit réellement cette formule ?",
+      "options": [
+        "Que TOUT objet x du domaine est à la fois étudiant et boursier — ce qui est absurde si le domaine contient aussi des professeurs",
+        "Exactement ce qu'il voulait dire : tous les étudiants sont boursiers",
+        "Que certains étudiants sont boursiers"
+      ],
+      "answer": 0,
+      "explain": "C'est le piège classique signalé dans le cours : ∀ doit aller avec =>, jamais avec ^. La bonne traduction est ∀x (étudiant(x) => boursier(x))."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Corriger la formule",
+      "task": "Écris la traduction correcte de « tous les étudiants de 3e année passent un stage », avec les prédicats etudiant3(x) et stage(x).",
+      "fields": [
+        { "id": "formule", "label": "Formule corrigée", "answer": "∀x (etudiant3(x) => stage(x))", "accept": ["forall x (etudiant3(x) => stage(x))", "∀x etudiant3(x) => stage(x)"] }
+      ],
+      "solution": "∀x (etudiant3(x) => stage(x))",
+      "explain": "∀ avec => : l'implication exprime qu'être étudiant de 3e année entraîne l'obligation du stage, pour tout x du domaine."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Non-commutativité ∃∀ / ∀∃",
+      "task": "Le règlement dit : « Chaque étudiant a un tuteur qui lui est propre » (∀x ∃y tuteur(y,x)). Un collègue propose d'écrire à la place ∃y ∀x tuteur(y,x). Est-ce équivalent ?",
+      "options": [
+        "Non : ∀x∃y dit que chaque étudiant a SON tuteur (éventuellement différent par étudiant), tandis que ∃y∀x dirait qu'il existe UN SEUL tuteur commun à tous les étudiants — ce n'est pas la même chose",
+        "Oui, l'ordre des quantificateurs ne change jamais le sens",
+        "Non, mais seulement parce que tuteur(y,x) n'est pas un prédicat valide"
+      ],
+      "answer": 0,
+      "explain": "C'est exactement l'exemple du cours (« tout le monde aime quelqu'un » vs « quelqu'un aime tout le monde ») : ∃x∀y et ∀y∃x ne sont jamais interchangeables."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Skolémiser",
+      "task": "Applique la skolémisation à ∀x ∃y tuteur(y,x) (« chaque étudiant a un tuteur qui lui est propre »). Le ∃y est-il remplacé par une fonction de x, ou par une constante ?",
+      "fields": [
+        { "id": "type", "label": "Fonction ou constante ?", "answer": "fonction de x", "accept": ["une fonction", "fonction f(x)"] }
+      ],
+      "solution": "Une fonction f(x) : puisque le ∃y est à l'intérieur du ∀x, on obtient tuteur(f(x), x) — un tuteur différent possible pour chaque étudiant.",
+      "explain": "Si le ∃ avait été hors de tout ∀ (cas « un seul tuteur pour tous »), on aurait utilisé une constante au lieu d'une fonction."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "Appliquer Morgan généralisé",
+      "task": "Le juriste veut exprimer la négation de « tous les dossiers sont complets » (∀x complet(x)). Quelle est la formule équivalente selon les lois de Morgan généralisées ?",
+      "options": [
+        "¬∀x complet(x) ≡ ∃x ¬complet(x) : il existe au moins un dossier incomplet",
+        "¬∀x complet(x) ≡ ∀x ¬complet(x) : aucun dossier n'est complet",
+        "La négation d'un ∀ n'a pas d'équivalent avec ∃"
+      ],
+      "answer": 0,
+      "explain": "C'est la loi de Morgan généralisée du cours : ¬∀x P(x) ≡ ∃x ¬P(x). Nier une affirmation universelle revient à affirmer l'existence d'un contre-exemple."
+    }
+  ],
+  "debrief": [
+    "∀ va toujours avec => ; ∃ va toujours avec ^ — mélanger les deux change radicalement le sens.",
+    "∃x∀y et ∀y∃x ne sont jamais équivalents : vérifier toujours lequel des deux correspond à la phrase visée.",
+    "Skolémiser un ∃ à l'intérieur d'un ∀ introduit une fonction du x englobant ; un ∃ hors de tout ∀ devient une constante.",
+    "¬∀x P(x) ≡ ∃x ¬P(x) et ¬∃x P(x) ≡ ∀x ¬P(x) : les deux lois de Morgan généralisées à connaître par cœur."
+  ],
+  "teaser": "Un règlement intérieur à formaliser, des quantificateurs à ne pas confondre, avant intégration dans un système expert.",
+  "dialogue": [
+    "{user}, j'ai traduit quelques articles du règlement en logique, mais je ne suis pas sûr de mes quantificateurs.",
+    "Relis mes formules et corrige-moi si je mélange ∀ et ∃."
+  ],
+  "outro": "Les formules sont corrigées et skolémisées : le règlement peut maintenant nourrir le système expert sans ambiguïté."
+}

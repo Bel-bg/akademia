@@ -1,40 +1,36 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, Sparkles, Cross as X } from '@getpapillon/papicons';
+import { Check, Clock, TextBubble, Play, Cross as X } from '@getpapillon/papicons';
 import type { Formation, ModuleMeta } from '@/lib/types';
 import { useStore } from '@/state/Store';
+import { Bar, Tag } from './ui';
 import { GlassesCloud } from './GlassesCloud';
 import { CoachBubble, UserBubble } from './CoachBubble';
-import { FourPointStar } from './Decor';
 import { AnimatedEmoji } from './AnimatedEmoji';
 import { FormationShareAction } from './FormationShareModal';
 import { sfxSpeak } from '@/lib/sfx';
+import { formationUpdateKey, hasUnseenUpdate, isRecentlyPublished } from '@/lib/novelty';
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const typingTime = (t: string) => Math.min(1700, 650 + t.length * 13);
+const IDLE_TEXT = 'Survole une formation pour que je t’en dise plus 👀';
 
 export function formationProgress(done: string[] | undefined, f: Formation) {
   const n = f.lessons.filter((l) => done?.includes(l.id)).length;
   return { n, total: f.lessons.length, pct: f.lessons.length ? n / f.lessons.length : 0 };
 }
 
-/** Section « Formations » : le nuage à lunettes annonce un titre, qui change toutes les quelques secondes. */
+/**
+ * Section « Formations » : la liste des formations du module, avec Nimbo qui flotte à côté et
+ * commente la formation survolée (ou touchée au clavier/tactile via le focus).
+ */
 export default function FormationShowcase({ module: m, formations }: { module: ModuleMeta; formations: Formation[] }) {
-  const [i, setI] = useState(0);
-  const [open, setOpen] = useState(false);
+  const [openChat, setOpenChat] = useState<Formation | null>(null);
+  const [active, setActive] = useState<Formation | null>(null);
   const nav = useNavigate();
   const { state } = useStore();
-  const f = formations[i % formations.length];
-
-  useEffect(() => {
-    if (open || formations.length < 2) return;
-    const t = setInterval(() => setI((v) => (v + 1) % formations.length), 4200);
-    return () => clearInterval(t);
-  }, [open, formations.length]);
 
   const go = (x: Formation) => nav(`/m/${m.id}/formation/${x.id}`);
-  const click = () => (formations.length > 1 ? setOpen(true) : go(f));
-  const prog = formationProgress(state.formations?.[`${m.id}:${f.id}`], f);
 
   return (
     <section aria-label="Formations" className="space-y-3">
@@ -46,69 +42,154 @@ export default function FormationShowcase({ module: m, formations }: { module: M
         <span className="chip bg-gold/25 text-ink">{formations.length} formation{formations.length > 1 ? 's' : ''}</span>
       </div>
 
-      <button
-        type="button"
-        onClick={click}
-        className="card group relative flex w-full flex-col items-center gap-4 overflow-hidden p-5 text-left transition hover:-translate-y-0.5 hover:shadow-pop sm:flex-row sm:p-7"
-        style={{ background: `linear-gradient(135deg, ${f.color}22, transparent 60%)` }}
-        aria-label={`Discuter de la formation ${f.title}`}
-      >
-        {[['8%', '14%'], ['90%', '20%'], ['78%', '82%'], ['30%', '88%']].map(([l, t], k) => (
-          <span key={k} className="twinkle pointer-events-none absolute" style={{ left: l, top: t, animationDelay: `${k * 0.7}s` }}>
-            <FourPointStar size={14 + k * 3} color={f.color} />
-          </span>
-        ))}
+      <div className="space-y-2.5 pb-24 lg:pb-2">
+        {formations.map((f) => {
+          const done = state.formations?.[`${m.id}:${f.id}`];
+          const prog = formationProgress(done, f);
+          const hasStarted = prog.n > 0;
+          const isCompleted = prog.n >= prog.total && prog.total > 0;
+          const isNew = isRecentlyPublished(f.publishedAt) && !hasStarted;
+          const isUpdated = hasUnseenUpdate(formationUpdateKey(m.id, f.id), f.updatedAt);
 
-        <div className="relative shrink-0">
-          <GlassesCloud size={190} color={f.color} />
-          <span className="absolute -bottom-1 left-1/2 h-3 w-24 -translate-x-1/2 rounded-full bg-ink/10 blur-md" />
-        </div>
-
-        {/* Bulle d'annonce */}
-        <div className="relative min-w-0 flex-1">
-          <div className="relative rounded-3xl bg-card px-5 py-4 shadow-card ring-1 ring-line/70 sm:rounded-bl-md">
-            <span className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 bg-card ring-1 ring-line/70 [clip-path:polygon(0_0,100%_0,0_100%)] sm:hidden" />
-            <span className="absolute -left-2 top-1/2 hidden h-4 w-4 -translate-y-1/2 rotate-45 bg-card sm:block" />
-            <p className="text-xs font-extrabold uppercase tracking-wider text-muted">
-              Nouvelle formation · {f.level} · ~{f.minutes} min
-            </p>
-            <div key={f.id} className="title-swap">
-              <h3 className="h-display mt-1 text-2xl leading-tight sm:text-3xl">
-                « {f.title} »
-              </h3>
-              <p className="mt-1 text-sm font-semibold text-muted">{f.tagline}</p>
-            </div>
-            {prog.n > 0 && (
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-soft">
-                <div className="h-full rounded-full transition-all" style={{ width: `${prog.pct * 100}%`, background: f.color }} />
-              </div>
-            )}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <span className="btn btn-primary shine-sweep glow-pulse">
-              <Sparkles size={18} />
-              <span>{prog.n > 0 ? 'Reprendre la discussion' : 'Discuter avec Nimbo'}</span>
-              <ArrowRight size={16} />
-            </span>
-            <FormationShareAction
-              formation={f}
-              moduleTitle={m.title}
-              moduleEmoji={m.emoji}
-              moduleColor={f.color}
-            />
-            {formations.length > 1 && (
-              <span className="flex items-center gap-1.5" aria-hidden>
-                {formations.map((x, k) => (
-                  <i key={x.id} className="h-2 rounded-full transition-all" style={{ width: k === i % formations.length ? 22 : 8, background: k === i % formations.length ? f.color : 'rgb(var(--line))' }} />
-                ))}
+          return (
+            <div
+              key={f.id}
+              role="button"
+              tabIndex={0}
+              onMouseEnter={() => setActive(f)}
+              onMouseLeave={() => setActive((v) => (v?.id === f.id ? null : v))}
+              onFocus={() => setActive(f)}
+              onBlur={() => setActive((v) => (v?.id === f.id ? null : v))}
+              onClick={() => go(f)}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(f); } }}
+              className="card group flex cursor-pointer items-center gap-4 border border-line/70 p-4 text-left transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-card sm:p-5"
+              style={active?.id === f.id ? { background: `linear-gradient(135deg, ${f.color}1a, transparent 65%)` } : undefined}
+              aria-label={`Formation : ${f.title}`}
+            >
+              <span
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-2xl"
+                style={{ background: `${f.color}26` }}
+              >
+                {f.emoji}
               </span>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-muted">
+                  {isCompleted && <Tag tone="done">Terminé</Tag>}
+                  {isUpdated && <Tag tone="update">Mis à jour</Tag>}
+                  {isNew && <Tag tone="new">Nouveau</Tag>}
+                </div>
+                <h3 className="h-display truncate text-lg leading-tight text-ink transition group-hover:text-brand sm:text-xl">
+                  {f.title}
+                </h3>
+                <p className="mt-0.5 line-clamp-1 text-xs font-semibold text-muted sm:text-sm">{f.tagline}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold text-muted">
+                  <span className="flex items-center gap-1"><Clock size={12} /> ~{f.minutes} min</span>
+                  <span>{f.lessons.length} leçons</span>
+                  <span className="rounded-full px-2" style={{ background: `${f.color}26`, color: f.color }}>{f.level}</span>
+                </div>
+                {hasStarted && (
+                  <div className="mt-2 flex items-center gap-2">
+                    <Bar value={prog.pct} color={f.color} h={6} className="max-w-[12rem]" />
+                    <span className="text-[11px] font-extrabold text-muted">{prog.n}/{prog.total}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex shrink-0 flex-col items-end gap-2">
+                <span className="btn btn-primary !px-3 !py-2 text-xs font-extrabold gap-1.5">
+                  {isCompleted ? <Check size={14} /> : <Play size={14} />}
+                  <span className="hidden sm:inline">{isCompleted ? 'Revoir' : hasStarted ? 'Continuer' : 'Commencer'}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); setOpenChat(f); }}
+                  className="btn btn-ghost !p-2 text-muted hover:text-brand"
+                  aria-label={`Discuter de ${f.title} avec Nimbo`}
+                  title="Discuter avec Nimbo"
+                >
+                  <TextBubble size={16} />
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <FloatingNimbo formation={active} moduleTitle={m.title} />
+
+      {openChat && (
+        <FormationChat
+          module={m}
+          formations={formations}
+          startAt={formations.findIndex((x) => x.id === openChat.id)}
+          onClose={() => setOpenChat(null)}
+          onPick={go}
+        />
+      )}
+    </section>
+  );
+}
+
+/**
+ * Nimbo flottant : reste visible pendant qu'on parcourt la liste, et commente la formation
+ * survolée (ou focus au clavier/tactile) avec un petit effet de frappe avant de révéler le texte.
+ */
+function FloatingNimbo({ formation, moduleTitle }: { formation: Formation | null; moduleTitle: string }) {
+  const [typing, setTyping] = useState(false);
+  const [text, setText] = useState(IDLE_TEXT);
+  const [color, setColor] = useState<string | undefined>(undefined);
+  const run = useRef(0);
+  const prevId = useRef<string | null>(null);
+
+  useEffect(() => {
+    const token = ++run.current;
+    if (!formation) {
+      prevId.current = null;
+      setTyping(false);
+      setText(IDLE_TEXT);
+      setColor(undefined);
+      return;
+    }
+    if (prevId.current === formation.id) return; // déjà affiché, pas la peine de rejouer la frappe
+    prevId.current = formation.id;
+    const line = formation.tagline || formation.pitch[0] || formation.title;
+    setTyping(true);
+    setColor(formation.color);
+    const t = setTimeout(() => {
+      if (token !== run.current) return;
+      setTyping(false);
+      sfxSpeak();
+      setText(line);
+    }, typingTime(line));
+    return () => clearTimeout(t);
+  }, [formation]);
+
+  return (
+    <div
+      className="fixed bottom-24 right-4 z-40 w-[min(19rem,calc(100vw-2rem))] origin-bottom-right transition-all lg:bottom-6 lg:right-6"
+      aria-live="polite"
+    >
+      <div className="relative flex items-end gap-2.5">
+        <div className="shrink-0">
+          <GlassesCloud size={64} color={color} talking={typing} bob />
+        </div>
+        <div className="relative min-w-0 flex-1 rounded-3xl rounded-bl-md bg-card px-4 py-3 shadow-pop ring-1 ring-line/70">
+          <p className="truncate text-[10px] font-extrabold uppercase tracking-wider text-muted">
+            Nimbo · {moduleTitle}
+          </p>
+          <div key={formation?.id ?? 'idle'} className="title-swap">
+            {typing ? (
+              <span className="inline-flex items-center gap-1 py-1 text-muted" aria-label="Nimbo écrit…">
+                <i className="typing-dot" /><i className="typing-dot" /><i className="typing-dot" />
+              </span>
+            ) : (
+              <p className="text-sm font-bold leading-snug text-ink">{text}</p>
             )}
           </div>
         </div>
-      </button>
-
-      {open && <FormationChat module={m} formations={formations} startAt={i % formations.length} onClose={() => setOpen(false)} onPick={go} />}
-    </section>
+      </div>
+    </div>
   );
 }
 
@@ -118,7 +199,7 @@ type Msg = { id: number; who: 'coach' | 'me'; text: string };
 function FormationChat({ module: m, formations, startAt, onClose, onPick }: {
   module: ModuleMeta; formations: Formation[]; startAt: number; onClose: () => void; onPick: (f: Formation) => void;
 }) {
-  const [idx, setIdx] = useState(startAt);
+  const [idx, setIdx] = useState(Math.max(0, startAt));
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [typing, setTyping] = useState(false);
   const [benefits, setBenefits] = useState(0);

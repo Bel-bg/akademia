@@ -1,0 +1,10 @@
+[
+  {
+    "n": 1,
+    "title": "Épreuve d'entraînement · Mathématiques pour l'informatique IG1",
+    "scenario": "Une épreuve classique de mathématiques discrètes de première année, couvrant logique, ensembles, relations, dénombrement, arithmétique et graphes.",
+    "cas": "Réponds à chaque question en justifiant brièvement ta démarche, en particulier pour les calculs (dénombrement, PGCD, congruences).",
+    "durationMinutes": 120,
+    "points": 20
+  }
+]

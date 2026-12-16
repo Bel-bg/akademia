@@ -1,0 +1,170 @@
+{
+  "id": "graphes-introduction",
+  "order": 4,
+  "title": "Introduction aux graphes",
+  "tagline": "Sommets, arêtes, degré, connexité et matrice d'adjacence — le vocabulaire qui prépare les algorithmes de parcours.",
+  "emoji": "🕸️",
+  "color": "#0D9488",
+  "level": "Intermédiaire",
+  "minutes": 24,
+  "pitch": [
+    "Bienvenue dans **« Introduction aux graphes »** 🕸️.",
+    "Routes entre villes, liens hypertextes, réseaux sociaux, clés étrangères d'une base de données : tout ça se modélise avec un seul outil, le graphe.",
+    "On apprend à distinguer orienté et non orienté, à calculer un degré, repérer la connexité, et représenter un graphe avec une matrice d'adjacence — la porte d'entrée vers les algorithmes DFS/BFS.",
+    "Court mais dense : chaque notion sert de brique pour le module d'intelligence artificielle qui suit."
+  ],
+  "benefits": [
+    "Choisir entre graphe orienté et non orienté selon la situation",
+    "Calculer le degré d'un sommet et vérifier la formule de la somme des degrés",
+    "Déterminer si un graphe est connexe",
+    "Construire la matrice d'adjacence d'un graphe"
+  ],
+  "lessons": [
+    {
+      "id": "sommets-aretes-types",
+      "title": "Sommets, arêtes, orienté ou non",
+      "emoji": "📍",
+      "minutes": 6,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un graphe G=(S,A) est fait de **sommets** et d'**arêtes** (non orienté, sans sens) ou d'**arcs** (orienté, un sens précis). Le choix dépend de la symétrie de la relation modélisée."
+        },
+        {
+          "type": "choice",
+          "q": "Un réseau d'amitiés où « si A est ami avec B, alors B est ami avec A » se modélise par quel type de graphe ?",
+          "options": [
+            "Non orienté",
+            "Orienté",
+            "Les deux sont équivalents ici"
+          ],
+          "answer": 0,
+          "explain": "La relation est symétrique par nature (l'amitié va dans les deux sens) : un graphe non orienté, où une arête {A,B} ne privilégie aucun sens, est le bon modèle."
+        },
+        {
+          "type": "exercise",
+          "q": "Un réseau d'abonnements type « A suit B » (sans que B suive forcément A) se modélise par quel type de graphe ?",
+          "hints": [
+            "La relation n'est pas symétrique : suivre quelqu'un ne garantit pas d'être suivi en retour."
+          ],
+          "accept": [
+            "oriente",
+            "graphe orienté"
+          ],
+          "solution": "Un graphe orienté",
+          "explain": "La relation « suivre » n'est pas symétrique, donc chaque lien a un sens précis : c'est un graphe orienté, avec des arcs (x,y) allant de x vers y uniquement."
+        }
+      ]
+    },
+    {
+      "id": "degre-sommet",
+      "title": "Degré d'un sommet",
+      "emoji": "🔢",
+      "minutes": 6,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Dans un graphe non orienté, le degré d(x) d'un sommet x est son nombre d'arêtes. La **somme de tous les degrés vaut toujours 2×|A|** (chaque arête compte deux fois, une pour chaque extrémité)."
+        },
+        {
+          "type": "exercise",
+          "q": "Un graphe à 4 sommets a les arêtes {A,B}, {A,C}, {B,C}, {C,D}. Quel est le degré de C ?",
+          "hints": [
+            "Compte combien d'arêtes touchent C : {A,C}, {B,C}, {C,D}."
+          ],
+          "accept": [
+            "3"
+          ],
+          "solution": "3",
+          "explain": "C apparaît dans 3 arêtes : {A,C}, {B,C}, {C,D}. Donc d(C) = 3."
+        },
+        {
+          "type": "exercise",
+          "q": "Avec les degrés d(A)=2, d(B)=2, d(C)=3, d(D)=1 (4 arêtes au total), la somme des degrés vérifie-t-elle la formule attendue ?",
+          "hints": [
+            "Additionne les degrés et compare au double du nombre d'arêtes (2×4)."
+          ],
+          "accept": [
+            "oui, 8 = 2x4",
+            "oui 8=2×4",
+            "oui"
+          ],
+          "solution": "Oui : 2+2+3+1 = 8 = 2 × 4 arêtes",
+          "explain": "La somme des degrés (8) est bien égale à deux fois le nombre d'arêtes (2×4=8), conformément à la formule du cours."
+        }
+      ]
+    },
+    {
+      "id": "connexite-matrice",
+      "title": "Connexité et matrice d'adjacence",
+      "emoji": "🧩",
+      "minutes": 7,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un graphe non orienté est **connexe** si un chemin existe entre toute paire de sommets. La **matrice d'adjacence** (tableau n×n) code les arêtes : case (i,j)=1 si i et j sont reliés. Elle est **symétrique** pour un graphe non orienté, pas nécessairement pour un graphe orienté."
+        },
+        {
+          "type": "exercise",
+          "q": "Un graphe à 5 sommets {A,B,C,D,E} a les arêtes {A,B}, {B,C}, {D,E}. Est-il connexe ?",
+          "hints": [
+            "Existe-t-il un chemin entre A et D ?"
+          ],
+          "accept": [
+            "non",
+            "non pas connexe"
+          ],
+          "solution": "Non, il n'est pas connexe",
+          "explain": "Aucun chemin ne relie {A,B,C} à {D,E} : ce sont deux composantes connexes séparées."
+        },
+        {
+          "type": "choice",
+          "q": "Pour le graphe non orienté avec arêtes {A,B}, {A,C}, {B,C} (sommets A,B,C), la matrice d'adjacence est-elle symétrique ?",
+          "options": [
+            "Oui, c'est systématique pour un graphe non orienté",
+            "Non, seulement si toutes les arêtes sont présentes",
+            "Seulement si le graphe est connexe"
+          ],
+          "answer": 0,
+          "explain": "Pour un graphe non orienté, si i est relié à j alors j est relié à i : la matrice d'adjacence est toujours symétrique, quel que soit le graphe non orienté considéré."
+        }
+      ]
+    },
+    {
+      "id": "defi-graphes",
+      "title": "Défi : graphes en informatique",
+      "emoji": "🏆",
+      "minutes": 5,
+      "steps": [
+        {
+          "type": "exercise",
+          "q": "Pour un graphe ORIENTÉ, la matrice d'adjacence est-elle nécessairement symétrique ?",
+          "hints": [
+            "Un arc (i,j) n'implique pas forcément l'existence de l'arc (j,i)."
+          ],
+          "accept": [
+            "non",
+            "non pas necessairement"
+          ],
+          "solution": "Non, pas nécessairement",
+          "explain": "Dans un graphe orienté, la case (i,j) vaut 1 s'il existe un arc de i vers j, indépendamment de l'existence d'un arc dans l'autre sens : la matrice n'a donc aucune raison d'être symétrique."
+        },
+        {
+          "type": "choice",
+          "q": "Lequel de ces exemples NE modélise PAS typiquement un graphe en informatique ?",
+          "options": [
+            "Une table de hachage à adressage direct, sans aucune structure relationnelle entre ses cases",
+            "Un plan de métro (stations et tronçons)",
+            "Une base de données relationnelle (tables et clés étrangères)"
+          ],
+          "answer": 0,
+          "explain": "Une simple table de hachage sans relations entre ses cases n'a pas de structure de graphe naturelle. En revanche, métro, web, bases relationnelles et réseaux informatiques se modélisent naturellement par des graphes."
+        },
+        {
+          "type": "say",
+          "text": "Les graphes sont maîtrisés : sommets, arêtes, degré, connexité, matrice d'adjacence. Ce vocabulaire sert directement de base aux algorithmes DFS/BFS et de plus court chemin vus dans le module d'intelligence artificielle."
+        }
+      ]
+    }
+  ]
+}

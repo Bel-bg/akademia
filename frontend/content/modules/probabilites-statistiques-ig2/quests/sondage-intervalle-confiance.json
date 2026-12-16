@@ -1,0 +1,146 @@
+{
+  "id": "sondage-intervalle-confiance",
+  "order": 2,
+  "title": "Estimer avec un intervalle de confiance",
+  "ticket": "PS2-102",
+  "priority": "Normale",
+  "client": "Institut de sondage Savane",
+  "minutes": 30,
+  "level": "Intermédiaire",
+  "chapters": [
+    "2-2-estimation",
+    "2-3-lois-derivees"
+  ],
+  "teaser": "Un sondage, une marge d'erreur et une taille d'échantillon à choisir.",
+  "dialogue": [
+    "Bonjour {user}, notre institut doit publier un sondage et veut annoncer une fourchette fiable.",
+    "Aide-nous à calculer les intervalles de confiance et à dimensionner nos prochains échantillons."
+  ],
+  "outro": "L'institut sait publier des fourchettes fiables et dimensionner ses sondages.",
+  "context": [
+    "Un sondage auprès de 200 personnes : 76 déclarent changer leur brosse à dents une fois par an.",
+    "Une seconde enquête mesure une moyenne sur 100 personnes."
+  ],
+  "objectives": [
+    "Calculer un intervalle de confiance pour une proportion",
+    "Comprendre l'effet du niveau de confiance et de la taille d'échantillon",
+    "Calculer un intervalle pour une moyenne"
+  ],
+  "reference": [
+    {
+      "title": "Proportion",
+      "sql": "p̂ ± z √(p̂(1 − p̂)/n)"
+    },
+    {
+      "title": "Moyenne",
+      "sql": "x̄ ± z · s/√n   (z = 1,96 à 95 %)"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Proportion à 95 %",
+      "task": "76 personnes sur 200 changent leur brosse une fois par an. Donne p̂, l'erreur-type, la marge d'erreur à 95 % puis les bornes de l'intervalle (en %).",
+      "fields": [
+        {
+          "id": "p",
+          "label": "**p̂**",
+          "answer": "0.38",
+          "tol": 0.001
+        },
+        {
+          "id": "se",
+          "label": "**Erreur-type**",
+          "answer": "0.0343",
+          "tol": 0.0005,
+          "placeholder": "0,0343"
+        },
+        {
+          "id": "m",
+          "label": "**Marge d'erreur (95 %)**",
+          "answer": "0.0673",
+          "tol": 0.001,
+          "placeholder": "0,0673"
+        },
+        {
+          "id": "lo",
+          "label": "**Borne basse**",
+          "answer": "31.3",
+          "tol": 0.2,
+          "unit": "%"
+        },
+        {
+          "id": "hi",
+          "label": "**Borne haute**",
+          "answer": "44.7",
+          "tol": 0.2,
+          "unit": "%"
+        }
+      ],
+      "solution": "p̂ = 76/200 = 0,38 ; erreur-type = √(0,38×0,62/200) ≈ 0,0343 ; marge = 1,96 × 0,0343 ≈ 0,0673 ; IC95 = [31,3 % ; 44,7 %].",
+      "explain": "L'intervalle est p̂ ± marge."
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Risque de 10 %",
+      "task": "On refait le calcul avec un risque de 10 % au lieu de 5 % (niveau de confiance 90 %). L'intervalle obtenu est :",
+      "options": [
+        "Plus large : [28 % ; 48 %]",
+        "Impossible à calculer",
+        "Identique",
+        "Plus étroit : [32,4 % ; 43,6 %]"
+      ],
+      "answer": 3,
+      "explain": "z passe de 1,96 à 1,645 : la marge diminue (0,0564). On gagne en précision en acceptant un risque plus élevé."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Une moyenne",
+      "task": "Sur 100 mesures, x̄ = 10 et s = 3,01. Donne la marge d'erreur à 95 % puis les deux bornes de l'intervalle.",
+      "fields": [
+        {
+          "id": "m",
+          "label": "**Marge d'erreur**",
+          "answer": "0.59",
+          "tol": 0.01
+        },
+        {
+          "id": "lo",
+          "label": "**Borne basse**",
+          "answer": "9.41",
+          "tol": 0.01
+        },
+        {
+          "id": "hi",
+          "label": "**Borne haute**",
+          "answer": "10.59",
+          "tol": 0.01
+        }
+      ],
+      "solution": "s/√n = 3,01/10 = 0,301 ; marge = 1,96 × 0,301 ≈ 0,59 ; IC95 = [9,41 ; 10,59].",
+      "explain": "On divise s par √n puis on multiplie par z."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Taille d'échantillon",
+      "task": "Pour diviser par 2 la marge d'erreur d'une moyenne, il faut multiplier la taille de l'échantillon par :",
+      "options": [
+        "1,41",
+        "8",
+        "2",
+        "4"
+      ],
+      "answer": 3,
+      "explain": "La marge varie en 1/√n : diviser par 2 impose n × 4."
+    }
+  ],
+  "debrief": [
+    "Un intervalle de confiance se lit : estimation ± marge d'erreur.",
+    "Un risque plus faible donne un intervalle plus large ; un n plus grand le rétrécit en 1/√n.",
+    "Pour une moyenne, on divise s par √n ; pour une proportion, on utilise √(p̂(1 − p̂)/n)."
+  ]
+}

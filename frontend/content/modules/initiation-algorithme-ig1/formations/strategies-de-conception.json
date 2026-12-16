@@ -1,0 +1,309 @@
+{
+  "id": "strategies-de-conception",
+  "order": 7,
+  "title": "Stratégies de conception d'algorithmes",
+  "tagline": "Force brute, glouton, programmation dynamique, diviser pour régner, retour sur trace : choisir sa méthode.",
+  "emoji": "🧠",
+  "color": "#EF4444",
+  "level": "Avancé",
+  "minutes": 46,
+  "pitch": [
+    "Bonjour ! Je te propose **« Stratégies de conception d'algorithmes »** 🧠.",
+    "Face à un problème nouveau, un expert ne devine pas : il choisit une stratégie. Tu découvres les cinq grandes familles et, surtout, tu apprends à savoir quand une stratégie échoue.",
+    "Rendu de monnaie, marches d'escalier, plus grande somme contiguë, sous-ensembles : des problèmes classiques que tu résous de plusieurs façons pour en comparer le coût."
+  ],
+  "benefits": [
+    "Reconnaître le type de problème et la stratégie adaptée",
+    "Utiliser le glouton… et savoir le réfuter par un contre-exemple",
+    "Remplir un tableau de programmation dynamique",
+    "Appliquer diviser pour régner (puissance rapide, tri fusion)",
+    "Compter l'espace de recherche d'un retour sur trace"
+  ],
+  "prerequisites": [
+    {
+      "formation": "logique-algorithmique-pseudo-code",
+      "why": "Elle pose la grammaire de base : affectation, conditions, boucles, tableaux et fonctions."
+    },
+    {
+      "formation": "recursivite-et-complexite",
+      "why": "Ces stratégies reposent sur la récursivité et se comparent avec la notation O."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "force-brute-glouton",
+      "title": "Force brute et glouton",
+      "emoji": "🪙",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "La **force brute** essaie toutes les possibilités : simple et sûr, mais souvent lent. Un algorithme **glouton** choisit à chaque étape le meilleur coup *local*, sans jamais revenir en arrière : rapide, mais pas toujours optimal."
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de paires d'éléments un tableau de 50 éléments contient-il ? (force brute sur les paires : n(n − 1)/2)",
+          "hints": [
+            "50 × 49 = 2 450.",
+            "Divise par 2."
+          ],
+          "accept": [
+            "1225"
+          ],
+          "solution": "1225",
+          "explain": "1 225 paires : la force brute sur les paires est en O(n²).",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "exercise",
+          "q": "Avec les pièces 500, 200, 100, 50, 25, 10, 5, combien de pièces le glouton rend-il pour 285 ?",
+          "hints": [
+            "200, puis 50, puis 25, puis 10."
+          ],
+          "accept": [
+            "4"
+          ],
+          "solution": "4",
+          "explain": "200 + 50 + 25 + 10 = 285 : 4 pièces (et ce système de pièces est glouton-optimal).",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "exercise",
+          "q": "Avec les pièces {1, 3, 4}, combien de pièces le glouton rend-il pour 6 ?",
+          "hints": [
+            "Il prend d'abord la plus grosse pièce possible : 4."
+          ],
+          "accept": [
+            "3"
+          ],
+          "solution": "3",
+          "explain": "Le glouton rend 4 + 1 + 1 (3 pièces), alors que 3 + 3 n'en utilise que 2 : un contre-exemple prouve que le glouton n'est pas optimal ici.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Pour sélectionner le maximum d'activités sans chevauchement, quel tri donne un glouton optimal ?",
+          "options": [
+            "Par heure de fin croissante",
+            "Par durée croissante",
+            "Par durée décroissante",
+            "Par heure de début croissante"
+          ],
+          "answer": 0,
+          "explain": "Terminer tôt laisse le plus de place aux activités suivantes. Les autres critères admettent des contre-exemples."
+        }
+      ]
+    },
+    {
+      "id": "dynamique",
+      "title": "Programmation dynamique",
+      "emoji": "🧩",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Quand les sous-problèmes **se répètent**, on calcule chaque solution **une seule fois** et on la mémorise dans un tableau."
+        },
+        {
+          "type": "code",
+          "title": "Marches d'escalier (pas de 1 ou 2)",
+          "sql": "f[0] ← 1\nf[1] ← 1\nPOUR i DE 2 À n FAIRE\n    f[i] ← f[i - 1] + f[i - 2]\nFINPOUR",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "De combien de façons peut-on monter 7 marches avec des pas de 1 ou 2 ? (f[0] = f[1] = 1)",
+          "hints": [
+            "f = 1, 1, 2, 3, 5, 8, 13, …"
+          ],
+          "accept": [
+            "21"
+          ],
+          "solution": "21",
+          "explain": "f[7] = 21 : la même récurrence que Fibonacci, mais calculée en O(n).",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "say",
+          "text": "Rendu de monnaie optimal : `m[0] = 0` et `m[v] = 1 + min m[v − p]` pour les pièces `p ≤ v`."
+        },
+        {
+          "type": "exercise",
+          "q": "Avec les pièces {1, 3, 4}, quel est le nombre minimal de pièces pour rendre 6 ?",
+          "hints": [
+            "m[6] = 1 + min(m[5], m[3], m[2]).",
+            "m[3] = 1."
+          ],
+          "accept": [
+            "2"
+          ],
+          "solution": "2",
+          "explain": "m = [0, 1, 2, 1, 1, 2, 2] : 3 + 3 convient, avec 2 pièces.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi la programmation dynamique accélère-t-elle Fibonacci ?",
+          "options": [
+            "Elle supprime le cas de base",
+            "Elle évite de recalculer les mêmes sous-problèmes",
+            "Elle utilise moins de variables",
+            "Elle trie les valeurs"
+          ],
+          "answer": 1,
+          "explain": "Chaque F(k) est calculé une seule fois : on passe de l'exponentiel au linéaire."
+        }
+      ]
+    },
+    {
+      "id": "diviser-regner",
+      "title": "Diviser pour régner",
+      "emoji": "✂️",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "On **divise** le problème en sous-problèmes indépendants plus petits, on les **résout** (souvent récursivement), puis on **combine**. Exemples : dichotomie, tri fusion, puissance rapide."
+        },
+        {
+          "type": "code",
+          "title": "Puissance rapide",
+          "sql": "FONCTION Puissance(x : Réel, n : Entier) : Réel\n    SI n = 0 ALORS RETOURNER 1 FINSI\n    y ← Puissance(x, n DIV 2)\n    SI n MOD 2 = 0 ALORS RETOURNER y * y\n    SINON RETOURNER x * y * y FINSI\nFINFONCTION",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Combien d'appels (le premier compris, cas n = 0 compris) déclenche `Puissance(2, 10)` ? (n prend les valeurs 10, 5, 2, 1, 0)",
+          "hints": [
+            "Compte les valeurs de n."
+          ],
+          "accept": [
+            "5"
+          ],
+          "solution": "5 appels.",
+          "explain": "n est divisé par 2 à chaque appel : environ log₂ n niveaux, contre n appels pour une version qui retire 1 à chaque fois.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de niveaux de coupe a un tri fusion sur 1 024 éléments (coupes en deux jusqu'à 1 élément) ?",
+          "hints": [
+            "2¹⁰ = 1 024."
+          ],
+          "accept": [
+            "10"
+          ],
+          "solution": "10 niveaux.",
+          "explain": "log₂ 1 024 = 10. Chaque niveau coûte n opérations de fusion : O(n log n).",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Quelle condition doit respecter une division « pour régner » ?",
+          "options": [
+            "Les sous-problèmes doivent être indépendants et plus petits",
+            "Ils doivent être triés",
+            "Ils doivent tous être identiques",
+            "Ils doivent partager les mêmes variables"
+          ],
+          "answer": 0,
+          "explain": "Sinon, on recalcule ou on se heurte (c'est alors plutôt un cas de programmation dynamique)."
+        }
+      ]
+    },
+    {
+      "id": "kadane",
+      "title": "Plus grande somme contiguë (Kadane)",
+      "emoji": "📈",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "On cherche la plus grande somme de valeurs **contiguës** d'un tableau. La force brute teste tous les sous-tableaux (O(n²) au moins). La programmation dynamique garde, pour chaque position, la meilleure somme **se terminant** là."
+        },
+        {
+          "type": "code",
+          "title": "Algorithme de Kadane",
+          "sql": "courant ← T[1]\nmeilleur ← T[1]\nPOUR i DE 2 À n FAIRE\n    courant ← MAX(T[i], courant + T[i])\n    meilleur ← MAX(meilleur, courant)\nFINPOUR",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est la plus grande somme contiguë de T = [3, −4, 5, −2, 6, −8, 4] ?",
+          "hints": [
+            "courant : 3, −1, 5, 3, 9, 1, 5.",
+            "meilleur : 3, 3, 5, 5, 9, 9, 9."
+          ],
+          "accept": [
+            "9"
+          ],
+          "solution": "9",
+          "explain": "Le sous-tableau [5, −2, 6] donne 9. Une seule passe, O(n).",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Quelle est la complexité de cet algorithme ?",
+          "options": [
+            "O(n), un seul parcours",
+            "O(n²)",
+            "O(2ⁿ)",
+            "O(n log n)"
+          ],
+          "answer": 0,
+          "explain": "On ne fait que deux comparaisons et une addition par élément."
+        }
+      ]
+    },
+    {
+      "id": "retour-trace",
+      "title": "Retour sur trace",
+      "emoji": "↩️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le **retour sur trace** construit une solution pas à pas ; si un choix mène à une impasse, il **revient en arrière** et essaie un autre choix. On **élague** dès qu'une contrainte est violée."
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de sous-ensembles possède un ensemble de 6 éléments (chaque élément est pris ou non) ?",
+          "hints": [
+            "Deux choix par élément : 2 × 2 × … ."
+          ],
+          "accept": [
+            "64"
+          ],
+          "solution": "64",
+          "explain": "2⁶ = 64. Le coût est exponentiel : inévitable ici, puisqu'il y a 64 résultats à produire.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "À quoi sert l'élagage dans un retour sur trace ?",
+          "options": [
+            "À supprimer le cas de base",
+            "À accélérer l'affichage",
+            "À abandonner tôt les choix partiels qui ne peuvent pas mener à une solution",
+            "À trier les solutions"
+          ],
+          "answer": 2,
+          "explain": "Dès qu'une contrainte est violée, on évite d'explorer toute la branche : le gain peut être énorme."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle stratégie choisir pour placer 8 reines sans qu'elles se menacent ?",
+          "options": [
+            "Tri fusion",
+            "Retour sur trace avec élagage",
+            "Dichotomie",
+            "Glouton"
+          ],
+          "answer": 1,
+          "explain": "On place une reine par ligne, on revient en arrière en cas de conflit : c'est le cas d'école du retour sur trace."
+        }
+      ]
+    }
+  ],
+  "publishedAt": "2026-12-08T08:00:00.000Z"
+}

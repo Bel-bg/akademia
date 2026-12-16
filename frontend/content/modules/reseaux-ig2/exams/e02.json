@@ -1,0 +1,104 @@
+{
+  "n": 2,
+  "title": "Épreuve n° 2 · Entraînement : adressage IP, Internet et protocoles",
+  "durationMinutes": 90,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 : adressage IP",
+      "points": 8,
+      "intro": "Tu peux utiliser la grille 128 64 32 16 8 4 2 1. *(Sujet d'entraînement original, construit sur les chapitres 2.1 à 2.3.)*",
+      "questions": [
+        {
+          "id": "rx2p1q1",
+          "q": "1. Convertir l'adresse **172.16.5.4** en binaire et donner sa classe.",
+          "points": 2,
+          "a": "```text\n10101100.00010000.00000101.00000100\n```\nPremier octet `10101100` : il commence par `10` → classe **B**."
+        },
+        {
+          "id": "rx2p1q2",
+          "q": "2. Pour l'adresse **200.100.50.25**, donner la classe, l'adresse réseau, l'adresse de diffusion et la partie host.",
+          "points": 1.5,
+          "a": "200 = `11001000` : commence par `110` → classe **C** (net-id : 3 octets).\n- Adresse réseau : **200.100.50.0**\n- Adresse de diffusion : **200.100.50.255**\n- Partie host : **0.0.0.25**"
+        },
+        {
+          "id": "rx2p1q3",
+          "q": "3. Pour **130.45.12.9**, donner la classe, le net-id, le host-id, l'adresse réseau et l'adresse de diffusion.",
+          "points": 1.5,
+          "a": "130 = `10000010` : commence par `10` → classe **B** (net-id : 2 octets).\n- net-id : **130.45** ; host-id : **12.9**\n- Adresse réseau : **130.45.0.0**\n- Adresse de diffusion : **130.45.255.255**"
+        },
+        {
+          "id": "rx2p1q4",
+          "q": "4. Combien de machines peut-on adresser au maximum dans un réseau de classe **B** ? de classe **C** ? Justifier.",
+          "points": 1,
+          "a": "Classe B : 2¹⁶ − 2 = **65 534** ; classe C : 2⁸ − 2 = **254**. On retire l'**adresse réseau** et l'**adresse de diffusion**."
+        },
+        {
+          "id": "rx2p1q5",
+          "q": "5. Parmi `10.4.2.1`, `172.20.3.3`, `192.168.5.5`, `8.8.4.4`, `172.32.0.1`, lesquelles sont des adresses **privées** ?",
+          "points": 2,
+          "a": "**Privées** : `10.4.2.1` (10.0.0.0/8), `172.20.3.3` (172.16.0.0 à 172.31.255.255), `192.168.5.5` (192.168.0.0/16).\n**Publiques** : `8.8.4.4` et `172.32.0.1` (hors de la plage 172.16–172.31)."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 : URL et Internet",
+      "points": 6,
+      "intro": "Réponds avec précision.",
+      "questions": [
+        {
+          "id": "rx2p2q1",
+          "q": "1. Décomposer l'URL `https://www.cours-reseaux.bj:8443/ig2/exercices.html` : protocole, FQDN, nom de domaine, organisation, classification, port, chemin.",
+          "points": 3,
+          "a": "- Protocole : **https**\n- FQDN : **www.cours-reseaux.bj**\n- Nom de domaine : **cours-reseaux.bj**\n- Nom de l'organisation : **cours-reseaux**\n- Classification : **bj**\n- Port : **8443** (indiqué explicitement)\n- Chemin : **ig2/exercices.html**"
+        },
+        {
+          "id": "rx2p2q2",
+          "q": "2. Quelle différence entre **Internet** et le **Web** ? Quel est le rôle du **DNS** ?",
+          "points": 1.5,
+          "a": "**Internet** est l'infrastructure (réseau des réseaux) ; le **Web** est un **service** qui fonctionne dessus (pages liées, navigateur). Le **DNS** traduit un **nom de domaine en adresse IP**."
+        },
+        {
+          "id": "rx2p2q3",
+          "q": "3. Quels sont les ports par défaut de HTTP et de HTTPS ? Que se passe-t-il pour `https://www.google.fr` sans port indiqué ?",
+          "points": 1.5,
+          "a": "HTTP : **80** ; HTTPS : **443**. Sans port indiqué, le navigateur utilise le port par défaut du protocole : **443** pour `https://www.google.fr`."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 : protocoles, messagerie et recherche",
+      "points": 6,
+      "intro": "Réponds brièvement.",
+      "questions": [
+        {
+          "id": "rx2p3q1",
+          "q": "1. Pourquoi fragmente-t-on un message en **paquets** sur Internet ?",
+          "points": 1.5,
+          "a": "Les paquets sont **plus faciles à transporter**, empruntent des **chemins différents** selon l'encombrement et sont **ré-ordonnés** à l'arrivée ; en cas de perte, on ne retransmet que le paquet concerné."
+        },
+        {
+          "id": "rx2p3q2",
+          "q": "2. Quelle différence entre **CC** et **CCI** ? Lequel choisir pour que les destinataires ne voient pas les adresses des autres ?",
+          "points": 1.5,
+          "a": "**CC** : copie visible par tous les destinataires. **CCI** : copie **invisible** ; il faut utiliser **CCI**."
+        },
+        {
+          "id": "rx2p3q3",
+          "q": "3. Écrire une requête de moteur de recherche qui cherche l'**expression exacte** « adresse IP » dans des **fichiers PDF**, en excluant le mot « classe ».",
+          "points": 1.5,
+          "a": "`\"adresse IP\" filetype:pdf -classe` : guillemets pour l'expression exacte, `filetype:` pour le type de fichier, `-` pour exclure."
+        },
+        {
+          "id": "rx2p3q4",
+          "q": "4. Quelle différence entre les modèles **OSI** et **TCP/IP** ?",
+          "points": 1.5,
+          "a": "Deux **modèles d'interconnexion en couches** : OSI en **7 couches** (modèle de référence), TCP/IP en **4 couches** (modèle utilisé sur Internet)."
+        }
+      ]
+    }
+  ]
+}

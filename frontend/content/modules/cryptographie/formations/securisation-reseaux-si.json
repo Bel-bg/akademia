@@ -1,0 +1,172 @@
+{
+  "id": "securisation-reseaux-si",
+  "order": 9,
+  "title": "Sécurisation des réseaux et des systèmes d'information",
+  "tagline": "VPN, IPsec et pare-feu ; Wi-Fi de WEP à WPA3 ; HTTPS et bases de données ; puis un panorama des attaques courantes et de leurs parades.",
+  "emoji": "🛡️",
+  "color": "#5B21B6",
+  "level": "Intermédiaire",
+  "minutes": 26,
+  "pitch": [
+    "Bienvenue dans **« Sécurisation des réseaux et des systèmes d'information »** 🛡️.",
+    "Les chapitres précédents donnaient les briques (chiffrement, hachage, certificats) ; celui-ci montre comment **sécuriser un réseau réel** : VPN et IPsec, pare-feu, Wi-Fi WPA3, HTTPS et bases de données.",
+    "Vous terminerez par un panorama des **attaques courantes** — DDoS, MITM, ransomware, injection SQL, XSS — et de leurs parades, pour relier la théorie à ce qu'un système d'information affronte vraiment."
+  ],
+  "benefits": [
+    "Distinguer AH et ESP en IPsec, mode transport et mode tunnel, et connaître les limites d'un pare-feu",
+    "Comparer WEP, WPA2 et WPA3 et expliquer ce qu'apporte SAE",
+    "Décrire les étapes de migration vers HTTPS et les niveaux de chiffrement d'une base de données",
+    "Reconnaître les attaques courantes (DDoS, MITM, ransomware, SQLi, XSS) et citer leurs parades"
+  ],
+  "lessons": [
+    {
+      "id": "vpn-ipsec-parefeu",
+      "title": "VPN, IPsec et pare-feu",
+      "emoji": "🚇",
+      "minutes": 7,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un **VPN** crée un tunnel chiffré et authentifié à travers un réseau non sûr. **IPsec** protège au niveau IP via **AH** (intégrité/authentification, sans chiffrement) ou **ESP** (chiffrement + intégrité, mode usuel), en mode **transport** (protège la charge utile, en-tête IP conservé) ou **tunnel** (le paquet entier est encapsulé, utilisé passerelle à passerelle). Ce sont deux axes indépendants : AH/ESP × transport/tunnel, soit quatre combinaisons possibles."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est la différence entre AH et ESP en IPsec ?",
+          "hints": [
+            "L'un des deux ne fournit aucun chiffrement."
+          ],
+          "accept": [
+            "ah fournit integrite et authentification sans chiffrement, esp fournit chiffrement plus integrite et authentification",
+            "ah authentifie seulement, esp chiffre et authentifie, esp est le mode usuel"
+          ],
+          "solution": "AH (Authentication Header) fournit intégrité et authentification de l'origine, mais aucun chiffrement. ESP (Encapsulating Security Payload) fournit chiffrement + intégrité + authentification, et c'est le mode usuel.",
+          "explain": "C'est un piège classique de confondre AH/ESP (les protocoles) avec transport/tunnel (les modes d'encapsulation) : ce sont deux choix indépendants."
+        },
+        {
+          "type": "choice",
+          "q": "Citez une attaque qu'un simple pare-feu filtrant (sans état) ne peut PAS bloquer.",
+          "options": [
+            "Une injection SQL ou un XSS, car ils passent par un port légitime ouvert (80/443)",
+            "Un paquet dont l'adresse IP source n'est pas autorisée",
+            "Une connexion vers un port fermé"
+          ],
+          "answer": 0,
+          "explain": "Un pare-feu filtre par IP/port/protocole, mais ne comprend pas le contenu applicatif : une attaque SQLi ou XSS circule sur un port web légitime et autorisé. D'où l'intérêt d'un NGFW (inspection applicative) ou d'un WAF en complément."
+        },
+        {
+          "type": "say",
+          "text": "Face à ces limites, on empile les couches : c'est la **défense en profondeur**. Le modèle **Zero Trust** va plus loin : « ne jamais faire confiance, toujours vérifier » — authentification forte de chaque accès, moindre privilège, micro-segmentation, plus de « zone de confiance » interne automatique."
+        }
+      ]
+    },
+    {
+      "id": "wifi-wpa3",
+      "title": "Sécurité Wi-Fi : de WEP à WPA3",
+      "emoji": "📶",
+      "minutes": 6,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le Wi-Fi transmet par ondes radio : n'importe qui dans la zone peut écouter, donc la sécurité repose entièrement sur la cryptographie. **WEP** (1997, RC4 + IV de 24 bits) est **cassé en minutes** : l'IV trop court se répète, permettant de retrouver la clé. **WPA2** (AES-CCMP) reste courant mais sa version Personal (PSK) est vulnérable à une attaque par dictionnaire hors ligne après capture de la poignée de main."
+        },
+        {
+          "type": "exercise",
+          "q": "Qu'apporte SAE (Dragonfly) dans WPA3 par rapport à la PSK de WPA2 ?",
+          "hints": [
+            "Pense à ce qu'un attaquant peut faire après avoir capturé une poignée de main WPA2-PSK."
+          ],
+          "accept": [
+            "sae empeche l'attaque par dictionnaire hors ligne, c'est un echange type diffie hellman authentifie par mot de passe avec confidentialite persistante",
+            "sae remplace la psk, pas d'attaque par dictionnaire hors ligne possible et apporte la confidentialite persistante"
+          ],
+          "solution": "SAE (Simultaneous Authentication of Equals, protocole Dragonfly) remplace la PSK par un échange de type Diffie-Hellman authentifié par mot de passe : il n'y a plus d'attaque par dictionnaire hors ligne possible après capture, et il apporte la confidentialité persistante.",
+          "explain": "C'est la faille principale corrigée par WPA3 : avec WPA2-PSK, capturer la poignée de main à 4 voies suffisait à tester des mots de passe hors ligne indéfiniment."
+        },
+        {
+          "type": "say",
+          "text": "Bonnes pratiques : WPA3 (ou WPA2-AES avec mot de passe long de 15+ caractères), désactiver WPS et WEP/TKIP, séparer le réseau invités, préférer 802.1X/RADIUS en entreprise (chaque utilisateur a ses propres identifiants plutôt qu'un secret partagé par tous)."
+        }
+      ]
+    },
+    {
+      "id": "https-bases-donnees",
+      "title": "HTTPS et protection des bases de données",
+      "emoji": "🗄️",
+      "minutes": 6,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**HTTPS = HTTP + TLS** (port 443). Migrer un site : générer une paire de clés et une CSR, obtenir un certificat (Let's Encrypt/ACME), l'installer avec sa chaîne intermédiaire, configurer TLS 1.2/1.3, rediriger tout HTTP vers HTTPS et activer **HSTS**, corriger le contenu mixte, automatiser le renouvellement. HTTPS protège le **transport**, pas l'honnêteté du serveur lui-même."
+        },
+        {
+          "type": "choice",
+          "q": "Que protège le chiffrement TDE (Transparent Data Encryption) d'une base de données ?",
+          "options": [
+            "Le vol des fichiers de données ou des sauvegardes (données au repos)",
+            "Les données en transit entre le client et le serveur",
+            "Les mots de passe des utilisateurs de l'application"
+          ],
+          "answer": 0,
+          "explain": "TDE chiffre les fichiers de la base de données sur disque : il protège contre le vol physique des fichiers de données ou de sauvegardes, pas contre une injection SQL qui interroge la base normalement, ni contre le trafic réseau (ça, c'est le rôle de TLS)."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi stocker la clé de chiffrement à côté des données chiffrées annule-t-il tout le bénéfice ?",
+          "hints": [
+            "Pense à ce qu'un attaquant qui vole la base ferait s'il trouve aussi la clé."
+          ],
+          "accept": [
+            "car un attaquant qui vole les donnees chiffrees trouve aussi la cle et peut tout dechiffrer, il faut un gestionnaire de cles separe comme un hsm ou kms",
+            "si la cle est au meme endroit que les donnees, voler les deux ensemble annule la protection, il faut separer la cle avec un coffre dedie"
+          ],
+          "solution": "Parce qu'un attaquant qui vole la base de données chiffrées trouverait aussi la clé, et pourrait alors tout déchiffrer sans effort. La clé doit être gérée séparément, dans un gestionnaire de clés dédié (HSM, KMS), avec rotation et sauvegarde séparée.",
+          "explain": "C'est le principe retenu par le cours : « perdre la clé = perdre les données », mais la garder au mauvais endroit = ne protéger rien du tout."
+        },
+        {
+          "type": "say",
+          "text": "Menaces sur les bases de données : externes (injection SQL, vol d'identifiants, ransomware) et internes (administrateur malveillant, privilèges excessifs, sauvegardes non protégées). Mesures : moindre privilège, requêtes paramétrées, journalisation, chiffrement en transit et au repos, mots de passe salés et hachés (chapitre 7.3)."
+        }
+      ]
+    },
+    {
+      "id": "attaques-defenses",
+      "title": "Attaques et défenses",
+      "emoji": "⚔️",
+      "minutes": 7,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Panorama des attaques courantes. **DoS/DDoS** : rendre un service indisponible (cible la disponibilité) ; parades : SYN cookies, CDN/anti-DDoS, limitation de débit. **MITM/ARP spoofing** : Mallory s'interpose en falsifiant les réponses ARP ; parades : TLS avec validation des certificats, ARP statique, 802.1X. **Logiciels malveillants** : virus (phases dormante/propagation/déclenchement/action), ransomware (chiffre les fichiers avec crypto hybride détournée, demande rançon) ; meilleure parade : sauvegardes hors ligne testées."
+        },
+        {
+          "type": "exercise",
+          "q": "Une saisie « admin' -- » dans un champ de connexion mal protégé exploite quelle faille, et pourquoi fonctionne-t-elle ?",
+          "hints": [
+            "Pense à ce qu'un apostrophe et deux tirets font dans une requête SQL concaténée naïvement."
+          ],
+          "accept": [
+            "injection sql, l'apostrophe ferme la chaine et -- commente le reste de la requete donc le mot de passe n'est plus verifie",
+            "c'est une injection sql, elle fonctionne car la requete est construite par concatenation et le -- transforme la fin de la requete en commentaire"
+          ],
+          "solution": "C'est une injection SQL (SQLi). Elle fonctionne parce que l'application construit sa requête par simple concaténation : l'apostrophe ferme la chaîne du login, et « -- » commente le reste de la requête SQL, qui n'exige alors plus de vérifier le mot de passe.",
+          "explain": "La parade est structurelle, pas un simple filtrage : utiliser des requêtes paramétrées/préparées (ou un ORM), qui séparent toujours le code SQL des données saisies par l'utilisateur."
+        },
+        {
+          "type": "choice",
+          "q": "Un script `<script>alert(1)</script>` enregistré dans un commentaire, puis exécuté dans le navigateur de chaque visiteur de la page, est un exemple de...",
+          "options": [
+            "XSS stocké (Cross-Site Scripting)",
+            "Injection SQL",
+            "Attaque ARP spoofing"
+          ],
+          "answer": 0,
+          "explain": "C'est du XSS stocké : le script est enregistré côté serveur (ici dans un commentaire) et servi à tous les visiteurs de la page, qui l'exécutent dans leur propre navigateur. La parade est d'échapper/encoder toute sortie et d'utiliser une Content-Security-Policy."
+        },
+        {
+          "type": "say",
+          "text": "Dernier rappel utile : l'humain reste souvent le maillon le plus faible (hameçonnage, ingénierie sociale) — la MFA et la formation restent les meilleures parades, même quand un mot de passe fuite. Vous avez maintenant une vue complète de la sécurisation d'un réseau réel. Direction le chapitre 10, le dernier : **cryptographie moderne et éthique** — quantique, blockchain, anonymisation."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "id": "url-internet-web",
+  "order": 3,
+  "title": "Internet, URL et messagerie",
+  "tagline": "Anatomie d'une URL, DNS, ports, CC/CCI.",
+  "emoji": "🌐",
+  "color": "#1D4ED8",
+  "level": "Débutant",
+  "minutes": 24,
+  "prerequisites": [
+    {
+      "formation": "reseaux-notions-topologies"
+    }
+  ],
+  "pitch": [
+    "Bonjour ! Je te propose **« Internet, URL et messagerie »** 🌐.",
+    "Tu apprends à décomposer une adresse web, à comprendre le DNS et à bien utiliser la messagerie."
+  ],
+  "benefits": [
+    "Décomposer une URL",
+    "Connaître les ports par défaut",
+    "Distinguer Internet et Web",
+    "Utiliser À, CC et CCI"
+  ],
+  "lessons": [
+    {
+      "id": "url",
+      "title": "Anatomie d'une URL",
+      "emoji": "🔗",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une URL : `protocole://FQDN:port/chemin`. Le **FQDN** = nom d'hôte + nom de domaine ; le **nom de domaine** = organisation + classification (.fr, .net, .bj…)."
+        },
+        {
+          "type": "code",
+          "title": "Décomposition",
+          "sql": "https://www.google.fr\nprotocole : https\nFQDN      : www.google.fr\ndomaine   : google.fr\norganisation : google\nclassification : fr\nport par défaut : 443",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Quel est le nom de domaine de https://www.google.fr ?",
+          "hints": [
+            "Sans le nom d'hôte www."
+          ],
+          "accept": [
+            "google.fr"
+          ],
+          "solution": "google.fr",
+          "explain": "Nom de domaine = organisation + classification."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel est le port par défaut de HTTPS ? (nombre)",
+          "hints": [
+            "Pas 80."
+          ],
+          "accept": [
+            "443"
+          ],
+          "solution": "443",
+          "explain": "80 est le port par défaut de HTTP."
+        },
+        {
+          "type": "choice",
+          "q": "Que traduit le DNS ?",
+          "options": [
+            "Un message en paquets",
+            "Un nom de domaine en adresse IP",
+            "Un câble en signal"
+          ],
+          "answer": 1,
+          "explain": "C'est l'annuaire d'Internet."
+        }
+      ]
+    },
+    {
+      "id": "web-messagerie",
+      "title": "Internet, Web et messagerie",
+      "emoji": "✉️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**Internet** est l'infrastructure ; le **Web** est un service qui fonctionne dessus. En messagerie, **À** = destinataire, **CC** = copie visible, **CCI** = copie **invisible**."
+        },
+        {
+          "type": "choice",
+          "q": "Quel champ cache les adresses des destinataires aux autres ?",
+          "options": [
+            "CC",
+            "CCI",
+            "À"
+          ],
+          "answer": 1,
+          "explain": "La copie carbone invisible."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle machine fait l'intermédiaire entre le web et un réseau local ?",
+          "options": [
+            "Le modem",
+            "Le proxy",
+            "Le hub"
+          ],
+          "answer": 1,
+          "explain": "Il relaie, filtre et met en cache les requêtes."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel opérateur (un caractère) exclut un mot dans une recherche ?",
+          "hints": [
+            "Un petit trait."
+          ],
+          "accept": [
+            "-"
+          ],
+          "solution": "-",
+          "explain": "Exemple : réseau -social exclut les pages qui contiennent « social »."
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Check, Cross as X } from '@getpapillon/papicons';
 import { fireConfetti } from '@/components/Celebrations';
@@ -8,14 +9,17 @@ import type { LogEntry } from '@/components/quest/SqlConsole';
 import { ShellConsole } from '@/components/quest/ShellConsole';
 import { NetConsole } from '@/components/quest/NetConsole';
 import { FieldsPanel } from '@/components/quest/FieldsPanel';
+import { MatchBoard } from '@/components/quest/MatchBoard';
+import { PseudoConsole } from '@/components/quest/PseudoConsole';
 import { rich, sub } from '@/components/quest/rich';
+import { StarRatingPrompt } from '@/components/StarRating';
 import '@/components/quest/quest.css';
 import { cue, isMuted, setMuted, startAmbience, stopAmbience } from '@/lib/ambience';
 import { sfxMissionComplete, sfxSpeak } from '@/lib/sfx';
 import { getModule, loadQuests } from '@/lib/content';
 import { levelFromXp } from '@/lib/gamification';
 import type { OracleSession, StmtResult } from '@/lib/oracleSession';
-import { checkCliStep, checkConfigStep, checkFieldsStep, checkPlsqlStep, checkShellStep, checkSqlStep } from '@/lib/questChecks';
+import { checkCliStep, checkConfigStep, checkFieldsStep, checkMatchStep, checkPlsqlStep, checkPseudoStep, checkShellStep, checkSqlStep } from '@/lib/questChecks';
 import { NetSim } from '@/lib/netsim';
 import type { StepVerdict } from '@/lib/questChecks';
 import { newSession } from '@/lib/sqlRuntime';
@@ -310,6 +314,12 @@ function QuestRunner() {
     } else if (step.kind === 'shell' && shell.current) {
       const v = checkShellStep(shell.current, step, { cmds: shellCmds.current });
       v.pass ? solved(v) : failed(v);
+    } else if (step.kind === 'pseudo') {
+      const v = checkPseudoStep(step, code[step.id] ?? step.template ?? '');
+      v.pass ? solved(v) : failed(v);
+    } else if (step.kind === 'match') {
+      const v = checkMatchStep(step, fieldVals[step.id] ?? {});
+      v.pass ? solved(v) : failed(v);
     }
   };
 
@@ -344,11 +354,11 @@ function QuestRunner() {
   const hot = quest.priority === 'Critique' ? 'hot' : quest.priority === 'Haute' ? 'mid' : '';
 
   return (
-    <div className={`qx-root ${tense ? 'qx-tense' : ''}`} role="dialog" aria-label={`Mission : ${quest.title}`}>
+    <div className={`qx-root ${tense ? 'qx-tense' : ''}`} role="dialog" aria-label={`Mission : ${quest.title}`} style={{ '--a': m.color } as CSSProperties}>
       {flash && <div className="qx-flash" aria-hidden="true" />}
       <div className="qx-wrap">
         <header className="qx-hud">
-          <h1 className="qx-title">{phase === 'intro' ? 'Appel entrant' : `Mission ${order}`}</h1>
+          <h1 className="qx-title"><span aria-hidden="true">{m.emoji} </span>{phase === 'intro' ? 'Appel entrant' : `Mission ${order}`}</h1>
           <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {tense && <button type="button" className="qx-pill" onClick={() => { setMuted(!muted); setMute(!muted); }} aria-pressed={muted}>{muted ? 'Son coupé' : 'Son activé'}</button>}
             <span className="qx-pill">Niv. {levelFromXp(state.xp)} · {state.xp} XP</span>
@@ -450,6 +460,23 @@ function QuestRunner() {
                 aria-label={step.kind === 'config' ? `Éditeur : ${step.filename}` : 'Éditeur PL/SQL'}
               />
             )}
+            {step.kind === 'pseudo' && (
+              <PseudoConsole
+                step={step}
+                value={code[step.id] ?? step.template ?? ''}
+                onChange={(v) => setCode((c) => ({ ...c, [step.id]: v }))}
+                disabled={stepDone || traced}
+              />
+            )}
+            {step.kind === 'match' && (
+              <MatchBoard
+                step={step}
+                values={fieldVals[step.id] ?? {}}
+                onChange={(itemId, catId) => setFieldVals((f) => ({ ...f, [step.id]: { ...(f[step.id] ?? {}), [itemId]: catId } }))}
+                disabled={stepDone || traced}
+                verdict={verdict?.items ?? null}
+              />
+            )}
             {step.kind === 'choice' && step.options.map((o, i) => (
               <button
                 key={i}
@@ -462,7 +489,7 @@ function QuestRunner() {
 
             {verdict && verdict.items.length > 0 && (
               <div className="qx-card" aria-live="polite">
-                <h3>{step.kind === 'plsql' ? 'Revue de code' : step.kind === 'config' ? 'Revue de configuration' : step.kind === 'fields' ? 'Résultat de tes réponses' : 'Critères de validation'} : {verdict.items.filter((i) => i.ok).length}/{verdict.items.length}</h3>
+                <h3>{step.kind === 'plsql' ? 'Revue de code' : (step.kind === 'config' || step.kind === 'pseudo') ? 'Revue de configuration' : (step.kind === 'fields' || step.kind === 'match') ? 'Résultat de tes réponses' : 'Critères de validation'} : {verdict.items.filter((i) => i.ok).length}/{verdict.items.length}</h3>
                 <ul className="qx-crit">
                   {verdict.items.map((it, i) => (
                     <li key={i} className={it.ok ? 'ok' : 'ko'}><span className="ic">{it.ok ? <Check size={13} /> : <X size={13} />}</span><span>{it.label}</span></li>
@@ -483,7 +510,7 @@ function QuestRunner() {
             )}
 
             <div className="qx-nav">
-              {!stepDone && step.kind !== 'choice' && <button type="button" className="qx-b" onClick={validate} disabled={traced}>{step.kind === 'plsql' || step.kind === 'config' ? 'Soumettre à la revue' : step.kind === 'fields' ? 'Vérifier mes réponses' : 'Valider l’étape'}</button>}
+              {!stepDone && step.kind !== 'choice' && <button type="button" className="qx-b" onClick={validate} disabled={traced}>{step.kind === 'plsql' || step.kind === 'config' || step.kind === 'pseudo' ? 'Soumettre à la revue' : step.kind === 'fields' || step.kind === 'match' ? 'Vérifier mes réponses' : 'Valider l’étape'}</button>}
               {stepDone && <button type="button" className="qx-b" onClick={next}>{stepIdx + 1 < quest.steps.length ? 'Étape suivante' : 'Terminer la mission'}</button>}
             </div>
           </>
@@ -503,6 +530,7 @@ function QuestRunner() {
                   {summary.levelUp && <p><strong>Nouveau niveau : {summary.newLevel}</strong></p>}
                 </>
               ) : (<p className="qx-kb">Mission déjà accomplie : pas de nouvelle récompense, mais l’entraînement compte.</p>)}
+              {m && <StarRatingPrompt moduleId={m.id} type="quest" itemId={quest.id} />}
             </div>
             <div className="qx-nav">
               {nextQuest && <Link className="qx-b" to={`${mapPath}/${nextQuest.id}`} style={{ textDecoration: 'none' }}>Mission suivante</Link>}

@@ -1,0 +1,126 @@
+{
+  "id": "url-messagerie-recherche",
+  "order": 3,
+  "title": "URL, messagerie et recherche",
+  "ticket": "RX2-103",
+  "priority": "Normale",
+  "client": "Cybercafé Le Carrefour",
+  "minutes": 20,
+  "level": "Débutant",
+  "chapters": [
+    "2-3-internet-web"
+  ],
+  "teaser": "Décortiquer une URL, choisir le bon champ de messagerie et le bon port.",
+  "dialogue": [
+    "Bonjour {user}, les clients du cybercafé confondent Internet et le Web, et ne comprennent pas les adresses des sites.",
+    "Aide-nous à décomposer une URL et à choisir les bons champs d'un courrier."
+  ],
+  "outro": "Les clients savent lire une URL, distinguer HTTP et HTTPS et protéger les adresses de leurs destinataires.",
+  "context": [
+    "Le cybercafé veut une fiche pédagogique pour ses clients.",
+    "Chaque étape correspond à une erreur fréquente."
+  ],
+  "objectives": [
+    "Décomposer une URL",
+    "Connaître les ports par défaut",
+    "Utiliser CC et CCI"
+  ],
+  "reference": [
+    {
+      "title": "Anatomie d'une URL",
+      "sql": "protocole://FQDN:port/chemin\nFQDN = nom d'hôte + nom de domaine\ndomaine = organisation + classification"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Décomposer l'URL",
+      "task": "Décompose `http://ftp.monentreprise.net:8080/service/client.html`.",
+      "fields": [
+        {
+          "id": "proto",
+          "label": "**Protocole**",
+          "answer": "http"
+        },
+        {
+          "id": "fqdn",
+          "label": "**FQDN**",
+          "answer": "ftp.monentreprise.net"
+        },
+        {
+          "id": "dom",
+          "label": "**Nom de domaine**",
+          "answer": "monentreprise.net"
+        },
+        {
+          "id": "orga",
+          "label": "**Organisation**",
+          "answer": "monentreprise"
+        },
+        {
+          "id": "port",
+          "label": "**Port**",
+          "answer": "8080"
+        },
+        {
+          "id": "chemin",
+          "label": "**Chemin d'accès**",
+          "answer": "service/client.html",
+          "accept": [
+            "/service/client.html"
+          ]
+        }
+      ],
+      "solution": "Protocole http ; FQDN ftp.monentreprise.net ; nom de domaine monentreprise.net ; organisation monentreprise ; classification net ; port 8080 ; chemin service/client.html.",
+      "explain": "Le FQDN comprend le nom d'hôte (ftp) et le nom de domaine (monentreprise.net)."
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Port par défaut de https",
+      "task": "Quand on tape `https://www.google.fr` sans port, quel est le port utilisé par défaut ?",
+      "options": [
+        "25",
+        "443",
+        "21",
+        "80"
+      ],
+      "answer": 1,
+      "explain": "Le port par défaut de HTTP est 80 ; celui de HTTPS est 443. Le navigateur utilise le port du protocole quand aucun port n'est précisé."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Protéger les adresses",
+      "task": "Un client veut envoyer un message à 20 personnes sans qu'elles voient les adresses des autres. Quel champ utiliser pour les destinataires ?",
+      "options": [
+        "CC (copie carbone)",
+        "Objet",
+        "CCI (copie carbone invisible)",
+        "À"
+      ],
+      "answer": 2,
+      "explain": "Les adresses placées en CCI ne sont pas visibles des autres destinataires ; en À et CC, elles le sont."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Internet ou Web ?",
+      "task": "Quelle affirmation est correcte ?",
+      "options": [
+        "Internet et le Web sont exactement la même chose",
+        "Internet est l'infrastructure, le Web est un service qui fonctionne dessus",
+        "Le Web est un câble",
+        "Internet est un navigateur"
+      ],
+      "answer": 1,
+      "explain": "La messagerie et le FTP sont d'autres services d'Internet, au même titre que le Web."
+    }
+  ],
+  "debrief": [
+    "Une URL se lit : protocole, FQDN, port, chemin.",
+    "HTTP = 80, HTTPS = 443 par défaut.",
+    "CCI cache les adresses des destinataires aux autres."
+  ]
+}

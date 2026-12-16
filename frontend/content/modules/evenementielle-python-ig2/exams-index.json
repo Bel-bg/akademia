@@ -1,0 +1,18 @@
+[
+  {
+    "n": 1,
+    "title": "Épreuve n° 1 · Entraînement : POO, Tkinter et évènements",
+    "scenario": "Comptes bancaires et fenêtre de salutation",
+    "cas": "Cours 1 à 5 : paradigmes, POO, Tkinter, bind, grid",
+    "durationMinutes": 90,
+    "points": 20
+  },
+  {
+    "n": 2,
+    "title": "Épreuve n° 2 · Entraînement : SQLite et application de gestion de contacts",
+    "scenario": "Carnet de contacts",
+    "cas": "Cours 4 à 6 : évènements, grid, SQLite, CRUD, Treeview",
+    "durationMinutes": 120,
+    "points": 20
+  }
+]

@@ -214,5 +214,29 @@
     "cas": "FSPL, marge, Fresnel, pointage",
     "durationMinutes": 90,
     "points": 20
+  },
+  {
+    "n": 28,
+    "title": "Épreuve n° 28 · Rattrapage Réseaux Avancés (1 h 30, sujet réel 2019)",
+    "scenario": "Rattrapage 2019 : adressage IPv4/IPv6, couches TCP/IP, routage",
+    "cas": "classement protocoles, tableaux IPv4/IPv6 à compléter, QCM",
+    "durationMinutes": 90,
+    "points": 20
+  },
+  {
+    "n": 29,
+    "title": "Épreuve n° 29 · Réseau Avancé RIM (sujet réel ENEAM 2018)",
+    "scenario": "Réseau Avancé RIM 2018 : QCM réseau/iptables/MAC, analyse de trame DNS",
+    "cas": "QCM de culture réseau, décodage d'une trame Ethernet/IPv4/UDP/DNS capturée",
+    "durationMinutes": 90,
+    "points": 20
+  },
+  {
+    "n": 30,
+    "title": "Épreuve n° 30 · Réseaux avancés (2 h 30, sujet réel ENEAM 2024)",
+    "scenario": "ENEAM 2024 : Spanning Tree, décodage de trame, subnetting et agrandissement, routage point à point, bash/sed/awk",
+    "cas": "spanning tree, lecture de trame DNS, sous-réseau /28 à agrandir, QCM réseau/Linux",
+    "durationMinutes": 150,
+    "points": 20
   }
 ]

@@ -1,0 +1,101 @@
+{
+  "id": "essai-contrainte-materiaux",
+  "order": 3,
+  "title": "Diagonaliser un essai de contrainte",
+  "ticket": "ALG1-103",
+  "priority": "Haute",
+  "client": "Laboratoire d'essais Matériaux+",
+  "minutes": 32,
+  "level": "Intermédiaire",
+  "chapters": ["1-4-valeurs-propres-formes"],
+  "context": [
+    "Le laboratoire mesure l'état de contrainte d'une pièce métallique en un point précis, représenté par une matrice symétrique. Avant de conclure si la pièce résiste, l'ingénieur veut connaître les directions et intensités dans lesquelles la contrainte est la plus simple à lire — c'est-à-dire diagonaliser la matrice.",
+    "{user}, le technicien t'a transmis la matrice mesurée et te demande de vérifier ses premiers calculs avant de les inscrire au rapport officiel."
+  ],
+  "objectives": [
+    "Vérifier qu'un vecteur donné est un vecteur propre",
+    "Reconnaître pourquoi le vecteur nul n'est jamais un vecteur propre",
+    "Utiliser la trace et le déterminant pour contrôler des valeurs propres",
+    "Réduire une forme quadratique à partir d'une base de vecteurs propres"
+  ],
+  "reference": [
+    { "title": "Vecteur propre", "sql": "Av = λv, avec v non nul." },
+    { "title": "Contrôle rapide", "sql": "Pour une matrice 2×2 : somme des valeurs propres = trace(A) ; produit des valeurs propres = det(A)." },
+    { "title": "Forme quadratique réduite", "sql": "q(x) = xᵀAx devient, dans une base orthonormale de vecteurs propres, une somme de carrés pondérés par les valeurs propres." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Vérifier le premier vecteur propre",
+      "task": "La matrice de contrainte mesurée est A = [[2, 1], [1, 2]]. Le technicien affirme que v = (1, 1) est un vecteur propre. Calcule Av, puis donne la valeur propre λ associée.",
+      "fields": [
+        { "id": "av", "label": "**Av** (les deux coordonnées)", "answer": "(3, 3)", "accept": ["3,3", "[3,3]"] },
+        { "id": "lambda", "label": "**λ** associé", "answer": "3" }
+      ],
+      "solution": "Av = (2×1+1×1, 1×1+2×1) = (3, 3) = 3×(1, 1). La valeur propre associée est λ = 3.",
+      "explain": "Av est bien un multiple de v (3 fois), ce qui confirme que (1,1) est vecteur propre de valeur propre 3 — le technicien a raison sur ce premier point."
+    },
+    {
+      "id": "s2",
+      "kind": "choice",
+      "title": "Une objection du stagiaire",
+      "task": "Un stagiaire remarque que A×(0,0) = 3×(0,0) est également vraie, et se demande si (0,0) devrait aussi être listé comme vecteur propre associé à λ=3. Que lui réponds-tu ?",
+      "options": [
+        "Non : le vecteur nul vérifie toujours A·0 = λ·0 pour n'importe quelle valeur de λ, ce qui ne dit rien de spécifique à la matrice. Par définition, un vecteur propre doit être non nul",
+        "Oui, il faut l'ajouter à la liste des vecteurs propres associés à λ=3",
+        "Non, mais seulement parce que (0,0) n'a pas de norme"
+      ],
+      "answer": 0,
+      "explain": "C'est exactement le piège que signale le cours : l'égalité A·0 = λ·0 est triviale et vraie pour tout λ, elle ne révèle rien sur la matrice. La définition exclut explicitement le vecteur nul pour que « valeur propre » garde un sens informatif."
+    },
+    {
+      "id": "s3",
+      "kind": "fields",
+      "title": "Le contrôle rapide avant de continuer",
+      "task": "Avant de chercher le second vecteur propre, utilise un contrôle rapide. Donne la trace de A et son déterminant.",
+      "fields": [
+        { "id": "trace", "label": "**trace(A)** (somme de la diagonale)", "answer": "4" },
+        { "id": "det", "label": "**det(A)**", "answer": "3" }
+      ],
+      "solution": "trace(A) = 2 + 2 = 4. det(A) = 2×2 - 1×1 = 3.",
+      "explain": "Pour une matrice 2×2 diagonalisable, la somme des deux valeurs propres doit égaler la trace (4) et leur produit doit égaler le déterminant (3). Comme la première valeur propre trouvée est 3, la seconde doit vérifier 3 + λ₂ = 4, donc λ₂ = 1 — et 3 × 1 = 3 confirme bien le déterminant."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Le second vecteur propre",
+      "task": "D'après le contrôle précédent, la seconde valeur propre est λ₂ = 1. Vérifie que w = (1, -1) est un vecteur propre associé en calculant Aw.",
+      "fields": [
+        { "id": "aw", "label": "**Aw** (les deux coordonnées)", "answer": "(1, -1)", "accept": ["1,-1", "[1,-1]"] }
+      ],
+      "solution": "Aw = (2×1+1×(-1), 1×1+2×(-1)) = (1, -1) = 1×(1, -1).",
+      "explain": "Aw = w exactement : (1,-1) est bien vecteur propre de valeur propre 1. Avec (1,1) pour λ=3, le laboratoire dispose maintenant d'une base complète de vecteurs propres : A est diagonalisable."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "Rédiger la conclusion du rapport",
+      "task": "L'énergie de déformation mesurée au point étudié s'écrit q(x, y) = 2x² + 2xy + 2y², dont la matrice symétrique est exactement A. Dans la base orthonormale portée par (1,1) et (1,-1), quelle est la forme réduite de q, et que peux-tu écrire dans le rapport ?",
+      "options": [
+        "q = 3u² + v² (avec u, v les nouvelles coordonnées) : l'énergie se décompose selon deux directions indépendantes, pondérées par les valeurs propres 3 et 1 — aucun terme croisé ne subsiste",
+        "q = 2u² + 2v², car les coefficients diagonaux de A ne changent pas de base",
+        "La forme quadratique ne peut pas se simplifier sans perdre d'information"
+      ],
+      "answer": 0,
+      "explain": "Diagonaliser une forme quadratique élimine précisément le terme croisé (ici 2xy) : dans la base de vecteurs propres, l'énergie se lit comme une simple somme pondérée par les valeurs propres trouvées, 3 et 1. C'est ce résultat, plus lisible qu'une expression avec un terme croisé, qui doit figurer dans le rapport du laboratoire."
+    }
+  ],
+  "debrief": [
+    "Vérifier Av = λv suffit à confirmer un vecteur propre proposé, sans repasser par le déterminant det(A - λI) = 0.",
+    "Le vecteur nul n'est jamais un vecteur propre : A·0 = λ·0 est vrai pour tout λ et ne renseigne sur rien.",
+    "Pour une matrice 2×2, trace = somme des valeurs propres et déterminant = leur produit : un contrôle rapide avant de conclure.",
+    "Diagonaliser une forme quadratique élimine ses termes croisés : le résultat est une somme de carrés pondérés par les valeurs propres."
+  ],
+  "teaser": "Une pièce métallique, une matrice de contrainte, et un rapport à vérifier avant publication.",
+  "dialogue": [
+    "{user}, le technicien a mesuré l'état de contrainte de la pièce et commencé les calculs de diagonalisation. Avant que ça parte dans le rapport officiel, je veux une double vérification.",
+    "Prends son relevé, vérifie chaque valeur propre, et donne-moi la conclusion en une phrase claire pour l'ingénieur."
+  ],
+  "outro": "Calculs vérifiés, rapport validé : le laboratoire peut publier ses résultats en toute confiance."
+}

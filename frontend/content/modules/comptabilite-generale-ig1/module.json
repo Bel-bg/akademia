@@ -1,0 +1,84 @@
+{
+  "id": "comptabilite-generale-ig1",
+  "title": "Comptabilité générale",
+  "subtitle": "Bilan, partie double, journal, opérations courantes et travaux d'inventaire · ENEAM · IG1",
+  "description": "Un parcours de première année sur les bases de la comptabilité générale : le patrimoine de l'entreprise et le bilan, le compte et le principe de la partie double, le journal et le grand livre, les opérations courantes d'achat/vente et la TVA, les travaux d'inventaire (amortissements) et la détermination du résultat de l'exercice. Il couvre les notions recensées dans la partie Comptabilité générale du recueil d'épreuves IG1, avec des explications et sujets d'entraînement originaux.",
+  "emoji": "🧾",
+  "color": "#B91C1C",
+  "level": "Licence 1",
+  "estimatedHours": 12,
+  "cursus": ["IG1"],
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 · Patrimoine, bilan et partie double",
+      "chapters": ["1-1-patrimoine-bilan", "1-2-compte-partie-double"]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 · Enregistrer les opérations",
+      "chapters": ["1-3-journal-grand-livre-balance", "1-4-achats-ventes-tva"]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 · Clôture de l'exercice",
+      "chapters": ["1-5-amortissements-inventaire", "1-6-compte-resultat"]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "1-1-patrimoine-bilan",
+      "number": "1.1",
+      "title": "Le patrimoine de l'entreprise et le bilan",
+      "summary": "Actif et passif, structure du bilan, équilibre emplois-ressources, notion de patrimoine net.",
+      "minutes": 11,
+      "file": "1-1-patrimoine-bilan.md"
+    },
+    {
+      "id": "1-2-compte-partie-double",
+      "number": "1.2",
+      "title": "Le compte et le principe de la partie double",
+      "summary": "Débit, crédit, fonctionnement des comptes de bilan et de gestion, classes du plan comptable, principe de la partie double.",
+      "minutes": 12,
+      "file": "1-2-compte-partie-double.md"
+    },
+    {
+      "id": "1-3-journal-grand-livre-balance",
+      "number": "1.3",
+      "title": "Le journal, le grand livre et la balance",
+      "summary": "Enregistrement chronologique au journal, report au grand livre, balance des comptes et vérification de l'équilibre.",
+      "minutes": 12,
+      "file": "1-3-journal-grand-livre-balance.md"
+    },
+    {
+      "id": "1-4-achats-ventes-tva",
+      "number": "1.4",
+      "title": "Les opérations courantes : achats, ventes et TVA",
+      "summary": "Factures d'achat et de vente, réductions commerciales et financières, mécanisme de la TVA collectée et déductible.",
+      "minutes": 13,
+      "file": "1-4-achats-ventes-tva.md"
+    },
+    {
+      "id": "1-5-amortissements-inventaire",
+      "number": "1.5",
+      "title": "Les travaux d'inventaire : amortissements et régularisations",
+      "summary": "Dépréciation des immobilisations, amortissement linéaire, charges et produits constatés d'avance.",
+      "minutes": 13,
+      "file": "1-5-amortissements-inventaire.md"
+    },
+    {
+      "id": "1-6-compte-resultat",
+      "number": "1.6",
+      "title": "Le compte de résultat et le résultat de l'exercice",
+      "summary": "Charges et produits, structure du compte de résultat, calcul du résultat net et lien avec le bilan.",
+      "minutes": 12,
+      "file": "1-6-compte-resultat.md"
+    }
+  ],
+  "features": {
+    "quiz": true,
+    "blitz": true,
+    "exams": true,
+    "flashcards": true
+  }
+}

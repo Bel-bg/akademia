@@ -1,0 +1,218 @@
+[
+  {
+    "id": "compta-q001",
+    "chapter": "1-1-patrimoine-bilan",
+    "difficulty": 1,
+    "q": "Que décrit le bilan d'une entreprise ?",
+    "options": ["L'activité de l'entreprise sur toute la durée de l'exercice", "Le patrimoine de l'entreprise à une date donnée", "Uniquement les bénéfices réalisés", "Uniquement les dettes de l'entreprise"],
+    "answer": 1,
+    "explain": "Le bilan est une photographie du patrimoine à un instant donné, contrairement au compte de résultat qui couvre une période."
+  },
+  {
+    "id": "compta-q002",
+    "chapter": "1-1-patrimoine-bilan",
+    "difficulty": 1,
+    "q": "Dans quelle masse du bilan trouve-t-on les stocks et les créances clients ?",
+    "options": ["Actif immobilisé", "Actif circulant", "Capitaux propres", "Dettes"],
+    "answer": 1,
+    "explain": "Stocks et créances se renouvellent au cours du cycle d'exploitation : ils appartiennent à l'actif circulant."
+  },
+  {
+    "id": "compta-q003",
+    "chapter": "1-1-patrimoine-bilan",
+    "difficulty": 2,
+    "q": "Une entreprise a un actif total de 12 000 000 F et des dettes de 4 000 000 F. Quels sont ses capitaux propres ?",
+    "options": ["4 000 000 F", "8 000 000 F", "12 000 000 F", "16 000 000 F"],
+    "answer": 1,
+    "explain": "Capitaux propres = Actif - Dettes = 12 000 000 - 4 000 000 = 8 000 000 F."
+  },
+  {
+    "id": "compta-q004",
+    "chapter": "1-1-patrimoine-bilan",
+    "difficulty": 1,
+    "q": "Pourquoi le total de l'actif est-il toujours égal au total du passif ?",
+    "options": ["C'est une coïncidence sans justification", "Parce que chaque ressource financière (passif) a nécessairement été employée quelque part (actif)", "Parce que la loi l'exige sans raison comptable", "Ce n'est vrai que pour les grandes entreprises"],
+    "answer": 1,
+    "explain": "L'actif représente les emplois des ressources, le passif leur origine : les deux masses décrivent la même réalité sous deux angles."
+  },
+  {
+    "id": "compta-q005",
+    "chapter": "1-2-compte-partie-double",
+    "difficulty": 1,
+    "q": "Un compte de charge augmente-t-il au débit ou au crédit ?",
+    "options": ["Au débit", "Au crédit", "Ni l'un ni l'autre", "Cela dépend du mois"],
+    "answer": 0,
+    "explain": "Comme les comptes d'actif, les comptes de charge augmentent au débit."
+  },
+  {
+    "id": "compta-q006",
+    "chapter": "1-2-compte-partie-double",
+    "difficulty": 1,
+    "q": "Un compte de passif (par exemple une dette) augmente-t-il au débit ou au crédit ?",
+    "options": ["Au débit", "Au crédit", "Toujours aux deux simultanément", "Les comptes de passif n'augmentent jamais"],
+    "answer": 1,
+    "explain": "Les comptes de passif (et de produit) augmentent au crédit."
+  },
+  {
+    "id": "compta-q007",
+    "chapter": "1-2-compte-partie-double",
+    "difficulty": 2,
+    "q": "Que signifie le principe de la partie double ?",
+    "options": ["Chaque opération s'enregistre deux fois dans le même compte", "Chaque opération s'enregistre dans au moins deux comptes, pour un total identique au débit et au crédit", "Il faut toujours deux comptables pour valider une écriture", "Chaque facture doit être imprimée en deux exemplaires"],
+    "answer": 1,
+    "explain": "Toute opération a une double nature (ressource/emploi) et mouvemente au moins deux comptes, avec égalité des totaux débit et crédit."
+  },
+  {
+    "id": "compta-q008",
+    "chapter": "1-2-compte-partie-double",
+    "difficulty": 2,
+    "q": "À quelles classes du plan comptable (système OHADA) appartiennent les comptes de charges et de produits ?",
+    "options": ["Classes 1 et 2", "Classes 4 et 5", "Classes 6 et 7", "Classes 2 et 3"],
+    "answer": 2,
+    "explain": "Classe 6 = charges, classe 7 = produits ; elles alimentent le compte de résultat (contrairement aux classes 1 à 5, qui alimentent le bilan)."
+  },
+  {
+    "id": "compta-q009",
+    "chapter": "1-3-journal-grand-livre-balance",
+    "difficulty": 1,
+    "q": "Dans quel ordre les opérations sont-elles enregistrées au journal ?",
+    "options": ["Par ordre alphabétique des comptes", "Par ordre chronologique", "Par montant décroissant", "Par ordre de numéro de compte"],
+    "answer": 1,
+    "explain": "Le journal enregistre les opérations au jour le jour, dans l'ordre chronologique."
+  },
+  {
+    "id": "compta-q010",
+    "chapter": "1-3-journal-grand-livre-balance",
+    "difficulty": 1,
+    "q": "Que fait-on exactement lors d'un « report » au grand livre ?",
+    "options": ["On supprime les écritures du journal", "On reclasse les écritures du journal, compte par compte", "On calcule directement le résultat net", "On annule les erreurs du journal"],
+    "answer": 1,
+    "explain": "Le report recopie les mêmes informations que le journal, mais organisées par compte plutôt que par date."
+  },
+  {
+    "id": "compta-q011",
+    "chapter": "1-3-journal-grand-livre-balance",
+    "difficulty": 2,
+    "q": "Un compte « Banque » totalise 2 000 000 F de débits et 1 300 000 F de crédits. Quel est son solde, et de quel type ?",
+    "options": ["700 000 F, créditeur", "700 000 F, débiteur", "3 300 000 F, débiteur", "1 300 000 F, créditeur"],
+    "answer": 1,
+    "explain": "Solde = 2 000 000 - 1 300 000 = 700 000 F. Le total débit étant supérieur, le solde est débiteur."
+  },
+  {
+    "id": "compta-q012",
+    "chapter": "1-3-journal-grand-livre-balance",
+    "difficulty": 2,
+    "q": "Si la balance des comptes est parfaitement équilibrée, peut-on en conclure qu'aucune erreur n'a été commise ?",
+    "options": ["Oui, un équilibre parfait garantit l'absence totale d'erreur", "Non, une écriture totalement oubliée ou une erreur symétrique sur deux comptes peut laisser la balance équilibrée malgré tout", "Non, la balance n'est jamais censée être équilibrée", "Oui, mais seulement si l'entreprise est petite"],
+    "answer": 1,
+    "explain": "L'équilibre ne prouve que l'absence d'erreur d'équilibrage, pas l'absence de toute erreur (omission, inversion symétrique…)."
+  },
+  {
+    "id": "compta-q013",
+    "chapter": "1-4-achats-ventes-tva",
+    "difficulty": 1,
+    "q": "Qu'est-ce que la TVA déductible ?",
+    "options": ["La TVA facturée par l'entreprise à ses clients", "La TVA payée par l'entreprise à ses fournisseurs, récupérable", "Une réduction commerciale sur facture", "Le bénéfice net de l'entreprise"],
+    "answer": 1,
+    "explain": "La TVA déductible est celle que l'entreprise paie à l'achat ; elle est récupérable auprès de l'État."
+  },
+  {
+    "id": "compta-q014",
+    "chapter": "1-4-achats-ventes-tva",
+    "difficulty": 2,
+    "q": "Une entreprise a 900 000 F de TVA collectée et 360 000 F de TVA déductible sur le mois. Quel est le montant de TVA à reverser à l'État ?",
+    "options": ["360 000 F", "540 000 F", "900 000 F", "1 260 000 F"],
+    "answer": 1,
+    "explain": "TVA à reverser = TVA collectée - TVA déductible = 900 000 - 360 000 = 540 000 F."
+  },
+  {
+    "id": "compta-q015",
+    "chapter": "1-4-achats-ventes-tva",
+    "difficulty": 2,
+    "q": "Les réductions commerciales en cascade (rabais, remise, ristourne) s'appliquent-elles avant ou après le calcul de la TVA ?",
+    "options": ["Avant : elles diminuent le montant sur lequel la TVA est calculée", "Après : elles s'appliquent sur le montant TTC final", "Elles n'ont aucun lien avec la TVA", "Seulement les ristournes s'appliquent avant la TVA"],
+    "answer": 0,
+    "explain": "Les réductions commerciales réduisent le montant brut avant calcul de la TVA, contrairement à l'escompte qui est une réduction financière traitée à part."
+  },
+  {
+    "id": "compta-q016",
+    "chapter": "1-4-achats-ventes-tva",
+    "difficulty": 1,
+    "q": "La TVA est-elle une charge pour l'entreprise ?",
+    "options": ["Oui, toujours", "Non : elle transite par des comptes de tiers, l'entreprise ne fait que la collecter pour l'État", "Oui, mais seulement la TVA déductible", "Non, car la TVA n'existe pas en comptabilité"],
+    "answer": 1,
+    "explain": "La TVA n'est ni une charge ni un produit : elle est logée dans des comptes de tiers (État) en attendant d'être reversée ou récupérée."
+  },
+  {
+    "id": "compta-q017",
+    "chapter": "1-5-amortissements-inventaire",
+    "difficulty": 1,
+    "q": "Un véhicule de 6 000 000 F est amorti linéairement sur 5 ans. Quelle est l'annuité d'amortissement ?",
+    "options": ["600 000 F", "1 000 000 F", "1 200 000 F", "6 000 000 F"],
+    "answer": 2,
+    "explain": "Annuité = Valeur d'origine / Durée = 6 000 000 / 5 = 1 200 000 F."
+  },
+  {
+    "id": "compta-q018",
+    "chapter": "1-5-amortissements-inventaire",
+    "difficulty": 2,
+    "q": "Après 2 ans d'amortissement (annuité 1 200 000 F), quelle est la valeur nette comptable du véhicule de 6 000 000 F ?",
+    "options": ["1 200 000 F", "2 400 000 F", "3 600 000 F", "4 800 000 F"],
+    "answer": 2,
+    "explain": "VNC = 6 000 000 - (2 × 1 200 000) = 6 000 000 - 2 400 000 = 3 600 000 F."
+  },
+  {
+    "id": "compta-q019",
+    "chapter": "1-5-amortissements-inventaire",
+    "difficulty": 1,
+    "q": "La dotation aux amortissements correspond-elle à une sortie d'argent le jour où elle est enregistrée ?",
+    "options": ["Oui, c'est un décaissement immédiat", "Non, c'est une charge calculée ; l'argent a déjà été décaissé à l'achat de l'immobilisation", "Oui, mais seulement pour les véhicules", "Cela dépend du taux d'amortissement choisi"],
+    "answer": 1,
+    "explain": "L'amortissement étale comptablement une dépense déjà décaissée au moment de l'achat ; ce n'est pas une nouvelle sortie de trésorerie."
+  },
+  {
+    "id": "compta-q020",
+    "chapter": "1-5-amortissements-inventaire",
+    "difficulty": 2,
+    "q": "Une assurance de 1 200 000 F couvre le 1er octobre N au 30 septembre N+1. Quelle part doit rester une charge de l'exercice N (clos au 31 décembre) ?",
+    "options": ["300 000 F (3 mois)", "600 000 F (6 mois)", "900 000 F (9 mois)", "1 200 000 F (12 mois)"],
+    "answer": 0,
+    "explain": "Seuls 3 mois (octobre à décembre) concernent l'exercice N : 1 200 000 × 3/12 = 300 000 F. Le reste est une charge constatée d'avance."
+  },
+  {
+    "id": "compta-q021",
+    "chapter": "1-6-compte-resultat",
+    "difficulty": 1,
+    "q": "Que calcule-t-on en faisant Total des produits − Total des charges ?",
+    "options": ["Le total de l'actif", "Le résultat net de l'exercice", "La TVA à reverser", "La valeur nette comptable"],
+    "answer": 1,
+    "explain": "Résultat net = Produits - Charges ; positif, c'est un bénéfice, négatif, une perte."
+  },
+  {
+    "id": "compta-q022",
+    "chapter": "1-6-compte-resultat",
+    "difficulty": 2,
+    "q": "Une entreprise a 15 000 000 F de produits et 12 800 000 F de charges sur l'exercice. Quel est son résultat net, et de quelle nature ?",
+    "options": ["27 800 000 F, bénéfice", "2 200 000 F, bénéfice", "2 200 000 F, perte", "12 800 000 F, perte"],
+    "answer": 1,
+    "explain": "Résultat net = 15 000 000 - 12 800 000 = 2 200 000 F, positif : c'est un bénéfice."
+  },
+  {
+    "id": "compta-q023",
+    "chapter": "1-6-compte-resultat",
+    "difficulty": 2,
+    "q": "Comment le résultat de l'exercice influence-t-il le bilan de clôture ?",
+    "options": ["Il n'a aucun impact sur le bilan", "Il vient modifier les capitaux propres (les augmenter en cas de bénéfice, les diminuer en cas de perte)", "Il modifie uniquement l'actif immobilisé", "Il remplace entièrement le passif"],
+    "answer": 1,
+    "explain": "Le résultat net rejoint les capitaux propres du bilan de clôture, ce qui explique pourquoi le bilan reste toujours équilibré."
+  },
+  {
+    "id": "compta-q024",
+    "chapter": "1-6-compte-resultat",
+    "difficulty": 2,
+    "q": "Une entreprise bénéficiaire peut-elle manquer de trésorerie disponible ?",
+    "options": ["Non, un bénéfice garantit toujours des liquidités suffisantes", "Oui : le résultat comptable et la trésorerie disponible sont deux notions distinctes (créances non encore encaissées, par exemple)", "Non, c'est comptablement impossible", "Oui, mais uniquement si l'entreprise est en perte"],
+    "answer": 1,
+    "explain": "Un bénéfice peut coexister avec un manque de liquidités si une grande partie des ventes n'a pas encore été encaissée."
+  }
+]

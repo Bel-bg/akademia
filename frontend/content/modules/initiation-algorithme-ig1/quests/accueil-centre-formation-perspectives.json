@@ -1,0 +1,93 @@
+{
+  "id": "accueil-centre-formation-perspectives",
+  "order": 1,
+  "title": "Automatiser l'accueil des candidats",
+  "ticket": "ALGO1-101",
+  "priority": "Normale",
+  "client": "Centre de formation Perspectives",
+  "minutes": 28,
+  "level": "Fondamental",
+  "chapters": ["1-1-notions-fondamentales", "1-2-instructions-expressions", "1-3-conditions"],
+  "context": [
+    "Le centre de formation Perspectives reçoit des candidats toute la journée et note, à la main, l'heure d'arrivée en secondes depuis l'ouverture, puis décide si le dossier (moyenne du concours d'entrée) est admis.",
+    "{user}, la secrétaire veut un petit algorithme qui convertit l'horodatage en heures/minutes/secondes lisibles, et qui applique la règle d'admission sans erreur de borne."
+  ],
+  "objectives": [
+    "Utiliser DIV et MOD pour convertir une durée",
+    "Écrire une condition avec la bonne inclusion des bornes",
+    "Tracer un algorithme pour vérifier son résultat à la main",
+    "Prévoir un cas par défaut pour une saisie invalide"
+  ],
+  "reference": [
+    { "title": "DIV / MOD", "sql": "heures ← n DIV 3600\nreste ← n MOD 3600\nminutes ← reste DIV 60\nsecondes ← reste MOD 60" },
+    { "title": "Condition", "sql": "SI condition ALORS\n    instructions\nSINON\n    instructions\nFINSI" }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "fields",
+      "title": "Convertir l'horodatage",
+      "task": "Un candidat arrive à n = 7325 secondes après l'ouverture. Calcule heures = n DIV 3600, puis minutes et secondes à partir du reste.",
+      "fields": [
+        { "id": "heures", "label": "**heures**", "answer": "2" },
+        { "id": "minutes", "label": "**minutes**", "answer": "2" },
+        { "id": "secondes", "label": "**secondes**", "answer": "5" }
+      ],
+      "solution": "heures = 7325 DIV 3600 = 2. reste = 7325 MOD 3600 = 125. minutes = 125 DIV 60 = 2. secondes = 125 MOD 60 = 5.",
+      "explain": "2×3600=7200, il reste 125 secondes après les heures pleines. 125 DIV 60 = 2 minutes, et il reste 5 secondes. Le candidat est arrivé à 2h02min05s après l'ouverture."
+    },
+    {
+      "id": "s2",
+      "kind": "pseudo",
+      "title": "Écrire la règle d'admission",
+      "task": "Écris l'algorithme (pseudo-code) qui affiche \"Admis\" si moyenne est supérieure ou égale à 10, et \"Non admis\" sinon. Le simulateur exécutera réellement ton code sur plusieurs moyennes.",
+      "filename": "admission.pseudo",
+      "template": "// TODO : condition d'admission\n",
+      "tests": [
+        { "label": "moyenne = 12 (admis net)", "vars": { "moyenne": 12 }, "expectOutputs": ["Admis"] },
+        { "label": "moyenne = 10 (cas limite, doit être admis)", "vars": { "moyenne": 10 }, "expectOutputs": ["Admis"] },
+        { "label": "moyenne = 5 (non admis)", "vars": { "moyenne": 5 }, "expectOutputs": ["Non admis"] }
+      ],
+      "solution": "SI moyenne >= 10 ALORS\n    Ecrire(\"Admis\")\nSINON\n    Ecrire(\"Non admis\")\nFINSI",
+      "explain": ">= inclut la borne 10 : un candidat à exactement 10 de moyenne doit être admis. Une condition avec > seul (strict) exclurait à tort ce candidat, ce qui ne correspond pas à la règle énoncée."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Un dossier à la limite",
+      "task": "Un candidat a 10,0 de moyenne exactement. D'après l'algorithme écrit à l'étape précédente, est-il admis ?",
+      "options": [
+        "Oui : moyenne >= 10 est vraie pour moyenne = 10, puisque >= inclut l'égalité",
+        "Non, car 10 n'est pas strictement supérieur à 10",
+        "Cela dépend de l'arrondi utilisé par le centre"
+      ],
+      "answer": 0,
+      "explain": "C'est exactement le genre de cas limite que le cours demande de tester explicitement : avec >=, la valeur 10 vérifie la condition et le candidat est admis. Tester ce cas précis évite une erreur silencieuse de borne."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Un menu pour le jour du concours",
+      "task": "La secrétaire veut un menu : 1 = inscrire un candidat, 2 = afficher les admis, 3 = quitter. Comment traiter une saisie comme 7, qui ne correspond à aucune option ?",
+      "options": [
+        "Prévoir un cas par défaut (dans une structure SELON ... CAS, ou un dernier SINON) qui signale une option invalide, sans déclencher aucune des trois actions",
+        "Ignorer le problème : une saisie invalide ne peut pas se produire en pratique",
+        "Exécuter automatiquement l'option 1 par défaut, pour ne jamais bloquer le programme"
+      ],
+      "answer": 0,
+      "explain": "Un menu ne doit jamais lancer une opération pour une saisie non prévue — exécuter l'option 1 par défaut pourrait inscrire un candidat par erreur. Le cours est clair : toujours prévoir un cas par défaut qui se contente de signaler l'erreur."
+    }
+  ],
+  "debrief": [
+    "DIV et MOD se combinent pour décomposer une durée en unités emboîtées (heures, puis minutes, puis secondes).",
+    ">= inclut la borne, > seul l'exclut : toujours vérifier quelle inclusion l'énoncé demande réellement.",
+    "Teste systématiquement les valeurs limites d'une condition (ici moyenne = 10 pile), pas seulement des cas ordinaires.",
+    "Un menu doit toujours prévoir un cas par défaut pour une saisie invalide, sans jamais exécuter une action non demandée."
+  ],
+  "teaser": "Des candidats toute la journée, une règle d'admission à ne jamais prendre en défaut.",
+  "dialogue": [
+    "{user}, je note l'heure d'arrivée de chaque candidat en secondes depuis l'ouverture, et je dois vérifier son admission selon sa moyenne au concours.",
+    "Peux-tu m'écrire un petit algorithme fiable, qui ne se trompe jamais sur les cas limites ?"
+  ],
+  "outro": "Règle d'admission vérifiée et horodatage lisible : plus aucun candidat mal classé à la limite des 10 de moyenne."
+}

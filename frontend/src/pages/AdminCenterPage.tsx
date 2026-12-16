@@ -1,6 +1,6 @@
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from 'react';
 import { Mascot } from '@/components/Mascot';
-import { AdminAuthError, ActivityAccount, ActivityJournal, AnalyticsReport, StorageStatus, AdminStats, Partner, PartnerInput, AdminUserDetail, AuditEntry, Controls, ControlsPatch, UserQuery, UsersPage, adminApi, downloadAccountsCsv } from '@/lib/adminApi';
+import { AdminAuthError, FeedbackCategory, FeedbackItem, FeedbackPage, FeedbackStatus, ActivityAccount, ActivityJournal, AnalyticsReport, StorageStatus, AdminStats, Partner, PartnerInput, AdminUserDetail, AuditEntry, Controls, ControlsPatch, UserQuery, UsersPage, adminApi, downloadAccountsCsv } from '@/lib/adminApi';
 
 const KEY = 'akademia:admin-token';
 const LEGACY_KEY = 'akademia:admin-pw';
@@ -11,13 +11,14 @@ const hhmm = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: 
 const dateTime = (iso: string) => new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const DANGER = 'btn bg-bad text-white shadow-[0_4px_0_0_#B91C1C] hover:brightness-105 active:shadow-none';
 const FIELD = 'w-full rounded-2xl border-2 border-line bg-soft/50 px-3.5 py-2 text-sm font-bold text-ink outline-none focus:border-brand';
-type Section = 'overview' | 'users' | 'content' | 'xp' | 'audience' | 'partners' | 'comms' | 'system' | 'audit';
+type Section = 'overview' | 'users' | 'content' | 'xp' | 'audience' | 'feedback' | 'partners' | 'comms' | 'system' | 'audit';
 const NAV: { id: Section; label: string }[] = [
   { id: 'overview', label: 'Vue d’ensemble' },
   { id: 'users', label: 'Comptes' },
   { id: 'content', label: 'Contenu' },
   { id: 'xp', label: 'XP & classement' },
   { id: 'audience', label: 'Audience' },
+  { id: 'feedback', label: 'Suggestions' },
   { id: 'partners', label: 'Partenaires' },
   { id: 'comms', label: 'Communication' },
   { id: 'system', label: 'Système' },
@@ -26,7 +27,7 @@ const NAV: { id: Section; label: string }[] = [
 type Say = (text: string, err?: boolean) => void;
 type Field = { name: string; label: string; kind: 'text' | 'number' | 'textarea' | 'select' | 'date'; options?: { value: string; label: string }[]; value?: string; max?: number; required?: boolean };
 type Ask = { title: string; body?: string; confirm: string; danger?: boolean; fields?: Field[]; requireText?: string; run: (values: Record<string, string>) => void };
-type Ctx = { activityFocus: { id: string; username: string } | null; openActivity: (u: { id: string; username: string }) => void; pw: string; stats: AdminStats; controls: Controls; audit: AuditEntry[]; busy: boolean; say: Say; ask: (a: Ask) => void; patch: (c: ControlsPatch, ok: string) => Promise<void>; reload: () => Promise<void> };
+type Ctx = { activityFocus: { id: string; username: string } | null; openActivity: (u: { id: string; username: string }) => void; pw: string; stats: AdminStats; controls: Controls; audit: AuditEntry[]; busy: boolean; say: Say; ask: (a: Ask) => void; patch: (c: ControlsPatch, ok: string) => Promise<void>; reload: () => Promise<void>; onIdeas: (n: number) => void };
 
 function readPassword(): string {
   try {
@@ -93,6 +94,7 @@ function Overview({ stats, controls, audit, setSection }: Ctx & { setSection: (s
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="État de la plateforme" action={<button type="button" className="btn btn-soft !px-4 !py-1.5 text-xs" onClick={() => setSection('system')}>Gérer</button>}>
           <Table head={['Service', 'État']}>
+            <tr><Td>Message urgent</Td><Td><Pill tone={controls.urgentMessage ? 'bad' : 'soft'}>{controls.urgentMessage ? 'Actif' : 'Aucun'}</Pill></Td></tr>
             <tr><Td>Plateforme</Td><Td><Pill tone={controls.maintenance ? 'warn' : 'good'}>{controls.maintenance ? 'En maintenance' : 'En ligne'}</Pill></Td></tr>
             <tr><Td>Écriture</Td><Td><Pill tone={controls.readOnly ? 'warn' : 'good'}>{controls.readOnly ? 'Lecture seule' : 'Normale'}</Pill></Td></tr>
             <tr><Td>Inscriptions</Td><Td><Pill tone={controls.signupsOpen ? 'good' : 'bad'}>{controls.signupsOpen ? 'Ouvertes' : 'Fermées'}</Pill></Td></tr>
@@ -579,6 +581,138 @@ const partnerState = (p: Partner): { label: string; tone: 'good' | 'warn' | 'sof
     : p.startsAt && Date.parse(p.startsAt) > Date.now() ? { label: 'Programmée', tone: 'warn' }
     : { label: 'En ligne', tone: 'good' };
 
+const FB_STATUS: { id: FeedbackStatus; label: string; tone: 'good' | 'bad' | 'warn' | 'soft' }[] = [
+  { id: 'new', label: 'Nouvelle', tone: 'warn' },
+  { id: 'read', label: 'Lue', tone: 'soft' },
+  { id: 'planned', label: 'Prévue', tone: 'soft' },
+  { id: 'done', label: 'Réalisée', tone: 'good' },
+  { id: 'archived', label: 'Archivée', tone: 'soft' },
+];
+const FB_CATEGORY: Record<FeedbackCategory, string> = { idee: '💡 Idée', amelioration: '✨ Amélioration', souci: '🛠️ Souci', autre: '💬 Autre' };
+
+function FeedbackSection({ pw, say, ask, onIdeas }: Ctx) {
+  const [data, setData] = useState<FeedbackPage | null>(null);
+  const [problem, setProblem] = useState('');
+  const [status, setStatus] = useState<'open' | 'all' | FeedbackStatus>('open');
+  const [category, setCategory] = useState<'all' | FeedbackCategory>('all');
+  const [q, setQ] = useState('');
+  const [term, setTerm] = useState('');
+  const [page, setPage] = useState(1);
+  const [toggling, setToggling] = useState(false);
+
+  useEffect(() => { const id = window.setTimeout(() => { setTerm(q.trim()); setPage(1); }, 300); return () => window.clearTimeout(id); }, [q]);
+  const load = useCallback(async () => {
+    try {
+      const r = await adminApi.feedback(pw, { status, category, q: term, page });
+      setData(r); setProblem(''); onIdeas(r.counts.new);
+    } catch (e) { setProblem(e instanceof Error ? e.message : 'Chargement impossible'); }
+  }, [pw, status, category, term, page, onIdeas]);
+  useEffect(() => { void load(); }, [load]);
+
+  const act = async (job: () => Promise<unknown>, ok: string) => {
+    try { await job(); say(ok); void load(); } catch (e) { say(e instanceof Error ? e.message : 'Action refusée', true); }
+  };
+  const toggle = async () => {
+    if (!data) return;
+    setToggling(true);
+    try {
+      const r = await adminApi.feedbackEnabled(pw, !data.settings.enabled);
+      setData({ ...data, settings: { enabled: r.enabled } });
+      say(r.enabled ? 'Le bandeau « Équipe Akademia » est affiché sur toutes les pages.' : 'Le bandeau est désactivé : il disparaît partout.');
+    } catch (e) { say(e instanceof Error ? e.message : 'Action refusée', true); } finally { setToggling(false); }
+  };
+
+  const counts = data?.counts;
+  return (
+    <div className="space-y-5">
+      <Card title="Bandeau « Équipe Akademia »">
+        <Setting title="Inviter les étudiants à proposer des améliorations" text="Un bandeau chaleureux s’affiche en haut de toutes les pages. Tu peux le couper à tout moment : les propositions déjà reçues sont conservées.">
+          <Switch checked={Boolean(data?.settings.enabled)} onChange={() => void toggle()} label="Afficher le bandeau de suggestions" disabled={!data || toggling} />
+        </Setting>
+      </Card>
+
+      <div className="grid gap-4 sm:grid-cols-4">
+        <Kpi label="Nouvelles" value={nf.format(counts?.new ?? 0)} sub="à lire" color="#FFB020" />
+        <Kpi label="Prévues" value={nf.format(counts?.planned ?? 0)} sub="au programme" color="#1D6FFF" />
+        <Kpi label="Réalisées" value={nf.format(counts?.done ?? 0)} sub="grâce à vous" color="#0D945C" />
+        <Kpi label="Reçues" value={nf.format(counts?.all ?? 0)} sub="au total" color="#7C3AED" />
+      </div>
+
+      <Card title="Propositions reçues">
+        <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
+          <input className={FIELD} type="search" aria-label="Rechercher dans les propositions" placeholder="Rechercher un mot, un pseudo, un e-mail…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <select className={FIELD} aria-label="Filtrer par statut" value={status} onChange={(e) => { setStatus(e.target.value as typeof status); setPage(1); }}>
+            <option value="open">À traiter</option>
+            <option value="all">Toutes</option>
+            {FB_STATUS.map((s) => <option key={s.id} value={s.id}>{s.label}s</option>)}
+          </select>
+          <select className={FIELD} aria-label="Filtrer par type" value={category} onChange={(e) => { setCategory(e.target.value as typeof category); setPage(1); }}>
+            <option value="all">Tous les types</option>
+            {(Object.keys(FB_CATEGORY) as FeedbackCategory[]).map((c) => <option key={c} value={c}>{FB_CATEGORY[c]}</option>)}
+          </select>
+        </div>
+
+        {problem ? <p className="text-sm font-bold text-muted">{problem}</p>
+          : !data ? <p className="text-sm font-bold text-muted" role="status">Chargement…</p>
+          : !data.items.length ? <p className="text-sm font-bold text-muted">{data.counts.all ? 'Aucune proposition ne correspond à ce filtre.' : 'Pas encore de proposition. Dès qu’un étudiant écrira via le bandeau, son message arrivera ici.'}</p>
+          : (
+            <ul className="space-y-3">
+              {data.items.map((i: FeedbackItem) => {
+                const st = FB_STATUS.find((s) => s.id === i.status)!;
+                return (
+                  <li key={i.id} className={`rounded-2xl border-2 p-4 ${i.status === 'new' ? 'border-accent/60 bg-accent/5' : 'border-line'}`}>
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-muted">
+                      <Pill tone={st.tone}>{st.label}</Pill>
+                      <span className="font-extrabold text-ink">{FB_CATEGORY[i.category]}</span>
+                      <span>·</span>
+                      <span>{i.user ? <>de <span className="font-extrabold text-ink">{i.user.username}</span></> : 'Visiteur'}{i.contact ? ` · ${i.contact}` : ''}</span>
+                      <span>·</span><span>{dateTime(i.createdAt)}</span>
+                      {i.path && <><span>·</span><span className="font-mono">{i.path}</span></>}
+                      {i.repliedAt && <Pill tone="good">Répondu</Pill>}
+                    </div>
+                    <p className="mt-2 whitespace-pre-wrap break-words text-sm font-bold leading-relaxed text-ink">{i.message}</p>
+                    {i.note && <p className="mt-2 rounded-xl bg-soft px-3 py-2 text-xs font-bold text-muted">Note interne : {i.note}</p>}
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {FB_STATUS.filter((s) => s.id !== i.status).map((s) => (
+                        <button key={s.id} type="button" className="btn btn-soft !px-3 !py-1 text-xs" onClick={() => void act(() => adminApi.feedbackUpdate(pw, i.id, { status: s.id }), `Marquée « ${s.label.toLowerCase()} »`)}>
+                          {s.id === 'archived' ? 'Archiver' : `Marquer ${s.label.toLowerCase()}`}
+                        </button>
+                      ))}
+                      {i.user && (
+                        <button type="button" className="btn btn-primary !px-3 !py-1 text-xs" onClick={() => ask({
+                          title: `Répondre à ${i.user!.username}`, body: 'Ton message arrive dans ses notifications, signé « Un mot de l’équipe Akademia ».', confirm: 'Envoyer',
+                          fields: [{ name: 'message', label: 'Ton message (240 car. max)', kind: 'textarea', max: 240, required: true, value: 'Merci beaucoup pour ton idée, on l’a bien lue et elle nous fait réfléchir. ' }],
+                          run: (v) => void act(() => adminApi.feedbackReply(pw, i.id, v.message), 'Réponse envoyée'),
+                        })}>Répondre</button>
+                      )}
+                      <button type="button" className="btn btn-soft !px-3 !py-1 text-xs" onClick={() => ask({
+                        title: 'Note interne', body: 'Visible de toi seul.', confirm: 'Enregistrer',
+                        fields: [{ name: 'note', label: 'Note (500 car. max)', kind: 'textarea', max: 500, value: i.note }],
+                        run: (v) => void act(() => adminApi.feedbackUpdate(pw, i.id, { note: v.note }), 'Note enregistrée'),
+                      })}>Note</button>
+                      <button type="button" className={`${DANGER} !px-3 !py-1 text-xs`} onClick={() => ask({
+                        title: 'Supprimer cette proposition ?', body: 'Cette action est définitive.', confirm: 'Supprimer', danger: true,
+                        run: () => void act(() => adminApi.feedbackDelete(pw, i.id), 'Proposition supprimée'),
+                      })}>Supprimer</button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+        {data && data.pages > 1 && (
+          <div className="mt-4 flex items-center justify-between text-sm font-bold">
+            <button type="button" className="btn btn-soft !px-4 !py-1.5 text-xs" disabled={data.page <= 1} onClick={() => setPage(data.page - 1)}>← Précédentes</button>
+            <span className="text-muted">Page {data.page} sur {data.pages} · {nf.format(data.total)} proposition{data.total > 1 ? 's' : ''}</span>
+            <button type="button" className="btn btn-soft !px-4 !py-1.5 text-xs" disabled={data.page >= data.pages} onClick={() => setPage(data.page + 1)}>Suivantes →</button>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}
+
 function PartnersSection({ pw, say, ask }: Ctx) {
   const [list, setList] = useState<Partner[] | null>(null);
   const [storage, setStorage] = useState<StorageStatus | null>(null);
@@ -644,9 +778,11 @@ function PartnersSection({ pw, say, ask }: Ctx) {
 
 function CommsSection({ pw, controls, busy, say, patch, reload }: Ctx) {
   const [banner, setBanner] = useState(controls.banner);
+  const [urgent, setUrgent] = useState(controls.urgentMessage?.text ?? '');
   const [bc, setBc] = useState({ title: '', body: '', url: '/' });
   const [sending, setSending] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [confirmingUrgent, setConfirmingUrgent] = useState(false);
   const send = async () => {
     setSending(true);
     try {
@@ -662,7 +798,24 @@ function CommsSection({ pw, controls, busy, say, patch, reload }: Ctx) {
     }
   };
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="space-y-5">
+      <Card title="Message urgent (plein écran)" className="border-2 border-blue-500/60" action={controls.urgentMessage ? <Pill tone="bad">Actif</Pill> : <Pill tone="soft">Aucun</Pill>}>
+        <p className="mb-3 text-sm font-bold text-muted">S’affiche immédiatement en plein écran, fond bleu, chez tous les élèves connectés : à réserver aux informations qui ne doivent pas être manquées. L’élève doit cliquer sur « J’ai compris » pour le fermer.</p>
+        <textarea className={FIELD} rows={3} maxLength={400} aria-label="Texte du message urgent" placeholder="Ex. : l’examen de demain est reporté à 14 h, salle B2" value={urgent} onChange={(e) => setUrgent(e.target.value)} />
+        <div className="mt-3">
+          {confirmingUrgent ? (
+            <div className="flex flex-wrap items-center gap-2"><span className="text-sm font-extrabold">Afficher ce message à tous les élèves, dès maintenant ?</span>
+              <button type="button" className={DANGER} disabled={busy} onClick={() => { void patch({ urgentMessage: urgent }, 'Message urgent diffusé'); setConfirmingUrgent(false); }}>Oui, diffuser</button>
+              <button type="button" className="btn btn-soft" onClick={() => setConfirmingUrgent(false)}>Annuler</button></div>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn bg-blue-600 text-white shadow-[0_4px_0_0_#1D4ED8] hover:brightness-105 active:shadow-none" disabled={busy || !urgent.trim()} onClick={() => setConfirmingUrgent(true)}>Diffuser</button>
+              <button type="button" className="btn btn-soft" disabled={busy || !controls.urgentMessage} onClick={() => { setUrgent(''); void patch({ urgentMessage: null }, 'Message urgent retiré'); }}>Retirer</button>
+            </div>
+          )}
+        </div>
+      </Card>
+      <div className="grid gap-5 lg:grid-cols-2">
       <Card title="Bannière globale" action={controls.banner ? <Pill tone="warn">Active</Pill> : <Pill tone="soft">Aucune</Pill>}>
         <p className="mb-3 text-sm font-bold text-muted">Affichée en haut de toute l’application, pour tous les élèves.</p>
         <textarea className={FIELD} rows={3} maxLength={200} aria-label="Texte de la bannière" placeholder="Ex. : maintenance prévue ce soir à 22 h" value={banner} onChange={(e) => setBanner(e.target.value)} />
@@ -687,6 +840,7 @@ function CommsSection({ pw, controls, busy, say, patch, reload }: Ctx) {
           )}
         </div>
       </Card>
+      </div>
     </div>
   );
 }
@@ -750,6 +904,7 @@ export default function AdminCenterPage() {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{ text: string; err?: boolean } | null>(null);
   const [asking, setAsking] = useState<Ask | null>(null);
+  const [ideas, setIdeas] = useState(0);
 
   const say = useCallback<Say>((text, err = false) => {
     setToast({ text, err });
@@ -769,6 +924,7 @@ export default function AdminCenterPage() {
     try {
       const [s, c] = await Promise.all([adminApi.stats(pw), adminApi.controls(pw)]);
       setStats(s); setControls(c.controls); setAudit(c.audit);
+      void adminApi.feedbackSummary(pw).then((r) => setIdeas(r.counts.new)).catch(() => { /* le compteur reviendra au prochain passage */ });
     } catch (e) {
       if (e instanceof AdminAuthError) logout(e.message);
       else say(e instanceof Error ? e.message : 'Chargement impossible', true);
@@ -847,7 +1003,7 @@ export default function AdminCenterPage() {
     );
   }
 
-  const ctx = stats && controls ? ({ activityFocus, openActivity: (u: { id: string; username: string }) => { setActivityFocus(u); setSection('audience'); }, pw, stats, controls, audit, busy, say, ask: setAsking, patch, reload: load } satisfies Ctx) : null;
+  const ctx = stats && controls ? ({ activityFocus, openActivity: (u: { id: string; username: string }) => { setActivityFocus(u); setSection('audience'); }, pw, stats, controls, audit, busy, say, ask: setAsking, patch, reload: load, onIdeas: setIdeas } satisfies Ctx) : null;
   const locked = Boolean(controls?.maintenance && !controls.signupsOpen);
   const chip = !controls ? { t: 'Chargement…', c: 'bg-soft text-ink' } : locked ? { t: 'Verrouillé', c: 'bg-bad/15 text-bad' } : controls.maintenance ? { t: 'Maintenance', c: 'bg-accent/25 text-ink' } : controls.readOnly ? { t: 'Lecture seule', c: 'bg-accent/25 text-ink' } : { t: 'Opérationnel', c: 'bg-good/15 text-good' };
 
@@ -858,7 +1014,7 @@ export default function AdminCenterPage() {
         <nav aria-label="Sections" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:pb-0">
           {NAV.map((n) => (
             <button key={n.id} type="button" aria-current={section === n.id ? 'page' : undefined} onClick={() => setSection(n.id)}
-              className={`whitespace-nowrap rounded-2xl px-4 py-2.5 text-left text-sm font-extrabold transition-colors ${section === n.id ? 'bg-brand text-white' : 'text-muted hover:bg-soft hover:text-ink'}`}>{n.label}</button>
+              className={`flex items-center justify-between gap-2 whitespace-nowrap rounded-2xl px-4 py-2.5 text-left text-sm font-extrabold transition-colors ${section === n.id ? 'bg-brand text-white' : 'text-muted hover:bg-soft hover:text-ink'}`}>{n.label}{n.id === 'feedback' && ideas > 0 && <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-extrabold text-ink" aria-label={`${ideas} nouvelle${ideas > 1 ? 's' : ''}`}>{ideas}</span>}</button>
           ))}
         </nav>
       </aside>
@@ -882,8 +1038,9 @@ export default function AdminCenterPage() {
             : section === 'content' ? <ContentSection {...ctx} />
             : section === 'xp' ? <XpSection {...ctx} />
             : section === 'audience' ? <AudienceSection {...ctx} />
+            : section === 'feedback' ? <FeedbackSection {...ctx} />
             : section === 'partners' ? <PartnersSection {...ctx} />
-            : section === 'comms' ? <CommsSection key={ctx.controls.banner} {...ctx} />
+            : section === 'comms' ? <CommsSection key={`${ctx.controls.banner}|${ctx.controls.urgentMessage?.id ?? ''}`} {...ctx} />
             : section === 'system' ? <SystemSection {...ctx} />
             : <AuditSection {...ctx} />}
         </main>

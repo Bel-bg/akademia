@@ -1,0 +1,94 @@
+{
+  "n": 8,
+  "title": "Épreuve · Matrices et enregistrements",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Sommes et diagonales",
+      "points": 5,
+      "intro": "Soit la matrice `M[1..3, 1..3]` = [[2, 7, 6], [9, 5, 1], [4, 3, 8]].",
+      "questions": [
+        {
+          "id": "algo-e08-p1-q1",
+          "q": "Écris les boucles qui affichent la somme de chaque ligne, puis celle de chaque colonne.",
+          "points": 3,
+          "a": "```text\nPOUR i DE 1 À n FAIRE\n    s ← 0\n    POUR j DE 1 À n FAIRE s ← s + M[i, j] FINPOUR\n    Ecrire(\"Ligne \", i, \" : \", s)\nFINPOUR\nPOUR j DE 1 À n FAIRE\n    s ← 0\n    POUR i DE 1 À n FAIRE s ← s + M[i, j] FINPOUR\n    Ecrire(\"Colonne \", j, \" : \", s)\nFINPOUR\n```\nL'initialisation `s ← 0` est dans la boucle extérieure : on repart de zéro pour chaque ligne ou colonne."
+        },
+        {
+          "id": "algo-e08-p1-q2",
+          "q": "Donne les sommes des lignes, des colonnes et des deux diagonales pour cette matrice. Qu'en conclus-tu ?",
+          "points": 2,
+          "a": "Lignes : [15, 15, 15]. Colonnes : [15, 15, 15]. Diagonale principale (M[i,i]) : 15. Diagonale secondaire (M[i, 4−i]) : 15.\nToutes les sommes valent 15 : la matrice est **magique**."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Matrice magique et symétrie",
+      "points": 5,
+      "intro": "",
+      "questions": [
+        {
+          "id": "algo-e08-p2-q1",
+          "q": "Écris une fonction `EstMagique(M, n)` qui retourne un booléen.",
+          "points": 3,
+          "a": "```text\nFONCTION EstMagique(M, n) : Booléen\n    cible ← 0\n    POUR j DE 1 À n FAIRE cible ← cible + M[1, j] FINPOUR\n    d1 ← 0 ; d2 ← 0\n    POUR i DE 1 À n FAIRE\n        d1 ← d1 + M[i, i]\n        d2 ← d2 + M[i, n + 1 - i]\n        l ← 0 ; c ← 0\n        POUR j DE 1 À n FAIRE\n            l ← l + M[i, j]\n            c ← c + M[j, i]\n        FINPOUR\n        SI l ≠ cible OU c ≠ cible ALORS RETOURNER FAUX FINSI\n    FINPOUR\n    RETOURNER d1 = cible ET d2 = cible\nFINFONCTION\n```\nComplexité O(n²) : chaque case est lue un nombre constant de fois."
+        },
+        {
+          "id": "algo-e08-p2-q2",
+          "q": "Comment tester qu'une matrice carrée est symétrique en ne parcourant que la moitié des cases ? Quelle est la complexité ?",
+          "points": 2,
+          "a": "On compare `M[i, j]` et `M[j, i]` uniquement pour `j > i` (au-dessus de la diagonale) et on retourne FAUX dès qu'ils diffèrent : environ n(n − 1)/2 comparaisons, soit O(n²)."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Transposition et produit",
+      "points": 5,
+      "intro": "Soit `A` (2 × 3) = [[1, 2, 3], [4, 5, 6]] et `B` (3 × 2) = [[7, 8], [9, 10], [11, 12]].",
+      "questions": [
+        {
+          "id": "algo-e08-p3-q1",
+          "q": "Donne la transposée de `A` et ses dimensions.",
+          "points": 1,
+          "a": "Transposée de A : [[1, 4], [2, 5], [3, 6]] (dimensions 3 × 2) : B[j, i] = A[i, j]."
+        },
+        {
+          "id": "algo-e08-p3-q2",
+          "q": "Calcule le produit `A × B` en détaillant la case (1,1) et donne ses dimensions.",
+          "points": 2,
+          "a": "Dimensions 2 × 2. Case (1,1) = 1×7 + 2×9 + 3×11 = 58. Résultat : [[58, 64], [139, 154]]."
+        },
+        {
+          "id": "algo-e08-p3-q3",
+          "q": "Écris l'algorithme du produit de deux matrices et donne sa complexité pour des matrices `n × n`.",
+          "points": 2,
+          "a": "```text\nPOUR i DE 1 À n FAIRE\n    POUR j DE 1 À m FAIRE\n        P[i, j] ← 0\n        POUR k DE 1 À p FAIRE\n            P[i, j] ← P[i, j] + A[i, k] * B[k, j]\n        FINPOUR\n    FINPOUR\nFINPOUR\n```\nTrois boucles imbriquées : n × m × p multiplications, soit O(n³) pour des matrices carrées. Le produit n'existe que si les colonnes de A sont aussi nombreuses que les lignes de B."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · Pascal et enregistrements",
+      "points": 5,
+      "intro": "",
+      "questions": [
+        {
+          "id": "algo-e08-p4-q1",
+          "q": "Écris l'algorithme qui remplit les `n` premières lignes du triangle de Pascal dans une matrice `P`, puis donne la ligne 6.",
+          "points": 3,
+          "a": "```text\nPOUR i DE 1 À n FAIRE\n    P[i, 1] ← 1\n    P[i, i] ← 1\n    POUR j DE 2 À i - 1 FAIRE\n        P[i, j] ← P[i - 1, j - 1] + P[i - 1, j]\n    FINPOUR\nFINPOUR\n```\nLigne 6 : 1 5 10 10 5 1. La somme de la ligne `i` vaut 2^(i−1) : ici 32."
+        },
+        {
+          "id": "algo-e08-p4-q2",
+          "q": "Définis un type `Etudiant` (nom, age, moyenne) et écris l'instruction qui affiche le nom du meilleur étudiant d'un tableau `classe[1..n]`.",
+          "points": 2,
+          "a": "```text\nType Etudiant = Enregistrement\n    nom : Chaîne\n    age : Entier\n    moyenne : Réel\nFinEnregistrement\n\nimax ← 1\nPOUR i DE 2 À n FAIRE\n    SI classe[i].moyenne > classe[imax].moyenne ALORS imax ← i FINSI\nFINPOUR\nEcrire(classe[imax].nom)\n```\nL'enregistrement garde nom, âge et moyenne ensemble, contrairement à trois tableaux parallèles."
+        }
+      ]
+    }
+  ]
+}

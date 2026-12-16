@@ -1,0 +1,198 @@
+{
+  "id": "sqlite-python-crud",
+  "order": 3,
+  "title": "SQLite en Python : du CRUD à l'application",
+  "tagline": "Connexion, commit, requêtes paramétrées, CRUD et affichage dans Tkinter.",
+  "emoji": "🗄️",
+  "color": "#0F766E",
+  "level": "Intermédiaire",
+  "minutes": 36,
+  "prerequisites": [
+    {
+      "formation": "tkinter-evenements-bases"
+    }
+  ],
+  "pitch": [
+    "Bonjour ! Je te propose **« SQLite en Python : du CRUD à l'application »** 🗄️.",
+    "SQLite, c'est une base de données dans **un seul fichier**, sans serveur : idéale pour garder les données de ton interface Tkinter.",
+    "On apprend à écrire en base, sans se faire injecter, puis à afficher le résultat."
+  ],
+  "benefits": [
+    "Se connecter, créer une table et valider avec commit",
+    "Utiliser with pour des transactions propres",
+    "Écrire des requêtes paramétrées contre l'injection SQL",
+    "Mener un CRUD complet et rafraîchir l'affichage"
+  ],
+  "lessons": [
+    {
+      "id": "connexion-commit",
+      "title": "Connexion, table, commit",
+      "emoji": "🔌",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "`sqlite3` est livré avec Python. `sqlite3.connect(fichier)` ouvre la base (et **crée le fichier** s'il n'existe pas). Les écritures ne sont durables qu'après un `commit()`."
+        },
+        {
+          "type": "code",
+          "title": "Première base",
+          "sql": "import sqlite3\n\nconn = sqlite3.connect(\"test.db\")\ncursor = conn.cursor()\ncursor.execute(\"CREATE TABLE IF NOT EXISTS utilisateurs (id INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT NOT NULL, age INTEGER)\")\ncursor.execute(\"INSERT INTO utilisateurs (nom, age) VALUES ('Alice', 22)\")\nconn.commit()\ncursor.execute(\"SELECT * FROM utilisateurs\")\nprint(cursor.fetchall())\nconn.close()",
+          "lang": "python"
+        },
+        {
+          "type": "choice",
+          "q": "Que se passe-t-il si on oublie conn.commit() après l'INSERT ?",
+          "options": [
+            "Python refuse de lancer le programme",
+            "La donnée est enregistrée quand même",
+            "La donnée n'est pas enregistrée durablement"
+          ],
+          "answer": 2,
+          "explain": "Sans validation, la modification est temporaire ; elle disparaît à la fermeture de la connexion."
+        },
+        {
+          "type": "code",
+          "title": "Le bloc with",
+          "sql": "with sqlite3.connect(\"test.db\") as conn:\n    conn.execute(\"INSERT INTO utilisateurs (nom) VALUES (?)\", (\"Bob\",))\n# commit automatique ; rollback si une erreur survient",
+          "lang": "python"
+        },
+        {
+          "type": "choice",
+          "q": "Que ne fait PAS le bloc with sur une connexion sqlite3 ?",
+          "options": [
+            "Il ne valide pas la transaction",
+            "Il ne ferme pas la connexion",
+            "Il n'annule pas en cas d'erreur"
+          ],
+          "answer": 1,
+          "explain": "Il gère commit/rollback ; la fermeture reste à faire avec `conn.close()` ou `contextlib.closing`."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle méthode de la connexion valide les modifications ?",
+          "hints": [
+            "Un verbe anglais, suivi de ()."
+          ],
+          "accept": [
+            "conn.commit()",
+            "commit()"
+          ],
+          "solution": "conn.commit()",
+          "explain": "À appeler après chaque INSERT, UPDATE ou DELETE (ou à laisser faire par `with`)."
+        }
+      ]
+    },
+    {
+      "id": "requetes-parametrees",
+      "title": "Requêtes paramétrées et injection",
+      "emoji": "🛡️",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une **injection SQL** survient quand une saisie est collée dans la requête. La parade : les **requêtes paramétrées** avec le placeholder `?`. Les valeurs sont passées **dans un tuple**, séparément du SQL."
+        },
+        {
+          "type": "code",
+          "title": "À éviter / recommandé",
+          "sql": "# À ÉVITER\ncursor.execute(f\"SELECT * FROM utilisateurs WHERE nom = '{saisie}'\")\n\n# RECOMMANDÉ\ncursor.execute(\"SELECT * FROM utilisateurs WHERE nom = ?\", (saisie,))",
+          "lang": "python"
+        },
+        {
+          "type": "choice",
+          "q": "Quelle saisie détourne la requête vulnérable ?",
+          "options": [
+            "12345",
+            "Alice",
+            "' OR '1'='1"
+          ],
+          "answer": 2,
+          "explain": "La requête devient `WHERE nom = '' OR '1'='1'` : toujours vraie, elle renvoie tous les utilisateurs."
+        },
+        {
+          "type": "choice",
+          "q": "Comment s'écrit le tuple d'un seul paramètre ?",
+          "options": [
+            "(saisie)",
+            "[saisie]",
+            "(saisie,)"
+          ],
+          "answer": 2,
+          "explain": "`(saisie)` n'est qu'une expression entre parenthèses : la virgule crée le tuple."
+        },
+        {
+          "type": "exercise",
+          "q": "Écris la requête SQL paramétrée qui supprime un client par son `id` (table `clients`).",
+          "hints": [
+            "Utilise DELETE FROM … WHERE … avec un placeholder."
+          ],
+          "accept": [
+            "DELETE FROM clients WHERE id = ?",
+            "DELETE FROM clients WHERE id=?"
+          ],
+          "solution": "DELETE FROM clients WHERE id = ?",
+          "explain": "Sans la clause WHERE, **toute la table** serait vidée. Le paramètre se passe ensuite dans un tuple : `(client_id,)`."
+        }
+      ]
+    },
+    {
+      "id": "crud-interface",
+      "title": "CRUD et affichage dans Tkinter",
+      "emoji": "🧩",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**CRUD** = Create, Read, Update, Delete. On garde les fonctions de base **séparées** de l'interface : ainsi, on les teste sans Tkinter, puis on les branche sur des boutons."
+        },
+        {
+          "type": "code",
+          "title": "Update avec contrôle",
+          "sql": "def modifier_prix(produit_id, nouveau_prix):\n    with sqlite3.connect(\"app.db\") as conn:\n        cur = conn.execute(\n            \"UPDATE produits SET prix = ? WHERE id = ?\",\n            (nouveau_prix, produit_id),\n        )\n        return cur.rowcount > 0   # True si une ligne a changé",
+          "lang": "python"
+        },
+        {
+          "type": "choice",
+          "q": "À quoi sert cursor.rowcount ici ?",
+          "options": [
+            "Obtenir l'identifiant inséré",
+            "Savoir si une ligne a réellement été modifiée",
+            "Compter les colonnes de la table"
+          ],
+          "answer": 1,
+          "explain": "`rowcount > 0` confirme que l'`id` existait ; sinon l'UPDATE n'a rien fait."
+        },
+        {
+          "type": "code",
+          "title": "Rafraîchir une Treeview",
+          "sql": "def rafraichir():\n    table.delete(*table.get_children())     # vider\n    for id_, titre, auteur in lister():     # recharger depuis la base\n        table.insert(\"\", END, iid=str(id_), values=(titre, auteur))",
+          "lang": "python"
+        },
+        {
+          "type": "choice",
+          "q": "Après un INSERT depuis l'interface, que faut-il faire ?",
+          "options": [
+            "Redémarrer l'application",
+            "Rien : la Treeview lit la base en direct",
+            "Vider puis recharger la Treeview depuis la base"
+          ],
+          "answer": 2,
+          "explain": "La Treeview n'est qu'un affichage : elle ne sait pas que la base a changé."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel évènement lie-t-on au champ de recherche pour filtrer à chaque frappe ?",
+          "hints": [
+            "Il porte sur le relâchement d'une touche, avec des chevrons."
+          ],
+          "accept": [
+            "<KeyRelease>"
+          ],
+          "solution": "<KeyRelease>",
+          "explain": "`champ.bind(\"<KeyRelease>\", lambda e: rafraichir())` : la valeur du champ est à jour au moment où le gestionnaire s'exécute."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "id": "droit-numerique-essentiel",
+  "order": 3,
+  "title": "Droit numérique : l'essentiel",
+  "tagline": "Droits numériques, données personnelles, APDP, ANSSI, souveraineté.",
+  "emoji": "🔐",
+  "color": "#B45309",
+  "level": "Intermédiaire",
+  "minutes": 28,
+  "prerequisites": [
+    {
+      "formation": "regle-de-droit-bases"
+    }
+  ],
+  "pitch": [
+    "Bonjour ! Je te propose **« Droit numérique : l'essentiel »** 🔐.",
+    "Internet change l'exercice de nos libertés et menace notre vie privée : on voit ce que dit le droit et qui protège quoi."
+  ],
+  "benefits": [
+    "Définir les droits numériques",
+    "Distinguer APDP et ANSSI",
+    "Définir téléchargement illégal et souveraineté numérique"
+  ],
+  "lessons": [
+    {
+      "id": "numerique",
+      "title": "Droits numériques et menaces",
+      "emoji": "🌐",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Les **droits numériques** sont les droits de l'homme dans le domaine numérique. L'internet associé au téléphone portable est l'outil d'information le plus important au monde, mais il permet aussi de nouvelles formes de **surveillance** et de **collecte de données**."
+        },
+        {
+          "type": "choice",
+          "q": "Que menacent surtout la surveillance et la collecte de données ?",
+          "options": [
+            "Le droit de propriété foncière",
+            "La vie privée",
+            "La laïcité"
+          ],
+          "answer": 1,
+          "explain": "Ces technologies menacent le droit à la vie privée."
+        },
+        {
+          "type": "choice",
+          "q": "Quel texte rassemble les règles du numérique au Bénin ?",
+          "options": [
+            "Le Code de la route",
+            "Le Code de l'enfant",
+            "Le Code du numérique (loi n° 2017-20)"
+          ],
+          "answer": 2,
+          "explain": "Il a été modifié par la loi n° 2020-35 du 6 janvier 2021."
+        },
+        {
+          "type": "exercise",
+          "q": "Que désignent les « droits numériques » ? (réponse courte : les droits de l'… dans le domaine numérique)",
+          "hints": [
+            "Les droits de l'homme."
+          ],
+          "accept": [
+            "homme",
+            "les droits de l'homme",
+            "l'homme"
+          ],
+          "solution": "homme",
+          "explain": "Ce sont les droits de l'homme dans le domaine numérique."
+        }
+      ]
+    },
+    {
+      "id": "institutions",
+      "title": "APDP et ANSSI",
+      "emoji": "🏛️",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "L'**APDP** protège les **données à caractère personnel**. L'**ANSSI** assure la **sécurité des systèmes d'information**. La **cybersécurité** repose sur la prévention, la détection et la réponse."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle institution protège les données personnelles ?",
+          "options": [
+            "Le notaire",
+            "L'APDP",
+            "L'ANSSI"
+          ],
+          "answer": 1,
+          "explain": "Autorité de Protection des Données Personnelles."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle institution est responsable de la sécurité des systèmes d'information ?",
+          "options": [
+            "L'APDP",
+            "L'ANSSI",
+            "Le tuteur"
+          ],
+          "answer": 1,
+          "explain": "Agence Nationale de la Sécurité des Systèmes d'Information."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel sigle désigne l'autorité de protection des données personnelles ? (un sigle)",
+          "hints": [
+            "Quatre lettres."
+          ],
+          "accept": [
+            "APDP",
+            "apdp"
+          ],
+          "solution": "APDP",
+          "explain": "Elle a remplacé la CNIL."
+        }
+      ]
+    },
+    {
+      "id": "droit-auteur",
+      "title": "Droit d'auteur et souveraineté",
+      "emoji": "©️",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le **téléchargement illégal** consiste à acquérir ou accéder à des œuvres protégées **sans l'autorisation** des détenteurs de droits. La **souveraineté numérique** est la capacité de **contrôler** infrastructures, technologies, données et cyberespace."
+        },
+        {
+          "type": "choice",
+          "q": "Télécharger un film sur un site pirate est :",
+          "options": [
+            "Un acte authentique",
+            "Un contentieux commercial",
+            "Du téléchargement illégal"
+          ],
+          "answer": 2,
+          "explain": "Œuvre protégée, sans autorisation."
+        },
+        {
+          "type": "choice",
+          "q": "Que désigne la souveraineté numérique ?",
+          "options": [
+            "Le droit d'auteur",
+            "La capacité de contrôler ses infrastructures, technologies, données et cyberespace",
+            "Le droit de voter en ligne"
+          ],
+          "answer": 1,
+          "explain": "Pour un État, une organisation ou un citoyen."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel droit protège les créateurs d'œuvres (musique, films, logiciels) ? (droit d'…)",
+          "hints": [
+            "Droit d'…"
+          ],
+          "accept": [
+            "auteur",
+            "droit d'auteur",
+            "d'auteur"
+          ],
+          "solution": "auteur",
+          "explain": "Le droit d'auteur protège les créateurs."
+        }
+      ]
+    }
+  ]
+}

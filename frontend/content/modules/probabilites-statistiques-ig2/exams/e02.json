@@ -1,0 +1,86 @@
+{
+  "n": 2,
+  "title": "Épreuve n° 2 · Entraînement : échantillonnage, estimation et tests",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 : échantillonnage",
+      "points": 6,
+      "intro": "*(Sujet d'entraînement original, construit sur les chapitres 2.1 à 2.4.)*",
+      "questions": [
+        {
+          "id": "ps2p1q1",
+          "q": "1. La masse des colis d'un transporteur a pour moyenne $\\mu=70$ kg et écart-type $\\sigma=12$ kg. On prélève des échantillons de $n=36$ colis. Donner la loi de $\\bar X$ puis $P(\\bar X>73)$.",
+          "points": 2,
+          "a": "$\\sigma(\\bar X)=\\dfrac{12}{\\sqrt{36}}=2$ et, comme $n\\ge30$ (TCL), $\\bar X\\sim N(70;\\,2)$.\n\n$P(\\bar X>73)=P\\bigl(T>\\tfrac{73-70}{2}\\bigr)=1-\\Pi(1{,}5)\\approx0{,}0668$."
+        },
+        {
+          "id": "ps2p1q2",
+          "q": "2. Dans une population, $30\\ \\%$ des individus possèdent un caractère. On prélève un échantillon de $n=100$. Vérifier les conditions, donner la loi de $\\hat p$ puis $P(\\hat p>0{,}35)$.",
+          "points": 2,
+          "a": "$np=30\\ge5$ et $nq=70\\ge5$ : approximation normale valable. $\\sigma(\\hat p)=\\sqrt{\\tfrac{0{,}3\\times0{,}7}{100}}\\approx0{,}0458$, donc $\\hat p\\sim N(0{,}3;\\,0{,}0458)$.\n\n$P(\\hat p>0{,}35)=1-\\Pi\\bigl(\\tfrac{0{,}05}{0{,}0458}\\bigr)=1-\\Pi(1{,}09)\\approx0{,}138$."
+        },
+        {
+          "id": "ps2p1q3",
+          "q": "3. Une population de 6 éléments A, B, C, D, E, F. On veut un échantillon aléatoire simple de taille 3 **sans remise**. Combien d'échantillons possibles, quelle probabilité pour chacun ? Avec les chiffres `7 2 9 2 4 0 6` ($1\\to A,\\dots,6\\to F$), quel échantillon obtient-on ?",
+          "points": 2,
+          "a": "$C(6,3)=20$ échantillons, chacun de probabilité $\\frac1{20}=0{,}05$.\n\nLecture des chiffres : 7 ignoré ; 2 → **B** ; 9 ignoré ; 2 ignoré (déjà tiré) ; 4 → **D** ; 0 ignoré ; 6 → **F**. L'échantillon est **{B, D, F}**."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 : estimation",
+      "points": 7,
+      "intro": "Précise toujours le niveau de confiance.",
+      "questions": [
+        {
+          "id": "ps2p2q1",
+          "q": "1. Sur $n=64$ observations, $\\bar x=52$ et $s=8$. Donner un intervalle de confiance à 95 % de la moyenne $\\mu$.",
+          "points": 2.5,
+          "a": "$\\dfrac{s}{\\sqrt n}=\\dfrac88=1$ ; marge $=1{,}96\\times1=1{,}96$.\n\n$IC_{95\\%}(\\mu)=[50{,}04;\\ 53{,}96]$."
+        },
+        {
+          "id": "ps2p2q2",
+          "q": "2. Un sondage sur 500 personnes donne 150 avis favorables. Donner un intervalle de confiance à 95 % de la proportion $p$ d'avis favorables dans la population.",
+          "points": 2.5,
+          "a": "$\\hat p=0{,}30$ ; erreur-type $=\\sqrt{\\tfrac{0{,}3\\times0{,}7}{500}}\\approx0{,}0205$ ; marge $=1{,}96\\times0{,}0205\\approx0{,}0402$.\n\n$IC_{95\\%}(p)=[26{,}0\\ \\%;\\ 34{,}0\\ \\%]$."
+        },
+        {
+          "id": "ps2p2q3",
+          "q": "3. Quelle taille d'échantillon faut-il pour estimer une proportion avec une marge d'erreur de $\\pm2$ points à 95 %, dans le cas le plus défavorable ?",
+          "points": 2,
+          "a": "$n\\ge\\dfrac{z^2}{4e^2}=\\dfrac{1{,}96^2}{4\\times0{,}02^2}=\\dfrac{3{,}8416}{0{,}0016}\\approx2401{,}0$, donc **2401 personnes** au minimum."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 : tests d'hypothèses",
+      "points": 7,
+      "intro": "Suis les cinq étapes : H₀/H₁, α, statistique, valeur critique, conclusion.",
+      "questions": [
+        {
+          "id": "ps2p3q1",
+          "q": "1. Un fabricant annonce une durée de vie moyenne de 1 000 h. Sur $n=49$ ampoules, $\\bar x=980$ h et $s=70$ h. Tester au risque de 5 % (bilatéral) $H_0:\\mu=1000$ contre $H_1:\\mu\\ne1000$.",
+          "points": 3,
+          "a": "$z=\\dfrac{980-1000}{70/\\sqrt{49}}=\\dfrac{-20}{10}=-2$.\n\nValeur critique $1{,}96$ : $|z|=2>1{,}96$, on **rejette $H_0$** (p-valeur $\\approx0{,}0455$). Au risque de 5 %, la durée annoncée semble surestimée. (Au risque de 1 %, valeur critique $2{,}576$, on ne rejetterait pas.)"
+        },
+        {
+          "id": "ps2p3q2",
+          "q": "2. Un dé est lancé 120 fois. Effectifs observés des faces 1 à 6 : 15, 22, 18, 25, 16, 24. Tester au risque de 5 % l'hypothèse que le dé est équilibré.",
+          "points": 2.5,
+          "a": "$H_0$ : dé équilibré, effectif attendu $E=20$ par face.\n\n$\\chi^2=\\dfrac{25+4+4+25+16+16}{20}=\\dfrac{90}{20}=4{,}5$ ; ddl $=6-1=5$ ; $\\chi^2_{0{,}05;5}=11{,}07$.\n\n$4{,}5<11{,}07$ : on **ne rejette pas $H_0$** ; rien ne montre que le dé soit truqué."
+        },
+        {
+          "id": "ps2p3q3",
+          "q": "3. Définir l'erreur de première espèce et l'erreur de seconde espèce, puis les traduire dans le test des ampoules.",
+          "points": 1.5,
+          "a": "**1ʳᵉ espèce** (risque $\\alpha$) : rejeter $H_0$ alors qu'elle est vraie. Ici : conclure que les ampoules durent moins de 1 000 h alors que la durée annoncée est exacte.\n\n**2ᵉ espèce** (risque $\\beta$) : ne pas rejeter $H_0$ alors qu'elle est fausse. Ici : croire à la durée annoncée alors que les ampoules durent en réalité moins."
+        }
+      ]
+    }
+  ]
+}

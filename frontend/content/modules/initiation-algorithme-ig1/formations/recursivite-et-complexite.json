@@ -1,0 +1,369 @@
+{
+  "id": "recursivite-et-complexite",
+  "order": 3,
+  "title": "Récursivité et complexité",
+  "tagline": "Cas de base, appels empilés, Fibonacci, Hanoï, notation O : comprends ce que coûte un algorithme.",
+  "emoji": "🌀",
+  "color": "#F97316",
+  "level": "Intermédiaire",
+  "minutes": 45,
+  "pitch": [
+    "Bonjour ! Je te propose **« Récursivité et complexité »** 🌀.",
+    "Une fonction qui s'appelle elle-même est élégante… et parfois catastrophique. Tu vas apprendre à dérouler un appel récursif, à compter ses appels et à mesurer le coût d'un algorithme avec la notation O.",
+    "On reprend les exemples du cours : factorielle, Fibonacci, PGCD d'Euclide, tours de Hanoï, puis on compare les ordres de grandeur sur de grandes données."
+  ],
+  "benefits": [
+    "Identifier le cas de base et l'appel récursif d'une fonction",
+    "Dérouler un appel récursif et compter ses appels",
+    "Expliquer pourquoi Fibonacci naïf est exponentiel",
+    "Classer un algorithme en O(1), O(log n), O(n), O(n²), O(2ⁿ)",
+    "Comparer deux algorithmes sur de grandes données"
+  ],
+  "prerequisites": [
+    {
+      "formation": "logique-algorithmique-pseudo-code",
+      "why": "Elle pose la grammaire de base : affectation, conditions, boucles, tableaux et fonctions."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "principe-recursif",
+      "title": "Le principe récursif",
+      "emoji": "🔁",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une fonction **récursive** s'appelle elle-même sur un problème plus petit. Elle a toujours deux ingrédients : un **cas de base** (réponse directe) et un **appel récursif** qui se rapproche du cas de base."
+        },
+        {
+          "type": "code",
+          "title": "Factorielle récursive",
+          "sql": "FONCTION Factorielle(n : Entier) : Entier\n    SI n = 0 ALORS\n        RETOURNER 1\n    SINON\n        RETOURNER n * Factorielle(n - 1)\n    FINSI\nFINFONCTION",
+          "lang": "text"
+        },
+        {
+          "type": "choice",
+          "q": "Quel est le cas de base de cette fonction ?",
+          "options": [
+            "n * Factorielle(n - 1)",
+            "Il n'y en a pas",
+            "n = 0, qui retourne 1 sans nouvel appel",
+            "n = 1, qui retourne n"
+          ],
+          "answer": 2,
+          "explain": "Le cas de base arrête la chaîne d'appels. Sans lui (ou si l'appel ne s'en rapproche pas), les appels ne s'arrêtent jamais : la pile d'exécution déborde."
+        },
+        {
+          "type": "exercise",
+          "q": "Combien d'appels de fonction (le premier compris) déclenche `Factorielle(5)` ?",
+          "hints": [
+            "Factorielle(5), (4), (3), …",
+            "Jusqu'à Factorielle(0)."
+          ],
+          "accept": [
+            "6",
+            "6 appels"
+          ],
+          "solution": "6 appels.",
+          "explain": "Les appels pour n = 5, 4, 3, 2, 1 et 0 : n + 1 appels au total.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "exercise",
+          "q": "Une fonction `Somme(n)` vérifie `Somme(0) = 0` et `Somme(n) = n + Somme(n − 1)`. Que vaut `Somme(4)` ?",
+          "hints": [
+            "4 + 3 + 2 + 1 + 0."
+          ],
+          "accept": [
+            "10"
+          ],
+          "solution": "10.",
+          "explain": "Somme(4) = 4 + (3 + (2 + (1 + 0))) = 10 : on empile les appels jusqu'au cas de base puis on remonte les résultats.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Une définition récursive correcte exige que l'appel…",
+          "options": [
+            "soit placé avant le cas de base",
+            "utilise une boucle POUR",
+            "porte toujours sur la même valeur",
+            "porte sur un problème strictement plus petit"
+          ],
+          "answer": 3,
+          "explain": "Chaque appel doit se rapprocher du cas de base, sinon la récursivité ne se termine pas."
+        }
+      ]
+    },
+    {
+      "id": "fibonacci",
+      "title": "Fibonacci : élégant mais lent",
+      "emoji": "🐇",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "La suite de Fibonacci se définit récursivement : `F(0) = 0`, `F(1) = 1`, puis `F(n) = F(n − 1) + F(n − 2)`."
+        },
+        {
+          "type": "code",
+          "title": "Fibonacci récursif naïf",
+          "sql": "FONCTION Fib(n : Entier) : Entier\n    SI n <= 1 ALORS RETOURNER n\n    SINON RETOURNER Fib(n - 1) + Fib(n - 2) FINSI\nFINFONCTION",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Que vaut `Fib(6)` ?",
+          "hints": [
+            "Suite : 0, 1, 1, 2, 3, 5, …"
+          ],
+          "accept": [
+            "8"
+          ],
+          "solution": "8",
+          "explain": "0, 1, 1, 2, 3, 5, 8 : F(6) = 8.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "exercise",
+          "q": "Combien d'appels `Fib(5)` déclenche-t-il ? (C(0) = C(1) = 1 et C(n) = 1 + C(n−1) + C(n−2))",
+          "hints": [
+            "C(2) = 3, C(3) = 5, C(4) = 9."
+          ],
+          "accept": [
+            "15"
+          ],
+          "solution": "15 appels.",
+          "explain": "C(5) = 1 + C(4) + C(3) = 1 + 9 + 5 = 15. Pour `Fib(30)`, on dépasse 2,6 millions d'appels.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi `Fib(n)` récursif naïf est-il si lent ?",
+          "options": [
+            "Parce qu'il utilise des réels",
+            "Les mêmes sous-problèmes sont recalculés un très grand nombre de fois",
+            "Parce qu'il contient une boucle infinie",
+            "Parce que la récursivité est toujours lente"
+          ],
+          "answer": 1,
+          "explain": "Fib(3) est recalculé à plusieurs endroits de l'arbre d'appels. Le nombre d'appels croît de façon exponentielle."
+        },
+        {
+          "type": "choice",
+          "q": "Comment obtenir Fibonacci en O(n) ?",
+          "options": [
+            "En remplaçant + par *",
+            "En supprimant le cas de base",
+            "On ne peut pas faire mieux que l'exponentiel",
+            "Avec une boucle qui garde les deux derniers termes, ou en mémorisant les résultats déjà calculés"
+          ],
+          "answer": 3,
+          "explain": "La version itérative (deux variables) ou la mémorisation (programmation dynamique) calculent chaque F(k) une seule fois."
+        }
+      ]
+    },
+    {
+      "id": "pgcd-hanoi",
+      "title": "PGCD et tours de Hanoï",
+      "emoji": "🗼",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Le PGCD d'Euclide se définit par `PGCD(a, 0) = a` et `PGCD(a, b) = PGCD(b, a MOD b)`. Le deuxième paramètre diminue strictement : la récursivité se termine."
+        },
+        {
+          "type": "code",
+          "title": "PGCD récursif",
+          "sql": "FONCTION Pgcd(a : Entier, b : Entier) : Entier\n    SI b = 0 ALORS RETOURNER a\n    SINON RETOURNER Pgcd(b, a MOD b) FINSI\nFINFONCTION",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Que retourne `Pgcd(84, 36)` ?",
+          "hints": [
+            "(84, 36) → (36, 12) → (12, 0)."
+          ],
+          "accept": [
+            "12"
+          ],
+          "solution": "12",
+          "explain": "84 MOD 36 = 12, puis 36 MOD 12 = 0 : le PGCD vaut 12.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "say",
+          "text": "Tours de Hanoï : déplacer `n` disques de A vers C, en utilisant B, sans jamais poser un disque sur un plus petit. On déplace `n − 1` disques vers B, le grand disque vers C, puis les `n − 1` disques de B vers C."
+        },
+        {
+          "type": "exercise",
+          "q": "Le nombre de déplacements vérifie H(n) = 2 × H(n − 1) + 1 avec H(0) = 0. Combien de déplacements pour 5 disques ?",
+          "hints": [
+            "H(1) = 1, H(2) = 3, H(3) = 7, H(4) = 15.",
+            "H(n) = 2ⁿ − 1."
+          ],
+          "accept": [
+            "31"
+          ],
+          "solution": "31",
+          "explain": "H(5) = 2 × 15 + 1 = 31 = 2⁵ − 1.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Que dit ce résultat sur la complexité de Hanoï ?",
+          "options": [
+            "Elle est linéaire",
+            "Elle dépend de la taille des disques",
+            "Elle est exponentielle : chaque disque ajouté double le travail",
+            "Elle est logarithmique"
+          ],
+          "answer": 2,
+          "explain": "Pour 10 disques : 1 023 déplacements ; pour 30 disques : plus d'un milliard. Le problème est intrinsèquement exponentiel."
+        }
+      ]
+    },
+    {
+      "id": "notation-o",
+      "title": "Notation O et classes de complexité",
+      "emoji": "📈",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "La notation `O(f(n))` décrit l'**ordre de grandeur** du nombre d'opérations quand `n` grandit : on garde le terme dominant et on ignore les constantes. Par exemple `3n + 7` est en `O(n)` et `n² + 100n` est en `O(n²)`."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle est la complexité de `POUR i DE 1 À n : s ← s + T[i]` ?",
+          "options": [
+            "O(n²)",
+            "O(n)",
+            "O(1)",
+            "O(log n)"
+          ],
+          "answer": 1,
+          "explain": "Une boucle de n passages dont le corps est à coût constant : linéaire."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est la complexité de `POUR i DE 1 À n : POUR j DE 1 À i : c ← c + 1` ? (réponse sous la forme O(...))",
+          "hints": [
+            "1 + 2 + … + n = n(n + 1)/2.",
+            "Le terme dominant est n²."
+          ],
+          "accept": [
+            "o(n²)",
+            "o(n^2)",
+            "o(n2)",
+            "n²",
+            "n^2",
+            "quadratique"
+          ],
+          "solution": "O(n²).",
+          "explain": "La somme 1 + 2 + … + n vaut n(n + 1)/2, qui est en O(n²) : deux boucles imbriquées, même si la deuxième dépend de `i`.",
+          "placeholder": "O(...)"
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de passages effectue `TANT QUE n > 1 : n ← n DIV 2` pour n = 1000 ?",
+          "hints": [
+            "1000 → 500 → 250 → …",
+            "Compte les divisions jusqu'à atteindre 1."
+          ],
+          "accept": [
+            "9"
+          ],
+          "solution": "9",
+          "explain": "1000 → 500 → 250 → 125 → 62 → 31 → 15 → 7 → 3 → 1 : 9 divisions. Une boucle qui divise par 2 est en O(log n).",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Classe ces complexités de la plus rapide à la plus lente.",
+          "options": [
+            "O(log n) < O(1) < O(n²) < O(n) < O(n log n) < O(2ⁿ)",
+            "O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ)",
+            "O(1) < O(n) < O(log n) < O(n²) < O(n log n) < O(2ⁿ)",
+            "O(n) < O(log n) < O(1) < O(n²) < O(2ⁿ) < O(n log n)"
+          ],
+          "answer": 1,
+          "explain": "Constante, logarithmique, linéaire, quasi-linéaire, quadratique, exponentielle."
+        }
+      ]
+    },
+    {
+      "id": "comparer",
+      "title": "Comparer des algorithmes",
+      "emoji": "⚖️",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Deux algorithmes qui donnent le même résultat peuvent différer d'un facteur énorme. Comparer, c'est calculer le nombre d'opérations pour de **grandes** valeurs de `n`."
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de comparaisons au maximum la dichotomie nécessite-t-elle sur 1 000 000 d'éléments triés ?",
+          "hints": [
+            "⌊log₂ 1 000 000⌋ = 19.",
+            "Ajoute 1."
+          ],
+          "accept": [
+            "20"
+          ],
+          "solution": "20 comparaisons.",
+          "explain": "Contre un million pour la recherche séquentielle : l'écart est colossal.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "exercise",
+          "q": "Un tri quadratique effectue environ n(n − 1)/2 comparaisons. Combien pour n = 10 000 ? (nombre entier)",
+          "hints": [
+            "10 000 × 9 999 = 99 990 000.",
+            "Divise par 2."
+          ],
+          "accept": [
+            "49995000",
+            "environ 50 millions",
+            "50 millions"
+          ],
+          "solution": "49995000",
+          "explain": "49 995 000, soit près de 50 millions : le tri fusion (n log n ≈ 133 000) est près de 400 fois moins coûteux.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Quelle est la complexité du tri fusion dans le pire cas ?",
+          "options": [
+            "O(log n)",
+            "O(n)",
+            "O(n²)",
+            "O(n log n)"
+          ],
+          "answer": 3,
+          "explain": "log₂ n niveaux de coupe, chacun coûtant n opérations de fusion : O(n log n) dans tous les cas, au prix d'un tableau auxiliaire."
+        },
+        {
+          "type": "choice",
+          "q": "Un algorithme en O(2ⁿ) est-il utilisable pour n = 100 ?",
+          "options": [
+            "Oui, tant que la mémoire suffit",
+            "Oui, les ordinateurs sont très rapides",
+            "Seulement avec une boucle POUR",
+            "Non : le nombre d'opérations dépasse tout ce qu'un ordinateur peut calculer"
+          ],
+          "answer": 3,
+          "explain": "2¹⁰⁰ est de l'ordre de 10³⁰ opérations. Même à un milliard d'opérations par seconde, il faudrait des dizaines de milliers de milliards d'années."
+        },
+        {
+          "type": "say",
+          "text": "À retenir : en épreuve, on te demande souvent « donne la complexité » : écris la formule, garde le terme dominant, indique le **pire cas** et nomme la classe."
+        }
+      ]
+    }
+  ],
+  "publishedAt": "2026-12-08T08:00:00.000Z"
+}

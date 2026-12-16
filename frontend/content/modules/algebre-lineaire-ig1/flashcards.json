@@ -54,6 +54,66 @@
     "tag": "Espaces vectoriels"
   },
   {
+    "id": "ali-f013",
+    "front": "Définition d'une application linéaire",
+    "back": "f(u+v) = f(u)+f(v) et f(λu) = λf(u) pour tous vecteurs u,v et scalaire λ.",
+    "tag": "Applications linéaires"
+  },
+  {
+    "id": "ali-f014",
+    "front": "Noyau et image d'une application linéaire",
+    "back": "ker(f) = {u ∈ E | f(u)=0} ; Im(f) = {f(u) | u ∈ E}. Ce sont des sous-espaces vectoriels.",
+    "tag": "Applications linéaires"
+  },
+  {
+    "id": "ali-f015",
+    "front": "Critère d'injectivité par le noyau",
+    "back": "f est injective si et seulement si ker(f) = {0}.",
+    "tag": "Applications linéaires"
+  },
+  {
+    "id": "ali-f016",
+    "front": "Théorème du rang",
+    "back": "dim(E) = dim(ker f) + rg(f), pour f : E → F avec E de dimension finie.",
+    "tag": "Applications linéaires"
+  },
+  {
+    "id": "ali-f017",
+    "front": "Matrice d'une application linéaire",
+    "back": "Chaque colonne contient les coordonnées de l'image d'un vecteur de la base de départ, exprimées dans la base d'arrivée.",
+    "tag": "Applications linéaires"
+  },
+  {
+    "id": "ali-f018",
+    "front": "Déterminant d'une matrice 2×2",
+    "back": "det([[a,b],[c,d]]) = ad − bc.",
+    "tag": "Déterminants"
+  },
+  {
+    "id": "ali-f019",
+    "front": "Effet d'un échange de lignes sur le déterminant",
+    "back": "Le déterminant change de signe.",
+    "tag": "Déterminants"
+  },
+  {
+    "id": "ali-f020",
+    "front": "Critère d'inversibilité par le déterminant",
+    "back": "A est inversible si et seulement si det(A) ≠ 0.",
+    "tag": "Déterminants"
+  },
+  {
+    "id": "ali-f021",
+    "front": "Déterminant d'un produit",
+    "back": "det(AB) = det(A) × det(B).",
+    "tag": "Déterminants"
+  },
+  {
+    "id": "ali-f022",
+    "front": "Règle de Cramer",
+    "back": "Pour AX=B avec det(A)≠0, xᵢ = det(Aᵢ)/det(A), où Aᵢ remplace la i-ème colonne de A par B.",
+    "tag": "Déterminants"
+  },
+  {
     "id": "ali-f010",
     "front": "Valeur propre et vecteur propre",
     "back": "Av=λv avec v non nul ; λ est la valeur propre et v un vecteur propre associé.",

@@ -1,0 +1,112 @@
+{
+  "n": 1,
+  "title": "Épreuve d'entraînement · Mathématiques pour l'informatique IG1",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Logique et ensembles",
+      "points": 6,
+      "intro": "On considère les propositions p : « il pleut » et q : « la route est mouillée ».",
+      "questions": [
+        {
+          "id": "p1q1",
+          "q": "Écris la contraposée de p ⇒ q, puis sa réciproque. Laquelle des deux est toujours équivalente à p ⇒ q ?",
+          "points": 2,
+          "a": "Contraposée : (¬q) ⇒ (¬p), soit « si la route n'est pas mouillée, il ne pleut pas ». Réciproque : q ⇒ p, soit « si la route est mouillée, il pleut ». La contraposée est toujours équivalente à l'implication de départ ; la réciproque ne l'est pas (la route peut être mouillée pour une autre raison)."
+        },
+        {
+          "id": "p1q2",
+          "q": "Donne la négation logique de « p et q », en citant la loi utilisée.",
+          "points": 1,
+          "a": "¬(p ∧ q) ≡ (¬p) ∨ (¬q), d'après la loi de De Morgan : « il ne pleut pas, ou la route n'est pas mouillée »."
+        },
+        {
+          "id": "p1q3",
+          "q": "Soit E un ensemble à 5 éléments. Combien d'éléments contient P(E), l'ensemble des parties de E ?",
+          "points": 1,
+          "a": "|P(E)| = 2^5 = 32."
+        },
+        {
+          "id": "p1q4",
+          "q": "Dans une entreprise de 60 employés, 35 parlent anglais, 20 parlent espagnol, et 10 parlent les deux langues. Combien d'employés parlent au moins une des deux langues ?",
+          "points": 2,
+          "a": "|A∪B| = |A|+|B|−|A∩B| = 35+20−10 = 45 employés."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Relations et fonctions",
+      "points": 4,
+      "intro": "On définit f : ℤ → ℤ par f(n) = 2n.",
+      "questions": [
+        {
+          "id": "p2q1",
+          "q": "f est-elle injective ? Justifie.",
+          "points": 2,
+          "a": "Oui : si f(n) = f(n'), alors 2n = 2n', donc n = n'. Deux entiers distincts ont toujours des images distinctes."
+        },
+        {
+          "id": "p2q2",
+          "q": "f est-elle surjective sur ℤ → ℤ ? Justifie avec un contre-exemple si besoin.",
+          "points": 2,
+          "a": "Non : 3 n'a aucun antécédent entier, car 2n = 3 n'a pas de solution entière. f n'est donc pas surjective, ni donc bijective, sur ℤ → ℤ."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Dénombrement",
+      "points": 5,
+      "intro": "Un code de carte bancaire est composé de 4 chiffres (de 0 à 9, répétitions autorisées).",
+      "questions": [
+        {
+          "id": "p3q1",
+          "q": "Combien de codes à 4 chiffres sont possibles ?",
+          "points": 1,
+          "a": "Principe multiplicatif : 10 × 10 × 10 × 10 = 10 000 codes possibles."
+        },
+        {
+          "id": "p3q2",
+          "q": "On forme maintenant un comité de 4 personnes (sans distinction de rôle) parmi 12 candidats. Combien de comités sont possibles ?",
+          "points": 2,
+          "a": "L'ordre ne compte pas : C(12,4) = 12!/(4!×8!) = (12×11×10×9)/(4×3×2×1) = 11 880/24 = 495 comités."
+        },
+        {
+          "id": "p3q3",
+          "q": "On choisit maintenant un président, un vice-président et un trésorier (3 rôles distincts) parmi les mêmes 12 candidats. Combien de bureaux sont possibles ?",
+          "points": 2,
+          "a": "L'ordre (les rôles) compte : A(12,3) = 12 × 11 × 10 = 1 320 bureaux possibles."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Arithmétique et graphes",
+      "points": 5,
+      "intro": "On considère les entiers 84 et 126, ainsi qu'un graphe non orienté à 6 sommets comportant 9 arêtes.",
+      "questions": [
+        {
+          "id": "p4q1",
+          "q": "Calcule PGCD(84, 126) en déroulant l'algorithme d'Euclide.",
+          "points": 2,
+          "a": "126 = 84×1 + 42 ; 84 = 42×2 + 0. Le dernier reste non nul est 42 : PGCD(84,126) = 42."
+        },
+        {
+          "id": "p4q2",
+          "q": "En déduire PPCM(84, 126).",
+          "points": 1,
+          "a": "PPCM = (84×126)/PGCD = 10 584/42 = 252."
+        },
+        {
+          "id": "p4q3",
+          "q": "Que vaut la somme des degrés de tous les sommets de ce graphe à 9 arêtes ? Justifie la formule utilisée.",
+          "points": 2,
+          "a": "Somme des degrés = 2 × nombre d'arêtes = 2 × 9 = 18, car chaque arête contribue exactement 2 au total des degrés (une fois pour chacune de ses deux extrémités)."
+        }
+      ]
+    }
+  ]
+}

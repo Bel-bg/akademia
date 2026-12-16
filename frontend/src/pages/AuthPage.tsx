@@ -34,7 +34,7 @@ const SLIDES = [
 ];
 
 export default function AuthPage() {
-  const { user, signIn, signUp, resetPassword } = useAuth();
+  const { user, signIn, signUp, requestPasswordReset, confirmPasswordReset } = useAuth();
   const { theme, setCustomPseudo } = useTheme();
   const nav = useNavigate();
 
@@ -50,7 +50,13 @@ export default function AuthPage() {
   const fromLanding = params.get('mode') === 'up' || params.get('mode') === 'in';
   const [screen, setScreen] = useState<'splash' | 'welcome' | 'join'>(returning || fromLanding ? 'join' : 'splash');
   const [slide, setSlide] = useState(0);
-  const [authMode, setAuthMode] = useState<'up' | 'in'>(fromLanding ? (params.get('mode') as 'up' | 'in') : returning ? 'in' : 'up');
+  const [authMode, setAuthMode] = useState<'up' | 'in' | 'forgot'>(
+    fromLanding ? (params.get('mode') as 'up' | 'in') : returning ? 'in' : 'up',
+  );
+  // Mot de passe oublié : 1) saisir l'e-mail et recevoir un code à 6 chiffres, 2) saisir ce code + un nouveau mot de passe.
+  const [forgotStep, setForgotStep] = useState<'email' | 'code'>('email');
+  const [code, setCode] = useState('');
+  const [newPw, setNewPw] = useState('');
 
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
@@ -79,7 +85,7 @@ export default function AuthPage() {
   useEffect(() => {
     if (screen === 'join' && authMode === 'up') {
       document.documentElement.setAttribute('data-theme', pickedTheme);
-    } else if (screen === 'join' && authMode === 'in') {
+    } else if (screen === 'join') {
       document.documentElement.setAttribute('data-theme', 'ciel');
     }
   }, [screen, authMode, pickedTheme]);
@@ -97,6 +103,26 @@ export default function AuthPage() {
     e.preventDefault();
     setBusy(true);
     setMsg(null);
+
+    if (authMode === 'forgot') {
+      if (forgotStep === 'email') {
+        const err = await requestPasswordReset(email.trim());
+        if (err) setMsg({ ok: false, t: err });
+        else {
+          setForgotStep('code');
+          setMsg({
+            ok: true,
+            t: 'Si un compte existe pour cette adresse, un code à 6 chiffres vient d’être envoyé par e-mail. Pense à vérifier les spams.',
+          });
+        }
+      } else {
+        const err = await confirmPasswordReset(email.trim(), code.trim(), newPw);
+        if (err) setMsg({ ok: false, t: err });
+        else nav('/');
+      }
+      setBusy(false);
+      return;
+    }
 
     if (authMode === 'in') {
       const err = await signIn(email.trim(), pw);
@@ -264,6 +290,14 @@ export default function AuthPage() {
               type="button"
               onClick={() => {
                 setMsg(null);
+                if (authMode === 'forgot') {
+                  if (forgotStep === 'code') {
+                    setForgotStep('email');
+                  } else {
+                    setAuthMode('in');
+                  }
+                  return;
+                }
                 setScreen('welcome');
               }}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-card text-ink shadow-card transition hover:scale-105"
@@ -282,12 +316,16 @@ export default function AuthPage() {
                 animate={false}
               />
               <h1 className="h-display mt-2 text-3xl sm:text-4xl">
-                {authMode === 'up' ? 'Rejoindre Akademia' : 'Connexion'}
+                {authMode === 'forgot' ? 'Mot de passe oublié' : authMode === 'up' ? 'Rejoindre Akademia' : 'Connexion'}
               </h1>
               <p className="mt-1 text-sm font-bold text-muted">
-                {authMode === 'up'
-                  ? 'Inscris-toi avec ton e-mail et choisis ta classe'
-                  : 'Connecte-toi avec ton e-mail et ton mot de passe'}
+                {authMode === 'forgot'
+                  ? forgotStep === 'email'
+                    ? 'Saisis ton adresse e-mail pour recevoir un code à 6 chiffres.'
+                    : `Saisis le code reçu à ${email.trim()} et choisis un nouveau mot de passe.`
+                  : authMode === 'up'
+                    ? 'Inscris-toi avec ton e-mail et choisis ta classe'
+                    : 'Connecte-toi avec ton e-mail et ton mot de passe'}
               </p>
             </div>
 
@@ -414,32 +452,73 @@ export default function AuthPage() {
                 </label>
               )}
 
-              <label className={inputWrapCls}>
-                <Mail size={18} className="shrink-0 text-brand" />
-                <input
-                  className={inputCls}
-                  type="email"
-                  placeholder="Ton adresse e-mail"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  autoComplete="email"
-                />
-              </label>
+              {!(authMode === 'forgot' && forgotStep === 'code') && (
+                <label className={inputWrapCls}>
+                  <Mail size={18} className="shrink-0 text-brand" />
+                  <input
+                    className={inputCls}
+                    type="email"
+                    placeholder="Ton adresse e-mail"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    autoComplete="email"
+                  />
+                </label>
+              )}
 
-              <label className={inputWrapCls}>
-                <Lock size={18} className="shrink-0 text-brand" />
-                <input
-                  className={inputCls}
-                  type="password"
-                  placeholder="Mot de passe (6 caractères min.)"
-                  value={pw}
-                  onChange={(e) => setPw(e.target.value)}
-                  required
-                  minLength={6}
-                  autoComplete={authMode === 'in' ? 'current-password' : 'new-password'}
-                />
-              </label>
+              {authMode === 'forgot' && forgotStep === 'code' && (
+                <>
+                  <label className={inputWrapCls}>
+                    <Mail size={18} className="shrink-0 text-muted" />
+                    <input className={inputCls} type="email" value={email} disabled />
+                  </label>
+                  <label className={inputWrapCls}>
+                    <Lock size={18} className="shrink-0 text-brand" />
+                    <input
+                      className={cn(inputCls, 'tracking-[0.3em]')}
+                      inputMode="numeric"
+                      pattern="[0-9]{6}"
+                      placeholder="Code à 6 chiffres"
+                      value={code}
+                      onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      required
+                      minLength={6}
+                      maxLength={6}
+                      autoComplete="one-time-code"
+                    />
+                  </label>
+                  <label className={inputWrapCls}>
+                    <Lock size={18} className="shrink-0 text-brand" />
+                    <input
+                      className={inputCls}
+                      type="password"
+                      placeholder="Nouveau mot de passe (6 caractères min.)"
+                      value={newPw}
+                      onChange={(e) => setNewPw(e.target.value)}
+                      required
+                      minLength={6}
+                      autoComplete="new-password"
+                    />
+                  </label>
+                </>
+              )}
+
+              {authMode !== 'forgot' && (
+                <label className={inputWrapCls}>
+                  <Lock size={18} className="shrink-0 text-brand" />
+                  <input
+                    className={inputCls}
+                    type="password"
+                    placeholder="Mot de passe (6 caractères min.)"
+                    value={pw}
+                    onChange={(e) => setPw(e.target.value)}
+                    required
+                    minLength={6}
+                    autoComplete={authMode === 'in' ? 'current-password' : 'new-password'}
+                  />
+                </label>
+              )}
 
               {msg && (
                 <p
@@ -454,47 +533,80 @@ export default function AuthPage() {
               )}
 
               <button type="submit" className="btn btn-primary btn-lg w-full" disabled={busy}>
-                {busy ? 'Connexion au serveur…' : authMode === 'in' ? 'Se connecter' : 'Créer mon compte'}
+                {busy
+                  ? 'Connexion au serveur…'
+                  : authMode === 'forgot'
+                    ? forgotStep === 'email'
+                      ? 'Envoyer le code'
+                      : 'Réinitialiser le mot de passe'
+                    : authMode === 'in'
+                      ? 'Se connecter'
+                      : 'Créer mon compte'}
               </button>
 
               {authMode === 'in' && (
                 <button
                   type="button"
                   className="w-full text-center text-xs font-bold text-muted underline"
-                  onClick={async () => {
-                    if (!email.trim()) {
-                      setMsg({ ok: false, t: 'Saisis ton adresse e-mail ci-dessus.' });
-                      return;
-                    }
-                    const err = await resetPassword(email.trim());
-                    setMsg(
-                      err
-                        ? { ok: false, t: err }
-                        : {
-                            ok: true,
-                            t: 'Si un compte existe pour cette adresse, un e-mail avec un lien de réinitialisation vient d’être envoyé. Pense à vérifier les spams.',
-                          },
-                    );
+                  onClick={() => {
+                    setMsg(null);
+                    setForgotStep('email');
+                    setCode('');
+                    setNewPw('');
+                    setAuthMode('forgot');
                   }}
                 >
                   Mot de passe oublié ?
                 </button>
               )}
+
+              {authMode === 'forgot' && forgotStep === 'code' && (
+                <button
+                  type="button"
+                  className="w-full text-center text-xs font-bold text-muted underline"
+                  onClick={async () => {
+                    setMsg(null);
+                    const err = await requestPasswordReset(email.trim());
+                    setMsg(
+                      err
+                        ? { ok: false, t: err }
+                        : { ok: true, t: 'Un nouveau code vient d’être envoyé par e-mail.' },
+                    );
+                  }}
+                >
+                  Renvoyer le code
+                </button>
+              )}
             </form>
 
-            <p className="mt-6 text-center text-sm font-bold text-muted">
-              {authMode === 'up' ? 'Déjà un compte ? ' : 'Pas encore de compte ? '}
-              <button
-                type="button"
-                onClick={() => {
-                  setMsg(null);
-                  setAuthMode(authMode === 'up' ? 'in' : 'up');
-                }}
-                className="font-extrabold text-brand underline"
-              >
-                {authMode === 'up' ? 'Se connecter' : 'Créer un compte'}
-              </button>
-            </p>
+            {authMode === 'forgot' ? (
+              <p className="mt-6 text-center text-sm font-bold text-muted">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMsg(null);
+                    setAuthMode('in');
+                  }}
+                  className="font-extrabold text-brand underline"
+                >
+                  Retour à la connexion
+                </button>
+              </p>
+            ) : (
+              <p className="mt-6 text-center text-sm font-bold text-muted">
+                {authMode === 'up' ? 'Déjà un compte ? ' : 'Pas encore de compte ? '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMsg(null);
+                    setAuthMode(authMode === 'up' ? 'in' : 'up');
+                  }}
+                  className="font-extrabold text-brand underline"
+                >
+                  {authMode === 'up' ? 'Se connecter' : 'Créer un compte'}
+                </button>
+              </p>
+            )}
           </div>
 
           <CornerClouds />

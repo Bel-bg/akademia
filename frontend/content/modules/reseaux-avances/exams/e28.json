@@ -1,0 +1,190 @@
+{
+  "n": 28,
+  "title": "Épreuve n° 28 · Rattrapage Réseaux Avancés (1 h 30, sujet réel 2019)",
+  "durationMinutes": 90,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 : classement des protocoles par couche TCP/IP",
+      "points": 4,
+      "intro": "Classez chacun de ces éléments dans l'une des 4 couches du modèle TCP/IP : Accès réseau (liaison + physique), Internet (réseau), Transport, Application. HTTP, ICMPv6, ARP, Ethernet, 802.11a/b/g/n/ac, OSPF, SMTPS, RIP, UDP, HTTPS, BGP, 3G, 4G, DNS, DHCP, ICMP, TCP, PPP, FTP, MLD, ND (Neighbor Discovery), TOKEN-RING.",
+      "questions": [
+        {
+          "id": "e28p1q1",
+          "q": "Quels éléments appartiennent à la couche Accès réseau (liaison + physique) ?",
+          "points": 1,
+          "a": "**Ethernet, 802.11a, 802.11b, 802.11g, 802.11n, 802.11ac, PPP, TOKEN-RING, 3G, 4G, ARP.** Ce sont des technologies/protocoles de niveau liaison ou physique (normes de câblage et de radio, encapsulation de trame) ; ARP y est classé car il résout une adresse MAC (fonction liée à l'accès au média), même s'il circule au-dessus d'Ethernet."
+        },
+        {
+          "id": "e28p1q2",
+          "q": "Quels éléments appartiennent à la couche Internet (réseau) ?",
+          "points": 1,
+          "a": "**ICMP, ICMPv6, OSPF, RIP, BGP, MLD, ND.** Ce sont les protocoles qui opèrent au niveau IP : ICMP/ICMPv6 pour la signalisation, OSPF/RIP/BGP pour le routage (ils échangent leurs informations via IP), MLD et ND étant des sous-protocoles d'ICMPv6 (gestion multicast et découverte de voisins en IPv6)."
+        },
+        {
+          "id": "e28p1q3",
+          "q": "Quels éléments appartiennent à la couche Transport ?",
+          "points": 1,
+          "a": "**TCP et UDP.** Ce sont les deux seuls protocoles de transport de la liste."
+        },
+        {
+          "id": "e28p1q4",
+          "q": "Quels éléments appartiennent à la couche Application ?",
+          "points": 1,
+          "a": "**HTTP, HTTPS, SMTPS, DNS, DHCP, FTP.** Ce sont des protocoles applicatifs qui s'appuient sur TCP ou UDP pour transporter leurs messages."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 : tableau d'adressage IPv4",
+      "points": 6,
+      "intro": "Complétez chaque ligne du tableau en déduisant les champs manquants à partir des informations données.",
+      "questions": [
+        {
+          "id": "e28p2q1",
+          "q": "Ligne 1 — donné : 1ère adresse = 4.0.0.1, dernière adresse = 5.255.255.254. Trouvez le réseau, le masque CIDR, le masque décimal et l'adresse de broadcast.",
+          "points": 1.5,
+          "a": "La plage 4.0.0.0 → 5.255.255.255 couvre exactement 2 blocs /8 consécutifs, donc un bloc **/7**. **Réseau = 4.0.0.0/7**, **masque décimal = 254.0.0.0**, **broadcast = 5.255.255.255** (cohérent avec la dernière adresse utilisable donnée, 5.255.255.254)."
+        },
+        {
+          "id": "e28p2q2",
+          "q": "Ligne 2 — donné : réseau = 196.192.16.0/20. Trouvez la 1ère adresse, la dernière adresse, le broadcast et le masque décimal.",
+          "points": 1.5,
+          "a": "/20 → bloc de 4096 adresses, pas de 16 dans le 3e octet. **1ère adresse = 196.192.16.1**, **dernière adresse = 196.192.31.254**, **broadcast = 196.192.31.255**, **masque décimal = 255.255.240.0**."
+        },
+        {
+          "id": "e28p2q3",
+          "q": "Ligne 3 — donné : dernière adresse = 10.10.10.254, masque /24. Trouvez le réseau, la 1ère adresse, le broadcast et le masque décimal.",
+          "points": 1,
+          "a": "**Réseau = 10.10.10.0/24**, **1ère adresse = 10.10.10.1**, **broadcast = 10.10.10.255**, **masque décimal = 255.255.255.0**."
+        },
+        {
+          "id": "e28p2q4",
+          "q": "Ligne 4 — donné : 1ère adresse = 172.16.0.1, masque décimal = 255.240.0.0. Trouvez le réseau, la dernière adresse, le broadcast et le masque CIDR.",
+          "points": 1,
+          "a": "255.240.0.0 = **/12**. **Réseau = 172.16.0.0/12**, **dernière adresse = 172.31.255.254**, **broadcast = 172.31.255.255**."
+        },
+        {
+          "id": "e28p2q5",
+          "q": "Ligne 5 — donné : réseau = 192.168.0.0, dernière adresse = 192.168.0.126. Trouvez la 1ère adresse, le broadcast, le masque décimal et le masque CIDR.",
+          "points": 0.5,
+          "a": "Dernière adresse utilisable .126 → broadcast .127 → bloc de 128 adresses → **/25**. **1ère adresse = 192.168.0.1**, **broadcast = 192.168.0.127**, **masque décimal = 255.255.255.128**."
+        },
+        {
+          "id": "e28p2q6",
+          "q": "Ligne 6 — donné : broadcast = 10.0.0.63. Trouvez le réseau, la 1ère adresse, la dernière adresse, le masque décimal et le masque CIDR.",
+          "points": 0.5,
+          "a": "Broadcast .63 → bloc de 64 adresses → **/26**. **Réseau = 10.0.0.0/26**, **1ère adresse = 10.0.0.1**, **dernière adresse = 10.0.0.62**, **masque décimal = 255.255.255.192**."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 : tableau d'adressage IPv6",
+      "points": 5,
+      "intro": "Même principe qu'à l'exercice 2, mais en IPv6 : une adresse IPv6 n'a ni adresse réseau réservée ni broadcast séparé — la 1ère adresse du bloc EST l'adresse réseau elle-même, et la dernière adresse est obtenue en mettant tous les bits de la partie host à 1.",
+      "questions": [
+        {
+          "id": "e28p3q1",
+          "q": "Ligne 1 — donné : réseau = fc00::/8. Trouvez la 1ère et la dernière adresse du bloc.",
+          "points": 1,
+          "a": "**1ère adresse = fc00::** (= l'adresse réseau elle-même). **Dernière adresse = fcff:ffff:ffff:ffff:ffff:ffff:ffff:ffff**."
+        },
+        {
+          "id": "e28p3q2",
+          "q": "Ligne 2 — donné : une adresse du réseau = 2000::1, masque = /3. Trouvez le réseau et la dernière adresse.",
+          "points": 1,
+          "a": "Un /3 fixe les 3 premiers bits (0,0,1 en binaire pour le premier quartet 2000). **Réseau = 2000::/3**. **Dernière adresse = 3fff:ffff:ffff:ffff:ffff:ffff:ffff:ffff** (le plus grand 1er quartet gardant les 3 premiers bits à 001 est 3fff)."
+        },
+        {
+          "id": "e28p3q3",
+          "q": "Ligne 3 — donné : réseau = fe80::, dernière adresse = febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff. Trouvez le masque CIDR.",
+          "points": 1,
+          "a": "fe80 et febf partagent leurs 10 premiers bits (1111111010) et diffèrent au 11e bit : **masque = /10**, ce qui correspond exactement à la plage officielle des adresses de lien local IPv6 (fe80::/10)."
+        },
+        {
+          "id": "e28p3q4",
+          "q": "Ligne 4 — donné : une adresse du réseau = ff00::1, dernière adresse = ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff. Trouvez le réseau et le masque.",
+          "points": 1,
+          "a": "**Réseau = ff00::/8**, ce qui correspond exactement à la plage officielle des adresses multicast IPv6 (ff00::/8)."
+        },
+        {
+          "id": "e28p3q5",
+          "q": "Ligne 5 — donné : réseau = ::1, masque = /128. Trouvez la 1ère et la dernière adresse.",
+          "points": 1,
+          "a": "Un /128 désigne une adresse unique (hôte unique, pas de bits de sous-réseau libres) : **1ère adresse = dernière adresse = ::1**, l'adresse de rebouclage (loopback) IPv6."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 : questions de culture réseau",
+      "points": 5,
+      "intro": "10 affirmations ou questions à choix multiples, verbalisées sous forme de question ouverte avec justification.",
+      "questions": [
+        {
+          "id": "e28p4q1",
+          "q": "Vrai ou faux : « Un réseau de masque /m a 2^(m-n) fois plus d'adresses IP qu'un réseau de masque /n » (pour m < n) ?",
+          "points": 0.5,
+          "a": "**Faux.** Un réseau /x contient 2^(32−x) adresses. Le rapport entre un /m et un /n est donc 2^(32−m) / 2^(32−n) = **2^(n−m)**, et non 2^(m−n) — l'exposant de l'énoncé est inversé. Exemple : /24 (256 adresses) a 4 fois plus d'adresses qu'un /26 (64 adresses), soit 2^(26−24)=2^2=4, pas 2^(24−26)=0,25."
+        },
+        {
+          "id": "e28p4q2",
+          "q": "Si M est le nombre d'adresses utilisables d'un réseau en /n et N celui d'un réseau en /n+1, quelle relation lie M et N ?",
+          "points": 0.5,
+          "a": "**M + 2 = 2(N + 2).** En effet M = 2^(32−n) − 2 et N = 2^(32−n−1) − 2 = (M+2)/2 − 2, donc M+2 = 2(N+2) (vérifié numériquement : n=24 → M=254, N=126, 254+2=256=2×(126+2))."
+        },
+        {
+          "id": "e28p4q3",
+          "q": "Au sujet d'une adresse MAC, laquelle de ces affirmations n'est PAS vraie : « elle est codée sur 32 bits » ?",
+          "points": 0.5,
+          "a": "C'est bien la proposition **fausse** (donc à signaler) : une adresse MAC est codée sur **48 bits** (6 octets, 12 caractères hexadécimaux), pas 32 bits."
+        },
+        {
+          "id": "e28p4q4",
+          "q": "Quelle est la zone DNS inverse (in-addr.arpa) de l'adresse 192.168.4.6 ?",
+          "points": 0.5,
+          "a": "**6.4.168.192.in-addr.arpa** — la zone inverse IPv4 s'écrit en inversant l'ordre des octets de l'adresse."
+        },
+        {
+          "id": "e28p4q5",
+          "q": "Parmi 2001:2001:2001:f::1, 2001:2001:2001:ff::1, 2001:2001:2001:fff::1 et 2001:2001:2001:ffff::1, lesquelles appartiennent au réseau 2001:2001:2001::/55 ?",
+          "points": 0.5,
+          "a": "**2001:2001:2001:f::1 et 2001:2001:2001:ff::1.** Un /55 fixe les 48 bits des 3 premiers quartets plus les 7 premiers bits du 4e quartet (qui vaut 0 dans l'adresse réseau) : le 4e quartet doit donc rester entre 0x0000 et 0x01FF. 0x000f et 0x00ff sont dans cette plage ; 0x0fff et 0xffff la dépassent largement."
+        },
+        {
+          "id": "e28p4q6",
+          "q": "Vrai ou faux : « La modulation permet d'adapter un signal numérique à un canal transportant de l'analogique » ?",
+          "points": 0.5,
+          "a": "**Vrai.** La modulation superpose un signal numérique sur une porteuse analogique (ex. un modem téléphonique), ce qui permet de le transmettre sur un canal conçu pour l'analogique."
+        },
+        {
+          "id": "e28p4q7",
+          "q": "Un routeur a les routes suivantes : 10.0.0.0/23 via 1.1.1.1, 10.0.0.32/27 via 1.2.3.4, 10.0.1.64/26 via 2.2.2.2, et 0.0.0.0/0 via 2.3.4.5. Par quelle route part le trafic vers 10.0.1.33 ?",
+          "points": 0.5,
+          "a": "**Via 1.1.1.1 (route 10.0.0.0/23).** Seules la route /23 et la route par défaut /0 couvrent 10.0.1.33 (les routes /27 et /26 ne le couvrent pas) ; par la règle du plus long préfixe (*longest prefix match*), le /23, plus spécifique que le /0, l'emporte."
+        },
+        {
+          "id": "e28p4q8",
+          "q": "Dans l'encapsulation réseau, l'entête de la couche Transport est encadrée par quelles couches ?",
+          "points": 0.5,
+          "a": "Dans une trame finale (ordre Liaison → Réseau → Transport → Données applicatives), l'entête **Transport** est directement encadrée par l'entête **Réseau** (juste avant, côté externe) et les **données applicatives** (juste après, côté interne)."
+        },
+        {
+          "id": "e28p4q9",
+          "q": "Parmi 15.236.x.x, 196.23.x.x, 132.10.x.x et 200.192.x.x, laquelle est une adresse IP de classe B ?",
+          "points": 0.5,
+          "a": "**132.10.x.x.** Les adresses de classe B ont leur 1er octet entre 128 et 191 ; 132 est dans cette plage. 15 est classe A (0–127), 196 et 200 sont classe C (192–223)."
+        },
+        {
+          "id": "e28p4q10",
+          "q": "Parmi 192.160.255.255/16, 192.160.0.64/26, 192.160.0.34/26 et 192.160.1.200/23, lesquelles de ces adresses peuvent réellement être pingées (= sont des adresses d'hôte valides, et non l'adresse réseau ou le broadcast de leur propre bloc) ?",
+          "points": 0.5,
+          "a": "**192.160.0.34/26 et 192.160.1.200/23.** 192.160.255.255/16 est le broadcast de 192.160.0.0/16 ; 192.160.0.64/26 est l'adresse réseau de son propre bloc /26 (192.160.0.64–127) — ni l'une ni l'autre n'est assignable à un hôte. 192.160.0.34 (bloc 192.160.0.0/26) et 192.160.1.200 (bloc 192.160.0.0/23) sont de vraies adresses d'hôte."
+        }
+      ]
+    }
+  ]
+}

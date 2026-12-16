@@ -1,0 +1,136 @@
+{
+  "id": "formulaire-client-banque",
+  "order": 1,
+  "title": "Formulaire d'enregistrement d'un client",
+  "ticket": "EV2-101",
+  "priority": "Normale",
+  "client": "Agence Horizon Finance",
+  "minutes": 25,
+  "level": "Intermédiaire",
+  "chapters": [
+    "2-2-widgets-frame-label",
+    "2-3-gestion-evenements"
+  ],
+  "teaser": "Un guichet qui attend le client : champ, bouton, touche Entrée.",
+  "dialogue": [
+    "Bonjour {user}, nos conseillers recopient encore les fiches clients à la main.",
+    "Peux-tu bâtir le formulaire de saisie : lire les champs, valider au clic et aussi à la touche Entrée, sans que la fenêtre ne se fige ?"
+  ],
+  "outro": "Le formulaire réagit au clic et à la touche Entrée, contrôle les champs et prévient le conseiller en cas d'oubli.",
+  "context": [
+    "L'agence veut un petit formulaire Tkinter (nom et RIB) qui valide la saisie et affiche un récapitulatif.",
+    "Le programme doit rester évènementiel : rien ne s'exécute avant que le conseiller agisse."
+  ],
+  "objectives": [
+    "Lier un champ de saisie à une StringVar",
+    "Brancher un gestionnaire sur le bouton avec command (sans parenthèses)",
+    "Ajouter la touche Entrée avec bind et un gestionnaire qui reçoit l'évènement"
+  ],
+  "reference": [
+    {
+      "title": "Variable liée à un champ",
+      "sql": "nom = StringVar()\nttk.Entry(root, textvariable=nom)\nnom.get()   # lit la saisie"
+    },
+    {
+      "title": "Bouton et gestionnaire",
+      "sql": "ttk.Button(root, text=\"Valider\", command=valider)   # pas de parenthèses"
+    },
+    {
+      "title": "Lier une touche",
+      "sql": "root.bind(\"<Return>\", lambda event: valider())"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "config",
+      "title": "Champ de saisie et bouton",
+      "task": "Dans `formulaire.py`, crée la `StringVar` `nom`, un `ttk.Entry` lié à `nom` avec `textvariable`, et un `ttk.Button` « Valider » dont `command` est la fonction `valider` (sans parenthèses).",
+      "filename": "formulaire.py",
+      "template": "from tkinter import *\nfrom tkinter import ttk\n\nroot = Tk()\n\ndef valider():\n    pass\n\n# TODO : variable, champ de saisie, bouton\n\nroot.mainloop()\n",
+      "review": [
+        {
+          "label": "Une StringVar nom est créée",
+          "pattern": "nom\\s*=\\s*StringVar\\(\\)"
+        },
+        {
+          "label": "Le champ Entry est lié à nom",
+          "pattern": "ttk\\.Entry\\([^)]*textvariable\\s*=\\s*nom"
+        },
+        {
+          "label": "Le bouton appelle valider sans parenthèses",
+          "pattern": "command\\s*=\\s*valider\\s*[,)]"
+        }
+      ],
+      "solution": "from tkinter import *\nfrom tkinter import ttk\n\nroot = Tk()\n\ndef valider():\n    pass\n\nnom = StringVar()\nttk.Entry(root, textvariable=nom).grid(row=0, column=0, padx=5, pady=5)\nttk.Button(root, text=\"Valider\", command=valider).grid(row=0, column=1, padx=5)\n\nroot.mainloop()",
+      "explain": "`StringVar` relie le champ à une valeur Python (`nom.get()`). `command=valider` passe la fonction elle-même : avec `valider()`, elle s'exécuterait immédiatement à la création du bouton."
+    },
+    {
+      "id": "s2",
+      "kind": "config",
+      "title": "Contrôler la saisie",
+      "task": "Écris le corps de `valider` : lis `nom` avec `get()` et `strip()`. Si le résultat est vide, affiche `messagebox.showwarning(...)` et arrête avec `return` ; sinon affiche `messagebox.showinfo(...)`.",
+      "filename": "formulaire.py",
+      "template": "from tkinter import messagebox\n\ndef valider():\n    # TODO : lire, contrôler, informer\n    pass\n",
+      "review": [
+        {
+          "label": "La saisie est lue et nettoyée",
+          "pattern": "nom\\.get\\(\\)\\.strip\\(\\)"
+        },
+        {
+          "label": "Un avertissement est affiché si le champ est vide",
+          "pattern": "if\\s+not[\\s\\S]*messagebox\\.showwarning"
+        },
+        {
+          "label": "Un récapitulatif est affiché sinon",
+          "pattern": "messagebox\\.showinfo"
+        }
+      ],
+      "solution": "from tkinter import messagebox\n\ndef valider():\n    valeur = nom.get().strip()\n    if not valeur:\n        messagebox.showwarning(\"Champ manquant\", \"Le nom est obligatoire.\")\n        return\n    messagebox.showinfo(\"Récapitulatif\", f\"Client : {valeur}\")",
+      "explain": "`strip()` retire les espaces inutiles ; `if not valeur` couvre la chaîne vide. Le `return` empêche d'afficher le récapitulatif après l'avertissement."
+    },
+    {
+      "id": "s3",
+      "kind": "config",
+      "title": "Valider avec la touche Entrée",
+      "task": "Ajoute `root.bind(...)` pour que la touche Entrée (`<Return>`) appelle aussi `valider`. Le gestionnaire reçoit l'évènement : enveloppe l'appel dans une `lambda event: ...`.",
+      "filename": "formulaire.py",
+      "template": "# TODO : lier la touche Entrée à valider\n",
+      "review": [
+        {
+          "label": "bind est appelé sur root",
+          "pattern": "root\\.bind\\("
+        },
+        {
+          "label": "Le pattern est <Return>",
+          "pattern": "[\\\"']<Return>[\\\"']"
+        },
+        {
+          "label": "Le gestionnaire accepte l'évènement",
+          "pattern": "lambda\\s+event\\s*:\\s*valider\\(\\)|def\\s+\\w+\\(\\s*event"
+        }
+      ],
+      "solution": "root.bind(\"<Return>\", lambda event: valider())",
+      "explain": "`command` ne gère que le clic ; `bind` écoute la touche Entrée. Un gestionnaire lié par `bind` reçoit l'objet évènement, d'où `lambda event: valider()`."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Pourquoi la fenêtre se fige-t-elle ?",
+      "task": "Un stagiaire ajoute dans `valider` une boucle qui attend 10 secondes (`time.sleep(10)`) avant d'enregistrer. Que constate-t-on ?",
+      "options": [
+        "Seul le bouton Valider est désactivé",
+        "Le programme se ferme avec une erreur",
+        "L'interface ne répond plus pendant 10 secondes, car la boucle d'évènements est occupée par le gestionnaire",
+        "Rien : Tkinter exécute chaque gestionnaire dans un processus séparé"
+      ],
+      "answer": 2,
+      "explain": "La boucle d'évènements exécute les gestionnaires un par un : tant que `valider` tourne, aucun autre évènement (clic, frappe, fermeture) n'est traité. Un gestionnaire doit rester court."
+    }
+  ],
+  "debrief": [
+    "Une application évènementielle réagit : StringVar, command et bind remplacent les `input()` d'un script séquentiel.",
+    "`command=fonction` sans parenthèses ; les gestionnaires de `bind` reçoivent un évènement.",
+    "Un gestionnaire long fige l'interface : on garde les gestionnaires courts."
+  ]
+}

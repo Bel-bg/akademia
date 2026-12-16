@@ -1,0 +1,184 @@
+{
+  "id": "reseau-ecole-diagnostic",
+  "order": 1,
+  "title": "Diagnostiquer le réseau d'une école",
+  "ticket": "RX2-101",
+  "priority": "Normale",
+  "client": "Collège Les Cocotiers",
+  "minutes": 25,
+  "level": "Débutant",
+  "chapters": [
+    "1-2-architectures-reseau",
+    "1-3-topologies",
+    "1-4-supports-equipements"
+  ],
+  "teaser": "Qui fait quoi dans le réseau, et que se passe-t-il quand ça tombe en panne ?",
+  "dialogue": [
+    "Bonjour {user}, le collège vient d'installer 40 ordinateurs, mais personne ne sait qui est responsable de quoi.",
+    "Aide-nous à comprendre le rôle de chaque équipement, les pannes possibles selon la topologie, puis à choisir le bon câble et la bonne architecture."
+  ],
+  "outro": "Le collège sait maintenant quel équipement joue quel rôle, quelle panne menace quelle topologie, et pourquoi il a choisi un réseau client-serveur.",
+  "context": [
+    "Le collège relie 40 postes dans une salle et un bureau, avec un accès Internet.",
+    "Le directeur veut un réseau fiable, protégé et facile à administrer."
+  ],
+  "objectives": [
+    "Associer chaque équipement à son rôle",
+    "Prévoir l'effet des pannes selon la topologie",
+    "Choisir le support et l'architecture adaptés"
+  ],
+  "reference": [
+    {
+      "title": "Rôles des équipements",
+      "sql": "routeur : relie des réseaux\npare-feu : protège des intrusions\nproxy : intermédiaire web / LAN\nmodem : numérique ↔ analogique\nswitch : envoie vers le port concerné"
+    },
+    {
+      "title": "Pannes",
+      "sql": "étoile : l'équipement central tombe → tout est coupé\nbus : rupture du câble → réseau bloqué\nanneau simple : une panne peut tout interrompre\nmaillée : plusieurs chemins"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "match",
+      "title": "Équipement et rôle",
+      "task": "Associe chaque équipement à son rôle principal.",
+      "categories": [
+        {
+          "id": "relier",
+          "label": "Relier des réseaux"
+        },
+        {
+          "id": "filtrer",
+          "label": "Protéger des intrusions"
+        },
+        {
+          "id": "intermediaire",
+          "label": "Intermédiaire entre le web et le LAN"
+        },
+        {
+          "id": "convertir",
+          "label": "Convertir numérique et analogique"
+        },
+        {
+          "id": "cibler",
+          "label": "Envoyer vers le port concerné"
+        }
+      ],
+      "items": [
+        {
+          "id": "routeur",
+          "label": "Le routeur"
+        },
+        {
+          "id": "pare",
+          "label": "Le pare-feu"
+        },
+        {
+          "id": "proxy",
+          "label": "Le proxy"
+        },
+        {
+          "id": "modem",
+          "label": "Le modem"
+        },
+        {
+          "id": "switch",
+          "label": "Le commutateur (switch)"
+        }
+      ],
+      "answer": {
+        "routeur": "relier",
+        "pare": "filtrer",
+        "proxy": "intermediaire",
+        "modem": "convertir",
+        "switch": "cibler"
+      },
+      "solution": "Routeur : relie des réseaux. Pare-feu : protège des intrusions. Proxy : intermédiaire entre le web et le LAN. Modem : numérique ↔ analogique. Switch : envoie les trames vers le port concerné.",
+      "explain": "Le hub répète vers tous les ports ; le switch cible le destinataire. Le pare-feu filtre, il ne sert pas à se connecter."
+    },
+    {
+      "id": "s2",
+      "kind": "match",
+      "title": "Panne et topologie",
+      "task": "Quelle topologie correspond à chaque situation de panne ?",
+      "categories": [
+        {
+          "id": "etoile",
+          "label": "Étoile"
+        },
+        {
+          "id": "bus",
+          "label": "Bus"
+        },
+        {
+          "id": "anneau",
+          "label": "Anneau simple"
+        },
+        {
+          "id": "maillee",
+          "label": "Maillée"
+        }
+      ],
+      "items": [
+        {
+          "id": "p1",
+          "label": "L'équipement central tombe : tout le réseau est coupé"
+        },
+        {
+          "id": "p2",
+          "label": "Le câble commun est rompu : le réseau est bloqué"
+        },
+        {
+          "id": "p3",
+          "label": "Une machine en panne peut interrompre toute la boucle"
+        },
+        {
+          "id": "p4",
+          "label": "Plusieurs chemins existent : très tolérante aux pannes"
+        }
+      ],
+      "answer": {
+        "p1": "etoile",
+        "p2": "bus",
+        "p3": "anneau",
+        "p4": "maillee"
+      },
+      "solution": "Étoile → équipement central ; bus → câble commun ; anneau simple → panne de machine ; maillée → plusieurs chemins.",
+      "explain": "La topologie maillée est la plus fiable ; Internet est un réseau maillé."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Quel câble pour l'atelier ?",
+      "task": "Le collège a un atelier où des moteurs produisent de fortes perturbations électromagnétiques. Quel support choisir pour le câblage du réseau ?",
+      "options": [
+        "Aucun câble n'est protégé : il faut le Wi-Fi",
+        "Un câble STP (blindé) ou une fibre optique",
+        "Une paire téléphonique ordinaire",
+        "Un câble UTP non blindé en priorité"
+      ],
+      "answer": 1,
+      "explain": "Le blindage du STP protège contre les perturbations ; la fibre, qui transporte la lumière, y est insensible. L'UTP et la paire téléphonique sont plus sensibles."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Architecture à retenir",
+      "task": "Avec 40 postes, des comptes élèves et des documents à protéger, quelle architecture recommander ?",
+      "options": [
+        "Un modem sur chaque poste",
+        "Poste à poste : chaque PC gère ses propres partages",
+        "Aucun serveur : chaque PC est un routeur",
+        "Client-serveur : serveur central, administration et sécurité centralisées"
+      ],
+      "answer": 3,
+      "explain": "Dans un réseau client-serveur, la sécurité se concentre sur un ordinateur central bien protégé. Le poste à poste convient aux très petits réseaux."
+    }
+  ],
+  "debrief": [
+    "Chaque équipement a un rôle précis : routeur, pare-feu, proxy, modem, switch.",
+    "La topologie détermine l'effet des pannes : étoile = équipement central, bus = câble.",
+    "Le client-serveur est plus sécurisé car la protection se concentre sur un point."
+  ]
+}

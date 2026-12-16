@@ -8,6 +8,10 @@ Un sous-espace vectoriel est une partie qui contient le vecteur nul et qui reste
 Dans `R³`, l'ensemble `F = {(x, y, z) | x + y + z = 0}` est un sous-espace : la somme de deux vecteurs qui vérifient l'équation la vérifie encore, tout comme leur multiple par un scalaire.
 :::
 
+:::attention Un espace vectoriel n'est pas toujours fait de n-uplets
+La notion d'espace vectoriel dépasse largement `Rⁿ`. L'ensemble des polynômes, l'ensemble des fonctions continues de `R` dans `R`, ou l'ensemble des matrices `Mₙ,ₚ(R)` sont eux aussi des espaces vectoriels (avec l'addition et la multiplication par un scalaire usuelles). Les mêmes notions (sous-espace, famille libre, base, dimension) s'y appliquent, même sans coordonnées numériques évidentes au départ.
+:::
+
 ## 1.3.2. Familles libres et génératrices
 
 Une famille est libre si la seule combinaison linéaire qui donne le vecteur nul est celle dont tous les coefficients sont nuls. Sinon, elle est liée : au moins un vecteur de la famille peut être exprimé à partir des autres.

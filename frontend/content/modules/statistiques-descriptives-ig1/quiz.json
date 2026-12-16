@@ -1,0 +1,200 @@
+[
+  {
+    "id": "stat-q001",
+    "chapter": "1-1-vocabulaire-statistique",
+    "difficulty": 1,
+    "q": "Quelle est la différence entre « la statistique » et « des statistiques » ?",
+    "options": ["Il n'y a aucune différence, ce sont des synonymes stricts", "« La statistique » est la discipline scientifique ; « des statistiques » sont les informations chiffrées elles-mêmes", "« La statistique » ne concerne que l'économie", "« Des statistiques » désigne uniquement les moyennes"],
+    "answer": 1,
+    "explain": "Au singulier, c'est une discipline (méthodes de collecte et d'analyse) ; au pluriel, ce sont des données chiffrées concrètes."
+  },
+  {
+    "id": "stat-q002",
+    "chapter": "1-1-vocabulaire-statistique",
+    "difficulty": 1,
+    "q": "La mention au BAC (Passable, Assez Bien, Bien, Très Bien) est un caractère…",
+    "options": ["Quantitatif discret", "Quantitatif continu", "Qualitatif ordinal", "Qualitatif nominal"],
+    "answer": 2,
+    "explain": "Les modalités suivent un ordre naturel mais ne sont pas des nombres : c'est un caractère qualitatif ordinal."
+  },
+  {
+    "id": "stat-q003",
+    "chapter": "1-1-vocabulaire-statistique",
+    "difficulty": 1,
+    "q": "Le nombre d'enfants d'un ménage est un caractère…",
+    "options": ["Quantitatif discret", "Quantitatif continu", "Qualitatif nominal", "Qualitatif ordinal"],
+    "answer": 0,
+    "explain": "Les valeurs possibles sont des entiers isolés (0, 1, 2, 3…) : c'est un caractère quantitatif discret."
+  },
+  {
+    "id": "stat-q004",
+    "chapter": "1-1-vocabulaire-statistique",
+    "difficulty": 2,
+    "q": "Sur 189 étudiants, la fréquence relative d'une modalité vaut 0,439. Combien d'étudiants cette modalité concerne-t-elle (arrondi à l'entier) ?",
+    "options": ["43", "83", "139", "189"],
+    "answer": 1,
+    "explain": "n = f × N = 0,439 × 189 ≈ 83."
+  },
+  {
+    "id": "stat-q005",
+    "chapter": "1-2-tableaux-representations",
+    "difficulty": 1,
+    "q": "Dans un histogramme, pourquoi les rectangles sont-ils accolés, sans espace entre eux ?",
+    "options": ["Pour des raisons purement esthétiques", "Parce que la variable est continue : il n'existe pas de « trou » entre deux classes consécutives", "Parce que les effectifs sont toujours égaux", "Parce que c'est une erreur fréquente à corriger"],
+    "answer": 1,
+    "explain": "La continuité de la variable justifie l'absence d'espace, à la différence d'un diagramme en bâtons (variable discrète ou qualitative)."
+  },
+  {
+    "id": "stat-q006",
+    "chapter": "1-2-tableaux-representations",
+    "difficulty": 1,
+    "q": "Pour la classe de salaire [1400 - 1600[, quel est le centre de classe ?",
+    "options": ["1400", "1500", "1600", "200"],
+    "answer": 1,
+    "explain": "Centre de classe = (1400+1600)/2 = 1500."
+  },
+  {
+    "id": "stat-q007",
+    "chapter": "1-2-tableaux-representations",
+    "difficulty": 2,
+    "q": "Peut-on tracer le boxplot d'un caractère qualitatif comme la mention au BAC ?",
+    "options": ["Oui, le boxplot s'applique à tous les caractères", "Non, le boxplot exige une variable quantitative (il utilise médiane et quartiles numériques)", "Oui, mais seulement si la mention est ordinale", "Non, le boxplot n'existe que pour les variables continues"],
+    "answer": 1,
+    "explain": "Le boxplot repose sur des positions numériques (médiane, quartiles) : il faut un caractère quantitatif."
+  },
+  {
+    "id": "stat-q008",
+    "chapter": "1-2-tableaux-representations",
+    "difficulty": 2,
+    "q": "Quel graphique convient le mieux à la répartition de 400 bacheliers selon leur filière préférée ?",
+    "options": ["Un histogramme", "Un diagramme en bâtons ou un diagramme circulaire", "Un boxplot", "Une droite de régression"],
+    "answer": 1,
+    "explain": "La filière est un caractère qualitatif nominal : bâtons ou camembert conviennent, pas l'histogramme (réservé au quantitatif continu)."
+  },
+  {
+    "id": "stat-q009",
+    "chapter": "1-3-tendance-centrale",
+    "difficulty": 1,
+    "q": "Quel est le seul indicateur de tendance centrale calculable pour un caractère qualitatif ?",
+    "options": ["La moyenne", "La médiane", "Le mode", "L'écart-type"],
+    "answer": 2,
+    "explain": "Le mode (la modalité la plus fréquente) est calculable même sans valeurs numériques."
+  },
+  {
+    "id": "stat-q010",
+    "chapter": "1-3-tendance-centrale",
+    "difficulty": 1,
+    "q": "Si toutes les valeurs d'une série sont différentes, que vaut le mode ?",
+    "options": ["0", "1", "Il ne peut pas être déterminé", "La moyenne de la série"],
+    "answer": 2,
+    "explain": "Aucune valeur ne se répète plus que les autres : le mode n'est pas déterminable, ce qui est différent de « valoir 0 »."
+  },
+  {
+    "id": "stat-q011",
+    "chapter": "1-3-tendance-centrale",
+    "difficulty": 2,
+    "q": "Notes triées : 06, 09, 10, 11, 12, 14, 14, 15, 17, 18. Quelle est la médiane ?",
+    "options": ["11", "12", "13", "14"],
+    "answer": 2,
+    "explain": "N=10 est pair : médiane = moyenne des valeurs de rang 5 et 6, soit (12+14)/2 = 13."
+  },
+  {
+    "id": "stat-q012",
+    "chapter": "1-3-tendance-centrale",
+    "difficulty": 2,
+    "q": "La moyenne est-elle plus robuste (moins sensible aux valeurs extrêmes) que la médiane ?",
+    "options": ["Oui, toujours", "Non, c'est l'inverse : la médiane est plus robuste que la moyenne", "Elles sont rigoureusement équivalentes", "Cela dépend uniquement de la taille de l'échantillon"],
+    "answer": 1,
+    "explain": "La moyenne se laisse déplacer par une valeur extrême ; la médiane, qui ne dépend que du rang, y est beaucoup moins sensible."
+  },
+  {
+    "id": "stat-q013",
+    "chapter": "1-3-tendance-centrale",
+    "difficulty": 3,
+    "q": "98 logements à 50 000 F en moyenne reçoivent 2 nouveaux logements à 40 000 F et 260 000 F. Quelle est la nouvelle moyenne du quartier (100 logements) ?",
+    "options": ["50 000 F", "51 000 F", "52 000 F", "55 000 F"],
+    "answer": 2,
+    "explain": "(98×50 000 + 40 000 + 260 000) / 100 = (4 900 000 + 300 000) / 100 = 52 000 F."
+  },
+  {
+    "id": "stat-q014",
+    "chapter": "1-4-dispersion",
+    "difficulty": 1,
+    "q": "Pourquoi élève-t-on les écarts à la moyenne au carré dans le calcul de la variance ?",
+    "options": ["Pour que la variance soit toujours un nombre entier", "Pour éviter qu'un écart positif et un écart négatif ne s'annulent dans la somme", "Pour obtenir une unité plus simple que l'écart-type", "Par pure convention historique sans justification mathématique"],
+    "answer": 1,
+    "explain": "Sans ce carré, la somme des écarts à la moyenne vaut toujours 0 : le carré évite cette annulation."
+  },
+  {
+    "id": "stat-q015",
+    "chapter": "1-4-dispersion",
+    "difficulty": 1,
+    "q": "Dans quelle unité s'exprime l'écart-type d'une variable exprimée en francs ?",
+    "options": ["En francs au carré", "En francs (la même unité que la variable)", "En pourcentage", "Il est sans unité"],
+    "answer": 1,
+    "explain": "L'écart-type est la racine carrée de la variance : il revient dans l'unité d'origine, contrairement à la variance."
+  },
+  {
+    "id": "stat-q016",
+    "chapter": "1-4-dispersion",
+    "difficulty": 2,
+    "q": "À quoi sert le coefficient de variation (CV = σ/x̄) ?",
+    "options": ["À remplacer complètement la variance", "À comparer la dispersion relative de séries exprimées dans des unités ou des moyennes différentes", "À calculer la médiane plus rapidement", "Il n'a aucune utilité pratique"],
+    "answer": 1,
+    "explain": "En rapportant l'écart-type à la moyenne, le CV permet des comparaisons indépendantes des unités ou de l'échelle des données."
+  },
+  {
+    "id": "stat-q017",
+    "chapter": "1-4-dispersion",
+    "difficulty": 2,
+    "q": "Un rapport D9/D1 proche de 1 traduit…",
+    "options": ["Une population très hétérogène", "Une population homogène sur le critère étudié", "Une erreur de calcul obligatoire", "L'absence totale de dispersion, variance nulle"],
+    "answer": 1,
+    "explain": "Plus D9/D1 est proche de 1, plus les 10% du haut et les 10% du bas sont proches : la population est homogène sur ce critère."
+  },
+  {
+    "id": "stat-q018",
+    "chapter": "1-5-statistique-bivariee",
+    "difficulty": 1,
+    "q": "Dans un tableau de contingence, que donnent les totaux en marge (ligne et colonne « Total ») ?",
+    "options": ["Les distributions marginales de chaque caractère pris isolément", "Le coefficient de corrélation", "La valeur tabulée du khi-deux", "Rien d'exploitable statistiquement"],
+    "answer": 0,
+    "explain": "Les totaux en marge donnent la distribution de X seul et de Y seul, indépendamment du croisement."
+  },
+  {
+    "id": "stat-q019",
+    "chapter": "1-5-statistique-bivariee",
+    "difficulty": 2,
+    "q": "Le test du khi-deux donne χ²calc = 24 pour une valeur tabulée de 7,82. Que conclut-on ?",
+    "options": ["Les deux caractères sont indépendants", "On rejette l'hypothèse d'indépendance : les deux caractères sont statistiquement liés", "Le test est invalide car 24 est trop grand", "On ne peut rien conclure sans plus d'information"],
+    "answer": 1,
+    "explain": "χ²calc (24) > χ²tabulé (7,82) : on rejette l'indépendance entre les deux caractères."
+  },
+  {
+    "id": "stat-q020",
+    "chapter": "1-5-statistique-bivariee",
+    "difficulty": 2,
+    "q": "Que mesure le coefficient de corrélation linéaire r(X,Y), contrairement à la covariance ?",
+    "options": ["Exactement la même chose que la covariance, aucune différence", "L'intensité de la liaison linéaire, indépendamment des unités de X et Y", "Uniquement le signe de la liaison, jamais son intensité", "La moyenne combinée de X et Y"],
+    "answer": 1,
+    "explain": "En divisant la covariance par le produit des écarts-types, r(X,Y) devient comparable d'une étude à l'autre (toujours entre -1 et 1)."
+  },
+  {
+    "id": "stat-q021",
+    "chapter": "1-5-statistique-bivariee",
+    "difficulty": 3,
+    "q": "Un modèle de régression simple donne y = 51 + 0,4x, avec σx=2,5 et σy=1,7. Quel est le coefficient de corrélation r(X,Y) ?",
+    "options": ["0,4", "0,588", "0,68", "1,7"],
+    "answer": 1,
+    "explain": "r = b × σx/σy = 0,4 × 2,5/1,7 ≈ 0,588."
+  },
+  {
+    "id": "stat-q022",
+    "chapter": "1-5-statistique-bivariee",
+    "difficulty": 3,
+    "q": "Un coefficient de corrélation r(X,Y) proche de 0 signifie-t-il forcément qu'il n'existe aucun lien entre X et Y ?",
+    "options": ["Oui, r=0 prouve toujours l'absence totale de lien", "Non : r ne mesure que la liaison linéaire ; un lien non linéaire (en U par exemple) peut coexister avec un r proche de 0", "Non, car r ne peut jamais être proche de 0", "Oui, mais seulement pour des variables qualitatives"],
+    "answer": 1,
+    "explain": "r(X,Y) est un indicateur de liaison LINÉAIRE uniquement ; une relation non linéaire forte peut donner un r proche de 0."
+  }
+]

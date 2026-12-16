@@ -4,7 +4,12 @@
     "chapter": "1-1-notions-fondamentales",
     "difficulty": 1,
     "q": "Quel est le rôle principal d'un algorithme ?",
-    "options": ["Stocker uniquement des nombres", "Décrire des instructions finies pour résoudre un problème", "Remplacer les données d'entrée", "Afficher toujours un tableau"],
+    "options": [
+      "Stocker uniquement des nombres",
+      "Décrire des instructions finies pour résoudre un problème",
+      "Remplacer les données d'entrée",
+      "Afficher toujours un tableau"
+    ],
     "answer": 1,
     "explain": "Un algorithme décrit une suite ordonnée et finie d'instructions qui transforme des données en résultats."
   },
@@ -13,7 +18,12 @@
     "chapter": "1-1-notions-fondamentales",
     "difficulty": 1,
     "q": "Quel type convient au nombre d'étudiants d'une classe ?",
-    "options": ["Booléen", "Entier", "Chaîne", "Réel uniquement"],
+    "options": [
+      "Booléen",
+      "Entier",
+      "Chaîne",
+      "Réel uniquement"
+    ],
     "answer": 1,
     "explain": "Un effectif est un nombre entier : on le représente par le type Entier."
   },
@@ -22,7 +32,12 @@
     "chapter": "1-1-notions-fondamentales",
     "difficulty": 2,
     "q": "Que désigne un identificateur ?",
-    "options": ["Un nom attribué à une variable ou une constante", "Une valeur de sortie", "Une condition toujours vraie", "Une boucle sans fin"],
+    "options": [
+      "Un nom attribué à une variable ou une constante",
+      "Une valeur de sortie",
+      "Une condition toujours vraie",
+      "Une boucle sans fin"
+    ],
     "answer": 0,
     "explain": "L'identificateur est le nom qui permet de désigner une variable ou une constante."
   },
@@ -31,7 +46,12 @@
     "chapter": "1-2-instructions-expressions",
     "difficulty": 1,
     "q": "Que signifie `x ← x + 1` ?",
-    "options": ["Comparer x à x+1", "Remplacer x par sa valeur augmentée de 1", "Créer une seconde variable x", "Afficher x sans le modifier"],
+    "options": [
+      "Comparer x à x+1",
+      "Remplacer x par sa valeur augmentée de 1",
+      "Créer une seconde variable x",
+      "Afficher x sans le modifier"
+    ],
     "answer": 1,
     "explain": "L'affectation calcule x+1 puis enregistre le résultat dans x."
   },
@@ -40,7 +60,12 @@
     "chapter": "1-2-instructions-expressions",
     "difficulty": 1,
     "q": "Que vaut `17 DIV 5` ?",
-    "options": ["2", "3", "3,4", "4"],
+    "options": [
+      "2",
+      "3",
+      "3,4",
+      "4"
+    ],
     "answer": 1,
     "explain": "La division entière conserve le quotient entier : 17 = 3×5 + 2."
   },
@@ -49,7 +74,12 @@
     "chapter": "1-2-instructions-expressions",
     "difficulty": 1,
     "q": "Que vaut `17 MOD 5` ?",
-    "options": ["2", "3", "5", "12"],
+    "options": [
+      "2",
+      "3",
+      "5",
+      "12"
+    ],
     "answer": 0,
     "explain": "MOD donne le reste de la division entière : 17 = 3×5 + 2."
   },
@@ -58,7 +88,12 @@
     "chapter": "1-3-conditions",
     "difficulty": 1,
     "q": "Quelle expression inclut la valeur 10 dans l'ensemble des notes admises ?",
-    "options": ["note > 10", "note >= 10", "note < 10", "note = 0"],
+    "options": [
+      "note > 10",
+      "note >= 10",
+      "note < 10",
+      "note = 0"
+    ],
     "answer": 1,
     "explain": "Le signe >= signifie supérieur ou égal et inclut donc la valeur 10."
   },
@@ -67,7 +102,12 @@
     "chapter": "1-3-conditions",
     "difficulty": 2,
     "q": "Quelle condition vérifie que n est entre 1 et 100 inclusivement ?",
-    "options": ["n >= 1 OU n <= 100", "n > 1 ET n < 100", "n >= 1 ET n <= 100", "n = 1 ET n = 100"],
+    "options": [
+      "n >= 1 OU n <= 100",
+      "n > 1 ET n < 100",
+      "n >= 1 ET n <= 100",
+      "n = 1 ET n = 100"
+    ],
     "answer": 2,
     "explain": "Les deux bornes doivent être satisfaites simultanément, et les comparaisons incluent 1 et 100."
   },
@@ -76,7 +116,12 @@
     "chapter": "1-3-conditions",
     "difficulty": 2,
     "q": "Que faut-il prévoir dans un menu lorsque l'utilisateur saisit une option inconnue ?",
-    "options": ["Un cas par défaut qui signale le choix invalide", "Une division par zéro", "Une boucle obligatoire", "Une affectation à la constante"],
+    "options": [
+      "Un cas par défaut qui signale le choix invalide",
+      "Une division par zéro",
+      "Une boucle obligatoire",
+      "Une affectation à la constante"
+    ],
     "answer": 0,
     "explain": "Un cas par défaut permet de traiter explicitement les choix qui ne correspondent à aucune option prévue."
   },
@@ -85,7 +130,12 @@
     "chapter": "1-4-boucles",
     "difficulty": 1,
     "q": "Quelle structure convient quand on connaît à l'avance le nombre de répétitions ?",
-    "options": ["POUR", "SI", "SELON", "RETOURNER"],
+    "options": [
+      "POUR",
+      "SI",
+      "SELON",
+      "RETOURNER"
+    ],
     "answer": 0,
     "explain": "POUR est adaptée à un parcours avec un nombre de passages déterminé."
   },
@@ -94,7 +144,12 @@
     "chapter": "1-4-boucles",
     "difficulty": 2,
     "q": "Quelle différence caractérise la boucle RÉPÉTER par rapport à TANT QUE ?",
-    "options": ["RÉPÉTER ne peut pas utiliser une condition", "RÉPÉTER exécute son corps au moins une fois", "RÉPÉTER ne modifie jamais de variable", "TANT QUE exécute toujours le corps une fois"],
+    "options": [
+      "RÉPÉTER ne peut pas utiliser une condition",
+      "RÉPÉTER exécute son corps au moins une fois",
+      "RÉPÉTER ne modifie jamais de variable",
+      "TANT QUE exécute toujours le corps une fois"
+    ],
     "answer": 1,
     "explain": "La condition d'arrêt d'une boucle RÉPÉTER est testée après le corps ; celui-ci s'exécute donc au moins une fois."
   },
@@ -103,7 +158,12 @@
     "chapter": "1-4-boucles",
     "difficulty": 2,
     "q": "Dans une saisie terminée par la sentinelle 0, que faut-il faire du 0 ?",
-    "options": ["L'ajouter à la somme et au nombre de données", "Le traiter comme la marque de fin, pas comme une donnée", "Le convertir en texte", "Le compter deux fois"],
+    "options": [
+      "L'ajouter à la somme et au nombre de données",
+      "Le traiter comme la marque de fin, pas comme une donnée",
+      "Le convertir en texte",
+      "Le compter deux fois"
+    ],
     "answer": 1,
     "explain": "La sentinelle indique que la saisie se termine ; elle n'appartient pas à la série traitée."
   },
@@ -112,7 +172,12 @@
     "chapter": "1-5-tableaux",
     "difficulty": 1,
     "q": "Dans ce module, quels indices parcourent un tableau de n valeurs ?",
-    "options": ["De 0 à n-1", "De 1 à n", "De 1 à n+1", "Un seul indice n"],
+    "options": [
+      "De 0 à n-1",
+      "De 1 à n",
+      "De 1 à n+1",
+      "Un seul indice n"
+    ],
     "answer": 1,
     "explain": "La convention du cours indexe les tableaux de 1 à n ; il faut garder cette convention partout dans un même algorithme."
   },
@@ -121,7 +186,12 @@
     "chapter": "1-5-tableaux",
     "difficulty": 2,
     "q": "Comment initialiser correctement le minimum d'un tableau non vide ?",
-    "options": ["À zéro dans tous les cas", "À la première valeur du tableau", "À la capacité maximale", "À la somme des valeurs"],
+    "options": [
+      "À zéro dans tous les cas",
+      "À la première valeur du tableau",
+      "À la capacité maximale",
+      "À la somme des valeurs"
+    ],
     "answer": 1,
     "explain": "Initialiser avec la première valeur garantit un résultat correct même si toutes les données sont positives ou toutes négatives."
   },
@@ -130,7 +200,12 @@
     "chapter": "1-5-tableaux",
     "difficulty": 2,
     "q": "Quelle précaution est indispensable avant de calculer la moyenne d'une série ?",
-    "options": ["Vérifier que le nombre de valeurs est non nul", "Initialiser la somme à 1", "Trier le tableau", "Ajouter la sentinelle au tableau"],
+    "options": [
+      "Vérifier que le nombre de valeurs est non nul",
+      "Initialiser la somme à 1",
+      "Trier le tableau",
+      "Ajouter la sentinelle au tableau"
+    ],
     "answer": 0,
     "explain": "La moyenne divise la somme par le nombre de données ; ce nombre doit être strictement positif."
   },
@@ -139,7 +214,12 @@
     "chapter": "1-6-fonctions-procedures",
     "difficulty": 1,
     "q": "Quel élément distingue principalement une fonction d'une procédure ?",
-    "options": ["Une fonction retourne une valeur", "Une procédure doit toujours recevoir trois paramètres", "Une fonction ne peut pas faire de calcul", "Une procédure termine le programme"],
+    "options": [
+      "Une fonction retourne une valeur",
+      "Une procédure doit toujours recevoir trois paramètres",
+      "Une fonction ne peut pas faire de calcul",
+      "Une procédure termine le programme"
+    ],
     "answer": 0,
     "explain": "Une fonction fournit explicitement une valeur de retour, tandis qu'une procédure exécute une action."
   },
@@ -148,7 +228,12 @@
     "chapter": "1-6-fonctions-procedures",
     "difficulty": 1,
     "q": "Quelle est la valeur de 0! ?",
-    "options": ["0", "1", "Non définie", "-1"],
+    "options": [
+      "0",
+      "1",
+      "Non définie",
+      "-1"
+    ],
     "answer": 1,
     "explain": "Par définition, 0! = 1 ; cette valeur sert aussi de cas de base pour le calcul itératif ou récursif."
   },
@@ -157,8 +242,2253 @@
     "chapter": "1-6-fonctions-procedures",
     "difficulty": 2,
     "q": "Quel est l'avantage de créer une fonction Factorielle réutilisable ?",
-    "options": ["Éviter de répéter le même calcul et le tester séparément", "Supprimer les paramètres", "Garantir que toutes les entrées sont valides", "Remplacer les tableaux"],
+    "options": [
+      "Éviter de répéter le même calcul et le tester séparément",
+      "Supprimer les paramètres",
+      "Garantir que toutes les entrées sont valides",
+      "Remplacer les tableaux"
+    ],
     "answer": 0,
     "explain": "Une fonction factorise le calcul, évite sa duplication et peut être testée indépendamment."
+  },
+  {
+    "id": "algo-q019",
+    "chapter": "1-1-notions-fondamentales",
+    "difficulty": 1,
+    "q": "Quelle propriété garantit qu'un algorithme s'arrête après un nombre fini d'étapes ?",
+    "options": [
+      "L'efficacité",
+      "La généralité",
+      "Le déterminisme",
+      "La finitude"
+    ],
+    "answer": 3,
+    "explain": "La finitude exige que l'exécution se termine pour toutes les données prévues. Le déterminisme garantit seulement que deux exécutions identiques donnent le même résultat."
+  },
+  {
+    "id": "algo-q020",
+    "chapter": "1-1-notions-fondamentales",
+    "difficulty": 1,
+    "q": "Quelle affirmation distingue correctement un algorithme d'un programme ?",
+    "options": [
+      "Un algorithme s'exécute directement sur la machine, un programme non",
+      "L'algorithme décrit la méthode indépendamment du langage, le programme la traduit dans un langage exécutable",
+      "Un algorithme ne peut être écrit qu'en Python",
+      "Un programme est toujours plus court qu'un algorithme"
+    ],
+    "answer": 1,
+    "explain": "L'algorithme est la méthode ; le programme est son implémentation dans un langage donné."
+  },
+  {
+    "id": "algo-q021",
+    "chapter": "1-1-notions-fondamentales",
+    "difficulty": 1,
+    "q": "Lequel de ces identificateurs est valide ?",
+    "options": [
+      "moyenneGenerale",
+      "SI",
+      "note finale",
+      "2eNote"
+    ],
+    "answer": 0,
+    "explain": "Un identificateur commence par une lettre, ne contient pas d'espace et ne doit pas être un mot réservé comme SI."
+  },
+  {
+    "id": "algo-q022",
+    "chapter": "1-1-notions-fondamentales",
+    "difficulty": 1,
+    "q": "Quel type convient à une variable `estAdmis` qui vaut VRAI ou FAUX ?",
+    "options": [
+      "Chaîne",
+      "Booléen",
+      "Réel",
+      "Entier"
+    ],
+    "answer": 1,
+    "explain": "Une valeur de vérité se mémorise dans un booléen."
+  },
+  {
+    "id": "algo-q023",
+    "chapter": "1-1-notions-fondamentales",
+    "difficulty": 1,
+    "q": "Quel type choisir pour mémoriser la moyenne générale d'un étudiant (par exemple 13,75) ?",
+    "options": [
+      "Entier",
+      "Réel",
+      "Caractère",
+      "Booléen"
+    ],
+    "answer": 1,
+    "explain": "Une moyenne possède une partie décimale : un entier la tronquerait."
+  },
+  {
+    "id": "algo-q024",
+    "chapter": "1-1-notions-fondamentales",
+    "difficulty": 1,
+    "q": "Quelle est la première étape pour résoudre un problème d'algorithmique ?",
+    "options": [
+      "Optimiser le temps d'exécution",
+      "Comprendre l'énoncé et préciser les données et les résultats",
+      "Écrire immédiatement les boucles",
+      "Choisir le langage de programmation"
+    ],
+    "answer": 1,
+    "explain": "On comprend et on spécifie d'abord ; on conçoit et on écrit ensuite."
+  },
+  {
+    "id": "algo-q025",
+    "chapter": "1-1-notions-fondamentales",
+    "difficulty": 2,
+    "q": "Quel risque présente la lecture d'une variable qui n'a jamais été initialisée ?",
+    "options": [
+      "Elle devient une constante",
+      "Le compilateur la supprime",
+      "Sa valeur est indéterminée, donc le résultat est imprévisible",
+      "Elle vaut toujours 0"
+    ],
+    "answer": 2,
+    "explain": "Sans initialisation, la valeur lue dépend de ce qui se trouvait en mémoire : il faut toujours initialiser avant de lire."
+  },
+  {
+    "id": "algo-q026",
+    "chapter": "1-1-notions-fondamentales",
+    "difficulty": 2,
+    "q": "Quelle est la valeur de l'expression `\"12\" + \"3\"` pour deux chaînes de caractères ?",
+    "options": [
+      "\"123\"",
+      "15",
+      "12 + 3",
+      "\"15\""
+    ],
+    "answer": 0,
+    "explain": "Pour des chaînes, + est la concaténation : on colle les deux textes."
+  },
+  {
+    "id": "algo-q027",
+    "chapter": "1-1-notions-fondamentales",
+    "difficulty": 2,
+    "q": "Pourquoi définit-on `TVA = 0.18` comme une constante plutôt que comme une variable ?",
+    "options": [
+      "Une constante occupe moins de mémoire qu'une variable",
+      "Une constante peut être modifiée par Lire",
+      "Une variable ne peut pas contenir un réel",
+      "Sa valeur ne doit pas changer pendant l'exécution et elle est centralisée à un seul endroit"
+    ],
+    "answer": 3,
+    "explain": "Une constante évite les modifications accidentelles et permet de changer la valeur en un seul endroit."
+  },
+  {
+    "id": "algo-q028",
+    "chapter": "1-2-instructions-expressions",
+    "difficulty": 1,
+    "q": "Que vaut `(23 DIV 4) + (23 MOD 4)` ?",
+    "options": [
+      "8",
+      "4",
+      "5",
+      "3"
+    ],
+    "answer": 0,
+    "explain": "23 DIV 4 = 5 et 23 MOD 4 = 3, donc 5 + 3 = 8."
+  },
+  {
+    "id": "algo-q029",
+    "chapter": "1-2-instructions-expressions",
+    "difficulty": 1,
+    "q": "Que vaut l'expression `2 + 3 * 4 - 6 / 2` ?",
+    "options": [
+      "11",
+      "13",
+      "-1",
+      "17"
+    ],
+    "answer": 0,
+    "explain": "La multiplication et la division sont prioritaires : 2 + 12 − 3 = 11."
+  },
+  {
+    "id": "algo-q030",
+    "chapter": "1-2-instructions-expressions",
+    "difficulty": 2,
+    "q": "Que vaut `(2 + 5) * 4 MOD 3` (opérateurs de même priorité évalués de gauche à droite) ?",
+    "options": [
+      "1",
+      "7",
+      "3",
+      "0"
+    ],
+    "answer": 0,
+    "explain": "(2+5)*4 = 28, puis 28 MOD 3 = 1 : `*` et `MOD` ont la même priorité et s'évaluent de gauche à droite."
+  },
+  {
+    "id": "algo-q031",
+    "chapter": "1-2-instructions-expressions",
+    "difficulty": 2,
+    "q": "Après `a ← 4 ; b ← a * 3 ; a ← b - a ; b ← a + b`, quelle est la valeur de `b` ?",
+    "options": [
+      "16",
+      "12",
+      "20",
+      "8"
+    ],
+    "answer": 2,
+    "explain": "a = 4, b = 12 ; puis a = 12 − 4 = 8 ; enfin b = 8 + 12 = 20."
+  },
+  {
+    "id": "algo-q032",
+    "chapter": "1-2-instructions-expressions",
+    "difficulty": 2,
+    "q": "Avec `a = 3` et `b = 7`, quelles sont les valeurs de a et b après `a ← b ; b ← a` ?",
+    "options": [
+      "a = 7 et b = 3",
+      "a = 3 et b = 7",
+      "a = 3 et b = 3",
+      "a = 7 et b = 7"
+    ],
+    "answer": 3,
+    "explain": "La première affectation écrase a ; la seconde recopie donc la nouvelle valeur de a : les deux variables valent 7. Il manquait une variable temporaire."
+  },
+  {
+    "id": "algo-q033",
+    "chapter": "1-2-instructions-expressions",
+    "difficulty": 2,
+    "q": "Combien de minutes affiche la conversion de 7 384 secondes en heures, minutes, secondes (avec DIV et MOD) ?",
+    "options": [
+      "123",
+      "184",
+      "3",
+      "4"
+    ],
+    "answer": 2,
+    "explain": "7384 DIV 3600 = 2 heures, reste 184 ; 184 DIV 60 = 3 minutes ; 184 MOD 60 = 4 secondes."
+  },
+  {
+    "id": "algo-q034",
+    "chapter": "1-2-instructions-expressions",
+    "difficulty": 1,
+    "q": "Quelle expression donne le dernier chiffre de l'entier `n` ?",
+    "options": [
+      "n MOD 2",
+      "n MOD 10",
+      "n DIV 10",
+      "n / 10"
+    ],
+    "answer": 1,
+    "explain": "Le reste de la division par 10 est le chiffre des unités ; n DIV 10 supprime ce chiffre."
+  },
+  {
+    "id": "algo-q035",
+    "chapter": "1-2-instructions-expressions",
+    "difficulty": 1,
+    "q": "Quelle condition teste qu'un entier `n` est pair ?",
+    "options": [
+      "n / 2 = 0",
+      "n DIV 2 = 0",
+      "n MOD 2 = 1",
+      "n MOD 2 = 0"
+    ],
+    "answer": 3,
+    "explain": "Un entier pair a un reste nul dans la division par 2."
+  },
+  {
+    "id": "algo-q036",
+    "chapter": "1-2-instructions-expressions",
+    "difficulty": 1,
+    "q": "Que valent `7 / 2` et `7 DIV 2` ?",
+    "options": [
+      "4 et 3",
+      "3,5 et 3",
+      "3,5 et 3,5",
+      "3 et 3,5"
+    ],
+    "answer": 1,
+    "explain": "La division réelle garde la partie décimale ; DIV donne le quotient entier."
+  },
+  {
+    "id": "algo-q037",
+    "chapter": "1-2-instructions-expressions",
+    "difficulty": 2,
+    "q": "Il est 22 h. Quelle heure indique `(22 + 5) MOD 24` ?",
+    "options": [
+      "3",
+      "27",
+      "2",
+      "5"
+    ],
+    "answer": 0,
+    "explain": "27 MOD 24 = 3 : on revient à 3 h du matin. MOD modélise les cycles."
+  },
+  {
+    "id": "algo-q038",
+    "chapter": "1-2-instructions-expressions",
+    "difficulty": 1,
+    "q": "Laquelle de ces instructions est invalide ?",
+    "options": [
+      "x + 1 ← 5",
+      "x ← 5",
+      "x ← x + 1",
+      "somme ← somme + x"
+    ],
+    "answer": 0,
+    "explain": "À gauche de la flèche d'affectation, il faut une variable, pas une expression."
+  },
+  {
+    "id": "algo-q039",
+    "chapter": "1-3-conditions",
+    "difficulty": 2,
+    "q": "Quelle expression est équivalente à `NON (age >= 18 ET etudiant)` ?",
+    "options": [
+      "age >= 18 OU etudiant",
+      "age < 18 ET NON etudiant",
+      "age > 18 ET NON etudiant",
+      "age < 18 OU NON etudiant"
+    ],
+    "answer": 3,
+    "explain": "Loi de De Morgan : NON (A ET B) = (NON A) OU (NON B), et la négation de `age >= 18` est `age < 18`."
+  },
+  {
+    "id": "algo-q040",
+    "chapter": "1-3-conditions",
+    "difficulty": 2,
+    "q": "Parmi ces années, laquelle est bissextile ?",
+    "options": [
+      "2000",
+      "2023",
+      "1900",
+      "2100"
+    ],
+    "answer": 0,
+    "explain": "1900 et 2100 sont divisibles par 100 mais pas par 400 ; 2023 n'est pas divisible par 4 ; 2000 est divisible par 400."
+  },
+  {
+    "id": "algo-q041",
+    "chapter": "1-3-conditions",
+    "difficulty": 2,
+    "q": "On teste dans cet ordre : `note >= 10` → Passable, `note >= 12` → Assez bien, `note >= 14` → Bien. Quel résultat obtient-on pour 15 ?",
+    "options": [
+      "Passable, car le premier test vrai est choisi",
+      "Assez bien",
+      "Une erreur d'exécution",
+      "Bien"
+    ],
+    "answer": 0,
+    "explain": "Dès qu'une branche est vraie, les suivantes sont ignorées : il faut tester du plus précis (>= 14) au plus général."
+  },
+  {
+    "id": "algo-q042",
+    "chapter": "1-3-conditions",
+    "difficulty": 1,
+    "q": "Avec `A = VRAI` et `B = FAUX`, que vaut `A ET NON B` ?",
+    "options": [
+      "VRAI",
+      "B",
+      "Indéterminé",
+      "FAUX"
+    ],
+    "answer": 0,
+    "explain": "NON B vaut VRAI ; VRAI ET VRAI = VRAI."
+  },
+  {
+    "id": "algo-q043",
+    "chapter": "1-3-conditions",
+    "difficulty": 2,
+    "q": "La tranche est définie par `10 <= note < 12`. La note 12 appartient-elle à la tranche ?",
+    "options": [
+      "Oui, mais seulement si note = 10",
+      "Oui, 12 est inclus",
+      "Non, la borne 12 est exclue",
+      "On ne peut pas savoir"
+    ],
+    "answer": 2,
+    "explain": "L'inégalité stricte de droite exclut 12 ; elle appartiendrait à la tranche suivante."
+  },
+  {
+    "id": "algo-q044",
+    "chapter": "1-3-conditions",
+    "difficulty": 2,
+    "q": "Que vaut le discriminant de l'équation x² − 3x + 2 = 0 (a = 1, b = −3, c = 2) ?",
+    "options": [
+      "-1",
+      "17",
+      "1",
+      "5"
+    ],
+    "answer": 2,
+    "explain": "Δ = b² − 4ac = 9 − 8 = 1 : deux solutions réelles, 1 et 2."
+  },
+  {
+    "id": "algo-q045",
+    "chapter": "1-3-conditions",
+    "difficulty": 1,
+    "q": "Combien de solutions réelles possède une équation du second degré dont le discriminant est négatif ?",
+    "options": [
+      "Une infinité",
+      "Aucune",
+      "Une",
+      "Deux"
+    ],
+    "answer": 1,
+    "explain": "Pour Δ < 0, la racine carrée du discriminant n'existe pas dans les réels."
+  },
+  {
+    "id": "algo-q046",
+    "chapter": "1-3-conditions",
+    "difficulty": 2,
+    "q": "Après `max ← a ; SI b > max ALORS max ← b FINSI ; SI c > max ALORS max ← c FINSI` avec a = 5, b = 9, c = 7, que vaut max ?",
+    "options": [
+      "7",
+      "9",
+      "21",
+      "5"
+    ],
+    "answer": 1,
+    "explain": "max passe de 5 à 9 (car 9 > 5) puis reste 9 (7 n'est pas supérieur à 9)."
+  },
+  {
+    "id": "algo-q047",
+    "chapter": "1-3-conditions",
+    "difficulty": 2,
+    "q": "Dans l'équation `a·x² + b·x + c = 0`, quel cas faut-il traiter avant de calculer le discriminant ?",
+    "options": [
+      "a négatif",
+      "a = 0, qui n'est pas une équation du second degré",
+      "b négatif",
+      "c = 0"
+    ],
+    "answer": 1,
+    "explain": "Avec a = 0, la formule contient une division par 2a = 0 : il faut traiter l'équation du premier degré à part."
+  },
+  {
+    "id": "algo-q048",
+    "chapter": "1-3-conditions",
+    "difficulty": 1,
+    "q": "Quelle structure convient à un menu où chaque numéro déclenche une action différente ?",
+    "options": [
+      "SELON ... CAS ... AUTRE CAS",
+      "FONCTION",
+      "POUR",
+      "RÉPÉTER"
+    ],
+    "answer": 0,
+    "explain": "SELON associe une action à chaque valeur et le cas par défaut gère les options inconnues."
+  },
+  {
+    "id": "algo-q049",
+    "chapter": "1-4-boucles",
+    "difficulty": 1,
+    "q": "Combien de passages effectue `POUR i DE 3 À 12 FAIRE` ?",
+    "options": [
+      "11",
+      "10",
+      "12",
+      "9"
+    ],
+    "answer": 1,
+    "explain": "Les valeurs 3, 4, …, 12 sont au nombre de 12 − 3 + 1 = 10."
+  },
+  {
+    "id": "algo-q050",
+    "chapter": "1-4-boucles",
+    "difficulty": 2,
+    "q": "Quelles valeurs prend `i` dans `POUR i DE 10 À 1 PAS -3` ?",
+    "options": [
+      "10, 6, 2",
+      "10, 7, 4, 1, -2",
+      "10, 7, 4",
+      "10, 7, 4, 1"
+    ],
+    "answer": 3,
+    "explain": "On retire 3 à chaque pas tant que i >= 1 : 10, 7, 4, 1."
+  },
+  {
+    "id": "algo-q051",
+    "chapter": "1-4-boucles",
+    "difficulty": 1,
+    "q": "Que vaut `somme` après `somme ← 0 ; POUR i DE 1 À 5 FAIRE somme ← somme + i * i FINPOUR` ?",
+    "options": [
+      "15",
+      "45",
+      "25",
+      "55"
+    ],
+    "answer": 3,
+    "explain": "1 + 4 + 9 + 16 + 25 = 55."
+  },
+  {
+    "id": "algo-q052",
+    "chapter": "1-4-boucles",
+    "difficulty": 2,
+    "q": "Que calcule la boucle `TANT QUE n > 0 : s ← s + n MOD 10 ; n ← n DIV 10` pour n = 5039 ?",
+    "options": [
+      "27",
+      "4",
+      "5039",
+      "17"
+    ],
+    "answer": 3,
+    "explain": "C'est la somme des chiffres : 9 + 3 + 0 + 5 = 17."
+  },
+  {
+    "id": "algo-q053",
+    "chapter": "1-4-boucles",
+    "difficulty": 2,
+    "q": "Que vaut `inv` après `inv ← 0` puis `TANT QUE n > 0 : inv ← inv * 10 + n MOD 10 ; n ← n DIV 10` pour n = 1234 ?",
+    "options": [
+      "4321",
+      "4",
+      "1234",
+      "10"
+    ],
+    "answer": 0,
+    "explain": "À chaque passage, le dernier chiffre est ajouté à droite de inv : 4, 43, 432, 4321."
+  },
+  {
+    "id": "algo-q054",
+    "chapter": "1-4-boucles",
+    "difficulty": 2,
+    "q": "Combien de passages au total effectue `POUR i DE 1 À 4 : POUR j DE 1 À i` (corps = une instruction) ?",
+    "options": [
+      "4",
+      "10",
+      "12",
+      "16"
+    ],
+    "answer": 1,
+    "explain": "1 + 2 + 3 + 4 = 10 passages de la boucle intérieure."
+  },
+  {
+    "id": "algo-q055",
+    "chapter": "1-4-boucles",
+    "difficulty": 1,
+    "q": "Combien de passages au total effectue `POUR i DE 1 À 4 : POUR j DE 1 À 3` ?",
+    "options": [
+      "7",
+      "3",
+      "12",
+      "4"
+    ],
+    "answer": 2,
+    "explain": "Les boucles imbriquées se multiplient : 4 × 3 = 12."
+  },
+  {
+    "id": "algo-q056",
+    "chapter": "1-4-boucles",
+    "difficulty": 1,
+    "q": "Quel résultat donne le produit `f ← 1 ; POUR i DE 2 À 6 : f ← f * i` ?",
+    "options": [
+      "120",
+      "21",
+      "720",
+      "5040"
+    ],
+    "answer": 2,
+    "explain": "Il calcule 6! = 2 × 3 × 4 × 5 × 6 = 720."
+  },
+  {
+    "id": "algo-q057",
+    "chapter": "1-4-boucles",
+    "difficulty": 2,
+    "q": "Que vaut `c` après `c ← 0 ; POUR i DE 1 À 20 : SI i MOD 3 = 0 ALORS c ← c + 1 FINSI` ?",
+    "options": [
+      "6",
+      "20",
+      "7",
+      "3"
+    ],
+    "answer": 0,
+    "explain": "Les multiples de 3 jusqu'à 20 sont 3, 6, 9, 12, 15, 18 : il y en a 6."
+  },
+  {
+    "id": "algo-q058",
+    "chapter": "1-4-boucles",
+    "difficulty": 2,
+    "q": "Que se passe-t-il pour `n ← 7 ; TANT QUE n ≠ 0 FAIRE n ← n - 2 FINTANTQUE` ?",
+    "options": [
+      "Elle ne s'exécute pas",
+      "Elle s'arrête quand n = 0",
+      "La boucle ne s'arrête jamais car n saute par-dessus 0",
+      "Elle s'exécute 3 fois"
+    ],
+    "answer": 2,
+    "explain": "n prend les valeurs 7, 5, 3, 1, −1, −3… sans jamais valoir 0 : il faut tester n > 0."
+  },
+  {
+    "id": "algo-q059",
+    "chapter": "1-4-boucles",
+    "difficulty": 2,
+    "q": "Une saisie de notes se termine par la sentinelle 0. Pour la série 12, 8, 10, 0, quelle est la moyenne affichée ?",
+    "options": [
+      "7,5",
+      "10,5",
+      "10",
+      "30"
+    ],
+    "answer": 2,
+    "explain": "Le 0 est la sentinelle : il n'est pas une donnée. Moyenne = (12 + 8 + 10) / 3 = 10."
+  },
+  {
+    "id": "algo-q060",
+    "chapter": "1-4-boucles",
+    "difficulty": 2,
+    "q": "Que se passe-t-il pour `x ← 5 ; TANT QUE x > 10 FAIRE x ← x + 1 FINTANTQUE` ?",
+    "options": [
+      "Le corps n'est jamais exécuté",
+      "Elle s'exécute 5 fois",
+      "Elle s'exécute une fois",
+      "La boucle est infinie"
+    ],
+    "answer": 0,
+    "explain": "TANT QUE teste avant le premier passage : la condition 5 > 10 est fausse tout de suite."
+  },
+  {
+    "id": "algo-q061",
+    "chapter": "1-5-tableaux",
+    "difficulty": 1,
+    "q": "Pour T = [4, 9, 2, 7] (indices 1 à 4), quel est l'indice du maximum ?",
+    "options": [
+      "9",
+      "2",
+      "4",
+      "1"
+    ],
+    "answer": 1,
+    "explain": "Le maximum 9 se trouve en position 2."
+  },
+  {
+    "id": "algo-q062",
+    "chapter": "1-5-tableaux",
+    "difficulty": 2,
+    "q": "Pourquoi décale-t-on de la fin vers le début pour insérer un élément à la position p ?",
+    "options": [
+      "Parce que c'est plus rapide",
+      "Pour ne pas écraser des valeurs qui n'ont pas encore été copiées",
+      "Parce que les indices sont inversés",
+      "Pour économiser de la mémoire"
+    ],
+    "answer": 1,
+    "explain": "En partant du début, chaque case serait écrasée avant d'être recopiée vers la droite."
+  },
+  {
+    "id": "algo-q063",
+    "chapter": "1-5-tableaux",
+    "difficulty": 2,
+    "q": "Que provoque `POUR i DE 1 À n FAIRE SI T[i] > T[i + 1] ...` ?",
+    "options": [
+      "Une boucle infinie",
+      "Un tri du tableau",
+      "Rien de particulier",
+      "Un accès hors du tableau lorsque i = n"
+    ],
+    "answer": 3,
+    "explain": "À i = n, T[n + 1] n'existe pas : la boucle doit s'arrêter à n − 1."
+  },
+  {
+    "id": "algo-q064",
+    "chapter": "1-5-tableaux",
+    "difficulty": 1,
+    "q": "Combien de notes sont supérieures ou égales à 10 dans [8, 12, 10, 15, 9, 10, 19] ?",
+    "options": [
+      "5",
+      "3",
+      "4",
+      "7"
+    ],
+    "answer": 0,
+    "explain": "12, 10, 15, 10 et 19 : cinq valeurs."
+  },
+  {
+    "id": "algo-q065",
+    "chapter": "1-5-tableaux",
+    "difficulty": 2,
+    "q": "On supprime la position 2 du tableau [5, 8, 3, 9] par décalage vers la gauche. Quel est le tableau obtenu ?",
+    "options": [
+      "[5, 3, 9, 9] avec n = 4",
+      "[8, 3, 9] avec n = 3",
+      "[5, 3, 9] avec n = 3",
+      "[5, 8, 9] avec n = 3"
+    ],
+    "answer": 2,
+    "explain": "On recopie T[3] puis T[4] vers les positions 2 et 3, puis n diminue de 1."
+  },
+  {
+    "id": "algo-q066",
+    "chapter": "1-5-tableaux",
+    "difficulty": 2,
+    "q": "Pourquoi initialiser le maximum à 0 est-il incorrect pour le tableau [−5, −2, −9] ?",
+    "options": [
+      "La boucle ne s'exécuterait pas",
+      "Le tableau serait modifié",
+      "Le résultat serait 0, qui n'appartient pas au tableau",
+      "Le résultat serait −9"
+    ],
+    "answer": 2,
+    "explain": "Aucune valeur n'est supérieure à 0 : max resterait 0. Il faut initialiser avec T[1]."
+  },
+  {
+    "id": "algo-q067",
+    "chapter": "1-5-tableaux",
+    "difficulty": 2,
+    "q": "Pour vérifier que TOUS les éléments d'un tableau vérifient une propriété, quel schéma est correct ?",
+    "options": [
+      "Compter les éléments et diviser par n",
+      "Tester seulement le premier élément",
+      "Supposer VRAI et passer à FAUX dès qu'un élément ne la vérifie pas",
+      "Supposer FAUX et passer à VRAI dès qu'un élément la vérifie"
+    ],
+    "answer": 2,
+    "explain": "Un seul contre-exemple suffit à invalider « tous »."
+  },
+  {
+    "id": "algo-q068",
+    "chapter": "1-5-tableaux",
+    "difficulty": 2,
+    "q": "Lorsqu'on trie le tableau `notes` associé au tableau parallèle `noms`, que faut-il faire à chaque échange ?",
+    "options": [
+      "Rien, les noms suivent automatiquement",
+      "Permuter aussi les éléments correspondants de `noms`",
+      "Trier `noms` séparément par ordre alphabétique",
+      "Copier `notes` dans `noms`"
+    ],
+    "answer": 1,
+    "explain": "Sinon, la note de l'étudiant i ne correspondrait plus à son nom."
+  },
+  {
+    "id": "algo-q069",
+    "chapter": "1-5-tableaux",
+    "difficulty": 1,
+    "q": "Que faut vérifier avant de calculer `moyenne ← somme / n` ?",
+    "options": [
+      "Que n est différent de zéro",
+      "Que n est pair",
+      "Que somme est positive",
+      "Que le tableau est trié"
+    ],
+    "answer": 0,
+    "explain": "Diviser par zéro est une erreur : une série vide n'a pas de moyenne."
+  },
+  {
+    "id": "algo-q070",
+    "chapter": "1-5-tableaux",
+    "difficulty": 3,
+    "q": "Pour inverser un tableau de n éléments en place, jusqu'à quelle valeur de i échange-t-on T[i] et T[n + 1 − i] ?",
+    "options": [
+      "n DIV 2 + 1",
+      "n DIV 2",
+      "n − 1",
+      "n"
+    ],
+    "answer": 1,
+    "explain": "En allant jusqu'à n, chaque paire serait échangée deux fois et le tableau retrouverait son état d'origine."
+  },
+  {
+    "id": "algo-q071",
+    "chapter": "1-6-fonctions-procedures",
+    "difficulty": 2,
+    "q": "Que fait `Echanger(x, y)` si les paramètres sont passés par valeur ?",
+    "options": [
+      "Il permute x et y",
+      "Il provoque une erreur",
+      "Il met x et y à zéro",
+      "Rien d'observable pour x et y : seules des copies sont permutées"
+    ],
+    "answer": 3,
+    "explain": "Le passage par valeur travaille sur des copies ; il faut un passage par référence (VAR) pour modifier les variables de l'appelant."
+  },
+  {
+    "id": "algo-q072",
+    "chapter": "1-6-fonctions-procedures",
+    "difficulty": 1,
+    "q": "Quel passage de paramètre permet à un sous-programme de modifier la variable de l'appelant ?",
+    "options": [
+      "Le passage par valeur",
+      "Le passage par référence (VAR)",
+      "Le passage par constante",
+      "Aucun"
+    ],
+    "answer": 1,
+    "explain": "Avec VAR, le sous-programme travaille directement sur la variable."
+  },
+  {
+    "id": "algo-q073",
+    "chapter": "1-6-fonctions-procedures",
+    "difficulty": 2,
+    "q": "Une variable déclarée à l'intérieur d'une fonction est…",
+    "options": [
+      "globale : visible partout",
+      "constante",
+      "partagée avec l'algorithme principal",
+      "locale : elle n'existe que pendant l'exécution de la fonction"
+    ],
+    "answer": 3,
+    "explain": "Les variables locales n'interfèrent pas avec celles des autres sous-programmes."
+  },
+  {
+    "id": "algo-q074",
+    "chapter": "1-6-fonctions-procedures",
+    "difficulty": 2,
+    "q": "Que décrit la précondition d'une fonction ?",
+    "options": [
+      "Le nom de la fonction",
+      "Le nombre de lignes de la fonction",
+      "Ce qui est vrai à la fin",
+      "Ce qui doit être vrai au moment de l'appel pour que la fonction soit correcte"
+    ],
+    "answer": 3,
+    "explain": "La postcondition décrit au contraire ce qui est garanti en sortie."
+  },
+  {
+    "id": "algo-q075",
+    "chapter": "1-6-fonctions-procedures",
+    "difficulty": 2,
+    "q": "Quelle erreur présente une fonction qui calcule un résultat dans une variable locale sans instruction RETOURNER ?",
+    "options": [
+      "Elle modifie ses paramètres",
+      "Elle ne rend aucune valeur à l'appelant",
+      "Elle est trop lente",
+      "Elle utilise trop de mémoire"
+    ],
+    "answer": 1,
+    "explain": "Calculer ne suffit pas : RETOURNER transmet la valeur à l'appelant."
+  },
+  {
+    "id": "algo-q076",
+    "chapter": "1-6-fonctions-procedures",
+    "difficulty": 1,
+    "q": "Que vaut `Cube(2) + Cube(1)` avec `Cube(x) = x * x * x` ?",
+    "options": [
+      "9",
+      "27",
+      "6",
+      "7"
+    ],
+    "answer": 0,
+    "explain": "8 + 1 = 9."
+  },
+  {
+    "id": "algo-q077",
+    "chapter": "1-6-fonctions-procedures",
+    "difficulty": 2,
+    "q": "Combien vaut Factorielle(5) ?",
+    "options": [
+      "60",
+      "25",
+      "120",
+      "720"
+    ],
+    "answer": 2,
+    "explain": "5! = 5 × 4 × 3 × 2 × 1 = 120."
+  },
+  {
+    "id": "algo-q078",
+    "chapter": "1-6-fonctions-procedures",
+    "difficulty": 2,
+    "q": "Quel est le nombre de façons de choisir 2 éléments parmi 5, calculé par n! / (k! × (n−k)!) ?",
+    "options": [
+      "25",
+      "20",
+      "10",
+      "60"
+    ],
+    "answer": 2,
+    "explain": "120 / (2 × 6) = 10."
+  },
+  {
+    "id": "algo-q079",
+    "chapter": "1-6-fonctions-procedures",
+    "difficulty": 2,
+    "q": "Pourquoi évite-t-on de mettre `Lire` et `Ecrire` dans une fonction de calcul ?",
+    "options": [
+      "Pour économiser de la mémoire",
+      "Parce que les fonctions ne peuvent pas afficher",
+      "Pour la rendre testable et réutilisable indépendamment de l'interface",
+      "Parce que c'est interdit par le langage"
+    ],
+    "answer": 2,
+    "explain": "Séparer le calcul (fonction) de l'interface (procédure) rend chaque partie testable seule."
+  },
+  {
+    "id": "algo-q080",
+    "chapter": "1-7-recherche",
+    "difficulty": 2,
+    "q": "Dans `TANT QUE i <= n ET T[i] ≠ x`, pourquoi tester `i <= n` en premier ?",
+    "options": [
+      "Pour trier le tableau",
+      "Pour accélérer la recherche",
+      "Parce que ET évalue toujours à droite d'abord",
+      "Pour ne pas lire T[n + 1], hors du tableau, quand x est absent"
+    ],
+    "answer": 3,
+    "explain": "Si i dépasse n, la lecture de T[i] serait invalide : le test des bornes doit précéder l'accès."
+  },
+  {
+    "id": "algo-q081",
+    "chapter": "1-7-recherche",
+    "difficulty": 2,
+    "q": "On cherche 25 par dichotomie dans [3, 8, 12, 17, 21, 25, 30, 42]. Combien de passages de boucle sont nécessaires ?",
+    "options": [
+      "2",
+      "4",
+      "1",
+      "3"
+    ],
+    "answer": 0,
+    "explain": "Milieu 4 (17 < 25), puis milieu 6 (25) : 2 passages."
+  },
+  {
+    "id": "algo-q082",
+    "chapter": "1-7-recherche",
+    "difficulty": 2,
+    "q": "On cherche 10 (absent) par dichotomie dans [3, 8, 12, 17, 21, 25, 30, 42]. Combien de passages de boucle avant de conclure ?",
+    "options": [
+      "3",
+      "2",
+      "4",
+      "8"
+    ],
+    "answer": 0,
+    "explain": "Milieux successifs : 4 (17), 2 (8), 3 (12), puis gauche > droite : 3 passages."
+  },
+  {
+    "id": "algo-q083",
+    "chapter": "1-7-recherche",
+    "difficulty": 2,
+    "q": "Quel est le nombre maximal de comparaisons de la dichotomie sur 1 000 éléments ?",
+    "options": [
+      "100",
+      "1000",
+      "10",
+      "500"
+    ],
+    "answer": 2,
+    "explain": "⌊log₂ 1000⌋ + 1 = 9 + 1 = 10."
+  },
+  {
+    "id": "algo-q084",
+    "chapter": "1-7-recherche",
+    "difficulty": 2,
+    "q": "Et sur 1 000 000 d'éléments ?",
+    "options": [
+      "20",
+      "500",
+      "1000",
+      "100000"
+    ],
+    "answer": 0,
+    "explain": "⌊log₂ 1 000 000⌋ + 1 = 19 + 1 = 20."
+  },
+  {
+    "id": "algo-q085",
+    "chapter": "1-7-recherche",
+    "difficulty": 1,
+    "q": "Quelle condition est indispensable pour appliquer la dichotomie ?",
+    "options": [
+      "Le tableau doit contenir des nombres pairs",
+      "Les éléments doivent être distincts de zéro",
+      "Le tableau doit être trié",
+      "Le tableau doit avoir une taille paire"
+    ],
+    "answer": 2,
+    "explain": "La dichotomie élimine une moitié en supposant l'ordre : sans tri, le résultat est faux."
+  },
+  {
+    "id": "algo-q086",
+    "chapter": "1-7-recherche",
+    "difficulty": 3,
+    "q": "Que risque-t-on en écrivant `gauche ← milieu` au lieu de `gauche ← milieu + 1` ?",
+    "options": [
+      "Un résultat toujours correct",
+      "Un dépassement du tableau à gauche",
+      "Une division par zéro",
+      "Une boucle infinie lorsque gauche et milieu sont égaux"
+    ],
+    "answer": 3,
+    "explain": "Si gauche = milieu et que T[milieu] < x, la zone de recherche ne rétrécit plus."
+  },
+  {
+    "id": "algo-q087",
+    "chapter": "1-7-recherche",
+    "difficulty": 2,
+    "q": "Pour [4, 9, 7, 9, 2], quel est le deuxième maximum si l'on exige une valeur DISTINCTE du maximum ?",
+    "options": [
+      "7",
+      "9",
+      "4",
+      "2"
+    ],
+    "answer": 0,
+    "explain": "Le maximum est 9 ; le plus grand élément différent de 9 est 7."
+  },
+  {
+    "id": "algo-q088",
+    "chapter": "1-7-recherche",
+    "difficulty": 1,
+    "q": "Quelle recherche choisir pour une seule recherche dans un tableau non trié ?",
+    "options": [
+      "Le tri puis la dichotomie systématiquement",
+      "La recherche séquentielle",
+      "Aucune des deux",
+      "La dichotomie"
+    ],
+    "answer": 1,
+    "explain": "Trier coûte plus cher qu'une simple recherche séquentielle quand on ne cherche qu'une fois."
+  },
+  {
+    "id": "algo-q089",
+    "chapter": "1-7-recherche",
+    "difficulty": 2,
+    "q": "On fusionne deux tableaux triés [1, 4, 9] et [2, 3, 10]. Quel est le 4e élément du résultat ?",
+    "options": [
+      "9",
+      "10",
+      "4",
+      "3"
+    ],
+    "answer": 2,
+    "explain": "Le résultat est [1, 2, 3, 4, 9, 10] : le 4e élément est 4."
+  },
+  {
+    "id": "algo-q090",
+    "chapter": "1-7-recherche",
+    "difficulty": 2,
+    "q": "Quel est le milieu calculé par `(gauche + droite) DIV 2` pour gauche = 1 et droite = 8 ?",
+    "options": [
+      "4",
+      "3",
+      "5",
+      "4,5"
+    ],
+    "answer": 0,
+    "explain": "(1 + 8) DIV 2 = 9 DIV 2 = 4 : DIV donne le quotient entier."
+  },
+  {
+    "id": "algo-q091",
+    "chapter": "1-8-tris",
+    "difficulty": 2,
+    "q": "Combien de comparaisons le tri par sélection effectue-t-il pour n = 6, quel que soit l'ordre initial ?",
+    "options": [
+      "6",
+      "15",
+      "21",
+      "36"
+    ],
+    "answer": 1,
+    "explain": "n(n − 1)/2 = 15."
+  },
+  {
+    "id": "algo-q092",
+    "chapter": "1-8-tris",
+    "difficulty": 2,
+    "q": "Quel est le tableau [4, 3, 2, 1] après le premier passage du tri à bulles ?",
+    "options": [
+      "1 2 3 4",
+      "3 4 2 1",
+      "1 3 2 4",
+      "3 2 1 4"
+    ],
+    "answer": 3,
+    "explain": "On compare les voisins : le plus grand, 4, descend jusqu'à la fin ; le premier passage donne 3 2 1 4."
+  },
+  {
+    "id": "algo-q093",
+    "chapter": "1-8-tris",
+    "difficulty": 2,
+    "q": "Quel est l'état de [7, 3, 5, 1] après les 2 premières étapes d'insertion (insertion de T[2] puis de T[3]) ?",
+    "options": [
+      "1 3 5 7",
+      "3 5 7 1",
+      "3 5 1 7",
+      "3 7 5 1"
+    ],
+    "answer": 1,
+    "explain": "Après l'insertion de 3 : 3 7 5 1 ; après l'insertion de 5 : 3 5 7 1."
+  },
+  {
+    "id": "algo-q094",
+    "chapter": "1-8-tris",
+    "difficulty": 3,
+    "q": "Combien d'échanges le tri à bulles effectue-t-il au total sur [4, 3, 1, 2] ?",
+    "options": [
+      "3",
+      "4",
+      "6",
+      "5"
+    ],
+    "answer": 3,
+    "explain": "Le nombre d'échanges égale le nombre d'inversions : (4,3), (4,1), (4,2), (3,1), (3,2) soit 5."
+  },
+  {
+    "id": "algo-q095",
+    "chapter": "1-8-tris",
+    "difficulty": 2,
+    "q": "Combien de comparaisons le tri par insertion effectue-t-il sur un tableau déjà trié de 8 éléments ?",
+    "options": [
+      "7",
+      "0",
+      "28",
+      "8"
+    ],
+    "answer": 0,
+    "explain": "Chaque élément n'est comparé qu'à son voisin de gauche : n − 1 = 7 comparaisons."
+  },
+  {
+    "id": "algo-q096",
+    "chapter": "1-8-tris",
+    "difficulty": 2,
+    "q": "Quel nombre maximal d'échanges le tri par sélection effectue-t-il sur n éléments ?",
+    "options": [
+      "n(n − 1)/2",
+      "1",
+      "n²",
+      "n − 1"
+    ],
+    "answer": 3,
+    "explain": "À chaque étape, au plus un échange : il y a n − 1 étapes."
+  },
+  {
+    "id": "algo-q097",
+    "chapter": "1-8-tris",
+    "difficulty": 2,
+    "q": "Qu'est-ce qu'un tri stable ?",
+    "options": [
+      "Un tri qui ne modifie jamais le tableau",
+      "Un tri qui s'exécute en temps constant",
+      "Un tri qui n'utilise aucune comparaison",
+      "Un tri qui conserve l'ordre relatif des éléments égaux"
+    ],
+    "answer": 3,
+    "explain": "La stabilité compte quand on trie par plusieurs critères successifs."
+  },
+  {
+    "id": "algo-q098",
+    "chapter": "1-8-tris",
+    "difficulty": 1,
+    "q": "Combien de passages effectue le tri à bulles avec drapeau sur un tableau déjà trié ?",
+    "options": [
+      "Un seul, sans échange",
+      "n passages",
+      "Aucun",
+      "n − 1 passages"
+    ],
+    "answer": 0,
+    "explain": "Le premier passage ne fait aucun échange : le drapeau reste FAUX et le tri s'arrête."
+  },
+  {
+    "id": "algo-q099",
+    "chapter": "1-8-tris",
+    "difficulty": 2,
+    "q": "Combien de comparaisons environ un tri en O(n²) effectue-t-il pour n = 10 000 (n(n − 1)/2) ?",
+    "options": [
+      "100000",
+      "49995000",
+      "100000000",
+      "10000"
+    ],
+    "answer": 1,
+    "explain": "10 000 × 9 999 / 2 = 49 995 000, soit près de 50 millions."
+  },
+  {
+    "id": "algo-q100",
+    "chapter": "1-8-tris",
+    "difficulty": 2,
+    "q": "Si l'on double la taille d'un tableau, par combien est multiplié environ le temps d'un tri en O(n²) ?",
+    "options": [
+      "2",
+      "8",
+      "16",
+      "4"
+    ],
+    "answer": 3,
+    "explain": "(2n)² = 4n² : le temps est multiplié par 4."
+  },
+  {
+    "id": "algo-q101",
+    "chapter": "1-9-recursivite",
+    "difficulty": 1,
+    "q": "Combien d'appels de fonction (y compris le premier) déclenche `Factorielle(5)` avec le cas de base n = 0 ?",
+    "options": [
+      "5",
+      "120",
+      "4",
+      "6"
+    ],
+    "answer": 3,
+    "explain": "Factorielle(5), (4), (3), (2), (1), (0) : 6 appels."
+  },
+  {
+    "id": "algo-q102",
+    "chapter": "1-9-recursivite",
+    "difficulty": 2,
+    "q": "Combien d'appels déclenche `Fib(5)` dans la version récursive naïve ?",
+    "options": [
+      "15",
+      "8",
+      "10",
+      "5"
+    ],
+    "answer": 0,
+    "explain": "Fib(5) fait 15 appels : le nombre d'appels C(n) = 1 + C(n−1) + C(n−2) avec C(0) = C(1) = 1."
+  },
+  {
+    "id": "algo-q103",
+    "chapter": "1-9-recursivite",
+    "difficulty": 1,
+    "q": "Que vaut Fib(6) avec F(0) = 0 et F(1) = 1 ?",
+    "options": [
+      "21",
+      "8",
+      "5",
+      "13"
+    ],
+    "answer": 1,
+    "explain": "Suite : 0, 1, 1, 2, 3, 5, 8 : F(6) = 8."
+  },
+  {
+    "id": "algo-q104",
+    "chapter": "1-9-recursivite",
+    "difficulty": 2,
+    "q": "Que retourne `Pgcd(84, 36)` avec l'algorithme d'Euclide récursif ?",
+    "options": [
+      "36",
+      "6",
+      "4",
+      "12"
+    ],
+    "answer": 3,
+    "explain": "(84, 36) → (36, 12) → (12, 0) : le PGCD vaut 12."
+  },
+  {
+    "id": "algo-q105",
+    "chapter": "1-9-recursivite",
+    "difficulty": 2,
+    "q": "Combien de déplacements faut-il pour résoudre les tours de Hanoï avec 4 disques ?",
+    "options": [
+      "8",
+      "15",
+      "4",
+      "16"
+    ],
+    "answer": 1,
+    "explain": "H(n) = 2ⁿ − 1 : 15 déplacements."
+  },
+  {
+    "id": "algo-q106",
+    "chapter": "1-9-recursivite",
+    "difficulty": 2,
+    "q": "Combien de déplacements pour 10 disques ?",
+    "options": [
+      "1022",
+      "100",
+      "1023",
+      "1000"
+    ],
+    "answer": 2,
+    "explain": "2¹⁰ − 1 = 1 023."
+  },
+  {
+    "id": "algo-q107",
+    "chapter": "1-9-recursivite",
+    "difficulty": 1,
+    "q": "Que provoque une fonction récursive sans cas de base ?",
+    "options": [
+      "Une boucle POUR",
+      "Un résultat toujours égal à 0",
+      "Des appels sans fin et un débordement de la pile d'exécution",
+      "Rien de particulier"
+    ],
+    "answer": 2,
+    "explain": "Chaque appel en déclenche un autre : la pile se remplit jusqu'au débordement."
+  },
+  {
+    "id": "algo-q108",
+    "chapter": "1-9-recursivite",
+    "difficulty": 2,
+    "q": "Que retourne la fonction récursive S(n) = n si n < 10, sinon (n MOD 10) + S(n DIV 10), pour n = 2345 ?",
+    "options": [
+      "23",
+      "14",
+      "5",
+      "2345"
+    ],
+    "answer": 1,
+    "explain": "5 + 4 + 3 + 2 = 14."
+  },
+  {
+    "id": "algo-q109",
+    "chapter": "1-9-recursivite",
+    "difficulty": 2,
+    "q": "Combien de niveaux de récursivité a un tri fusion sur 1 024 éléments (en coupant en deux jusqu'à 1 élément) ?",
+    "options": [
+      "10",
+      "1024",
+      "32",
+      "512"
+    ],
+    "answer": 0,
+    "explain": "log₂ 1 024 = 10 niveaux de division."
+  },
+  {
+    "id": "algo-q110",
+    "chapter": "1-9-recursivite",
+    "difficulty": 2,
+    "q": "Quelle définition n'est PAS valide pour une fonction récursive de n ?",
+    "options": [
+      "f(n) = f(n DIV 2) + 1 avec f(1) = 0",
+      "f(n) = f(n) + 1",
+      "f(n) = n + f(n − 1) avec f(0) = 0",
+      "f(n) = 2 × f(n − 1) avec f(0) = 1"
+    ],
+    "answer": 1,
+    "explain": "L'appel f(n) ne se rapproche jamais d'un cas de base : il ne termine pas."
+  },
+  {
+    "id": "algo-q111",
+    "chapter": "1-10-complexite",
+    "difficulty": 1,
+    "q": "Quelle est la complexité de `POUR i DE 1 À n : s ← s + T[i]` ?",
+    "options": [
+      "O(log n)",
+      "O(n)",
+      "O(1)",
+      "O(n²)"
+    ],
+    "answer": 1,
+    "explain": "Une boucle simple de n passages à coût constant : linéaire."
+  },
+  {
+    "id": "algo-q112",
+    "chapter": "1-10-complexite",
+    "difficulty": 2,
+    "q": "Quelle est la complexité de deux boucles `POUR i DE 1 À n` et `POUR j DE 1 À n` imbriquées ?",
+    "options": [
+      "O(2n)",
+      "O(n²)",
+      "O(log n)",
+      "O(n)"
+    ],
+    "answer": 1,
+    "explain": "n × n = n² passages."
+  },
+  {
+    "id": "algo-q113",
+    "chapter": "1-10-complexite",
+    "difficulty": 2,
+    "q": "Quelle est la complexité de `POUR i DE 1 À n : POUR j DE 1 À i` ?",
+    "options": [
+      "O(n log n)",
+      "O(2ⁿ)",
+      "O(n)",
+      "O(n²), car 1 + 2 + … + n = n(n + 1)/2"
+    ],
+    "answer": 3,
+    "explain": "La somme des n premiers entiers est quadratique."
+  },
+  {
+    "id": "algo-q114",
+    "chapter": "1-10-complexite",
+    "difficulty": 2,
+    "q": "Combien de passages effectue `TANT QUE n > 1 : n ← n DIV 2` pour n = 1000 ?",
+    "options": [
+      "100",
+      "500",
+      "1000",
+      "9"
+    ],
+    "answer": 3,
+    "explain": "1000 → 500 → 250 → 125 → 62 → 31 → 15 → 7 → 3 → 1 : 9 divisions."
+  },
+  {
+    "id": "algo-q115",
+    "chapter": "1-10-complexite",
+    "difficulty": 2,
+    "q": "Quelle est la complexité de `TANT QUE n > 1 : n ← n DIV 2` ?",
+    "options": [
+      "O(1)",
+      "O(n)",
+      "O(n²)",
+      "O(log n)"
+    ],
+    "answer": 3,
+    "explain": "La taille est divisée par 2 à chaque passage."
+  },
+  {
+    "id": "algo-q116",
+    "chapter": "1-10-complexite",
+    "difficulty": 2,
+    "q": "Quelle est la complexité de 3n + 7 ?",
+    "options": [
+      "O(n²)",
+      "O(n)",
+      "O(1)",
+      "O(7n)"
+    ],
+    "answer": 1,
+    "explain": "On ignore la constante additive et le coefficient multiplicatif."
+  },
+  {
+    "id": "algo-q117",
+    "chapter": "1-10-complexite",
+    "difficulty": 2,
+    "q": "Quelle est la complexité de n² + 100n + 5 ?",
+    "options": [
+      "O(n)",
+      "O(n³)",
+      "O(n²)",
+      "O(100n)"
+    ],
+    "answer": 2,
+    "explain": "Pour n grand, le terme n² domine."
+  },
+  {
+    "id": "algo-q118",
+    "chapter": "1-10-complexite",
+    "difficulty": 2,
+    "q": "Quelle est la complexité d'un produit de deux matrices n × n avec trois boucles imbriquées ?",
+    "options": [
+      "O(3n)",
+      "O(n²)",
+      "O(n³)",
+      "O(n)"
+    ],
+    "answer": 2,
+    "explain": "n × n × n opérations de multiplication-addition."
+  },
+  {
+    "id": "algo-q119",
+    "chapter": "1-10-complexite",
+    "difficulty": 2,
+    "q": "Quelle est la complexité d'une boucle en O(n) suivie d'une boucle double en O(n²) ?",
+    "options": [
+      "O(n³)",
+      "O(n²)",
+      "O(n + n²), sans simplification",
+      "O(n)"
+    ],
+    "answer": 1,
+    "explain": "Des étapes en séquence s'additionnent : on garde le terme dominant."
+  },
+  {
+    "id": "algo-q120",
+    "chapter": "1-10-complexite",
+    "difficulty": 2,
+    "q": "Quel est le meilleur cas du tri par insertion ?",
+    "options": [
+      "O(n²) toujours",
+      "O(n), pour un tableau déjà trié",
+      "O(1)",
+      "O(log n)"
+    ],
+    "answer": 1,
+    "explain": "Sans décalage, chaque élément est comparé une seule fois à son voisin."
+  },
+  {
+    "id": "algo-q121",
+    "chapter": "1-10-complexite",
+    "difficulty": 3,
+    "q": "Quelle récurrence décrit le nombre de déplacements des tours de Hanoï ?",
+    "options": [
+      "H(n) = n × H(n − 1)",
+      "H(n) = 2 × H(n − 1) + 1",
+      "H(n) = H(n / 2) + 1",
+      "H(n) = H(n − 1) + 1"
+    ],
+    "answer": 1,
+    "explain": "On déplace n − 1 disques, puis le grand disque, puis de nouveau n − 1 disques : coût exponentiel."
+  },
+  {
+    "id": "algo-q122",
+    "chapter": "1-11-correction-tests",
+    "difficulty": 2,
+    "q": "Quel invariant prouve le calcul du maximum de T[1..n] par parcours ?",
+    "options": [
+      "Avant le passage i, max est le plus grand élément de T[1..i−1]",
+      "max est la somme de T[1..i−1]",
+      "max vaut toujours T[1]",
+      "i est toujours pair"
+    ],
+    "answer": 0,
+    "explain": "L'invariant est vrai au départ, conservé par chaque passage et donne le résultat en sortie."
+  },
+  {
+    "id": "algo-q123",
+    "chapter": "1-11-correction-tests",
+    "difficulty": 2,
+    "q": "À quoi sert un variant de boucle ?",
+    "options": [
+      "À initialiser les variables",
+      "À prouver que le résultat est correct",
+      "À mesurer la complexité",
+      "À prouver que la boucle se termine"
+    ],
+    "answer": 3,
+    "explain": "Un variant est une quantité entière positive qui décroît strictement à chaque passage."
+  },
+  {
+    "id": "algo-q124",
+    "chapter": "1-11-correction-tests",
+    "difficulty": 1,
+    "q": "Quelle affirmation est vraie ?",
+    "options": [
+      "Si tous les tests passent, l'algorithme est prouvé correct",
+      "Les cas limites ne servent à rien",
+      "Un seul test suffit toujours",
+      "Les tests peuvent révéler des erreurs mais ne prouvent pas leur absence"
+    ],
+    "answer": 3,
+    "explain": "Seul un raisonnement (invariant, preuve) garantit la correction pour toutes les données."
+  },
+  {
+    "id": "algo-q125",
+    "chapter": "1-11-correction-tests",
+    "difficulty": 2,
+    "q": "Quels sont les jeux d'essai les plus utiles pour une fonction « année bissextile » ?",
+    "options": [
+      "Seulement 2024",
+      "1900, 2000, 2023 et 2024",
+      "1, 2, 3",
+      "2001, 2002, 2003"
+    ],
+    "answer": 1,
+    "explain": "Ils couvrent les quatre cas : multiple de 100 non bissextile, multiple de 400, non multiple de 4, multiple de 4."
+  },
+  {
+    "id": "algo-q126",
+    "chapter": "1-11-correction-tests",
+    "difficulty": 2,
+    "q": "Quelle est la première chose à faire pour déboguer un algorithme qui donne un mauvais résultat ?",
+    "options": [
+      "Ajouter des boucles",
+      "Changer les types de toutes les variables",
+      "Réécrire tout l'algorithme",
+      "Reproduire l'erreur sur une petite donnée et tracer à la main"
+    ],
+    "answer": 3,
+    "explain": "La première valeur qui s'écarte de l'attendu localise l'erreur."
+  },
+  {
+    "id": "algo-q127",
+    "chapter": "1-11-correction-tests",
+    "difficulty": 2,
+    "q": "Que signifie une « erreur off-by-one » ?",
+    "options": [
+      "Une erreur de syntaxe",
+      "Une borne ou un indice décalé d'un cran",
+      "Une variable non déclarée",
+      "Une division par zéro"
+    ],
+    "answer": 1,
+    "explain": "Par exemple parcourir de 1 à n − 1 au lieu de 1 à n, ou l'inverse."
+  },
+  {
+    "id": "algo-q128",
+    "chapter": "1-11-correction-tests",
+    "difficulty": 2,
+    "q": "Quelle postcondition décrit correctement un algorithme de tri croissant ?",
+    "options": [
+      "Le tableau est trié",
+      "Le tableau est trié et contient les mêmes éléments qu'au départ",
+      "Le tableau est vide",
+      "Le premier élément est nul"
+    ],
+    "answer": 1,
+    "explain": "Trier ne doit ni perdre ni inventer d'éléments : il faut la permutation ET l'ordre."
+  },
+  {
+    "id": "algo-q129",
+    "chapter": "1-11-correction-tests",
+    "difficulty": 3,
+    "q": "Pour la dichotomie, quel invariant garantit que la recherche reste correcte ?",
+    "options": [
+      "x est toujours à l'indice milieu",
+      "droite est toujours pair",
+      "Si x est présent, il se trouve dans T[gauche..droite]",
+      "gauche est toujours égal à 1"
+    ],
+    "answer": 2,
+    "explain": "À chaque passage, on n'élimine que des positions où x ne peut pas se trouver."
+  },
+  {
+    "id": "algo-q130",
+    "chapter": "1-12-chaines",
+    "difficulty": 1,
+    "q": "Que retourne `Longueur(\"BONJOUR\")` ?",
+    "options": [
+      "6",
+      "0",
+      "7",
+      "8"
+    ],
+    "answer": 2,
+    "explain": "BONJOUR contient 7 caractères."
+  },
+  {
+    "id": "algo-q131",
+    "chapter": "1-12-chaines",
+    "difficulty": 2,
+    "q": "Que retourne `Sous_chaine(\"ALGORITHME\", 4, 3)` (indices à partir de 1) ?",
+    "options": [
+      "GOR",
+      "RIT",
+      "ORI",
+      "LGO"
+    ],
+    "answer": 2,
+    "explain": "À partir du 4e caractère (O), on prend 3 caractères : O, R, I."
+  },
+  {
+    "id": "algo-q132",
+    "chapter": "1-12-chaines",
+    "difficulty": 2,
+    "q": "Quel est le résultat du chiffrement de César de décalage 3 appliqué à `\"XYZ\"` ?",
+    "options": [
+      "ABC",
+      "AYZ",
+      "abc",
+      "UVW"
+    ],
+    "answer": 0,
+    "explain": "X → A, Y → B, Z → C grâce au MOD 26 : retour à l'alphabet."
+  },
+  {
+    "id": "algo-q133",
+    "chapter": "1-12-chaines",
+    "difficulty": 1,
+    "q": "Quelle est la valeur de `Code('B')` sachant que `Code('A') = 65` ?",
+    "options": [
+      "67",
+      "66",
+      "65",
+      "2"
+    ],
+    "answer": 1,
+    "explain": "Les lettres majuscules ont des codes consécutifs : A = 65, B = 66."
+  },
+  {
+    "id": "algo-q134",
+    "chapter": "1-12-chaines",
+    "difficulty": 2,
+    "q": "Combien de comparaisons de caractères au maximum la fonction EstPalindrome fait-elle pour \"ELLE\" ?",
+    "options": [
+      "3",
+      "1",
+      "2",
+      "4"
+    ],
+    "answer": 2,
+    "explain": "On compare s[1] avec s[4] puis s[2] avec s[3] : n DIV 2 = 2 comparaisons."
+  },
+  {
+    "id": "algo-q135",
+    "chapter": "1-12-chaines",
+    "difficulty": 2,
+    "q": "Pourquoi compter les lettres dans un tableau de fréquences est-il efficace pour détecter des anagrammes ?",
+    "options": [
+      "Deux mots sont anagrammes s'ils ont les mêmes fréquences, en un parcours linéaire",
+      "Parce que les anagrammes ont la même longueur et le même ordre",
+      "Parce que cela trie les mots",
+      "Parce que cela évite d'utiliser des boucles"
+    ],
+    "answer": 0,
+    "explain": "Comparer deux tableaux de 26 compteurs coûte O(n + 26) au lieu d'essayer toutes les permutations."
+  },
+  {
+    "id": "algo-q136",
+    "chapter": "1-12-chaines",
+    "difficulty": 2,
+    "q": "Que donne la compression RLE de `\"AAABBC\"` ?",
+    "options": [
+      "AABBC",
+      "ABC321",
+      "A3B2C1",
+      "3A2B1C"
+    ],
+    "answer": 2,
+    "explain": "Chaque série de lettres identiques est remplacée par la lettre suivie de sa longueur."
+  },
+  {
+    "id": "algo-q137",
+    "chapter": "1-12-chaines",
+    "difficulty": 2,
+    "q": "Quelle est la complexité de la recherche naïve d'un motif de longueur m dans un texte de longueur n ?",
+    "options": [
+      "O(n + m) toujours",
+      "O(n × m) au pire",
+      "O(log n)",
+      "O(m²) seulement"
+    ],
+    "answer": 1,
+    "explain": "Pour chaque position de départ, on peut comparer jusqu'à m caractères."
+  },
+  {
+    "id": "algo-q138",
+    "chapter": "1-12-chaines",
+    "difficulty": 2,
+    "q": "Combien de mots contient « il fait beau » avec la règle : un mot commence à un caractère non espace précédé d'un espace (ou en début) ?",
+    "options": [
+      "4",
+      "2",
+      "12",
+      "3"
+    ],
+    "answer": 3,
+    "explain": "Trois débuts de mot : il, fait, beau."
+  },
+  {
+    "id": "algo-q139",
+    "chapter": "1-13-matrices-enregistrements",
+    "difficulty": 1,
+    "q": "Combien de cases contient une matrice déclarée `Tableau[1..3, 1..4]` ?",
+    "options": [
+      "3",
+      "7",
+      "12",
+      "4"
+    ],
+    "answer": 2,
+    "explain": "3 lignes × 4 colonnes = 12 cases."
+  },
+  {
+    "id": "algo-q140",
+    "chapter": "1-13-matrices-enregistrements",
+    "difficulty": 2,
+    "q": "Quelle case appartient à la diagonale SECONDAIRE d'une matrice carrée n × n, pour la ligne i ?",
+    "options": [
+      "M[i, n − i]",
+      "M[n + 1 − i, n + 1 − i]",
+      "M[i, n + 1 − i]",
+      "M[i, i]"
+    ],
+    "answer": 2,
+    "explain": "Pour n = 4 : (1,4), (2,3), (3,2), (4,1)."
+  },
+  {
+    "id": "algo-q141",
+    "chapter": "1-13-matrices-enregistrements",
+    "difficulty": 1,
+    "q": "Quelles sont les dimensions de la transposée d'une matrice 3 × 4 ?",
+    "options": [
+      "4 × 3",
+      "3 × 4",
+      "3 × 3",
+      "12 × 1"
+    ],
+    "answer": 0,
+    "explain": "Les lignes deviennent des colonnes : B[j, i] = A[i, j]."
+  },
+  {
+    "id": "algo-q142",
+    "chapter": "1-13-matrices-enregistrements",
+    "difficulty": 2,
+    "q": "Quelle est la taille du produit d'une matrice 2 × 3 par une matrice 3 × 4 ?",
+    "options": [
+      "2 × 4",
+      "2 × 3",
+      "4 × 2",
+      "3 × 3"
+    ],
+    "answer": 0,
+    "explain": "Le résultat a autant de lignes que A et autant de colonnes que B."
+  },
+  {
+    "id": "algo-q143",
+    "chapter": "1-13-matrices-enregistrements",
+    "difficulty": 2,
+    "q": "Combien de multiplications de nombres le produit d'une matrice 2 × 3 par une matrice 3 × 4 nécessite-t-il ?",
+    "options": [
+      "9",
+      "12",
+      "14",
+      "24"
+    ],
+    "answer": 3,
+    "explain": "Chaque case du résultat (2 × 4 = 8 cases) demande 3 multiplications : 24."
+  },
+  {
+    "id": "algo-q144",
+    "chapter": "1-13-matrices-enregistrements",
+    "difficulty": 2,
+    "q": "Quelle est la 6e ligne du triangle de Pascal (la 1re ligne étant « 1 ») ?",
+    "options": [
+      "1 4 6 4 1",
+      "1 6 15 20 15 6 1",
+      "1 5 5 5 1",
+      "1 5 10 10 5 1"
+    ],
+    "answer": 3,
+    "explain": "Chaque case est la somme des deux cases situées au-dessus : 1 5 10 10 5 1."
+  },
+  {
+    "id": "algo-q145",
+    "chapter": "1-13-matrices-enregistrements",
+    "difficulty": 2,
+    "q": "Pour calculer la somme de chaque ligne d'une matrice, où doit être l'instruction `s ← 0` ?",
+    "options": [
+      "À l'intérieur de la boucle sur les lignes, avant la boucle sur les colonnes",
+      "Après la boucle sur les colonnes",
+      "Avant toutes les boucles",
+      "Dans la boucle sur les colonnes"
+    ],
+    "answer": 0,
+    "explain": "Sinon, la somme d'une ligne s'ajouterait à celle des lignes précédentes."
+  },
+  {
+    "id": "algo-q146",
+    "chapter": "1-13-matrices-enregistrements",
+    "difficulty": 1,
+    "q": "Comment accède-t-on à la moyenne du i-ème étudiant dans un tableau d'enregistrements `classe` ?",
+    "options": [
+      "classe[i].moyenne",
+      "classe.moyenne[i]",
+      "classe(i).moyenne()",
+      "moyenne.classe[i]"
+    ],
+    "answer": 0,
+    "explain": "On indique d'abord l'élément du tableau, puis le champ de l'enregistrement."
+  },
+  {
+    "id": "algo-q147",
+    "chapter": "1-13-matrices-enregistrements",
+    "difficulty": 2,
+    "q": "Quel avantage principal apporte un tableau d'enregistrements par rapport à des tableaux parallèles ?",
+    "options": [
+      "Il est toujours plus rapide",
+      "Il ne nécessite aucune boucle",
+      "Toutes les informations d'un même objet restent ensemble lors des tris",
+      "Il consomme moins de mémoire"
+    ],
+    "answer": 2,
+    "explain": "Un échange d'enregistrements déplace d'un coup nom, âge et moyenne."
+  },
+  {
+    "id": "algo-q148",
+    "chapter": "1-14-piles-files-listes",
+    "difficulty": 1,
+    "q": "On empile 1, 2, 3 puis on dépile une fois. Quelle valeur est retirée ?",
+    "options": [
+      "La pile devient vide",
+      "2",
+      "3",
+      "1"
+    ],
+    "answer": 2,
+    "explain": "Une pile est LIFO : le dernier entré, 3, sort le premier."
+  },
+  {
+    "id": "algo-q149",
+    "chapter": "1-14-piles-files-listes",
+    "difficulty": 2,
+    "q": "On exécute : empiler 5, empiler 8, dépiler, empiler 3, dépiler, dépiler. Quelle est la dernière valeur dépilée ?",
+    "options": [
+      "3",
+      "8",
+      "5",
+      "La pile est vide"
+    ],
+    "answer": 2,
+    "explain": "Dépilages successifs : 8, puis 3, puis 5."
+  },
+  {
+    "id": "algo-q150",
+    "chapter": "1-14-piles-files-listes",
+    "difficulty": 1,
+    "q": "On enfile 1, 2, 3 puis on défile une fois. Quelle valeur sort ?",
+    "options": [
+      "Aucune",
+      "2",
+      "3",
+      "1"
+    ],
+    "answer": 3,
+    "explain": "Une file est FIFO : le premier entré sort le premier."
+  },
+  {
+    "id": "algo-q151",
+    "chapter": "1-14-piles-files-listes",
+    "difficulty": 2,
+    "q": "Parmi ces expressions, laquelle est correctement parenthésée ?",
+    "options": [
+      "(()",
+      "([)]",
+      "(a + [b * c])",
+      "a + b)("
+    ],
+    "answer": 2,
+    "explain": "Chaque fermant correspond au dernier ouvrant encore ouvert, et la pile est vide à la fin."
+  },
+  {
+    "id": "algo-q152",
+    "chapter": "1-14-piles-files-listes",
+    "difficulty": 2,
+    "q": "Quelle est la valeur de l'expression postfixée `5 1 2 + 4 * + 3 -` ?",
+    "options": [
+      "14",
+      "21",
+      "17",
+      "9"
+    ],
+    "answer": 0,
+    "explain": "1 2 + = 3 ; 3 × 4 = 12 ; 5 + 12 = 17 ; 17 − 3 = 14."
+  },
+  {
+    "id": "algo-q153",
+    "chapter": "1-14-piles-files-listes",
+    "difficulty": 2,
+    "q": "Quelle est la complexité d'une insertion en tête d'une liste chaînée ?",
+    "options": [
+      "O(log n)",
+      "O(n²)",
+      "O(1)",
+      "O(n)"
+    ],
+    "answer": 2,
+    "explain": "On crée une cellule et on change deux pointeurs, sans déplacer d'élément."
+  },
+  {
+    "id": "algo-q154",
+    "chapter": "1-14-piles-files-listes",
+    "difficulty": 2,
+    "q": "Quelle est la complexité de l'accès à la k-ième cellule d'une liste chaînée ?",
+    "options": [
+      "O(k), car il faut suivre les pointeurs",
+      "O(log k)",
+      "O(1)",
+      "O(k²)"
+    ],
+    "answer": 0,
+    "explain": "Contrairement au tableau, on ne peut pas sauter directement à une position."
+  },
+  {
+    "id": "algo-q155",
+    "chapter": "1-14-piles-files-listes",
+    "difficulty": 2,
+    "q": "Dans une file circulaire de capacité N_MAX = 5, que devient `tete` si elle vaut 5 et qu'on applique `tete ← (tete MOD N_MAX) + 1` ?",
+    "options": [
+      "6",
+      "1",
+      "0",
+      "5"
+    ],
+    "answer": 1,
+    "explain": "5 MOD 5 = 0, puis + 1 = 1 : on revient au début du tableau."
+  },
+  {
+    "id": "algo-q156",
+    "chapter": "1-15-strategies-conception",
+    "difficulty": 2,
+    "q": "Avec les pièces {1, 3, 4}, combien de pièces l'algorithme glouton rend-il pour 6 ?",
+    "options": [
+      "3",
+      "6",
+      "4",
+      "2"
+    ],
+    "answer": 0,
+    "explain": "Le glouton prend 4, puis 1 et 1 : 3 pièces, alors que 3 + 3 n'en utilise que 2."
+  },
+  {
+    "id": "algo-q157",
+    "chapter": "1-15-strategies-conception",
+    "difficulty": 2,
+    "q": "Quel est le nombre minimal de pièces pour rendre 6 avec {1, 3, 4} (programmation dynamique) ?",
+    "options": [
+      "2",
+      "1",
+      "3",
+      "4"
+    ],
+    "answer": 0,
+    "explain": "m[6] = 1 + min(m[5], m[3], m[2]) = 1 + 1 = 2 (3 + 3)."
+  },
+  {
+    "id": "algo-q158",
+    "chapter": "1-15-strategies-conception",
+    "difficulty": 2,
+    "q": "Combien de pièces le glouton rend-il pour 285 avec 500, 200, 100, 50, 25, 10, 5 ?",
+    "options": [
+      "4",
+      "5",
+      "6",
+      "3"
+    ],
+    "answer": 0,
+    "explain": "200 + 50 + 25 + 10 = 285 : 4 pièces (et ce système de pièces est glouton-optimal)."
+  },
+  {
+    "id": "algo-q159",
+    "chapter": "1-15-strategies-conception",
+    "difficulty": 2,
+    "q": "De combien de façons peut-on monter 6 marches avec des pas de 1 ou 2 (f[0] = f[1] = 1) ?",
+    "options": [
+      "21",
+      "13",
+      "8",
+      "12"
+    ],
+    "answer": 1,
+    "explain": "f = 1, 1, 2, 3, 5, 8, 13 : f[6] = 13."
+  },
+  {
+    "id": "algo-q160",
+    "chapter": "1-15-strategies-conception",
+    "difficulty": 2,
+    "q": "Quelle est la plus grande somme d'un sous-tableau contigu de [−2, 1, −3, 4, −1, 2, 1, −5, 4] ?",
+    "options": [
+      "9",
+      "8",
+      "5",
+      "6"
+    ],
+    "answer": 3,
+    "explain": "Le sous-tableau [4, −1, 2, 1] donne 6."
+  },
+  {
+    "id": "algo-q161",
+    "chapter": "1-15-strategies-conception",
+    "difficulty": 2,
+    "q": "Pour sélectionner le maximum d'activités sans chevauchement, quel critère de tri donne un algorithme glouton optimal ?",
+    "options": [
+      "Par durée croissante",
+      "Par heure de début croissante",
+      "Par heure de fin croissante",
+      "Par durée décroissante"
+    ],
+    "answer": 2,
+    "explain": "Terminer tôt laisse le plus de place aux activités suivantes."
+  },
+  {
+    "id": "algo-q162",
+    "chapter": "1-15-strategies-conception",
+    "difficulty": 1,
+    "q": "Combien de sous-ensembles possède un ensemble de 5 éléments (énumérés par retour sur trace) ?",
+    "options": [
+      "32",
+      "10",
+      "120",
+      "25"
+    ],
+    "answer": 0,
+    "explain": "Chaque élément est pris ou non : 2⁵ = 32."
+  },
+  {
+    "id": "algo-q163",
+    "chapter": "1-15-strategies-conception",
+    "difficulty": 1,
+    "q": "Combien de paires d'éléments un tableau de 100 éléments contient-il (force brute sur les paires) ?",
+    "options": [
+      "9900",
+      "200",
+      "4950",
+      "100"
+    ],
+    "answer": 2,
+    "explain": "n(n − 1)/2 = 4 950."
+  },
+  {
+    "id": "algo-q164",
+    "chapter": "1-15-strategies-conception",
+    "difficulty": 2,
+    "q": "Quelle stratégie de conception convient à Fibonacci pour éviter de recalculer les mêmes sous-problèmes ?",
+    "options": [
+      "Le tri fusion",
+      "La force brute",
+      "Le retour sur trace",
+      "La programmation dynamique (mémorisation)"
+    ],
+    "answer": 3,
+    "explain": "On calcule chaque F(k) une seule fois et on le mémorise."
+  },
+  {
+    "id": "algo-q165",
+    "chapter": "1-16-arithmetique",
+    "difficulty": 2,
+    "q": "Que vaut PGCD(252, 105) par l'algorithme d'Euclide ?",
+    "options": [
+      "21",
+      "42",
+      "7",
+      "63"
+    ],
+    "answer": 0,
+    "explain": "(252,105) → (105,42) → (42,21) → (21,0) : 21."
+  },
+  {
+    "id": "algo-q166",
+    "chapter": "1-16-arithmetique",
+    "difficulty": 2,
+    "q": "Que vaut PPCM(12, 18) ?",
+    "options": [
+      "72",
+      "36",
+      "216",
+      "6"
+    ],
+    "answer": 1,
+    "explain": "PGCD = 6 ; PPCM = 12 × 18 / 6 = 36."
+  },
+  {
+    "id": "algo-q167",
+    "chapter": "1-16-arithmetique",
+    "difficulty": 2,
+    "q": "Combien de diviseurs candidats `d` (de 2 à √n) la fonction EstPremier teste-t-elle pour n = 97 ?",
+    "options": [
+      "95",
+      "10",
+      "48",
+      "8"
+    ],
+    "answer": 3,
+    "explain": "d = 2, 3, …, 9 puisque 10 × 10 > 97 : 8 tests."
+  },
+  {
+    "id": "algo-q168",
+    "chapter": "1-16-arithmetique",
+    "difficulty": 2,
+    "q": "Combien de nombres premiers y a-t-il entre 2 et 30 ?",
+    "options": [
+      "12",
+      "9",
+      "10",
+      "11"
+    ],
+    "answer": 2,
+    "explain": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29 : dix nombres."
+  },
+  {
+    "id": "algo-q169",
+    "chapter": "1-16-arithmetique",
+    "difficulty": 2,
+    "q": "Quelle est l'écriture binaire de 45 ?",
+    "options": [
+      "101011",
+      "101101",
+      "110101",
+      "100101"
+    ],
+    "answer": 1,
+    "explain": "Restes de divisions par 2 lus à l'envers : 45 = 32 + 8 + 4 + 1."
+  },
+  {
+    "id": "algo-q170",
+    "chapter": "1-16-arithmetique",
+    "difficulty": 1,
+    "q": "Quelle est la valeur décimale du nombre binaire 1011 ?",
+    "options": [
+      "10",
+      "11",
+      "13",
+      "9"
+    ],
+    "answer": 1,
+    "explain": "8 + 0 + 2 + 1 = 11 (Horner : 1, 2, 5, 11)."
+  },
+  {
+    "id": "algo-q171",
+    "chapter": "1-16-arithmetique",
+    "difficulty": 2,
+    "q": "Quelle est la valeur décimale de 2F en hexadécimal ?",
+    "options": [
+      "215",
+      "42",
+      "47",
+      "37"
+    ],
+    "answer": 2,
+    "explain": "2 × 16 + 15 = 47."
+  },
+  {
+    "id": "algo-q172",
+    "chapter": "1-16-arithmetique",
+    "difficulty": 2,
+    "q": "Quelle est la décomposition de 360 en facteurs premiers ?",
+    "options": [
+      "2³ × 3 × 15",
+      "2 × 3 × 5 × 12",
+      "2² × 3³ × 5",
+      "2³ × 3² × 5"
+    ],
+    "answer": 3,
+    "explain": "360 = 8 × 9 × 5."
+  },
+  {
+    "id": "algo-q173",
+    "chapter": "1-16-arithmetique",
+    "difficulty": 2,
+    "q": "Combien d'étapes compte la suite de Syracuse depuis 6 pour atteindre 1 ?",
+    "options": [
+      "9",
+      "6",
+      "8",
+      "10"
+    ],
+    "answer": 2,
+    "explain": "6, 3, 10, 5, 16, 8, 4, 2, 1 : 8 étapes."
+  },
+  {
+    "id": "algo-q174",
+    "chapter": "1-16-arithmetique",
+    "difficulty": 2,
+    "q": "Quelle est la première approximation de √2 par la méthode de Newton `x ← (x + a / x) / 2` en partant de x = 1 ?",
+    "options": [
+      "1",
+      "1,41",
+      "1,5",
+      "2"
+    ],
+    "answer": 2,
+    "explain": "(1 + 2/1) / 2 = 1,5."
+  },
+  {
+    "id": "algo-q175",
+    "chapter": "a-memento-pseudo-code",
+    "difficulty": 1,
+    "q": "Quelle est la forme correcte d'une boucle qui s'exécute au moins une fois ?",
+    "options": [
+      "SI condition ALORS ... FINSI",
+      "REPETER ... JUSQU'À condition_d_arrêt",
+      "POUR i DE 1 À 0 FAIRE ... FINPOUR",
+      "TANT QUE condition FAIRE ... FINTANTQUE"
+    ],
+    "answer": 1,
+    "explain": "REPETER teste après le corps, avec la condition d'arrêt."
+  },
+  {
+    "id": "algo-q176",
+    "chapter": "a-memento-pseudo-code",
+    "difficulty": 2,
+    "q": "Dans la priorité des opérateurs logiques, que vaut `VRAI OU FAUX ET FAUX` (ET prioritaire sur OU) ?",
+    "options": [
+      "Une erreur",
+      "VRAI",
+      "Indéterminé",
+      "FAUX"
+    ],
+    "answer": 1,
+    "explain": "FAUX ET FAUX vaut FAUX, puis VRAI OU FAUX = VRAI."
+  },
+  {
+    "id": "algo-q177",
+    "chapter": "b-methode-et-cas-pratique",
+    "difficulty": 1,
+    "q": "Dans la méthode en sept étapes, que fait-on avant d'écrire le pseudo-code ?",
+    "options": [
+      "Optimiser le temps d'exécution",
+      "Reformuler, traiter un petit exemple à la main et choisir les structures",
+      "Tester le résultat final",
+      "Écrire le mémento"
+    ],
+    "answer": 1,
+    "explain": "L'exemple à la main révèle la logique de l'algorithme."
+  },
+  {
+    "id": "algo-q178",
+    "chapter": "b-methode-et-cas-pratique",
+    "difficulty": 2,
+    "q": "Après le tri décroissant de `notes` dans le cas pratique, quelle est la position de Jean (10) dans (Awa 14, Koffi 8, Mariam 17, Jean 10) ?",
+    "options": [
+      "2",
+      "3",
+      "1",
+      "4"
+    ],
+    "answer": 1,
+    "explain": "Classement : Mariam (17), Awa (14), Jean (10), Koffi (8)."
   }
 ]

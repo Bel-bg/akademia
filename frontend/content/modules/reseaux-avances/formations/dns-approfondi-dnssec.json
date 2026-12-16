@@ -1,0 +1,199 @@
+{
+  "id": "dns-approfondi-dnssec",
+  "order": 18,
+  "title": "DNS approfondi et DNSSEC",
+  "tagline": "Hiérarchie mondiale, bind9 en maître/esclave, zones directes et inverses, et la chaîne de confiance DNSSEC.",
+  "emoji": "🗂️",
+  "color": "#7C3AED",
+  "level": "Avancé",
+  "minutes": 34,
+  "pitch": [
+    "Bienvenue dans **« DNS approfondi et DNSSEC »** 🗂️.",
+    "Le chapitre 4.2 a montré le DNS « vu du réseau ». Ici, on l'installe : hiérarchie mondiale (ICANN, TLD, registrars), serveur bind9 en maître/esclave, zones directes et inverses en IPv4 **et** IPv6, et enfin DNSSEC, qui signe chaque réponse pour empêcher la falsification.",
+    "C'est l'un des services les plus riches du module — et l'un des plus demandés en entretien d'administration système.",
+    "On avance zone par zone, exactement comme en production."
+  ],
+  "benefits": [
+    "Expliquer la hiérarchie DNS mondiale (racine, TLD, ICANN, registrars)",
+    "Écrire un fichier de zone directe et inverse, en IPv4 et en IPv6",
+    "Configurer bind9 en maître et en esclave",
+    "Décrire la chaîne de confiance DNSSEC : ZSK → KSK → DS"
+  ],
+  "lessons": [
+    {
+      "id": "hierarchie-icann-tld",
+      "title": "Hiérarchie, ICANN et registrars",
+      "emoji": "🌍",
+      "minutes": 7,
+      "steps": [
+        {
+          "type": "say",
+          "text": "L'espace de noms DNS est **hiérarchique** : racine → TLD (génériques comme .com, ou nationaux sur deux lettres comme .bj) → domaines → sous-domaines. L'**ICANN** crée les TLD, puis délègue leur gestion à des registres (VeriSign pour .com/.net, AFNIC pour .fr, Bénin Télécoms/Jeny pour .bj)."
+        },
+        {
+          "type": "exercise",
+          "q": "Un dépôt de domaine exige trois types de contacts déclarés auprès du registrar. Lesquels ?",
+          "hints": [
+            "Un pour la responsabilité, un pour la facture, un pour le technique."
+          ],
+          "accept": [
+            "contact administratif, contact de facturation, contact technique",
+            "administratif facturation technique"
+          ],
+          "solution": "Contact administratif, contact de facturation, contact technique",
+          "explain": "Ces trois contacts peuvent être identiques, et sont consultables via whois. Le dépositaire doit aussi fournir au moins deux serveurs de noms."
+        },
+        {
+          "type": "choice",
+          "q": "Quel outil permet de consulter les informations de dépôt (contacts, serveurs de noms) d'un nom de domaine ?",
+          "options": [
+            "whois",
+            "dig",
+            "traceroute"
+          ],
+          "answer": 0,
+          "explain": "La commande whois (ou le site whois.net) interroge le registre et affiche les informations publiques de dépôt d'un domaine."
+        }
+      ]
+    },
+    {
+      "id": "enregistrements-bind9",
+      "title": "Types d'enregistrements et bind9",
+      "emoji": "📋",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "A (IPv4), AAAA (IPv6), MX (mail, avec priorité — la plus petite préférée), CNAME (alias), NS (délégation), PTR (inverse), SOA (autorité de zone). bind9 se configure dans `named.conf.local` (type `master` ou `slave`) et un fichier de zone par domaine."
+        },
+        {
+          "type": "exercise",
+          "q": "Dans l'enregistrement « wikimedia.org. IN MX 10 mchenry.wikimedia.org. » et « wikimedia.org. IN MX 50 lists.wikimedia.org. », quel serveur de mail est préféré en priorité ?",
+          "hints": [
+            "Pour les enregistrements MX, la priorité la plus petite est préférée."
+          ],
+          "accept": [
+            "mchenry.wikimedia.org (priorite 10)",
+            "mchenry car sa priorite 10 est plus petite que 50"
+          ],
+          "solution": "mchenry.wikimedia.org (priorité 10, la plus petite des deux)",
+          "explain": "En MX, la priorité la plus faible est préférée : 10 est préféré à 50, donc mchenry.wikimedia.org est contacté en premier."
+        },
+        {
+          "type": "exercise",
+          "q": "Sur un serveur esclave (slave) bind9, quelle directive named.conf.local indique où se trouve le serveur maître pour la zone ?",
+          "hints": [
+            "Une directive avec « masters » suivie d'une adresse IP entre accolades."
+          ],
+          "accept": [
+            "masters { ip_du_maitre; };",
+            "la directive masters avec l'ip du serveur maitre"
+          ],
+          "solution": "masters { <IP du serveur maître>; };",
+          "explain": "Le serveur esclave a besoin de connaître l'adresse du maître pour effectuer ses transferts de zone (AXFR/IXFR) et se maintenir synchronisé."
+        },
+        {
+          "type": "choice",
+          "q": "En IPv6, quel domaine racine remplace in-addr.arpa pour la résolution inverse ?",
+          "options": [
+            "ip6.arpa",
+            "ipv6.arpa",
+            "arpa6.net"
+          ],
+          "answer": 0,
+          "explain": "ip6.arpa est l'équivalent IPv6 de in-addr.arpa ; chaque quartet hexadécimal de l'adresse est écrit en label séparé et inversé."
+        }
+      ]
+    },
+    {
+      "id": "zones-directes-inverses",
+      "title": "Zones directes et inverses, IPv4 et IPv6",
+      "emoji": "🔄",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une zone **directe** résout nom → IP (enregistrements A/AAAA). Une zone **inverse** résout IP → nom (enregistrements PTR), déclarée sous `in-addr.arpa` (IPv4) ou `ip6.arpa` (IPv6)."
+        },
+        {
+          "type": "exercise",
+          "q": "Pour le bloc IPv4 196.192.16.0/24, quel est le nom de la zone inverse named.conf.local à déclarer ?",
+          "hints": [
+            "Les octets du réseau sont inversés, suivis de in-addr.arpa."
+          ],
+          "accept": [
+            "16.192.196.in-addr.arpa"
+          ],
+          "solution": "16.192.196.in-addr.arpa",
+          "explain": "La zone inverse d'un bloc /24 inverse l'ordre des trois premiers octets du réseau et ajoute in-addr.arpa : 196.192.16 devient 16.192.196.in-addr.arpa."
+        },
+        {
+          "type": "exercise",
+          "q": "Dans un fichier de zone directe, quel enregistrement SOA contient-il obligatoirement ? Cite au moins deux de ses champs.",
+          "hints": [
+            "Pense au nom du serveur primaire, à l'adresse mail du responsable, et à des durées."
+          ],
+          "accept": [
+            "serial, refresh, retry, expire, et le ttl de cache negatif, ainsi que le serveur primaire et l'email du responsable",
+            "serial refresh retry expire negative cache ttl"
+          ],
+          "solution": "Le nom du serveur primaire de la zone, l'adresse mail du responsable, et les champs Serial/Refresh/Retry/Expire/Negative Cache TTL",
+          "explain": "Le SOA (Start Of Authority) regroupe toutes les métadonnées de gouvernance de la zone : qui en est responsable, et selon quelles durées les autres serveurs doivent la rafraîchir ou la considérer expirée."
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi le transfert de zone entre un maître et un esclave bind9 utilise-t-il TCP plutôt qu'UDP ?",
+          "options": [
+            "Parce que la réponse dépasse généralement 512 octets (toute la zone)",
+            "Parce que bind9 ne supporte pas UDP du tout",
+            "Par convention historique sans raison technique"
+          ],
+          "answer": 0,
+          "explain": "Un transfert de zone complet contient potentiellement des centaines d'enregistrements : la réponse dépasse largement 512 octets, ce qui bascule automatiquement vers TCP."
+        }
+      ]
+    },
+    {
+      "id": "dnssec-chaine-confiance",
+      "title": "DNSSEC : la chaîne de confiance",
+      "emoji": "🔏",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "DNSSEC signe les enregistrements avec une infrastructure à clé publique. La **ZSK** signe les enregistrements (RRSIG). La **KSK** signe la ZSK elle-même, et c'est elle qui est représentée chez le parent par l'enregistrement **DS** — l'ancre de confiance."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est la différence de rôle entre la ZSK et la KSK en DNSSEC ?",
+          "hints": [
+            "L'une signe les enregistrements eux-mêmes, l'autre signe la première clé."
+          ],
+          "accept": [
+            "la zsk signe les enregistrements de la zone, la ksk signe la zsk elle-meme",
+            "zsk signe les rr, ksk signe la zsk"
+          ],
+          "solution": "La ZSK (Zone Signing Key) signe les enregistrements de la zone (leurs RRSIG) ; la KSK (Key Signing Key) signe la ZSK elle-même",
+          "explain": "Séparer les deux rôles permet de changer la ZSK fréquemment (toutes les deux semaines à un mois) sans devoir republier un nouveau DS à chaque fois chez le parent."
+        },
+        {
+          "type": "exercise",
+          "q": "Où est publié l'enregistrement DS généré lors de la signature d'une zone, et pourquoi là précisément ?",
+          "hints": [
+            "Pense à qui doit \"vérifier\" la clé racine de confiance de la zone."
+          ],
+          "accept": [
+            "chez le registrar, dans les serveurs de noms du tld parent, pour ancrer la confiance",
+            "dans le tld parent car c'est lui qui ancre la chaine de confiance"
+          ],
+          "solution": "Dans les serveurs de noms du TLD parent (via le registrar), car c'est le DS publié par le parent qui ancre toute la chaîne de confiance DNSSEC",
+          "explain": "Un résolveur qui connaît la clé du parent peut vérifier le DS, qui permet de vérifier la KSK, qui permet de vérifier la ZSK, qui permet de vérifier chaque enregistrement signé."
+        },
+        {
+          "type": "say",
+          "text": "DNS approfondi et DNSSEC maîtrisés : hiérarchie, bind9 maître/esclave, zones directes/inverses en IPv4 et IPv6, et la chaîne ZSK→KSK→DS. La suite : partage de fichiers et supervision d'infrastructure."
+        }
+      ]
+    }
+  ]
+}

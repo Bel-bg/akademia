@@ -1,0 +1,197 @@
+{
+  "id": "adressage-ip-classes",
+  "order": 2,
+  "title": "Adressage IP : binaire et classes",
+  "tagline": "Octets, binaire, classes A/B/C, adresses réseau et diffusion.",
+  "emoji": "🔢",
+  "color": "#1D4ED8",
+  "level": "Intermédiaire",
+  "minutes": 30,
+  "prerequisites": [
+    {
+      "formation": "reseaux-notions-topologies"
+    }
+  ],
+  "pitch": [
+    "Bonjour ! Je te propose **« Adressage IP : binaire et classes »** 🔢.",
+    "Une adresse IP est un nombre de 32 bits : on apprend à la lire, à la convertir et à en tirer la classe, le réseau et la diffusion."
+  ],
+  "benefits": [
+    "Convertir un octet en binaire",
+    "Déterminer la classe d'une adresse",
+    "Calculer adresse réseau, diffusion et nombre de machines"
+  ],
+  "lessons": [
+    {
+      "id": "binaire",
+      "title": "Octets et binaire",
+      "emoji": "🔟",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Une adresse IPv4 a **4 octets** (0 à 255) : `xxx.xxx.xxx.xxx`. Pour convertir un octet en binaire, utilise la grille **128 – 64 – 32 – 16 – 8 – 4 – 2 – 1**."
+        },
+        {
+          "type": "code",
+          "title": "Exemple : 153",
+          "sql": "153 = 128 + 16 + 8 + 1\n= 10011001",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Convertis 14 en binaire sur 8 bits.",
+          "hints": [
+            "14 = 8 + 4 + 2"
+          ],
+          "accept": [
+            "00001110"
+          ],
+          "solution": "00001110",
+          "explain": "14 = 8 + 4 + 2 donc les bits 8, 4 et 2 valent 1."
+        },
+        {
+          "type": "exercise",
+          "q": "Convertis 193 en binaire sur 8 bits.",
+          "hints": [
+            "193 = 128 + 64 + 1"
+          ],
+          "accept": [
+            "11000001"
+          ],
+          "solution": "11000001",
+          "explain": "128 + 64 + 1 = 193."
+        },
+        {
+          "type": "choice",
+          "q": "Combien d'octets compose une adresse IPv4 ?",
+          "options": [
+            "2",
+            "4",
+            "6"
+          ],
+          "answer": 1,
+          "explain": "32 bits = 4 octets."
+        }
+      ]
+    },
+    {
+      "id": "classes",
+      "title": "Les classes A, B, C",
+      "emoji": "🏷️",
+      "minutes": 11,
+      "steps": [
+        {
+          "type": "say",
+          "text": "La **classe** se lit sur les premiers bits du premier octet : **A = 0**, **B = 10**, **C = 110**. Plages : A 1–126, B 128–191, C 192–223. Le net-id fait **1, 2, 3 octets** pour A, B, C."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle classe pour 153.14.0.0 ?",
+          "options": [
+            "B",
+            "A",
+            "C"
+          ],
+          "answer": 0,
+          "explain": "153 = 10011001 : commence par 10."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle classe pour 193.14.0.0 ?",
+          "options": [
+            "A",
+            "C",
+            "B"
+          ],
+          "answer": 1,
+          "explain": "193 = 11000001 : commence par 110."
+        },
+        {
+          "type": "choice",
+          "q": "Combien d'octets de net-id en classe A ?",
+          "options": [
+            "1",
+            "2",
+            "3"
+          ],
+          "answer": 0,
+          "explain": "A : 1 octet de réseau, 3 octets de machines."
+        },
+        {
+          "type": "exercise",
+          "q": "Donne la classe (une lettre) de 5.5.5.5.",
+          "hints": [
+            "Premier octet entre 1 et 126."
+          ],
+          "accept": [
+            "a",
+            "A",
+            "classe a"
+          ],
+          "solution": "A",
+          "explain": "5 = 00000101 : commence par 0 → classe A."
+        }
+      ]
+    },
+    {
+      "id": "reseau-diffusion",
+      "title": "Réseau, diffusion, nombre de machines",
+      "emoji": "📡",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Adresse **réseau** : tous les bits **host à 0**. Adresse de **diffusion** : tous les bits **host à 1**. Nombre de machines : **2ⁿ − 2** (n = bits de host)."
+        },
+        {
+          "type": "exercise",
+          "q": "Donne l'adresse de diffusion de 5.5.5.5 (classe A).",
+          "hints": [
+            "Les 3 derniers octets passent à 255."
+          ],
+          "accept": [
+            "5.255.255.255"
+          ],
+          "solution": "5.255.255.255",
+          "explain": "Les 24 bits de host sont à 1."
+        },
+        {
+          "type": "exercise",
+          "q": "Donne l'adresse réseau de 200.100.50.25 (classe C).",
+          "hints": [
+            "Le dernier octet passe à 0."
+          ],
+          "accept": [
+            "200.100.50.0"
+          ],
+          "solution": "200.100.50.0",
+          "explain": "Seul le dernier octet est host."
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de machines peut-on adresser dans un réseau de classe C ? (nombre)",
+          "hints": [
+            "2 puissance 8 moins 2."
+          ],
+          "accept": [
+            "254"
+          ],
+          "solution": "254",
+          "explain": "256 − 2 : on retire l'adresse réseau et l'adresse de diffusion."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle est l'adresse de boucle locale ?",
+          "options": [
+            "255.255.255.255",
+            "127.0.0.1",
+            "0.0.0.0"
+          ],
+          "answer": 1,
+          "explain": "Elle désigne la machine elle-même."
+        }
+      ]
+    }
+  ]
+}

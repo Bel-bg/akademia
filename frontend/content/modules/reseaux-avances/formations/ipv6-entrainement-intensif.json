@@ -1,0 +1,340 @@
+{
+  "id": "ipv6-entrainement-intensif",
+  "order": 15,
+  "title": "IPv6 : l'entraînement intensif",
+  "tagline": "Compression, types d'adresses, découpage de préfixes et EUI-64 : à force de pratiquer, plus aucun piège ne passe.",
+  "emoji": "🎯",
+  "color": "#0891B2",
+  "level": "Intermédiaire → Avancé",
+  "minutes": 40,
+  "pitch": [
+    "Salut ! Aujourd'hui : **« IPv6 : l'entraînement intensif »** 🎯.",
+    "Tu as déjà vu tout le cours IPv6 (écriture, types, SLAAC, NDP, routage...) dans la formation « IPv6 complet ». Ici, on ne réexplique rien : on **s'entraîne**, encore et encore, sur les quatre points où les étudiants se trompent le plus à l'examen.",
+    "Compression/décompression à l'œil, reconnaissance de type en une seconde, découpage de préfixe /48 → /56 → /64 sans réfléchir, calcul d'un identifiant EUI-64. Si tu sors d'ici sans erreur, IPv6 ne te surprendra plus.",
+    "Chaque leçon enchaîne les questions et les exercices, sans détour."
+  ],
+  "benefits": [
+    "Compresser et décompresser n'importe quelle adresse IPv6 sans hésiter",
+    "Reconnaître instantanément le type d'une adresse à son préfixe",
+    "Découper un /48 en /56 puis en /64 pour une entreprise multi-sites",
+    "Calculer un identifiant d'interface EUI-64 à partir d'une adresse MAC"
+  ],
+  "prerequisites": [
+    {
+      "formation": "ipv6-complet",
+      "why": "Cette formation entraîne sur des notions déjà expliquées en détail dans « IPv6 complet »."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "compression-eclair",
+      "title": "Compression éclair",
+      "emoji": "⚡",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Deux règles, et c'est tout : **1)** on peut omettre les zéros non significatifs de chaque groupe de 16 bits. **2)** UNE SEULE fois dans l'adresse, on peut remplacer la plus longue suite de groupes entièrement nuls par `::`. On enchaîne les exemples jusqu'à ce que ce soit un réflexe."
+        },
+        {
+          "type": "exercise",
+          "q": "Compresse au maximum : 2001:0db8:0000:0000:0008:0800:200c:417a",
+          "hints": [
+            "Repère la plus longue suite de groupes à 0000 (ici 2 groupes consécutifs).",
+            "Les zéros non significatifs de chaque groupe restant peuvent aussi disparaître (0008 → 8, 200c reste 200c)."
+          ],
+          "accept": [
+            "2001:db8::8:800:200c:417a"
+          ],
+          "solution": "2001:db8::8:800:200c:417a",
+          "explain": "Les 2 groupes nuls consécutifs deviennent '::', et les zéros non significatifs de 0008 disparaissent (→ 8)."
+        },
+        {
+          "type": "exercise",
+          "q": "Compresse au maximum : fe80:0000:0000:0000:0202:b3ff:fe1e:8329",
+          "hints": [
+            "La suite de 3 groupes nuls consécutifs devient '::'."
+          ],
+          "accept": [
+            "fe80::202:b3ff:fe1e:8329"
+          ],
+          "solution": "fe80::202:b3ff:fe1e:8329",
+          "explain": "fe80 reste tel quel, les 3 groupes nuls deviennent '::', et 0202 perd son zéro non significatif."
+        },
+        {
+          "type": "exercise",
+          "q": "Décompresse entièrement : 2001:db8::1",
+          "hints": [
+            "L'adresse complète fait 8 groupes de 4 chiffres hexadécimaux.",
+            "'::' remplace ici 5 groupes entièrement nuls."
+          ],
+          "accept": [
+            "2001:0db8:0000:0000:0000:0000:0000:0001"
+          ],
+          "solution": "2001:0db8:0000:0000:0000:0000:0000:0001",
+          "explain": "'::' est remplacé par le bon nombre de groupes '0000' pour atteindre 8 groupes au total, et chaque groupe est réécrit sur 4 chiffres."
+        },
+        {
+          "type": "exercise",
+          "q": "Compresse au maximum : 0000:0000:0000:0000:0000:0000:0000:0001 (c'est une adresse très connue)",
+          "hints": [
+            "Toute l'adresse est nulle sauf le dernier bit.",
+            "C'est l'adresse de rebouclage (loopback) IPv6."
+          ],
+          "accept": [
+            "::1"
+          ],
+          "solution": "::1",
+          "explain": "Toute la partie nulle devient '::', suivi du seul groupe non nul écrit sans zéros : '1'. C'est l'adresse de loopback IPv6."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi 2001::db8::1 est-elle une écriture INVALIDE ?",
+          "hints": [
+            "Relis la règle n°2 sur le nombre d'utilisations autorisées de '::' dans une adresse."
+          ],
+          "accept": [
+            "parce que :: ne peut apparaître qu'une seule fois dans une adresse",
+            "deux fois :: c'est interdit",
+            "on ne peut utiliser :: qu'une fois"
+          ],
+          "solution": "Parce que '::' ne peut apparaître qu'UNE SEULE fois dans une adresse",
+          "explain": "Avec deux '::', il serait impossible de savoir combien de groupes de zéros chacun représente : l'adresse deviendrait ambiguë."
+        }
+      ]
+    },
+    {
+      "id": "types-reflexe",
+      "title": "Types d'adresses : le réflexe",
+      "emoji": "🧭",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Quatre préfixes à reconnaître les yeux fermés : `fe80::/10` (lien-local), `2000::/3` (unicast global), `fc00::/7` (ULA, privée), `ff00::/8` (multicast)."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel est le type de l'adresse fe80::202:b3ff:fe1e:8329 ?",
+          "hints": [
+            "Regarde les deux premiers groupes."
+          ],
+          "accept": [
+            "lien-local",
+            "link-local",
+            "adresse de lien-local"
+          ],
+          "solution": "Adresse de lien-local (fe80::/10)",
+          "explain": "fe80::/10 est la plage réservée aux adresses de lien-local, valable uniquement sur le segment local, jamais routée."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel est le type de l'adresse fd12:3456:789a::1 ?",
+          "hints": [
+            "fc00::/7 regroupe les préfixes commençant par fc ou fd."
+          ],
+          "accept": [
+            "ula",
+            "adresse locale unique",
+            "unicast locale unique"
+          ],
+          "solution": "Adresse ULA (Unique Local Address, fc00::/7)",
+          "explain": "fd12:: commence par 'fd', dans la plage fc00::/7 : c'est une adresse privée (ULA), l'équivalent IPv6 des plages privées RFC 1918 en IPv4."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel est le type de l'adresse ff02::1 ?",
+          "hints": [
+            "ff00::/8 est la plage multicast.",
+            "ff02::1 est une adresse multicast bien connue : 'tous les nœuds du lien'."
+          ],
+          "accept": [
+            "multicast",
+            "adresse multicast tous les noeuds",
+            "multicast tous les noeuds du lien"
+          ],
+          "solution": "Adresse multicast (ff02::1 = tous les nœuds du lien local)",
+          "explain": "ff02::1 est l'équivalent IPv6 d'une diffusion générale sur le lien, utilisée par exemple par NDP."
+        },
+        {
+          "type": "exercise",
+          "q": "Quel est le type de l'adresse 2a04:cec0::1 ?",
+          "hints": [
+            "2000::/3 regroupe toutes les adresses commençant par 2 ou 3."
+          ],
+          "accept": [
+            "unicast global",
+            "adresse unicast globale",
+            "global"
+          ],
+          "solution": "Adresse unicast globale (2000::/3)",
+          "explain": "2a04:: commence par '2', dans la plage 2000::/3 : c'est une adresse publique routable sur Internet."
+        },
+        {
+          "type": "exercise",
+          "q": "Une machine qui n'a REÇU AUCUNE configuration IPv6 (ni SLAAC, ni DHCPv6) possède-t-elle quand même une adresse IPv6 ? Si oui, laquelle ?",
+          "hints": [
+            "Pense à la différence entre IPv4 (rien sans DHCP) et IPv6.",
+            "Chaque interface IPv6 active génère automatiquement une adresse dans la plage fe80::/10."
+          ],
+          "accept": [
+            "oui, une adresse de lien-local (fe80::/10)",
+            "oui une adresse lien local",
+            "oui, fe80"
+          ],
+          "solution": "Oui : une adresse de lien-local (fe80::/10), générée automatiquement dès que l'interface est active",
+          "explain": "Contrairement à IPv4, une interface IPv6 génère toujours seule son adresse de lien-local, sans attendre aucune configuration."
+        }
+      ]
+    },
+    {
+      "id": "decoupage-prefixes",
+      "title": "Découper un /48 en /56 puis /64",
+      "emoji": "✂️",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un fournisseur attribue souvent un **/48** à une entreprise. On le découpe ensuite en **/56** par site (256 sites possibles), puis chaque /56 se découpe en **/64** par VLAN (256 VLAN possibles par site) — /64 étant la taille standard d'un réseau IPv6 terminal (nécessaire pour SLAAC)."
+        },
+        {
+          "type": "code",
+          "title": "Hiérarchie d'un plan d'adressage IPv6 d'entreprise",
+          "sql": "/48  (attribué par le FAI)       → toute l'entreprise\n /56 (48+8 bits de site)          → un site, 256 possibles\n  /64 (56+8 bits de VLAN)         → un VLAN/réseau terminal, 256 possibles par site",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "L'entreprise reçoit le préfixe 2001:db8:a0::/48. Combien de sites (/56) peut-elle créer au maximum à l'intérieur de ce /48 ?",
+          "hints": [
+            "/56 - /48 = 8 bits de site disponibles.",
+            "8 bits = combien de combinaisons possibles ?"
+          ],
+          "accept": [
+            "256"
+          ],
+          "solution": "256",
+          "explain": "56-48 = 8 bits laissés pour numéroter les sites, soit 2^8 = 256 sites possibles."
+        },
+        {
+          "type": "exercise",
+          "q": "Le site n°2 reçoit le /56 2001:db8:a0:0200::/56. Écris le premier /64 de ce site (VLAN n°0).",
+          "hints": [
+            "Un /56 se découpe en /64 en faisant varier les 8 derniers bits du 4e groupe hexadécimal.",
+            "Le premier /64 garde tous ces bits à 0."
+          ],
+          "accept": [
+            "2001:db8:a0:0200::/64",
+            "2001:db8:a0:200::/64"
+          ],
+          "solution": "2001:db8:a0:0200::/64",
+          "explain": "Le /56 2001:db8:a0:0200::/56 se découpe en 256 /64 ; le premier (VLAN 0) est 2001:db8:a0:0200::/64, le suivant (VLAN 1) serait 2001:db8:a0:0201::/64."
+        },
+        {
+          "type": "exercise",
+          "q": "Toujours sur le site 2001:db8:a0:0200::/56, écris le /64 du VLAN n°5.",
+          "hints": [
+            "Les 2 derniers chiffres hexadécimaux du 4e groupe codent le numéro de VLAN (dans cette tranche de /56).",
+            "VLAN 5 en hexadécimal, c'est simplement '05'."
+          ],
+          "accept": [
+            "2001:db8:a0:0205::/64",
+            "2001:db8:a0:205::/64"
+          ],
+          "solution": "2001:db8:a0:0205::/64",
+          "explain": "On incrémente les 8 derniers bits du 4e groupe : 0200 (VLAN 0), 0201 (VLAN 1)... 0205 pour le VLAN 5."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi utilise-t-on systématiquement un /64 pour un réseau terminal (LAN), et jamais un /65 ou plus restrictif ?",
+          "hints": [
+            "Pense au mécanisme SLAAC et à la taille de l'identifiant d'interface."
+          ],
+          "accept": [
+            "parce que slaac et eui-64 ont besoin de 64 bits pour l'identifiant d'interface",
+            "slaac a besoin de 64 bits d'id d'interface",
+            "l'identifiant d'interface eui-64 fait 64 bits"
+          ],
+          "solution": "Parce que SLAAC (et l'identifiant d'interface EUI-64) suppose exactement 64 bits de partie hôte",
+          "explain": "Le mécanisme SLAAC construit l'identifiant d'interface sur 64 bits ; un préfixe plus long que /64 casserait ce mécanisme standard."
+        }
+      ]
+    },
+    {
+      "id": "eui64-calcul",
+      "title": "Calculer un EUI-64",
+      "emoji": "🧮",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**EUI-64** construit l'identifiant d'interface (les 64 derniers bits) à partir de l'adresse MAC (48 bits). Méthode : on sépare la MAC en deux moitiés de 24 bits, on insère `FFFE` au milieu, puis on **inverse le 7e bit** (bit U/L) du premier octet."
+        },
+        {
+          "type": "code",
+          "title": "Méthode EUI-64 pas à pas",
+          "sql": "MAC : 00:1A:2B:3C:4D:5E\n1. Séparer en deux moitiés : 00:1A:2B  et  3C:4D:5E\n2. Insérer FFFE au milieu : 00:1A:2B:FF:FE:3C:4D:5E\n3. Inverser le 7e bit du 1er octet (00 → 02)\n   Résultat : 02:1A:2B:FF:FE:3C:4D:5E\n4. En notation IPv6 (groupes de 4) : 021a:2bff:fe3c:4d5e",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Pour la MAC 08:00:20:0C:41:7A, quel est le résultat de l'étape 2 (insertion de FFFE au milieu), avant toute inversion de bit ?",
+          "hints": [
+            "Sépare la MAC en deux moitiés de 3 octets : 08:00:20 et 0C:41:7A.",
+            "Insère FF:FE exactement entre les deux moitiés."
+          ],
+          "accept": [
+            "08:00:20:ff:fe:0c:41:7a",
+            "08002fffe0c417a",
+            "08:00:20:ff:fe:0c:41:7a"
+          ],
+          "solution": "08:00:20:FF:FE:0C:41:7A",
+          "explain": "On intercale FF:FE entre les deux moitiés de la MAC d'origine, sans encore toucher au premier octet."
+        },
+        {
+          "type": "exercise",
+          "q": "Le premier octet 08 (en binaire 00001000) a son 7e bit (U/L) à 0, ce qui signifie une adresse administrée localement ou universellement ? Et que devient 08 après inversion de ce bit ?",
+          "hints": [
+            "Un bit U/L à 0 signifie une adresse gravée en usine (universelle) ; à 1, administrée localement.",
+            "Inverser le 7e bit de 00001000 donne 00001010, soit 0x0A en hexadécimal."
+          ],
+          "accept": [
+            "universelle, et 08 devient 0a",
+            "universelle ; 0a",
+            "universellement administree, devient 0a"
+          ],
+          "solution": "Universellement administrée (bit à 0) ; après inversion, 08 devient 0A",
+          "explain": "0x08 = 00001000 en binaire ; en inversant le 7e bit (le 2e en partant de la gauche dans l'octet), on obtient 00001010 = 0x0A."
+        },
+        {
+          "type": "exercise",
+          "q": "Avec cette MAC (08:00:20:0C:41:7A), quel est donc l'identifiant d'interface EUI-64 final, écrit en notation IPv6 (groupes de 4 chiffres hexadécimaux) ?",
+          "hints": [
+            "Reprends le résultat complet : 0A:00:20:FF:FE:0C:41:7A.",
+            "Regroupe ensuite ces 8 octets par paires pour former 4 groupes de 4 chiffres."
+          ],
+          "accept": [
+            "0a00:20ff:fe0c:417a"
+          ],
+          "solution": "0a00:20ff:fe0c:417a",
+          "explain": "Octets complets après inversion : 0A:00:20:FF:FE:0C:41:7A, regroupés par paires en notation IPv6 : 0a00:20ff:fe0c:417a."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi beaucoup de systèmes d'exploitation modernes utilisent-ils des identifiants d'interface ALÉATOIRES plutôt que l'EUI-64 basé sur la MAC, par défaut ?",
+          "hints": [
+            "Pense à ce que révèle une adresse MAC sur l'identité d'une machine.",
+            "C'est une question de vie privée : une MAC identifie le matériel de façon stable et traçable."
+          ],
+          "accept": [
+            "pour proteger la vie privee, car eui-64 rend l'appareil identifiable et tracable via sa mac",
+            "vie privee / tracabilite",
+            "pour eviter de reveler la mac et permettre de pister l'appareil"
+          ],
+          "solution": "Pour protéger la vie privée : un EUI-64 basé sur la MAC resterait identique partout, permettant de pister un appareil d'un réseau à l'autre",
+          "explain": "Une adresse dérivée de la MAC est stable et identifiable ; des identifiants aléatoires (RFC 4941, 'privacy extensions') évitent ce pistage."
+        }
+      ]
+    }
+  ]
+}

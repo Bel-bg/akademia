@@ -1,0 +1,137 @@
+{
+  "id": "evenementielle-python-ig2",
+  "title": "Programmation évènementielle en Python",
+  "subtitle": "POO, Tkinter, gestion des évènements, grid et SQLite · ENEAM · IG2",
+  "description": "Du paradigme évènementiel à l'application complète : rappel de POO, interfaces Tkinter (widgets, bind, grid) et persistance des données avec SQLite, jusqu'au TP du gestionnaire de bibliothèque.",
+  "emoji": "🖱️",
+  "color": "#0F766E",
+  "level": "Licence 2",
+  "estimatedHours": 10,
+  "cursus": [
+    "IG2"
+  ],
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 · Paradigme évènementiel et POO",
+      "chapters": [
+        "1-1-sequentiel-vs-evenementiel",
+        "1-2-poo-python"
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 · Interfaces graphiques avec Tkinter",
+      "chapters": [
+        "2-1-tkinter-premiers-pas",
+        "2-2-widgets-frame-label",
+        "2-3-gestion-evenements",
+        "2-4-positionnement-grid"
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 · Persistance avec SQLite",
+      "chapters": [
+        "3-1-sqlite-et-sqlite3",
+        "3-2-crud-securite",
+        "3-3-projet-bibliotheque"
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Annexe · Méthode d'examen",
+      "chapters": [
+        "a-methode-examen"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "1-1-sequentiel-vs-evenementiel",
+      "number": "1.1",
+      "title": "Programmation séquentielle vs évènementielle",
+      "summary": "Objectifs, évaluation, définitions, boucle d'évènements, vocabulaire.",
+      "minutes": 9,
+      "file": "1-1-sequentiel-vs-evenementiel.md"
+    },
+    {
+      "id": "1-2-poo-python",
+      "number": "1.2",
+      "title": "Rappel de POO en Python",
+      "summary": "Classe, objet, héritage, polymorphisme, encapsulation, abstraction et TP bancaire.",
+      "minutes": 14,
+      "file": "1-2-poo-python.md"
+    },
+    {
+      "id": "2-1-tkinter-premiers-pas",
+      "number": "2.1",
+      "title": "Tkinter : premiers pas",
+      "summary": "Pourquoi Tkinter, historique, installation, Hello World, widgets, positionnement, boucle.",
+      "minutes": 8,
+      "file": "2-1-tkinter-premiers-pas.md"
+    },
+    {
+      "id": "2-2-widgets-frame-label",
+      "number": "2.2",
+      "title": "Widgets : Frame, Label et variables",
+      "summary": "Configuration d'un widget, Frame, Label, StringVar, images.",
+      "minutes": 11,
+      "file": "2-2-widgets-frame-label.md"
+    },
+    {
+      "id": "2-3-gestion-evenements",
+      "number": "2.3",
+      "title": "Gestion des évènements : command et bind",
+      "summary": "Patterns, types, modificateurs, détails, enchaînements, TP formulaire client.",
+      "minutes": 14,
+      "file": "2-3-gestion-evenements.md"
+    },
+    {
+      "id": "2-4-positionnement-grid",
+      "number": "2.4",
+      "title": "Positionnement avec grid",
+      "summary": "pack/grid/place, lignes et colonnes, sticky, redimensionnement.",
+      "minutes": 10,
+      "file": "2-4-positionnement-grid.md"
+    },
+    {
+      "id": "3-1-sqlite-et-sqlite3",
+      "number": "3.1",
+      "title": "SQLite et le module sqlite3",
+      "summary": "SQLite, connexion, commit, with, types.",
+      "minutes": 9,
+      "file": "3-1-sqlite-et-sqlite3.md"
+    },
+    {
+      "id": "3-2-crud-securite",
+      "number": "3.2",
+      "title": "CRUD, curseur et sécurité",
+      "summary": "Curseur, injection SQL, requêtes paramétrées, CRUD complet.",
+      "minutes": 13,
+      "file": "3-2-crud-securite.md"
+    },
+    {
+      "id": "3-3-projet-bibliotheque",
+      "number": "3.3",
+      "title": "Projet : gestionnaire de bibliothèque",
+      "summary": "Cahier des charges, architecture, corrigé Tkinter + SQLite.",
+      "minutes": 15,
+      "file": "3-3-projet-bibliotheque.md"
+    },
+    {
+      "id": "a-methode-examen",
+      "number": "a",
+      "title": "Annexe : méthode et réflexes d'examen",
+      "summary": "Cartographie du cours, 12 réflexes, méthode de TP.",
+      "minutes": 6,
+      "file": "a-methode-examen.md"
+    }
+  ],
+  "features": {
+    "quiz": true,
+    "blitz": true,
+    "exams": true,
+    "flashcards": true
+  }
+}

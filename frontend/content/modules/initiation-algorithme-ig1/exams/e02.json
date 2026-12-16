@@ -1,0 +1,88 @@
+{
+  "n": 2,
+  "title": "Épreuve · Boucles et suites numériques",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Somme des chiffres et inverse",
+      "points": 5,
+      "intro": "Les entiers lus sont strictement positifs.",
+      "questions": [
+        {
+          "id": "algo-e02-p1-q1",
+          "q": "Écris un algorithme qui lit un entier `n > 0` et affiche la somme de ses chiffres puis le nombre obtenu en écrivant ses chiffres à l'envers.",
+          "points": 3,
+          "a": "On extrait les chiffres un par un avec MOD 10, puis on retire le dernier chiffre avec DIV 10.\n```text\nLire(n)\nm ← n\ns ← 0\ninv ← 0\nTANT QUE m > 0 FAIRE\n    c ← m MOD 10\n    s ← s + c\n    inv ← inv * 10 + c\n    m ← m DIV 10\nFINTANTQUE\nEcrire(s, inv)\n```\nOn travaille sur une copie `m` pour conserver `n`. La boucle s'arrête car `m` diminue strictement à chaque passage."
+        },
+        {
+          "id": "algo-e02-p1-q2",
+          "q": "Trace l'algorithme pour `n = 7305` dans un tableau (m, c, s, inv) et donne les deux résultats.",
+          "points": 2,
+          "a": "Passages : (7305, 5, 5, 5) ; (730, 0, 5, 50) ; (73, 3, 8, 503) ; (7, 7, 15, 5037) ; (0, fin).\nSomme des chiffres = 15 ; nombre inversé = 5037."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Nombres parfaits",
+      "points": 5,
+      "intro": "Un entier `n ≥ 2` est parfait s'il est égal à la somme de ses diviseurs propres (diviseurs strictement inférieurs à `n`).",
+      "questions": [
+        {
+          "id": "algo-e02-p2-q1",
+          "q": "Écris une fonction `EstParfait(n)` qui retourne un booléen.",
+          "points": 3,
+          "a": "```text\nFONCTION EstParfait(n : Entier) : Booléen\n    s ← 0\n    POUR d DE 1 À n DIV 2 FAIRE\n        SI n MOD d = 0 ALORS s ← s + d FINSI\n    FINPOUR\n    RETOURNER s = n\nFINFONCTION\n```\nUn diviseur propre de `n` ne dépasse jamais `n DIV 2`, ce qui divise le travail par deux. On retourne directement la comparaison."
+        },
+        {
+          "id": "algo-e02-p2-q2",
+          "q": "Quels sont les nombres parfaits inférieurs ou égaux à 500 ? Justifie la complexité de la recherche de tous ces nombres.",
+          "points": 2,
+          "a": "Les nombres parfaits ≤ 500 sont 6, 28, 496 (par exemple 28 = 1 + 2 + 4 + 7 + 14).\nPour chaque `n` de 2 à N, la fonction effectue environ n/2 passages : au total environ N²/4 passages, soit une complexité O(N²)."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Suite de Syracuse",
+      "points": 5,
+      "intro": "On définit `u ← u DIV 2` si `u` est pair, `u ← 3u + 1` sinon, jusqu'à obtenir 1.",
+      "questions": [
+        {
+          "id": "algo-e02-p3-q1",
+          "q": "Écris un algorithme qui lit `u > 0`, affiche les termes de la suite et le nombre d'étapes nécessaires pour atteindre 1.",
+          "points": 3,
+          "a": "```text\nLire(u)\netapes ← 0\nEcrire(u)\nTANT QUE u ≠ 1 FAIRE\n    SI u MOD 2 = 0 ALORS u ← u DIV 2\n    SINON u ← 3 * u + 1 FINSI\n    etapes ← etapes + 1\n    Ecrire(u)\nFINTANTQUE\nEcrire(\"Étapes : \", etapes)\n```\nLa terminaison pour tout `u` est une conjecture (non démontrée) : aucun variant simple n'existe, c'est pourquoi on ne peut pas garantir l'arrêt par un raisonnement classique."
+        },
+        {
+          "id": "algo-e02-p3-q2",
+          "q": "Donne la suite obtenue pour `u = 7` et le nombre d'étapes.",
+          "points": 2,
+          "a": "Suite : 7 → 22 → 11 → 34 → 17 → 52 → 26 → 13 → 40 → 20 → 10 → 5 → 16 → 8 → 4 → 2 → 1.\nNombre d'étapes : 16."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · PGCD et PPCM",
+      "points": 5,
+      "intro": "On utilise l'algorithme d'Euclide.",
+      "questions": [
+        {
+          "id": "algo-e02-p4-q1",
+          "q": "Écris une fonction itérative `Pgcd(a, b)` puis une fonction `Ppcm(a, b)`.",
+          "points": 3,
+          "a": "```text\nFONCTION Pgcd(a : Entier, b : Entier) : Entier\n    TANT QUE b ≠ 0 FAIRE\n        r ← a MOD b\n        a ← b\n        b ← r\n    FINTANTQUE\n    RETOURNER a\nFINFONCTION\n\nFONCTION Ppcm(a : Entier, b : Entier) : Entier\n    RETOURNER (a DIV Pgcd(a, b)) * b\nFINFONCTION\n```\nOn divise avant de multiplier pour limiter les risques de dépassement."
+        },
+        {
+          "id": "algo-e02-p4-q2",
+          "q": "Trace `Pgcd(1071, 462)` et donne le PPCM de 1071 et 462.",
+          "points": 2,
+          "a": "Trace (a, b, a MOD b) : (1071, 462, 147) ; (462, 147, 21) ; (147, 21, 0).\nPGCD = 21. PPCM = (1071 DIV 21) × 462 = 23562."
+        }
+      ]
+    }
+  ]
+}

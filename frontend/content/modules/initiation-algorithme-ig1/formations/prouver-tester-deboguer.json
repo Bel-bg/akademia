@@ -1,0 +1,352 @@
+{
+  "id": "prouver-tester-deboguer",
+  "order": 4,
+  "title": "Prouver, tester et déboguer",
+  "tagline": "Invariants, variants, jeux d'essai et traçage : être sûr qu'un algorithme est juste, pas seulement espérer.",
+  "emoji": "🛡️",
+  "color": "#10B981",
+  "level": "Intermédiaire",
+  "minutes": 43,
+  "pitch": [
+    "Bonjour ! Je te propose **« Prouver, tester et déboguer »** 🛡️.",
+    "Un algorithme qui « marche sur mon exemple » n'est pas forcément correct. Tu apprends à raisonner : invariant de boucle, variant de terminaison, jeux d'essai bien choisis, et traçage pour retrouver une erreur.",
+    "Les exercices reprennent des algorithmes du cours — somme, maximum, année bissextile — et des erreurs classiques : initialisation oubliée, borne décalée, boucle qui ne s'arrête pas."
+  ],
+  "benefits": [
+    "Énoncer un invariant de boucle et vérifier ses trois propriétés",
+    "Trouver un variant qui prouve la terminaison",
+    "Construire des jeux d'essai qui couvrent les cas limites",
+    "Déboguer en traçant à la main",
+    "Repérer les erreurs classiques (off-by-one, initialisation, ordre des instructions)"
+  ],
+  "prerequisites": [
+    {
+      "formation": "logique-algorithmique-pseudo-code",
+      "why": "Elle pose la grammaire de base : affectation, conditions, boucles, tableaux et fonctions."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "invariant",
+      "title": "L'invariant de boucle",
+      "emoji": "🧷",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un **invariant** est une propriété vraie avant la boucle, **conservée** à chaque passage, et qui, à la sortie, donne le résultat voulu. C'est l'outil principal pour prouver une boucle."
+        },
+        {
+          "type": "code",
+          "title": "Maximum d'un tableau",
+          "sql": "max ← T[1]\nPOUR i DE 2 À n FAIRE\n    SI T[i] > max ALORS max ← T[i] FINSI\nFINPOUR",
+          "lang": "text",
+          "note": "Invariant : avant le passage i, max est le plus grand élément de T[1..i−1]."
+        },
+        {
+          "type": "choice",
+          "q": "Quel invariant prouve ce calcul du maximum ?",
+          "options": [
+            "Avant le passage i, max est le plus grand élément de T[1..i−1]",
+            "i est toujours pair",
+            "max est la somme des éléments de T[1..i−1]",
+            "max est toujours égal à T[1]"
+          ],
+          "answer": 0,
+          "explain": "Vrai au départ (max = T[1] pour T[1..1]), conservé par chaque passage, et à la sortie (i = n + 1) max est le plus grand de T[1..n]."
+        },
+        {
+          "type": "exercise",
+          "q": "On calcule `s ← 0 ; POUR i DE 1 À n : s ← s + T[i]` avec T = [2, 5, 1, 7]. Que vaut `s` juste AVANT le passage i = 4 ?",
+          "hints": [
+            "Invariant : avant le passage i, s = T[1] + … + T[i − 1].",
+            "2 + 5 + 1."
+          ],
+          "accept": [
+            "8"
+          ],
+          "solution": "s = 8.",
+          "explain": "Avant le passage 4, `s` est la somme de T[1..3] = 2 + 5 + 1 = 8. C'est exactement l'invariant de la somme.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Quelles sont les trois étapes d'une preuve par invariant ?",
+          "options": [
+            "Déclaration, affectation, affichage",
+            "Compilation, exécution, test",
+            "Lecture, calcul, écriture",
+            "Initialisation, conservation, terminaison (conclusion)"
+          ],
+          "answer": 3,
+          "explain": "On montre que l'invariant est vrai au départ, qu'un passage le conserve, puis qu'à la sortie il implique le résultat."
+        }
+      ]
+    },
+    {
+      "id": "variant",
+      "title": "Prouver qu'une boucle s'arrête",
+      "emoji": "⏱️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Pour prouver qu'une boucle se termine, on exhibe un **variant** : une quantité entière positive qui **décroît strictement** à chaque passage. Elle ne peut pas décroître indéfiniment."
+        },
+        {
+          "type": "choice",
+          "q": "Quel est un variant de la boucle `TANT QUE n > 0 : s ← s + n MOD 10 ; n ← n DIV 10` ?",
+          "options": [
+            "n lui-même : il diminue strictement et reste positif",
+            "s, qui augmente",
+            "Le nombre de chiffres de s",
+            "Aucun, la boucle est infinie"
+          ],
+          "answer": 0,
+          "explain": "`n DIV 10` est strictement plus petit que `n` tant que `n > 0` : au bout d'un nombre fini de passages, `n` vaut 0."
+        },
+        {
+          "type": "exercise",
+          "q": "Que se passe-t-il avec `n ← 7 ; TANT QUE n ≠ 0 FAIRE n ← n − 2 FINTANTQUE` ? (réponse en un mot : s'arrête ou boucle)",
+          "hints": [
+            "Écris les valeurs successives de n : 7, 5, 3, …",
+            "n saute-t-il par-dessus 0 ?"
+          ],
+          "accept": [
+            "boucle",
+            "infinie",
+            "boucle infinie",
+            "ne s'arrête pas",
+            "ne s'arrête jamais"
+          ],
+          "solution": "Elle boucle indéfiniment.",
+          "explain": "n prend les valeurs 7, 5, 3, 1, −1, −3… sans jamais valoir 0. Il fallait tester `n > 0`. Le variant `n` n'est plus positif : la preuve échoue, et c'est ce qui révèle l'erreur.",
+          "placeholder": "s'arrête ou boucle"
+        },
+        {
+          "type": "choice",
+          "q": "Quelle boucle est garantie de se terminer ?",
+          "options": [
+            "TANT QUE x ≠ 1 FAIRE x ← x DIV 2",
+            "TANT QUE n > 0 FAIRE n ← n + 1",
+            "TANT QUE VRAI FAIRE …",
+            "POUR i DE 1 À n FAIRE …"
+          ],
+          "answer": 3,
+          "explain": "La boucle POUR a un nombre de passages fixé. Les autres peuvent ne jamais s'arrêter (x peut valoir 0 ou être négatif, la condition est toujours vraie, n grandit)."
+        },
+        {
+          "type": "say",
+          "text": "Le PGCD d'Euclide se termine car `b` est remplacé par `a MOD b`, strictement plus petit que `b` : `b` est le variant."
+        }
+      ]
+    },
+    {
+      "id": "jeux-essai",
+      "title": "Construire de bons jeux d'essai",
+      "emoji": "🧪",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un jeu d'essai est un ensemble de données choisies pour **révéler** des erreurs. Il couvre le cas ordinaire, les **cas limites** (valeur minimale, un seul élément, tous égaux…) et les cas particuliers de l'énoncé."
+        },
+        {
+          "type": "choice",
+          "q": "Pour tester une fonction « année bissextile », quel jeu d'essai est le plus utile ?",
+          "options": [
+            "2001, 2002 et 2003",
+            "1, 2 et 3",
+            "Seulement 2024",
+            "1900, 2000, 2023 et 2024"
+          ],
+          "answer": 3,
+          "explain": "Ils couvrent les quatre cas : multiple de 100 non bissextile (1900), multiple de 400 (2000), non multiple de 4 (2023), multiple de 4 (2024)."
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de jeux d'essai faut-il AU MINIMUM pour couvrir les quatre cas de la règle bissextile (multiple de 400, multiple de 100 seulement, multiple de 4 seulement, aucun) ?",
+          "hints": [
+            "Un exemple par cas."
+          ],
+          "accept": [
+            "4",
+            "quatre"
+          ],
+          "solution": "4.",
+          "explain": "Chaque branche de la condition doit être exercée au moins une fois.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Pour une fonction « maximum d'un tableau », lequel de ces essais détecte une initialisation de `max` à 0 ?",
+          "options": [
+            "T = [−5, −2, −9]",
+            "T = [4, 4, 4]",
+            "T = [3, 9, 5]",
+            "T = [9, 3, 5]"
+          ],
+          "answer": 0,
+          "explain": "Avec des valeurs toutes négatives, `max ← 0` retournerait 0, qui n'appartient pas au tableau."
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de comparaisons de voisins fait-on pour vérifier qu'un tableau de 8 éléments est trié ?",
+          "hints": [
+            "On compare T[i] et T[i+1].",
+            "i va de 1 à n − 1."
+          ],
+          "accept": [
+            "7"
+          ],
+          "solution": "7.",
+          "explain": "On compare n − 1 paires de voisins : écrire `i` jusqu'à n lirait `T[n + 1]`.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Qu'est-ce qu'un cas limite ?",
+          "options": [
+            "Un test qui ne passe jamais",
+            "Une donnée aux extrémités du domaine : vide, un seul élément, valeur minimale ou maximale",
+            "Un cas déjà couvert par le cas ordinaire",
+            "Une donnée au hasard"
+          ],
+          "answer": 1,
+          "explain": "C'est là que se cachent les erreurs de borne, de division par zéro et d'initialisation."
+        }
+      ]
+    },
+    {
+      "id": "debogage",
+      "title": "Déboguer par traçage",
+      "emoji": "🔧",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Quand le résultat est faux : reproduis l'erreur sur une **petite** donnée, **trace** à la main et compare chaque valeur à ce que tu attendais. La première divergence localise l'erreur."
+        },
+        {
+          "type": "code",
+          "title": "Un code défectueux",
+          "sql": "s ← 0\nPOUR i DE 1 À 4 FAIRE\n    s ← 0\n    s ← s + i\nFINPOUR\nEcrire(s)",
+          "lang": "text",
+          "note": "On voulait la somme 1 + 2 + 3 + 4."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle valeur ce code affiche-t-il ?",
+          "hints": [
+            "À chaque passage, s est remis à 0 avant l'addition.",
+            "Dernier passage : i = 4."
+          ],
+          "accept": [
+            "4"
+          ],
+          "solution": "Il affiche 4.",
+          "explain": "`s ← 0` est dans la boucle : à chaque passage la somme repart de zéro. Il reste uniquement la dernière valeur de `i`. Il faut initialiser `s` avant la boucle.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Quelle correction est la bonne ?",
+          "options": [
+            "Supprimer `s ← 0` de la boucle (l'initialisation reste avant la boucle)",
+            "Afficher s à l'intérieur de la boucle",
+            "Remplacer s + i par s * i",
+            "Remplacer POUR par TANT QUE"
+          ],
+          "answer": 0,
+          "explain": "L'accumulateur doit être initialisé UNE fois, avant la boucle."
+        },
+        {
+          "type": "choice",
+          "q": "Que signifie « erreur off-by-one » ?",
+          "options": [
+            "Une erreur de frappe dans un mot-clé",
+            "Une variable non déclarée",
+            "Une division par zéro",
+            "Une borne ou un indice décalé d'un cran"
+          ],
+          "answer": 3,
+          "explain": "Par exemple parcourir de 1 à n − 1 au lieu de 1 à n, ou lire T[n + 1]."
+        },
+        {
+          "type": "exercise",
+          "q": "Dans `POUR i DE 1 À n : SI T[i] > T[i + 1] ...`, pour quelle valeur de i l'accès `T[i + 1]` est-il hors du tableau ?",
+          "hints": [
+            "Les indices valides vont de 1 à n.",
+            "T[i + 1] existe tant que i + 1 ≤ n."
+          ],
+          "accept": [
+            "n",
+            "i = n",
+            "i=n"
+          ],
+          "solution": "i = n.",
+          "explain": "À i = n, `T[n + 1]` n'existe pas : la boucle doit s'arrêter à n − 1.",
+          "placeholder": "valeur de i"
+        }
+      ]
+    },
+    {
+      "id": "defensif",
+      "title": "Programmer défensivement",
+      "emoji": "🧱",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Programmer défensivement, c'est **vérifier les préconditions**, nommer clairement et décomposer en petits sous-programmes testables seuls."
+        },
+        {
+          "type": "choice",
+          "q": "Que doit-on vérifier avant `moyenne ← somme / n` ?",
+          "options": [
+            "Que somme est positive",
+            "Que n est différent de zéro",
+            "Que n est pair",
+            "Que le tableau est trié"
+          ],
+          "answer": 1,
+          "explain": "Diviser par zéro est une erreur : une série vide n'a pas de moyenne."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle postcondition décrit correctement un tri croissant ?",
+          "options": [
+            "Le premier élément est nul",
+            "Le tableau est trié",
+            "Le tableau est trié ET contient les mêmes éléments qu'au départ",
+            "Le tableau est vide"
+          ],
+          "answer": 2,
+          "explain": "Un tri ne doit ni perdre ni inventer d'éléments : il faut l'ordre ET la permutation."
+        },
+        {
+          "type": "exercise",
+          "q": "Pour une fonction `Maximum(T, n)`, quelle précondition minimale doit-on écrire ? (réponse : n >= 1)",
+          "hints": [
+            "Quel serait le maximum d'un tableau vide ?"
+          ],
+          "accept": [
+            "n >= 1",
+            "n>=1",
+            "n ≥ 1",
+            "n>0",
+            "n > 0"
+          ],
+          "solution": "n ≥ 1.",
+          "explain": "Sans élément, `T[1]` n'existe pas : le maximum n'est pas défini.",
+          "placeholder": "précondition"
+        },
+        {
+          "type": "say",
+          "text": "À retenir : les tests montrent la **présence** d'erreurs, jamais leur absence. Pour être sûr, on raisonne (invariant, variant) et on teste les cas limites."
+        }
+      ]
+    }
+  ],
+  "publishedAt": "2026-12-08T08:00:00.000Z"
+}

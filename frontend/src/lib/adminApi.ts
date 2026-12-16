@@ -1,11 +1,12 @@
 // Client du Centre de contrôle : toutes les routes /api/admin/* attendent le jeton de session signé (obtenu via /admin/login).
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim().replace(/\/+$/, '') || '/api';
 
+export type UrgentMessage = { id: string; text: string; createdAt: string };
 export type Controls = {
   maintenance: boolean; readOnly: boolean; signupsOpen: boolean; banner: string;
-  xpMultiplier: number; xpBoostUntil: string | null; leaderboardFrozen: boolean;
+  xpMultiplier: number; xpBoostUntil: string | null; leaderboardFrozen: boolean; urgentMessage: UrgentMessage | null;
 };
-export type ControlsPatch = Partial<Omit<Controls, 'xpBoostUntil'>> & { xpBoostMinutes?: number };
+export type ControlsPatch = Partial<Omit<Controls, 'xpBoostUntil' | 'urgentMessage'>> & { xpBoostMinutes?: number; urgentMessage?: string | null };
 export type AdminUser = {
   id: string; username: string; email: string | null; programme?: string; annee?: number;
   xp: number; level: number; streak: number; createdAt: string | null; suspended: boolean; status: 'active' | 'suspended' | 'banned'; warnings: number; bannedUntil: string | null;
@@ -24,7 +25,7 @@ export type AdminUserDetail = AdminUser & {
   warningList: { id?: string; at: string; reason: string; ackAt?: string | null }[]; suspension: { at: string; until: string; reason: string } | null; ban: { at: string; reason: string } | null;
 };
 export type AuditEntry = { at: string; action: string; detail: string };
-export type PublicStatus = Pick<Controls, 'maintenance' | 'readOnly' | 'signupsOpen' | 'banner'> & { xpBoost: { multiplier: number; until: string } | null };
+export type PublicStatus = Pick<Controls, 'maintenance' | 'readOnly' | 'signupsOpen' | 'banner' | 'urgentMessage'> & { xpBoost: { multiplier: number; until: string } | null };
 
 export type AdminStats = {
   uptimeFormatted: string;
@@ -148,6 +149,19 @@ export const adminApi = {
   createPartner: (pw: string, input: PartnerInput) => call<Partner>('/admin/partners', pw, { method: 'POST', body: JSON.stringify(input) }),
   updatePartner: (pw: string, id: string, input: PartnerInput) => call<Partner>(`/admin/partners/${id}`, pw, { method: 'PATCH', body: JSON.stringify(input) }),
   deletePartner: (pw: string, id: string) => call<{ id: string }>(`/admin/partners/${id}`, pw, { method: 'DELETE' }),
+  feedback: (pw: string, query: FeedbackQuery) => {
+    const params = new URLSearchParams();
+    Object.entries(query).forEach(([k, v]) => { if (v !== undefined && v !== '' && v !== 'all') params.set(k, String(v)); });
+    return call<FeedbackPage>(`/admin/feedback?${params.toString()}`, pw);
+  },
+  feedbackSummary: (pw: string) => call<{ counts: FeedbackCounts; enabled: boolean }>('/admin/feedback/summary', pw),
+  feedbackEnabled: (pw: string, enabled: boolean) =>
+    call<{ enabled: boolean }>('/admin/feedback/settings', pw, { method: 'PATCH', body: JSON.stringify({ enabled }) }),
+  feedbackUpdate: (pw: string, id: string, patch: { status?: FeedbackStatus; note?: string }) =>
+    call<FeedbackItem>(`/admin/feedback/${id}`, pw, { method: 'PATCH', body: JSON.stringify(patch) }),
+  feedbackDelete: (pw: string, id: string) => call<{ id: string }>(`/admin/feedback/${id}`, pw, { method: 'DELETE' }),
+  feedbackReply: (pw: string, id: string, message: string) =>
+    call<{ item: FeedbackItem }>(`/admin/feedback/${id}/reply`, pw, { method: 'POST', body: JSON.stringify({ message }) }),
   broadcast: (pw: string, payload: { title: string; body: string; url: string }) =>
     call<{ recipients: number; inbox: number; push: number }>('/admin/broadcast', pw, { method: 'POST', body: JSON.stringify(payload) }),
 };

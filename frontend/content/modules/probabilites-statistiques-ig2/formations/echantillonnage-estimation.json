@@ -1,0 +1,172 @@
+{
+  "id": "echantillonnage-estimation",
+  "order": 2,
+  "title": "Échantillonnage et intervalles de confiance",
+  "tagline": "De la moyenne d'échantillon à l'estimation par intervalle.",
+  "emoji": "📏",
+  "color": "#7C3AED",
+  "level": "Intermédiaire",
+  "minutes": 30,
+  "prerequisites": [
+    {
+      "formation": "lois-usuelles-probabilites"
+    }
+  ],
+  "pitch": [
+    "Bonjour ! Je te propose **« Échantillonnage et intervalles de confiance »** 📏.",
+    "On passe de la population à l'échantillon, puis on apprend à encadrer un paramètre avec un niveau de confiance."
+  ],
+  "benefits": [
+    "Calculer l'écart-type d'une moyenne d'échantillon",
+    "Appliquer le théorème central limite",
+    "Construire un intervalle de confiance pour une moyenne et une proportion"
+  ],
+  "lessons": [
+    {
+      "id": "moyenne",
+      "title": "Distribution de la moyenne",
+      "emoji": "📊",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Pour des échantillons de taille n : **E(X̄) = μ** et **σ(X̄) = σ/√n**. Dès n ≥ 30, X̄ est approximativement normale (**théorème central limite**)."
+        },
+        {
+          "type": "exercise",
+          "q": "σ = 20 et n = 25 : quel est σ(X̄) ? (nombre)",
+          "hints": [
+            "σ/√n"
+          ],
+          "accept": [
+            "4",
+            "4,0"
+          ],
+          "solution": "4",
+          "explain": "20/√25 = 20/5 = 4."
+        },
+        {
+          "type": "choice",
+          "q": "Que dit le théorème central limite ?",
+          "options": [
+            "Pour n ≥ 30, X̄ ≈ N(μ, σ/√n) quelle que soit la loi de la population",
+            "La population est toujours normale",
+            "X̄ est toujours uniforme"
+          ],
+          "answer": 0,
+          "explain": "C'est ce qui rend la loi normale omniprésente."
+        },
+        {
+          "type": "exercise",
+          "q": "Combien d'échantillons de taille 2 sans remise dans une population de 5 éléments ? (nombre)",
+          "hints": [
+            "C(5, 2)"
+          ],
+          "accept": [
+            "10"
+          ],
+          "solution": "10",
+          "explain": "C(5, 2) = 10."
+        }
+      ]
+    },
+    {
+      "id": "ic",
+      "title": "Intervalle de confiance d'une moyenne",
+      "emoji": "🎯",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "IC = x̄ ± z·s/√n avec z = 1,645 (90 %), 1,96 (95 %), 2,576 (99 %). Pour un petit échantillon normal : on remplace z par le quantile de Student à n − 1 ddl."
+        },
+        {
+          "type": "exercise",
+          "q": "x̄ = 50, s = 10, n = 100. Quelle est la marge d'erreur à 95 % ? (nombre)",
+          "hints": [
+            "1,96 × s/√n"
+          ],
+          "accept": [
+            "1,96",
+            "1.96"
+          ],
+          "solution": "1,96",
+          "explain": "1,96 × 10/10 = 1,96."
+        },
+        {
+          "type": "exercise",
+          "q": "Avec ces données, quelle est la borne haute de l'intervalle à 95 % ? (nombre)",
+          "hints": [
+            "50 + marge"
+          ],
+          "accept": [
+            "51,96",
+            "51.96"
+          ],
+          "solution": "51,96",
+          "explain": "50 + 1,96 = 51,96."
+        },
+        {
+          "type": "choice",
+          "q": "Si on augmente le niveau de confiance de 95 % à 99 %, l'intervalle devient :",
+          "options": [
+            "Identique",
+            "Plus large",
+            "Plus étroit"
+          ],
+          "answer": 1,
+          "explain": "z passe de 1,96 à 2,576 : on gagne en certitude, on perd en précision."
+        }
+      ]
+    },
+    {
+      "id": "proportion",
+      "title": "Proportions et tailles d'échantillon",
+      "emoji": "🧮",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Pour une proportion : **σ(p̂) = √(p̂(1 − p̂)/n)** et IC = p̂ ± z·σ(p̂). Pour une marge d'erreur e dans le cas le plus défavorable : **n ≥ z²/(4e²)**."
+        },
+        {
+          "type": "exercise",
+          "q": "p̂ = 0,4 et n = 100 : quelle est l'erreur-type de p̂ (arrondie à 3 décimales) ?",
+          "hints": [
+            "√(0,4 × 0,6/100)"
+          ],
+          "accept": [
+            "0,049",
+            "0.049"
+          ],
+          "solution": "0,049",
+          "explain": "√0,0024 ≈ 0,049."
+        },
+        {
+          "type": "choice",
+          "q": "Quelle condition valide l'approximation normale de p̂ ?",
+          "options": [
+            "n < 30",
+            "p = 0",
+            "n ≥ 30, np ≥ 5 et nq ≥ 5"
+          ],
+          "answer": 2,
+          "explain": "Sinon la loi de p̂ n'est pas assez proche d'une normale."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle taille minimale pour une marge de ±3 points à 95 % (cas le plus défavorable) ? (nombre)",
+          "hints": [
+            "1,96² / (4 × 0,03²)"
+          ],
+          "accept": [
+            "1068",
+            "1 068"
+          ],
+          "solution": "1068",
+          "explain": "3,8416/0,0036 ≈ 1067,1 donc 1 068."
+        }
+      ]
+    }
+  ]
+}

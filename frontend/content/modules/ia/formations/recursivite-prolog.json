@@ -1,0 +1,220 @@
+{
+ "id": "recursivite-prolog",
+ "order": 8,
+ "title": "Maîtriser la récursivité en Prolog",
+ "tagline": "Cas de base, cas récursif, et les prédicats sur listes qui reviennent à chaque épreuve — longueur, somme, maximum, inversion, concaténation.",
+ "emoji": "🔁",
+ "color": "#7C3AED",
+ "level": "Intermédiaire",
+ "minutes": 42,
+ "pitch": [
+  "Salut ! Voici **« Maîtriser la récursivité en Prolog »** 🔁.",
+  "Tu connais déjà le principe (cas de base + cas récursif) grâce à la formation Prolog. On va maintenant l'exercer à fond sur les listes : somme, maximum, inversion, concaténation — les quatre prédicats qui tombent le plus souvent en épreuve.",
+  "À chaque fois, le réflexe est le même : que vaut le prédicat sur la liste vide ? Et comment le relier à la même question sur la queue ?"
+ ],
+ "benefits": [
+  "Identifier à coup sûr le cas de base et le cas récursif d'un prédicat sur une liste",
+  "Écrire un prédicat qui accumule un résultat (somme, maximum) le long de la récursion",
+  "Dérouler à la main l'exécution d'un prédicat récursif, étape par étape",
+  "Écrire concat/3 et inverse/2, les deux prédicats de listes les plus demandés en épreuve"
+ ],
+ "lessons": [
+  {
+   "id": "reflexe-cas-de-base",
+   "title": "Le réflexe : cas de base, cas récursif",
+   "emoji": "🧱",
+   "minutes": 9,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Toute procédure récursive sur une liste se construit avec la même question en deux temps : **1) que se passe-t-il sur la liste vide `[]` ?** (cas de base, sans appel récursif) **2) comment le résultat sur `[T|Q]` se déduit-il du même résultat sur la queue `Q` seule ?** (cas récursif)."
+    },
+    {
+     "type": "code",
+     "sql": "longueur([], 0).\nlongueur([_|Q], N) :- longueur(Q, N1), N is N1 + 1.",
+     "lang": "prolog",
+     "title": "Rappel : longueur d'une liste"
+    },
+    {
+     "type": "choice",
+     "q": "Dans `longueur([_|Q], N) :- longueur(Q, N1), N is N1 + 1.`, que représente N1 ?",
+     "options": [
+      "La longueur de la queue Q, calculée par l'appel récursif",
+      "La longueur de la liste complète [_|Q]",
+      "Le premier élément de la liste"
+     ],
+     "answer": 0,
+     "explain": "N1 est le résultat de l'appel récursif longueur(Q, N1) : c'est la longueur de la queue seule. On ajoute ensuite 1 (pour l'élément retiré en tête) afin d'obtenir N, la longueur de la liste complète."
+    },
+    {
+     "type": "exercise",
+     "q": "Pour un prédicat `somme(Liste, S)` qui calcule la somme des éléments d'une liste de nombres, que doit valoir S quand Liste = [] ?",
+     "hints": [
+      "La somme des éléments d'une liste vide est l'élément neutre de l'addition.",
+      "0 + x = x pour tout x."
+     ],
+     "accept": ["0"],
+     "solution": "S = 0",
+     "explain": "somme([], 0). est le cas de base : la somme d'une liste vide vaut 0, exactement comme longueur([], 0). pour la longueur."
+    },
+    {
+     "type": "say",
+     "text": "Astuce de relecture : si tu vois DEUX clauses pour le même prédicat, pose-toi toujours la question « laquelle s'applique à `[]`, laquelle à `[T|Q]` ? ». Prolog essaie les clauses dans l'ordre du fichier, mais c'est la **forme du premier argument** (liste vide ou non) qui décide laquelle réussit."
+    }
+   ]
+  },
+  {
+   "id": "somme-maximum",
+   "title": "Accumuler un résultat : somme et maximum",
+   "emoji": "➕",
+   "minutes": 11,
+   "steps": [
+    {
+     "type": "code",
+     "sql": "somme([], 0).\nsomme([T|Q], S) :- somme(Q, S1), S is S1 + T.",
+     "lang": "prolog",
+     "title": "Somme des éléments d'une liste"
+    },
+    {
+     "type": "exercise",
+     "q": "Déroule somme([3,1,4], S) à la main : par quelle suite d'appels récursifs Prolog passe-t-il avant de remonter le résultat ?",
+     "hints": [
+      "somme([3,1,4],S) appelle somme([1,4],S1), qui appelle somme([4],S2), qui appelle somme([],S3).",
+      "Le cas de base somme([],0) arrête la descente, puis chaque appel remonte en ajoutant sa tête."
+     ],
+     "accept": ["somme([],0) puis 4 puis 5 puis 8", "0, 4, 5, 8", "on descend jusqu'a [] puis on remonte en ajoutant 4 puis 1 puis 3"],
+     "solution": "somme([3,1,4],S) → somme([1,4],S1) → somme([4],S2) → somme([],S3=0). On remonte : S2 = 0+4 = 4 ; S1 = 4+1 = 5 ; S = 5+3 = 8.",
+     "explain": "La récursion descend jusqu'à la liste vide (cas de base), puis chaque niveau ajoute sa propre tête au résultat renvoyé par l'appel sur la queue : c'est le même mécanisme que fact/2, où chaque niveau multiplie par N avant de remonter."
+    },
+    {
+     "type": "say",
+     "text": "Pour le **maximum**, le cas de base ne peut pas être la liste vide (une liste vide n'a pas de maximum) : on part d'une liste à un seul élément. Le cas récursif compare la tête au maximum de la queue."
+    },
+    {
+     "type": "code",
+     "sql": "maximum([X], X).\nmaximum([T|Q], M) :- maximum(Q, M1), (T > M1 -> M is T ; M is M1).",
+     "lang": "prolog",
+     "title": "Maximum d'une liste non vide"
+    },
+    {
+     "type": "choice",
+     "q": "Pourquoi le cas de base de maximum/2 est-il `maximum([X], X).` et non `maximum([], ?).` comme pour somme/2 ou longueur/2 ?",
+     "options": [
+      "Parce qu'une liste vide n'a pas de maximum défini : il n'existe pas de valeur neutre à renvoyer, contrairement à 0 pour la somme",
+      "Parce que Prolog interdit les listes vides en argument",
+      "Par pure convention, cela n'a pas de justification mathématique"
+     ],
+     "answer": 0,
+     "explain": "La somme et la longueur ont un élément neutre naturel sur la liste vide (0 dans les deux cas). Le maximum n'en a pas : on choisit donc comme cas de base la plus petite liste pour laquelle la question a un sens, une liste à un seul élément."
+    },
+    {
+     "type": "exercise",
+     "q": "Dans `maximum([T|Q], M) :- maximum(Q, M1), (T > M1 -> M is T ; M is M1).`, si T=5 et M1=8 (maximum trouvé sur la queue), que vaut M ?",
+     "hints": [
+      "T > M1 est faux (5 n'est pas supérieur à 8), donc c'est la branche après le ; qui s'applique."
+     ],
+     "accept": ["8", "M=8"],
+     "solution": "M = 8",
+     "explain": "5 > 8 est faux, donc le if-then-else Prolog (Condition -> Alors ; Sinon) prend la branche Sinon : M is M1, donc M = 8. Le maximum de la queue l'emporte puisque la tête ne le dépasse pas."
+    }
+   ]
+  },
+  {
+   "id": "inverser-concatener",
+   "title": "Inverser et concaténer deux listes",
+   "emoji": "🔀",
+   "minutes": 12,
+   "steps": [
+    {
+     "type": "say",
+     "text": "`concat(L1, L2, L3)` relie deux listes L1 et L2 à leur concaténation L3. Cas de base : concaténer la liste vide avec L2 donne simplement L2. Cas récursif : la tête de L1 reste en tête du résultat, le reste se concatène récursivement."
+    },
+    {
+     "type": "code",
+     "sql": "concat([], L, L).\nconcat([T|Q], L, [T|R]) :- concat(Q, L, R).",
+     "lang": "prolog",
+     "title": "Concaténation de deux listes"
+    },
+    {
+     "type": "exercise",
+     "q": "Avec concat([], L, L). et concat([T|Q], L, [T|R]) :- concat(Q, L, R)., que répond Prolog à `?- concat([1,2], [3,4], X).` ?",
+     "hints": [
+      "concat([1,2],[3,4],X) garde 1 en tête, puis cherche concat([2],[3,4],R).",
+      "concat([2],[3,4],R) garde 2 en tête, puis cherche concat([],[3,4],R2) = [3,4]."
+     ],
+     "accept": ["[1,2,3,4]", "x=[1,2,3,4]"],
+     "solution": "X = [1, 2, 3, 4]",
+     "explain": "concat([1,2],[3,4],X) descend en gardant 1 puis 2 en tête du résultat, atteint le cas de base concat([],[3,4],[3,4])., puis remonte en reconstruisant [1,2,3,4]."
+    },
+    {
+     "type": "say",
+     "text": "`inverse(L1, L2)` relie une liste L1 à L2, sa version inversée. L'astuce classique : inverser la queue d'abord, puis replacer la tête **à la fin** grâce à concat/3."
+    },
+    {
+     "type": "code",
+     "sql": "inverse([], []).\ninverse([T|Q], L) :- inverse(Q, R), concat(R, [T], L).",
+     "lang": "prolog",
+     "title": "Inversion d'une liste, à l'aide de concat/3"
+    },
+    {
+     "type": "choice",
+     "q": "Dans `inverse([T|Q], L) :- inverse(Q, R), concat(R, [T], L).`, pourquoi utilise-t-on `concat(R, [T], L)` plutôt que `concat([T], R, L)` ?",
+     "options": [
+      "Parce qu'on veut placer T à la FIN du résultat, puisque T était en tête de la liste de départ et doit se retrouver en dernier dans la liste inversée",
+      "Les deux écritures donnent exactement le même résultat, c'est indifférent",
+      "concat([T], R, L) provoquerait une erreur de syntaxe"
+     ],
+     "answer": 0,
+     "explain": "Inverser [T|Q] revient à inverser Q (ce qui donne R), puis à ajouter T à la fin de R. concat(R, [T], L) place bien T en dernière position : c'est exactement ce que fait concat([], [T], [T]). dans le cas de base le plus simple."
+    },
+    {
+     "type": "exercise",
+     "q": "Avec ces définitions, que vaut inverse([1,2,3], X) ?",
+     "hints": [
+      "inverse([1,2,3],X) inverse d'abord [2,3] récursivement, puis place 1 à la fin du résultat."
+     ],
+     "accept": ["[3,2,1]", "x=[3,2,1]"],
+     "solution": "X = [3, 2, 1]",
+     "explain": "inverse([2,3],R) donne R=[3,2] (même mécanisme), puis concat([3,2],[1],L) donne L=[3,2,1]."
+    }
+   ]
+  },
+  {
+   "id": "piege-ordre-clauses",
+   "title": "Pièges classiques : ordre des clauses et terminaison",
+   "emoji": "⚠️",
+   "minutes": 10,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Deux pièges reviennent souvent avec la récursivité Prolog : **oublier le cas de base** (la récursion ne s'arrête jamais, Prolog boucle ou épuise la mémoire), et **inverser l'ordre des clauses** par rapport à la convention cas-de-base-puis-cas-récursif — ce qui ne change pas la logique, mais nuit à la lisibilité et peut gêner si le prédicat est aussi utilisé pour générer des solutions."
+    },
+    {
+     "type": "choice",
+     "q": "Que se passe-t-il si on écrit `somme([T|Q], S) :- somme(Q, S1), S is S1 + T.` SANS jamais ajouter la clause `somme([], 0).` ?",
+     "options": [
+      "La récursion ne trouve jamais de clause qui s'applique à la liste vide : l'appel échoue (ou boucle indéfiniment selon le contexte), sans jamais produire de résultat",
+      "Prolog suppose automatiquement que somme([], 0) est vraie par défaut",
+      "Le programme fonctionne normalement, juste un peu plus lentement"
+     ],
+     "answer": 0,
+     "explain": "Sans cas de base, la récursion descend indéfiniment vers des listes de plus en plus courtes sans jamais trouver de clause qui s'applique à []. C'est l'erreur la plus fréquente en Prolog : toujours vérifier qu'il existe une clause pour le cas le plus simple (ici, la liste vide)."
+    },
+    {
+     "type": "exercise",
+     "q": "Pour un prédicat `compte(Elt, Liste, N)` qui compte le nombre d'occurrences de Elt dans Liste, quel est le cas de base ?",
+     "hints": [
+      "Combien de fois un élément apparaît-il dans une liste vide ?"
+     ],
+     "accept": ["compte(x, [], 0).", "compte(_, [], 0).", "0 occurrence dans une liste vide"],
+     "solution": "compte(_, [], 0). — aucun élément n'apparaît dans une liste vide, quel que soit l'élément cherché.",
+     "explain": "Comme pour longueur([], 0). et somme([], 0)., la liste vide donne toujours la réponse « zéro » pour un prédicat qui compte quelque chose."
+    },
+    {
+     "type": "say",
+     "text": "Dernier réflexe de relecture avant de rendre une copie : vérifie que chaque appel récursif se fait bien sur une liste **strictement plus courte** (la queue Q, jamais la liste de départ elle-même) — c'est ce qui garantit que la récursion progresse vers le cas de base et finit par s'arrêter."
+    }
+   ]
+  }
+ ]
+}

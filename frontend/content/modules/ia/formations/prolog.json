@@ -1,0 +1,98 @@
+{
+ "id": "prolog",
+ "order": 7,
+ "title": "Programmer en logique avec Prolog",
+ "tagline": "Clauses de Horn, termes et variables, faits et règles, interrogation, récursivité et listes.",
+ "emoji": "🧮",
+ "color": "#7C3AED",
+ "level": "Intermédiaire",
+ "minutes": 90,
+ "pitch": [
+  "Salut ! Je te présente **« Programmer en logique avec Prolog »** 🧮.",
+  "Prolog ne décrit pas un calcul pas à pas : il pose des **faits** et des **règles**, puis laisse l'interpréteur en tirer les conséquences par **résolution** — exactement le mécanisme du chapitre 5.3, mais limité aux clauses de Horn.",
+  "On construit un petit programme de généalogie, on apprend à l'interroger, puis on écrit les deux formes récursives les plus classiques : factorielle et listes."
+ ],
+ "benefits": [
+  "Reconnaître une clause de Horn et la traduire en syntaxe Prolog A :- B, C.",
+  "Distinguer variable, atome et terme composé, et repérer une quantification universelle ou existentielle dans une règle",
+  "Écrire des faits, des règles, et prédire la réponse de Prolog à une question donnée",
+  "Écrire une procédure récursive à deux clauses (cas de base + cas récursif), y compris sur les listes [T|Q]"
+ ],
+ "lessons": [
+  {
+   "id": "clauses-horn",
+   "title": "Clauses de Horn : la logique derrière Prolog",
+   "emoji": "🪄",
+   "minutes": 16,
+   "steps": [
+    {"type": "say", "text": "**Prolog** (PROgramming in LOGic) sert à écrire des connaissances sous forme logique et à laisser l'interpréteur en tirer des conséquences, plutôt que de décrire un calcul pas à pas comme en C ou en Python."},
+    {"type": "say", "text": "Prolog exécute en réalité une forme de **résolution** : chaque règle du programme est une **clause de Horn**, une clause qui n'a **qu'une seule conclusion** (au plus un littéral positif)."},
+    {"type": "code", "sql": "A v ~B v C v ~D v ~E\n≡ (~B v ~D v ~E) v (A v C)\n≡ B^D^E => A v C   (pas une clause de Horn : 2 conclusions A et C)\n\n→ scindée en 2 clauses de Horn :\nB^D^E => A   s'écrit   A :- B, D, E.\nB^D^E => C   s'écrit   C :- B, D, E.", "lang": "prolog", "title": "D'une clause quelconque à deux clauses de Horn"},
+    {"type": "choice", "q": "Qu'est-ce qui caractérise une clause de Horn ?", "options": ["Elle contient au moins deux variables", "Elle n'a qu'une seule conclusion (un seul littéral positif)", "Elle ne contient jamais de négation"], "answer": 1, "explain": "C'est la limite centrale du langage Prolog : chaque règle a une seule tête, jamais une disjonction de conclusions."},
+    {"type": "exercise", "q": "La clause logique `B => A` (B implique A) s'écrit comment en Prolog ?", "hints": ["La tête vient en premier, suivie de :- puis du corps"], "accept": ["a :- b.", "a:-b.", "A :- B."], "solution": "A :- B.", "explain": "La tête (conclusion) est à gauche de :-, le corps (conditions) à droite.", "placeholder": "Écris la clause Prolog"}
+   ]
+  },
+  {
+   "id": "termes",
+   "title": "Termes : variables, atomes, termes composés",
+   "emoji": "🔤",
+   "minutes": 16,
+   "steps": [
+    {"type": "say", "text": "Un programme Prolog est un ensemble de clauses ; une clause porte sur des **atomes logiques** (relations) ; une relation porte sur des **termes** (les objets manipulés)."},
+    {"type": "say", "text": "3 sortes de termes :\n- **Variable** : commence par une majuscule ou `_` (ex : `X`, `Var_2`, `_objet`) ;\n- **Terme élémentaire** : nombre, identificateur minuscule, ou chaîne entre guillemets (ex : `42`, `toto`) ;\n- **Terme composé** : `foncteur(t1,...,tn)`, foncteur en minuscule (ex : `adresse(\"01 BP 42\", Ville)`)."},
+    {"type": "choice", "q": "Parmi ces 3 termes, lequel est une variable Prolog valide ?", "options": ["toto", "Var_longue_2", "\"Toto est ici\""], "answer": 1, "explain": "Var_longue_2 commence par une majuscule : c'est une variable. toto (minuscule) est un terme élémentaire."},
+    {"type": "exercise", "q": "Quel est le rôle de la variable anonyme `_` en Prolog ?", "hints": ["On l'utilise quand on ne s'intéresse pas à la valeur"], "accept": ["representer un objet dont on ne veut pas connaitre la valeur", "une variable dont on ignore/ne veut pas la valeur", "ignorer une valeur qu'on ne veut pas nommer"], "solution": "Elle représente un objet dont on ne veut pas connaître la valeur.", "explain": "`_` sert à « ignorer » une position d'un terme composé sans lui donner de nom.", "placeholder": "Explique en une phrase"},
+    {"type": "exercise", "q": "Quelle est l'arité du terme composé `adresse(\"01 BP 42\", Ville)` ?", "hints": ["L'arité est le nombre d'arguments"], "accept": ["2"], "solution": "2", "explain": "adresse/2 a deux arguments : la rue et la ville.", "placeholder": "Un nombre"},
+    {"type": "choice", "q": "Pourquoi dit-on qu'une variable Prolog est plus proche d'une variable mathématique que d'une variable de programmation classique ?", "options": ["Elle peut changer de type au cours du programme", "Elle représente toujours le même objet (inconnu) et ne peut jamais changer de valeur après unification", "Elle n'existe que dans les boucles"], "answer": 1, "explain": "Une fois unifiée, une variable Prolog garde sa valeur pour toute sa durée de vie — contrairement à une variable qu'on réassigne en C ou Python."}
+   ]
+  },
+  {
+   "id": "faits-regles",
+   "title": "Faits et règles",
+   "emoji": "📜",
+   "minutes": 18,
+   "steps": [
+    {"type": "say", "text": "Une clause est une affirmation **inconditionnelle** (un fait) ou **conditionnelle** (une règle). Un fait s'écrit `A.` : A est vrai sans condition."},
+    {"type": "code", "sql": "pere(toto, paul).   /* \"toto est le père de paul\" est vrai */\negal(X, X).          /* vrai pour TOUTE valeur de X : quantification universelle */", "lang": "prolog", "title": "Deux faits"},
+    {"type": "choice", "q": "Dans un FAIT, comment une variable est-elle toujours quantifiée ?", "options": ["Existentiellement", "Universellement", "Cela dépend du contexte"], "answer": 1, "explain": "`egal(X,X).` dit que « X est égal à X » est vrai pour TOUTE valeur de X : quantification universelle."},
+    {"type": "say", "text": "Une règle s'écrit `A0 :- A1, ..., An.` : A0 (la tête) est vraie si A1 et ... et An (le corps) sont vraies."},
+    {"type": "code", "sql": "meme_pere(X, Y) :- pere(P, X), pere(P, Y).\n/* pour tout X et tout Y, meme_pere(X,Y) est vrai\n   s'il existe un P tel que pere(P,X) et pere(P,Y) soient vrais */", "lang": "prolog", "title": "Une règle à deux quantifications"},
+    {"type": "exercise", "q": "Dans `meme_pere(X, Y) :- pere(P, X), pere(P, Y).`, la variable P n'apparaît que dans le corps, pas dans la tête. Comment est-elle quantifiée : universellement ou existentiellement ?", "hints": ["Relis le chapitre 5.4 : une variable seulement dans le corps est…"], "accept": ["existentiellement", "existentielle"], "solution": "Existentiellement : « il existe un P » qui convient.", "explain": "X et Y (dans la tête) sont universelles ; P (seulement dans le corps) est existentielle — exactement la distinction ∀/∃.", "placeholder": "universellement / existentiellement"},
+    {"type": "choice", "q": "Que fait l'opérateur `=` en Prolog, par opposition à `is` ?", "options": ["`=` sert à l'unification de deux termes ; `is` sert au calcul arithmétique", "Les deux font exactement la même chose", "`=` est pour les nombres, `is` pour les atomes"], "answer": 0, "explain": "`is` exige que les variables à droite soient déjà unifiées à une valeur numérique (ex : N1 is N - 1.) ; `=` unifie deux termes quelconques."},
+    {"type": "exercise", "q": "Dans un même paquet de clauses définissant le même prédicat, les clauses sont reliées par quel connecteur logique ?", "hints": ["Chaque clause est une alternative possible"], "accept": ["ou", "ou logique", "disjonction", "v"], "solution": "Un OU logique (disjonction) : n'importe laquelle des clauses du paquet peut rendre le prédicat vrai.", "explain": "L'ordre DES clauses à l'intérieur d'un paquet compte (Prolog les essaie dans l'ordre), mais l'ordre ENTRE paquets (prédicats différents) ne compte pas.", "placeholder": "Un connecteur logique"}
+   ]
+  },
+  {
+   "id": "interroger",
+   "title": "Interroger un programme Prolog",
+   "emoji": "❓",
+   "minutes": 20,
+   "steps": [
+    {"type": "say", "text": "On charge un programme avec `consult`. Exécuter un programme consiste à poser une **question** (ou but) : une suite d'atomes logiques séparés par des virgules."},
+    {"type": "code", "sql": "pere(stanislas, jean).\npere(edmond, eve).\npere(jean, anne).\npere(jean, ange).\nmere(cecile, jean).\nmere(jeanne, eve).\nmere(eve, anne).\nmere(eve, ange).\ngrandpere(A, B) :- pere(A, X), mere(X, B).", "lang": "prolog", "title": "Programme de généalogie"},
+    {"type": "choice", "q": "Quelle réponse donne Prolog à `?- pere(jean, ange).` ?", "options": ["yes", "no", "jean"], "answer": 0, "explain": "pere(jean, ange). est un fait du programme : la question est une conséquence directe, réponse yes."},
+    {"type": "exercise", "q": "Que renvoie Prolog pour `?- pere(jean, X).` (X est une variable) ?", "hints": ["Cherche tous les faits pere(jean, ...)"], "accept": ["anne et ange", "x=anne, x=ange", "anne, ange"], "solution": "X = anne et X = ange (les deux enfants de jean).", "explain": "Une question avec variable renvoie l'ensemble des valeurs qui la rendent vraie.", "placeholder": "Les valeurs de X"},
+    {"type": "exercise", "q": "Avec la règle grandpere(A,B) :- pere(A,X), mere(X,B)., qui est grand-père d'anne selon `?- grandpere(X, anne).` ?", "hints": ["Cherche d'abord Y tel que mere(Y, anne), puis X tel que pere(X, Y)"], "accept": ["edmond", "x=edmond"], "solution": "X = edmond", "explain": "mere(eve, anne) donne Y=eve ; pere(edmond, eve) donne X=edmond. Donc grandpere(edmond, anne).", "placeholder": "X = ..."},
+    {"type": "say", "text": "La fonction `setof` renvoie la liste de TOUTES les solutions d'un prédicat : `?- setof(X, habite(X, cotonou), R).` donne par exemple `R = [adeline, lucie, nicolas]`."},
+    {"type": "choice", "q": "À quoi sert `setof` par rapport à une simple question `?- habite(X, cotonou).` ?", "options": ["Il donne une seule solution au hasard", "Il collecte TOUTES les solutions dans une liste", "Il compte le nombre de solutions sans les lister"], "answer": 1, "explain": "setof(Terme, But, Liste) regroupe toutes les valeurs qui satisfont le but dans une liste triée, sans doublons."}
+   ]
+  },
+  {
+   "id": "recursivite-listes",
+   "title": "Récursivité et listes",
+   "emoji": "🔁",
+   "minutes": 20,
+   "steps": [
+    {"type": "say", "text": "En Prolog, la récursivité joue le rôle des boucles. Une procédure récursive comporte en général deux clauses : une **non récursive** (cas de base, arrête la récursion) et une **récursive** (fait progresser)."},
+    {"type": "code", "sql": "fact(0, 1).\nfact(N, Nf) :- N > 0, M is N - 1, fact(M, Mf), Nf is N * Mf.", "lang": "prolog", "title": "La factorielle"},
+    {"type": "exercise", "q": "Dans `fact(N, Nf) :- N > 0, M is N - 1, fact(M, Mf), Nf is N * Mf.`, laquelle des deux clauses de fact/2 est le cas de base ?", "hints": ["Le cas de base n'a pas de condition ni d'appel récursif"], "accept": ["fact(0,1).", "fact(0, 1).", "la premiere"], "solution": "fact(0, 1). — c'est le cas de base (0! = 1), sans appel récursif.", "explain": "La seconde clause est la clause récursive : elle appelle fact(M, Mf) avec M < N, garantissant que la récursion progresse vers le cas de base.", "placeholder": "Laquelle des deux clauses ?"},
+    {"type": "say", "text": "Une **liste** est récursive : `[T|Q]` = tête T + queue Q (elle-même une liste). La liste vide se note `[]`."},
+    {"type": "exercise", "q": "Pour la liste [1,2,3] filtrée par le motif [T|Q], quelles sont les valeurs de T et Q ?", "hints": ["T = premier élément, Q = tout le reste"], "accept": ["t=1, q=[2,3]", "t=1 q=[2,3]", "T=1 et Q=[2,3]"], "solution": "T = 1, Q = [2, 3]", "explain": "La tête est toujours le premier élément, la queue est la liste de tout ce qui suit.", "placeholder": "T = ..., Q = ..."},
+    {"type": "code", "sql": "longliste([], 0).\nlongliste([_|Q], N) :- longliste(Q, N1), N is N1 + 1.", "lang": "prolog", "title": "Longueur d'une liste"},
+    {"type": "code", "sql": "appartient(X, [X|_]).\nappartient(X, [_|Q]) :- appartient(X, Q).", "lang": "prolog", "title": "Appartenance à une liste"},
+    {"type": "exercise", "q": "Dans `appartient(X, [X|_]).`, pourquoi met-on `_` (variable anonyme) comme queue plutôt qu'une variable nommée Q ?", "hints": ["On n'a besoin de rien de plus sur la queue pour que CETTE clause s'applique"], "accept": ["car on ne se sert pas de la queue dans cette clause", "parce qu'on n'utilise pas la valeur de la queue ici", "la queue n'est pas utilisee dans le corps donc inutile de la nommer"], "solution": "Parce que cette clause n'utilise jamais la valeur de la queue : il suffit que X soit la TÊTE, peu importe ce qu'il y a après.", "explain": "C'est exactement le rôle de la variable anonyme : ignorer une position du terme sans la nommer inutilement.", "placeholder": "Explique en une phrase"},
+    {"type": "exercise", "q": "Pourquoi une relation sur les listes se définit-elle presque toujours par exactement DEUX clauses ?", "hints": ["Compare avec la récursivité de fact/2"], "accept": ["une clause recursive et une clause non recursive (cas de base)", "une clause de base sur la liste vide et une clause recursive sur [t|q]", "cas de base + cas recursif, comme toute recursion"], "solution": "Une clause récursive qui relie la relation sur [T|Q] à la relation sur Q, et une clause non récursive qui arrête la récursion (typiquement sur la liste vide []).", "explain": "C'est la même logique que le cas de base d'un algorithme récursif en algorithmique classique.", "placeholder": "Explique en une phrase"}
+   ]
+  }
+ ]
+}

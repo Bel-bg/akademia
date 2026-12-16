@@ -1,0 +1,90 @@
+{
+  "id": "cartographie-temperature-serre",
+  "order": 2,
+  "title": "Cartographier la température d'une serre agricole",
+  "ticket": "ANA1-102",
+  "priority": "Normale",
+  "client": "Coopérative maraîchère Zinvié",
+  "minutes": 26,
+  "level": "Intermédiaire",
+  "chapters": ["1-3-analyse-plusieurs-variables"],
+  "context": [
+    "La coopérative a installé des capteurs dans une serre expérimentale. Un modèle approché donne la température en fonction de la position (x, y) sur le sol de la serre. L'agronome veut savoir, en un point précis, dans quelle direction la température augmente le plus vite — pour y placer le prochain capteur mobile.",
+    "{user}, avant de conclure quoi que ce soit, il faut d'abord vérifier le domaine du modèle, puis calculer ses dérivées partielles."
+  ],
+  "objectives": [
+    "Déterminer le domaine d'une fonction à deux variables",
+    "Calculer des dérivées partielles",
+    "Évaluer un gradient en un point",
+    "Distinguer l'existence de dérivées partielles de la différentiabilité"
+  ],
+  "reference": [
+    { "title": "Dérivée partielle", "sql": "∂f/∂x : dérive par rapport à x, y constant. ∂f/∂y : dérive par rapport à y, x constant." },
+    { "title": "Gradient", "sql": "∇f = (∂f/∂x, ∂f/∂y) : direction de plus forte croissance de f." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Le domaine du modèle",
+      "task": "Le modèle de température est T(x, y) = 100 - x² - 2y², où (x, y) sont des coordonnées en mètres depuis le centre de la serre. L'agronome demande : « sur quel domaine ce modèle a-t-il un sens physique (température positive) ? »",
+      "options": [
+        "Sur le domaine où x² + 2y² ≤ 100 (un ellipse pleine autour du centre) : au-delà, le modèle donnerait une température négative, physiquement absurde pour ce cas d'usage",
+        "Sur tout le plan (x, y), sans aucune restriction",
+        "Seulement sur l'axe des x, car y n'apparaît qu'au carré"
+      ],
+      "answer": 0,
+      "explain": "Un polynôme comme T(x,y) est mathématiquement défini partout, mais son usage physique (température d'une serre) impose T ≥ 0, donc x² + 2y² ≤ 100 : une ellipse pleine. Toujours distinguer le domaine mathématique brut du domaine pertinent pour le problème concret."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Les dérivées partielles au capteur",
+      "task": "Un capteur se trouve au point (3, 2). Calcule ∂T/∂x et ∂T/∂y pour T(x,y) = 100 - x² - 2y², puis évalue-les en ce point.",
+      "fields": [
+        { "id": "dtx", "label": "**∂T/∂x en (3, 2)**", "answer": "-6" },
+        { "id": "dty", "label": "**∂T/∂y en (3, 2)**", "answer": "-8" }
+      ],
+      "solution": "∂T/∂x = -2x, qui vaut -6 en x=3. ∂T/∂y = -4y, qui vaut -8 en y=2.",
+      "explain": "Pour ∂T/∂x, y=2 est traité comme une constante : seul -x² se dérive, donnant -2x. Pour ∂T/∂y, x=3 est la constante : seul -2y² se dérive, donnant -4y."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Où placer le capteur mobile ?",
+      "task": "Le gradient en (3, 2) est donc ∇T(3,2) = (-6, -8). Pour qu'un capteur mobile se dirige vers la zone la plus chaude le plus vite possible, dans quelle direction doit-il se déplacer ?",
+      "options": [
+        "Dans la direction opposée au gradient, soit (6, 8) : le gradient pointe vers la plus forte croissance, ici négative (la température décroît vers l'extérieur), donc la zone la plus chaude est dans la direction opposée, vers le centre",
+        "Exactement dans la direction du gradient (-6, -8)",
+        "Le gradient ne donne aucune indication de direction, seulement une valeur"
+      ],
+      "answer": 0,
+      "explain": "∇f indique la direction de plus forte croissance de f. Ici ∇T(3,2)=(-6,-8) signifie que la température croît le plus vite dans la direction (-6,-8) — ce qui, vu les signes négatifs, revient à se rapprocher du centre (0,0), cohérent avec un modèle en forme de dôme qui culmine à 100°C en (0,0)."
+    },
+    {
+      "id": "s4",
+      "kind": "choice",
+      "title": "Une objection prudente",
+      "task": "Un technicien affirme : « les deux dérivées partielles existent en (3,2), donc T est différentiable en ce point, aucun doute possible. » Que lui réponds-tu ?",
+      "options": [
+        "L'existence des dérivées partielles au point ne suffit pas à elle seule : il faut qu'elles soient continues dans un voisinage du point pour garantir la différentiabilité (ce qui est le cas ici, car ce sont des polynômes, mais ce n'est pas automatique en général)",
+        "Il a entièrement raison, l'existence des deux dérivées partielles suffit toujours",
+        "Il a tort : aucune fonction à deux variables n'est différentiable"
+      ],
+      "answer": 0,
+      "explain": "Le cours est explicite sur ce point : l'existence ponctuelle des dérivées partielles n'est pas toujours suffisante, c'est leur continuité dans un voisinage qui garantit la différentiabilité. Ici, T étant polynomiale, ses dérivées partielles (-2x et -4y) sont continues partout — la conclusion du technicien est vraie, mais pour la bonne raison, pas celle qu'il invoque."
+    }
+  ],
+  "debrief": [
+    "Le domaine mathématique d'une fonction et le domaine physiquement pertinent pour un problème concret ne coïncident pas toujours.",
+    "Une dérivée partielle se calcule comme une dérivée ordinaire, en gelant toutes les autres variables.",
+    "Le gradient ∇f pointe vers la direction de plus forte croissance de f ; sa direction opposée pointe vers la plus forte décroissance.",
+    "L'existence des dérivées partielles en un point ne garantit pas, à elle seule, la différentiabilité : il faut leur continuité dans un voisinage."
+  ],
+  "teaser": "Une serre, des capteurs, et un modèle de température à interroger avant d'y faire confiance.",
+  "dialogue": [
+    "{user}, on a un modèle de température pour la serre expérimentale, mais je ne sais pas trop jusqu'où il reste raisonnable, ni dans quelle direction déplacer notre capteur mobile.",
+    "Peux-tu vérifier le modèle et me dire comment l'interpréter clairement ?"
+  ],
+  "outro": "Domaine clarifié, gradient calculé : la coopérative sait désormais où repositionner son capteur mobile."
+}

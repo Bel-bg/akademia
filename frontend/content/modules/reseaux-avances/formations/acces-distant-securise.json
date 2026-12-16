@@ -1,0 +1,209 @@
+{
+  "id": "acces-distant-securise",
+  "order": 17,
+  "title": "Accès distant sécurisé",
+  "tagline": "De Telnet (à bannir) à SSH, OpenVPN, WireGuard et au bastion SSH — sécuriser l'accès à des serveurs qu'on ne touche jamais physiquement.",
+  "emoji": "🔐",
+  "color": "#DC2626",
+  "level": "Avancé",
+  "minutes": 32,
+  "pitch": [
+    "Bienvenue dans **« Accès distant sécurisé »** 🔐.",
+    "Un administrateur n'a presque jamais un accès physique à ses serveurs. Ce module couvre les quatre façons d'y accéder à distance — de la pire (Telnet) à la plus robuste (bastion SSH).",
+    "On commence par comprendre *pourquoi* Telnet est dangereux, puis on construit une chaîne de confiance complète : authentification par clé SSH, tunnel chiffré (OpenVPN ou WireGuard), et centralisation via un bastion qui trace tout.",
+    "C'est un sujet à très fort enjeu sécurité, et un classique d'examen."
+  ],
+  "benefits": [
+    "Expliquer pourquoi Telnet ne doit plus jamais servir à l'administration",
+    "Mettre en place une authentification SSH par clé plutôt que par mot de passe",
+    "Comparer OpenVPN et WireGuard et choisir entre les deux selon le contexte",
+    "Construire un bastion SSH durci et l'utiliser avec ProxyJump"
+  ],
+  "lessons": [
+    {
+      "id": "telnet-ssh",
+      "title": "Telnet vs SSH",
+      "emoji": "🆚",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**Telnet** (port 23, 1969) transmet **tout en clair**, y compris le mot de passe. **SSH** (port 22) chiffre toute la session, et permet une authentification par **clé** (`ssh-keygen` + `ssh-copy-id`) qui élimine le risque de force brute sur un mot de passe."
+        },
+        {
+          "type": "exercise",
+          "q": "Un administrateur capture le trafic Telnet sur un switch mal configuré. Que peut-il récupérer exactement ?",
+          "hints": [
+            "Rien n'est chiffré dans Telnet, absolument rien."
+          ],
+          "accept": [
+            "tout, y compris le mot de passe en clair",
+            "les identifiants de connexion en clair, mot de passe compris"
+          ],
+          "solution": "Tout le contenu de la session, y compris le mot de passe, car rien n'est chiffré en Telnet",
+          "explain": "Telnet ne chiffre aucune donnée : un simple sniffer réseau (tcpdump) suffit à récupérer identifiants et mot de passe en clair."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelles sont les deux commandes successives pour mettre en place une authentification SSH par clé, de la génération jusqu'au dépôt sur le serveur ?",
+          "hints": [
+            "La première crée une paire de clés locale.",
+            "La seconde copie la clé publique dans ~/.ssh/authorized_keys du serveur distant."
+          ],
+          "accept": [
+            "ssh-keygen puis ssh-copy-id",
+            "ssh-keygen et ssh-copy-id user@ip"
+          ],
+          "solution": "ssh-keygen (génère la paire de clés), puis ssh-copy-id user@IP_machine (copie la clé publique sur le serveur)",
+          "explain": "Une fois la clé publique déposée côté serveur dans ~/.ssh/authorized_keys, la connexion ne demande plus de mot de passe — plus pratique et plus sûr."
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi l'authentification par clé est-elle considérée plus sûre qu'un mot de passe pour SSH ?",
+          "options": [
+            "Rien à deviner par force brute : sans la clé privée correspondante, la connexion est impossible",
+            "Parce que la clé est plus courte à taper",
+            "Parce que SSH chiffre uniquement les connexions par clé"
+          ],
+          "answer": 0,
+          "explain": "Sans la clé privée correspondant à la clé publique déposée, aucune tentative de mot de passe, aussi nombreuse soit-elle, ne permet de se connecter : la surface d'attaque par force brute disparaît."
+        }
+      ]
+    },
+    {
+      "id": "openvpn-wireguard",
+      "title": "OpenVPN et WireGuard",
+      "emoji": "🛡️",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "**OpenVPN** (port 1194) utilise un script d'installation et des certificats TLS ; répandu et mature. **WireGuard** (port 51820) se configure avec un simple fichier `.conf` et une paire de clés (Curve25519/ChaCha20) ; plus récent, plus simple, plus performant."
+        },
+        {
+          "type": "exercise",
+          "q": "Dans un fichier wg0.conf serveur WireGuard, quelle section décrit chaque client autorisé à se connecter ?",
+          "hints": [
+            "Il y a une section [Interface] pour le serveur lui-même, et une autre section par client."
+          ],
+          "accept": [
+            "[peer]",
+            "la section peer"
+          ],
+          "solution": "La section [Peer] (une par client), avec sa PublicKey et ses AllowedIPs",
+          "explain": "[Interface] décrit la configuration locale du serveur (adresse, port d'écoute, clé privée). Chaque [Peer] décrit un client autorisé, avec sa clé publique et la plage d'adresses qui lui est permise."
+        },
+        {
+          "type": "choice",
+          "q": "Pour importer rapidement une configuration WireGuard sur un mobile, quel outil permet de générer un QR code à partir du fichier .conf ?",
+          "options": [
+            "qrencode",
+            "ssh-keygen",
+            "wg genkey"
+          ],
+          "answer": 0,
+          "explain": "qrencode (apt install qrencode) convertit le contenu du fichier de configuration client en QR code, scannable directement par l'application mobile WireGuard."
+        },
+        {
+          "type": "exercise",
+          "q": "Entre OpenVPN et WireGuard, lequel utilise un chiffrement fixé et moderne (Curve25519, ChaCha20), sans choix d'algorithme à faire ?",
+          "hints": [
+            "OpenVPN propose plusieurs algorithmes TLS au choix ; l'autre a fait ce choix une fois pour toutes."
+          ],
+          "accept": [
+            "wireguard"
+          ],
+          "solution": "WireGuard",
+          "explain": "WireGuard impose un jeu de primitives cryptographiques modernes et fixées (Curve25519, ChaCha20), simplifiant la configuration par rapport à OpenVPN qui laisse le choix de l'algorithme TLS."
+        }
+      ]
+    },
+    {
+      "id": "bastion-ssh",
+      "title": "Le bastion SSH",
+      "emoji": "🏰",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un **bastion SSH** (jump host) apporte trois bénéfices : **réduction de la surface d'attaque** (seul le bastion est exposé), **traçabilité** (qui, quand, quelles commandes), **séparation des flux** (règles strictes avant d'atteindre l'interne)."
+        },
+        {
+          "type": "exercise",
+          "q": "Dans un sshd_config durci sur le bastion, quelle directive empêche toute attaque par force brute sur un mot de passe ?",
+          "hints": [
+            "Il faut désactiver complètement l'authentification par mot de passe."
+          ],
+          "accept": [
+            "passwordauthentication no",
+            "password authentication no"
+          ],
+          "solution": "PasswordAuthentication no (combinée à PubkeyAuthentication yes)",
+          "explain": "Désactiver l'authentification par mot de passe élimine tout risque de force brute : seule une clé privée correspondant à une clé publique autorisée permet de se connecter."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle directive sshd_config empêche de se connecter directement en tant que root, en obligeant à passer par un compte nominal puis sudo ?",
+          "hints": [
+            "Elle commence par PermitRoot..."
+          ],
+          "accept": [
+            "permitrootlogin no"
+          ],
+          "solution": "PermitRootLogin no",
+          "explain": "En interdisant la connexion root directe, chaque action passe par un compte nominal (victor, par exemple) puis sudo, ce qui laisse une trace de qui a réellement agi."
+        },
+        {
+          "type": "exercise",
+          "q": "Côté client, quelle option de la commande ssh (ou quelle directive dans ~/.ssh/config) permet de rebondir automatiquement via le bastion vers un serveur interne ?",
+          "hints": [
+            "L'option en ligne de commande est une lettre unique.",
+            "Dans ~/.ssh/config, la directive équivalente contient le mot « Jump »."
+          ],
+          "accept": [
+            "-j ou proxyjump",
+            "l'option -j (jump) ou la directive proxyjump"
+          ],
+          "solution": "L'option -J (ssh -J user@bastion user@interne), ou la directive ProxyJump dans un bloc Host de ~/.ssh/config",
+          "explain": "-J (jump) indique à SSH de rebondir via le bastion avant d'atteindre la machine interne ; ProxyJump fait la même chose de façon transparente depuis un fichier de configuration."
+        }
+      ]
+    },
+    {
+      "id": "defi-acces-distant",
+      "title": "Défi : accès distant de bout en bout",
+      "emoji": "🏆",
+      "minutes": 7,
+      "steps": [
+        {
+          "type": "exercise",
+          "q": "Un technicien veut tester un port TCP ponctuellement avec `telnet IP port`, sans administrer la machine via ce protocole. Est-ce acceptable ?",
+          "hints": [
+            "Relis bien la nuance : Telnet comme protocole d'administration vs Telnet comme simple outil de test de connectivité."
+          ],
+          "accept": [
+            "oui, un test de connectivite ponctuel sur un port reste acceptable, mais jamais pour administrer",
+            "oui pour un test ponctuel de port, mais jamais pour l'administration"
+          ],
+          "solution": "Oui : un test de connectivité ponctuel sur un port TCP reste acceptable ; c'est l'usage de Telnet pour l'administration (avec mot de passe en clair) qui est à proscrire",
+          "explain": "Le chapitre nuance bien : Telnet ne doit plus servir à l'administration, mais reste un outil de diagnostic valable pour vérifier qu'un port TCP répond."
+        },
+        {
+          "type": "choice",
+          "q": "Quel bénéfice du bastion SSH est le plus directement lié à un audit de sécurité après un incident ?",
+          "options": [
+            "La traçabilité (logs de qui s'est connecté, quand, et quelles commandes)",
+            "La réduction de la surface d'attaque",
+            "La séparation des flux"
+          ],
+          "answer": 0,
+          "explain": "Même si les trois bénéfices comptent, c'est la traçabilité centralisée des connexions et des commandes qui permet de reconstituer précisément ce qui s'est passé lors d'un audit post-incident."
+        },
+        {
+          "type": "say",
+          "text": "Accès distant sécurisé maîtrisé : Telnet évité, SSH par clé, VPN au choix (OpenVPN ou WireGuard), et bastion centralisant tout. La suite : le DNS approfondi, pour authentifier aussi la résolution de noms."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "id": "droit-ig2",
+  "title": "Droit",
+  "subtitle": "Introduction au droit et droit numérique · ENEAM · IG2",
+  "description": "Les bases du droit pour l'informaticien : règle de droit, droits subjectifs, actes et personnes, puis droit numérique : données personnelles, cybersécurité, souveraineté et cadre juridique béninois.",
+  "emoji": "⚖️",
+  "color": "#B45309",
+  "level": "Licence 2",
+  "estimatedHours": 8,
+  "cursus": [
+    "IG2"
+  ],
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Partie 1 · Introduction au droit",
+      "chapters": [
+        "1-1-regle-de-droit",
+        "1-2-droit-objectif-subjectif",
+        "1-3-droits-patrimoniaux-extrapatrimoniaux",
+        "1-4-actes-juridiques-testament",
+        "1-5-personnes",
+        "1-6-protection-contentieux"
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Partie 2 · Droit numérique",
+      "chapters": [
+        "2-1-droit-numerique",
+        "2-2-donnees-cybersecurite"
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 · Entraînement",
+      "chapters": [
+        "3-1-questions-corrigees"
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Annexe · Méthode d'examen",
+      "chapters": [
+        "a-methode-examen"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "1-1-regle-de-droit",
+      "number": "1.1",
+      "title": "La règle de droit et les autres règles de conduite",
+      "summary": "Droit, morale, religion, règle sociale ; quatre critères ; caractères de la règle de droit ; laïcité.",
+      "minutes": 14,
+      "file": "1-1-regle-de-droit.md"
+    },
+    {
+      "id": "1-2-droit-objectif-subjectif",
+      "number": "1.2",
+      "title": "Droit objectif et droit subjectif",
+      "summary": "Définitions, exemples, lien, limites, sujet de droit.",
+      "minutes": 8,
+      "file": "1-2-droit-objectif-subjectif.md"
+    },
+    {
+      "id": "1-3-droits-patrimoniaux-extrapatrimoniaux",
+      "number": "1.3",
+      "title": "Droits patrimoniaux et extrapatrimoniaux",
+      "summary": "Patrimoine, valeur pécuniaire, quatre caractères des droits extrapatrimoniaux.",
+      "minutes": 8,
+      "file": "1-3-droits-patrimoniaux-extrapatrimoniaux.md"
+    },
+    {
+      "id": "1-4-actes-juridiques-testament",
+      "number": "1.4",
+      "title": "Actes juridiques et testaments",
+      "summary": "Acte authentique, sous seing privé, testaments olographe, mystique et authentique.",
+      "minutes": 9,
+      "file": "1-4-actes-juridiques-testament.md"
+    },
+    {
+      "id": "1-5-personnes",
+      "number": "1.5",
+      "title": "Les personnes physiques et morales",
+      "summary": "Identification, domicile et résidence, personne morale.",
+      "minutes": 9,
+      "file": "1-5-personnes.md"
+    },
+    {
+      "id": "1-6-protection-contentieux",
+      "number": "1.6",
+      "title": "Protection des personnes et contentieux",
+      "summary": "Capacité, tutelle, tuteur ; contentieux civil, administratif, commercial, pénal.",
+      "minutes": 9,
+      "file": "1-6-protection-contentieux.md"
+    },
+    {
+      "id": "2-1-droit-numerique",
+      "number": "2.1",
+      "title": "Introduction au droit numérique",
+      "summary": "Droits numériques, internet et libertés, menaces, Code du numérique du Bénin.",
+      "minutes": 9,
+      "file": "2-1-droit-numerique.md"
+    },
+    {
+      "id": "2-2-donnees-cybersecurite",
+      "number": "2.2",
+      "title": "Données personnelles, cybersécurité et souveraineté",
+      "summary": "APDP, ANSSI, téléchargement illégal, droit d'auteur, souveraineté numérique.",
+      "minutes": 11,
+      "file": "2-2-donnees-cybersecurite.md"
+    },
+    {
+      "id": "3-1-questions-corrigees",
+      "number": "3.1",
+      "title": "Questions et QCM corrigés",
+      "summary": "Fil conducteur en 21 questions, QCM droit subjectif, classement des règles.",
+      "minutes": 14,
+      "file": "3-1-questions-corrigees.md"
+    },
+    {
+      "id": "a-methode-examen",
+      "number": "a",
+      "title": "Annexe : méthode et réflexes d'examen",
+      "summary": "Cartographie, 12 réflexes, méthode du cas pratique.",
+      "minutes": 6,
+      "file": "a-methode-examen.md"
+    }
+  ],
+  "features": {
+    "quiz": true,
+    "blitz": true,
+    "exams": true,
+    "flashcards": true
+  }
+}

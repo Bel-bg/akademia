@@ -1,0 +1,222 @@
+{
+ "id": "logique-algorithmique-pseudo-code",
+ "order": 1,
+ "title": "Logique algorithmique en pseudo-code",
+ "tagline": "Lire, décider, répéter, parcourir, réutiliser — la grammaire de base de tout algorithme.",
+ "emoji": "🧩",
+ "color": "#7C3AED",
+ "level": "Débutant",
+ "minutes": 40,
+ "pitch": [
+  "Bonjour ! Je te propose **« Logique algorithmique en pseudo-code »** 🧩.",
+  "Avant d'écrire une seule ligne de code dans un vrai langage, le pseudo-code t'apprend à penser en instructions : lire une donnée, décider, répéter, parcourir un tableau, réutiliser une fonction.",
+  "On suit exactement le pseudo-code et les exemples de ton cours — moyenne, conversion d'unités, statistiques, factorielle — pour que les automatismes passent directement dans n'importe quel langage ensuite."
+ ],
+ "benefits": [
+  "Distinguer affectation et égalité mathématique",
+  "Construire une condition avec les bonnes bornes",
+  "Choisir la bonne boucle (POUR, TANT QUE, RÉPÉTER) selon la situation",
+  "Parcourir un tableau pour calculer somme, minimum et maximum",
+  "Écrire une fonction qui retourne correctement sa valeur"
+ ],
+ "lessons": [
+  {
+   "id": "notions-instructions",
+   "title": "Variables, types et instructions de base",
+   "emoji": "🔤",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "say",
+     "text": "Un algorithme transforme des données d'**entrée** en **résultats**. Avant d'écrire la moindre instruction : quelles sont les entrées, quel est le traitement, quelle est la sortie ?"
+    },
+    {
+     "type": "code",
+     "title": "Lire, calculer, afficher",
+     "sql": "Lire(note1, note2, note3)\nmoyenne ← (note1 + note2 + note3) / 3\nEcrire(moyenne)",
+     "lang": "text"
+    },
+    {
+     "type": "choice",
+     "q": "Après `a ← b` puis `b ← a`, que contient `a` ?",
+     "options": [
+      "La valeur de b (inchangée) : l'ancienne valeur de a est perdue avant la deuxième instruction, pas récupérée",
+      "La valeur originale de a, car l'affectation est réversible",
+      "Une erreur : on ne peut pas réutiliser a après l'avoir modifié"
+     ],
+     "answer": 0,
+     "explain": "a ← b signifie que a prend la valeur de b, à cet instant précis. L'ancienne valeur de a est déjà perdue : la deuxième instruction (b ← a) ne fait que recopier la nouvelle valeur de a dans b, qui est... la valeur de b elle-même. Permuter deux variables exige une variable temporaire."
+    },
+    {
+     "type": "exercise",
+     "q": "Pour n = 3661 (secondes), calcule heures = n DIV 3600, reste = n MOD 3600, minutes = reste DIV 60, secondes = reste MOD 60.",
+     "hints": [
+      "n DIV 3600 est le quotient entier de 3661 par 3600.",
+      "3661 MOD 3600 est le reste de cette division.",
+      "Répète la même logique (DIV puis MOD par 60) sur le reste pour obtenir minutes et secondes."
+     ],
+     "accept": ["1h01m01s", "1, 1, 1", "heures=1 minutes=1 secondes=1"],
+     "solution": "heures = 1, reste = 61, minutes = 1, secondes = 1. Soit 1h 01min 01s.",
+     "explain": "3661 DIV 3600 = 1 (3600 tient une fois dans 3661). 3661 MOD 3600 = 61 (ce qui reste). 61 DIV 60 = 1 minute, 61 MOD 60 = 1 seconde. DIV et MOD se combinent toujours de cette façon pour décomposer une quantité en unités emboîtées."
+    }
+   ]
+  },
+  {
+   "id": "conditions",
+   "title": "Structures conditionnelles",
+   "emoji": "🔀",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "code",
+     "title": "SI / SINON",
+     "sql": "SI moyenne >= 10 ALORS\n    Ecrire(\"Admis\")\nSINON\n    Ecrire(\"Non admis\")\nFINSI",
+     "lang": "text"
+    },
+    {
+     "type": "choice",
+     "q": "Une tranche est définie par 10 ≤ note < 12. La note 12 appartient-elle à cette tranche ?",
+     "options": [
+      "Non : la borne supérieure est stricte (< 12), donc 12 lui-même est exclu — seule la borne inférieure (≤ 10) est incluse",
+      "Oui, 12 est inclus car il est proche de la borne",
+      "On ne peut pas savoir sans connaître le contexte"
+     ],
+     "answer": 0,
+     "explain": "≤ inclut la borne, < l'exclut. Ici 10 appartient à la tranche (≤), mais 12 n'y appartient pas (<) : c'est exactement le genre de détail que le cours demande de vérifier avant de traduire une règle en comparaison."
+    },
+    {
+     "type": "exercise",
+     "q": "a = -3 et b = 0. Sans calculer leur produit, quel est le signe de a × b ?",
+     "hints": [
+      "Le cours recommande de traiter séparément le cas où l'un des facteurs est nul.",
+      "Un produit dont un facteur vaut 0 ne peut être ni positif ni négatif."
+     ],
+     "accept": ["nul", "zéro", "0"],
+     "solution": "Le produit est nul (ni positif ni négatif), car b = 0 — inutile de connaître le signe de a pour le savoir.",
+     "explain": "Comparer les signes de a et b suffit normalement à connaître le signe du produit sans le calculer, SAUF si l'un des deux est nul : ce cas doit être traité à part, exactement comme le signale le cours."
+    },
+    {
+     "type": "say",
+     "text": "Pour un menu à choix multiples, `SELON ... CAS` est plus lisible qu'une longue chaîne de SI. Prévois toujours un cas par défaut : un menu ne doit jamais exécuter une action pour une saisie invalide."
+    }
+   ]
+  },
+  {
+   "id": "boucles",
+   "title": "Boucles et accumulateurs",
+   "emoji": "🔁",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "code",
+     "title": "Boucle POUR avec accumulateur",
+     "sql": "somme ← 0\nPOUR i DE 1 À n FAIRE\n    somme ← somme + i\nFINPOUR",
+     "lang": "text"
+    },
+    {
+     "type": "exercise",
+     "q": "Trace la boucle précédente pour n = 5 : quelle est la valeur finale de somme ?",
+     "hints": [
+      "Note la valeur de somme après chaque passage : i=1 → somme=1, i=2 → somme=3, ...",
+      "C'est la somme 1+2+3+4+5."
+     ],
+     "accept": ["15"],
+     "solution": "somme = 1+2+3+4+5 = 15.",
+     "explain": "Tracer une boucle, c'est suivre chaque passage et noter l'état des variables : i=1 (somme=1), i=2 (somme=3), i=3 (somme=6), i=4 (somme=10), i=5 (somme=15). L'initialisation somme←0 avant la boucle est indispensable : l'oublier donnerait un résultat faux dès le premier passage."
+    },
+    {
+     "type": "choice",
+     "q": "Quelle différence sépare TANT QUE et RÉPÉTER ... JUSQU'À ?",
+     "options": [
+      "TANT QUE teste la condition AVANT chaque passage (le corps peut ne jamais s'exécuter) ; RÉPÉTER exécute le corps AU MOINS une fois avant de tester",
+      "Les deux sont rigoureusement équivalentes, seul le mot-clé change",
+      "RÉPÉTER ne peut pas contenir de condition composée"
+     ],
+     "answer": 0,
+     "explain": "C'est la distinction centrale entre les deux boucles conditionnelles : TANT QUE peut sauter entièrement son corps si la condition est fausse dès le départ, alors que RÉPÉTER garantit au moins un passage — utile par exemple pour redemander une saisie tant qu'elle n'est pas valide."
+    },
+    {
+     "type": "say",
+     "text": "Une **sentinelle** (par exemple 0) marque la fin d'une série de saisies : elle ne doit jamais être incluse dans la somme, le maximum ou la moyenne calculés. Et avant toute division par le nombre de valeurs traitées, vérifie que ce nombre n'est pas nul."
+    }
+   ]
+  },
+  {
+   "id": "tableaux",
+   "title": "Tableaux et statistiques",
+   "emoji": "📊",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "code",
+     "title": "Parcours avec statistiques",
+     "sql": "somme ← 0\nminimum ← notes[1]\nmaximum ← notes[1]\nnombreAdmis ← 0\nPOUR i DE 1 À n FAIRE\n    somme ← somme + notes[i]\n    SI notes[i] < minimum ALORS minimum ← notes[i] FINSI\n    SI notes[i] > maximum ALORS maximum ← notes[i] FINSI\n    SI notes[i] >= 10 ALORS nombreAdmis ← nombreAdmis + 1 FINSI\nFINPOUR\nmoyenne ← somme / n",
+     "lang": "text"
+    },
+    {
+     "type": "choice",
+     "q": "Pourquoi initialiser minimum et maximum avec notes[1], plutôt qu'avec 0 ?",
+     "options": [
+      "Parce que 0 pourrait être supérieur à toutes les notes (si elles sont toutes négatives) ou inférieur à toutes (si toutes positives), faussant la comparaison dès le départ : il faut partir d'une vraie donnée de la série",
+      "Parce que notes[1] est toujours la plus petite valeur par construction",
+      "Cela n'a aucune importance, le résultat final est identique"
+     ],
+     "answer": 0,
+     "explain": "Si toutes les notes sont par exemple entre 8 et 18, initialiser minimum à 0 le ferait rester bloqué à 0 pour toujours (0 est inférieur à chacune des notes, donc la condition `notes[i] < minimum` ne devient jamais vraie) — un résultat faux, alors que la vraie plus petite note est 8. Partir d'une donnée réelle de la série (notes[1]) évite ce piège quel que soit le signe des valeurs."
+    },
+    {
+     "type": "exercise",
+     "q": "Pour notes = [12, 8, 15, 9, 11] (n=5), trace l'algorithme précédent : donne somme, minimum, maximum et nombreAdmis (seuil ≥ 10).",
+     "hints": [
+      "somme : additionne les 5 valeurs.",
+      "minimum et maximum : la plus petite et la plus grande des 5 valeurs.",
+      "nombreAdmis : compte seulement les valeurs ≥ 10 (12, 15 et 11)."
+     ],
+     "accept": ["55, 8, 15, 3", "somme=55 min=8 max=15 admis=3"],
+     "solution": "somme = 55, minimum = 8, maximum = 15, nombreAdmis = 3 (12, 15 et 11 sont ≥ 10).",
+     "explain": "55 = 12+8+15+9+11. Le minimum (8) et le maximum (15) se lisent directement dans la série. nombreAdmis compte 3 valeurs (12, 15, 11), car 8 et 9 sont strictement inférieures à 10."
+    }
+   ]
+  },
+  {
+   "id": "fonctions-procedures",
+   "title": "Fonctions et procédures",
+   "emoji": "🧱",
+   "minutes": 8,
+   "steps": [
+    {
+     "type": "code",
+     "title": "Une fonction qui retourne une valeur",
+     "sql": "FONCTION Cube(x : Réel) : Réel\n    RETOURNER x * x * x\nFINFONCTION",
+     "lang": "text"
+    },
+    {
+     "type": "choice",
+     "q": "Quelle est la différence entre une fonction et une procédure ?",
+     "options": [
+      "Une fonction retourne une valeur utilisable dans une expression ; une procédure effectue une action (afficher, modifier des données) sans être appelée pour récupérer une valeur",
+      "Une procédure retourne toujours plusieurs valeurs, une fonction une seule",
+      "Il n'y a aucune différence, ce sont deux noms pour la même chose"
+     ],
+     "answer": 0,
+     "explain": "La distinction est dans l'usage : `x ← Cube(3)` a besoin d'une fonction (sa valeur de retour est utilisée) ; `AfficherMessage(\"Bienvenue\")` est une procédure (on l'appelle pour son effet, pas pour une valeur)."
+    },
+    {
+     "type": "exercise",
+     "q": "Une fonction Factorielle vérifie Factorielle(0) = 1 et Factorielle(n) = n × Factorielle(n-1) pour n ≥ 1. Calcule Factorielle(4).",
+     "hints": [
+      "Factorielle(4) = 4 × Factorielle(3).",
+      "Déroule jusqu'à Factorielle(0) = 1, puis remonte : 1, 1×1=1, 2×1=2, 3×2=6, 4×6=24."
+     ],
+     "accept": ["24"],
+     "solution": "Factorielle(4) = 4×3×2×1 = 24.",
+     "explain": "Chaque appel se ramène à un cas plus petit jusqu'à atteindre le cas de base (Factorielle(0)=1), puis les résultats remontent en se multipliant : 1, puis 1, puis 2, puis 6, puis 24."
+    },
+    {
+     "type": "say",
+     "text": "Piège à retenir : calculer une valeur dans une variable locale à l'intérieur d'une fonction ne la retourne pas automatiquement. Sans l'instruction `RETOURNER`, la valeur calculée reste invisible à l'extérieur de la fonction."
+    }
+   ]
+  }
+ ]
+}

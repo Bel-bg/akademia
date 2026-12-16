@@ -5,6 +5,158 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.71.0] — 2026-12-16
+
+### Ajouté
+- **3 formations pour le module Comptabilité générale (IG1)**, une par partie du cours (patrimoine/bilan/partie double, enregistrer les opérations avec journal/grand livre/TVA, clôture de l'exercice avec amortissements et compte de résultat) : le module n'avait ni formation ni quête jusqu'ici, c'est sa première couche d'apprentissage guidé.
+
+## [1.70.0] — 2026-12-15
+
+### Ajouté
+- **10 formations pour le module Cryptographie et sécurité informatique**, une par partie du cours (sécurité de l'info et cadre légal béninois, introduction à la cryptologie, outils mathématiques, chiffrements classiques, symétrique moderne, asymétrique, hachage/MAC/signature, PKI/TLS, sécurisation des réseaux, crypto moderne et éthique) : le module passe de 11 quêtes sans aucune formation à une vraie couche d'apprentissage guidé pas à pas, avant la mise en pratique en quête.
+
+## [1.69.0] — 2026-12-14
+
+### Ajouté
+- **Boîte à idées devenue sociale** : les idées et améliorations proposées sont désormais consultables par tous (onglet « Voir les idées des autres » dans le bandeau), avec le prénom de leur auteur, leur statut (nouveau / prévu / réalisé) et un bouton « Moi aussi » pour voter pour celles qui comptent. Les signalements de souci et les messages privés restent réservés à l'équipe. Deuxième brique du lien plus direct avec les élèves, après les notes en étoiles.
+
+## [1.68.0] — 2026-12-14
+
+### Ajouté
+- **Notes en étoiles (1 à 5)** à la fin d'un chapitre, d'une formation ou d'une quête, réservées aux élèves connectés ; la moyenne et le nombre d'avis s'affichent désormais sur les cartes de chapitre de chaque module. Première brique vers un lien plus direct avec les élèves (les propositions de la « Boîte à idées » recevaient déjà une réponse visible dans les notifications).
+
+## [1.67.0] — 2026-12-13
+
+### Ajouté
+- **4 nouvelles formations et 2 nouvelles quêtes pour la Partie 6 « Services réseau Linux (approfondi) » du module « Réseaux avancés »** : « Services réseau Linux : les fondements » (sockets, systemd, Netplan, DHCP/DHCPv6/NTP), « Accès distant sécurisé » (Telnet vs SSH, OpenVPN/WireGuard, bastion), « DNS approfondi et DNSSEC » (hiérarchie, bind9 maître/esclave, zones, chaîne ZSK→KSK→DS) et « Partage de fichiers et supervision » (NFS/SAMBA, Prometheus/Grafana) ; plus les quêtes « Durcissement de l'accès distant d'un cabinet de conseil » et « Infrastructure DNS et supervision d'un campus universitaire », qui comblent le seul grand vide restant du module (5 chapitres sans aucune pratique guidée).
+
+## [1.66.0] — 2026-12-13
+
+### Ajouté
+- **4 nouvelles formations pour le module « Mathématiques pour l'informatique » (IG1)** : « Logique et ensembles », « Relations et fonctions », « Dénombrement et arithmétique » et « Introduction aux graphes », chacune avec 4 leçons interactives (cours, questions, exercice) couvrant l'ensemble des 6 chapitres du module.
+
+## [1.65.0] — 2026-12-13
+
+### Ajouté
+- **Nouvelle formation « IPv6 : l'entraînement intensif » pour le module « Réseaux avancés »** : 4 leçons 100 % drill sur la compression/décompression, la reconnaissance de type d'adresse, le découpage de préfixe /48 → /56 → /64 et le calcul d'un identifiant EUI-64, en complément de la formation « IPv6 complet ».
+- **2 nouvelles quêtes IPv6 pour le module « Réseaux avancés »** : « Délégation IPv6 d'un groupe hôtelier multi-sites » (hiérarchie /48 → /56 → /64) et « Passage en double pile au cybercafé international » (dual stack, tunnels, NAT64/DNS64, absence de NAT en IPv6).
+
+## [1.64.0] — 2026-12-12
+
+### Ajouté
+- **4 nouvelles formations pour le module « Réseaux avancés »** : « RAID et LVM », « Vim, sed, awk et crontab », « Virtualisation et conteneurisation » et « Programmation Bash », chacune avec 4 leçons interactives (cours, questions, exercice).
+- **2 nouvelles quêtes pour le module « Réseaux avancés »** : « Stockage et virtualisation pour le Centre des Impôts de Parakou » (RAID 5, chaîne LVM, isolation par VM, /boot hors LVM) et « Automatisation shell pour le réseau de cybercafés Clic-Bénin » (sed, awk, crontab, script bash sécurisé).
+
+## [1.63.0] — 2026-12-12
+
+### Ajouté
+- **Nouveau chapitre « Programmation Bash » (Réseaux avancés, IG3)** : les commandes `find` et `xargs`, variables et arguments positionnels, sous-exécution et arithmétique, structures de contrôle (if/case), boucles (for/while/until) et fonctions (portée avec `local`). 8 nouvelles questions de quiz — le module compte désormais 34 chapitres.
+
+## [1.62.0] — 2026-12-12
+
+### Ajouté
+- **Nouveau chapitre « Virtualisation et conteneurisation » (Réseaux avancés, IG3)** : hyperviseurs type 1/type 2, pile KVM/QEMU/libvirt (virsh, virt-install, virt-manager…), approfondissement Docker (images, volumes, docker-compose), et gestion de cluster de virtualisation avec Ganeti et Proxmox. 9 nouvelles questions de quiz.
+
+## [1.61.0] — 2026-12-12
+
+### Ajouté
+- **Nouveau chapitre « Vim, sed, awk et crontab » (Réseaux avancés, IG3)** : l'éditeur modal Vim (modes normal/insertion/remplacement/ex), le filtrage ligne par ligne avec sed (`-i`, `-n`, substitutions), le filtrage par champs avec awk (NR, NF, tableaux associatifs, blocs BEGIN/END), et la planification de tâches avec crontab (syntaxe à 5 champs, astuce pour descendre sous la minute). 12 nouvelles questions de quiz.
+- **Nouveau module de 2ᵉ année IG : « Droit »** (`droit-ig2`). 10 chapitres (règle de droit et autres règles de conduite, droit objectif et subjectif, droits patrimoniaux et extrapatrimoniaux, actes juridiques et testaments, personnes, tutelle et contentieux, droit numérique, données personnelles, cybersécurité et souveraineté numérique, questions corrigées, méthode d'examen), 99 QCM, 39 cartes, 2 épreuves d'entraînement, 3 formations et 3 missions. Les références juridiques béninoises (Code des personnes et de la famille, Code du numérique, APDP, ANSSI) ont été vérifiées dans les textes ; le numéro d'article cité par le cours pour le domicile est signalé comme à vérifier.
+
+## [1.60.0] — 2026-12-12
+
+### Ajouté
+- **Nouvelle épreuve réelle pour le module « Réseaux avancés »** : Réseaux avancés (ENEAM 2024, 2 h 30) — méthodologie du protocole Spanning Tree, décodage d'une trame Ethernet/IPv4/UDP/DNS capturée (requête A réelle pour `ecosia.org`), agrandissement d'un sous-réseau /28 en /27 en conservant les adresses déjà utilisées, et un large QCM réseau/Linux (sed/awk, iptables, routage point à point, IGP vs EGP…). Le module compte désormais 30 épreuves.
+
+## [1.59.0] — 2026-12-12
+
+### Ajouté
+- **Nouvelle épreuve réelle pour le module « Réseaux avancés »** : Réseau Avancé RIM (ENEAM 2018) — QCM de culture réseau (masques, iptables/DNAT, compression IPv6, ports bien connus, mythes sur les adresses MAC) et analyse pas-à-pas d'une trame Ethernet/IPv4/UDP capturée (décodage d'une requête DNS AAAA réelle pour `w4.web.whatsapp.com`, avec vérification de cohérence des longueurs d'en-têtes). Le module compte désormais 29 épreuves.
+
+## [1.58.0] — 2026-12-12
+
+### Ajouté
+- **Nouveau chapitre « RAID et LVM » (Réseaux avancés, IG3)** : disques et partitions (MBR/GPT, systèmes de fichiers, pseudo-systèmes de fichiers Linux), niveaux de RAID (0/1/5/6/10) avec arbitrage capacité/tolérance de panne, vocabulaire et avantages du LVM (PV/VG/LV, redimensionnement à chaud, snapshots). Nouvelle « Partie 7 · Administration système avancée » du module, avec 14 nouvelles questions de quiz.
+- **Nouvelle épreuve réelle pour le module « Réseaux avancés »** : Rattrapage Réseaux Avancés 2019 (1 h 30) — classement de protocoles par couche TCP/IP, tableaux d'adressage IPv4 et IPv6 à compléter, et 10 questions de culture réseau (longest-prefix-match, classes d'adresses, zones DNS inverses, appartenance à un sous-réseau IPv6, adresses hôte valides). Le module compte désormais 28 épreuves.
+- **Nouveau module de 2ᵉ année IG : « Probabilités et statistiques »** (`probabilites-statistiques-ig2`). 10 chapitres (variables aléatoires, lois discrètes et continues, loi normale, échantillonnage, estimation et intervalles de confiance, lois du khi-deux, de Student et de Fisher, tests d'hypothèses, exercices corrigés, méthode d'examen), 96 QCM, 41 cartes, 2 épreuves d'entraînement, 3 formations et 3 missions. Les résultats des deux corrigés du cours ont été recalculés : trois erreurs de calcul sont corrigées et signalées dans le texte (écart-type de l'intervalle de Student, statistique de Fisher, arrondis).
+
+## [1.57.0] — 2026-12-11
+
+### Modifié
+- **Mot de passe oublié : un code à 6 chiffres remplace le lien par e-mail.** L'utilisateur saisit son e-mail, reçoit un code à 6 chiffres, puis le saisit avec son nouveau mot de passe directement dans l'application (plus besoin de changer d'onglet ni de cliquer sur un lien) — il est ensuite connecté automatiquement. Durcissement associé côté serveur : le code expire après 10 minutes, se verrouille après 5 essais incorrects, et aucune réponse ne permet de deviner si un e-mail correspond à un compte existant.
+
+## [1.56.0] — 2026-12-10
+
+### Ajouté
+- **Nouvelle épreuve pour le module « Intelligence Artificielle »** : épreuve réelle de session normale ENEAM (L3 AIP/ARI, 30/11/2024) couvrant QCM de notions fondamentales, énigme de logique des trois commerçants, preuve par chaînage avant, prédicat Prolog de longueur de liste et tableau des tâches de Machine Learning. Le module compte désormais 7 épreuves.
+- **Nouvelle formation « Maîtriser la récursivité en Prolog » (IA)** : 4 leçons dédiées aux prédicats récursifs sur les listes (cas de base/cas récursif, somme, maximum, concaténation, inversion, pièges d'ordre des clauses et de terminaison), en complément de la formation Prolog existante.
+- **Nouvelle formation « Maîtriser les tableaux » (Initiation à l'algorithmique, IG1)** : 4 leçons sur la déclaration et le parcours, le calcul de statistiques en un seul passage, l'insertion/suppression par décalage, et la vérification d'une propriété sur tous les éléments ou sur au moins un.
+
+## [1.55.0] — 2026-12-10
+
+### Ajouté
+- **Nouvelle formation « Applications linéaires et déterminants » (IG1, Algèbre linéaire)** : 4 leçons guidées (définition et linéarité, noyau/image et théorème du rang, matrice d'une application linéaire, déterminants et règle de Cramer) pour compléter la formation « Matrices, systèmes et diagonalisation » déjà existante. Le module compte désormais 2 formations.
+- **Boîte à idées et bandeau « Équipe Akademia »** : un bandeau chaleureux, affiché en haut de toutes les pages (hors Centre de contrôle), invite les étudiants et les visiteurs à proposer des améliorations (idée, amélioration, souci, autre). Les propositions arrivent dans la nouvelle section **Suggestions** du Centre de contrôle : filtres, recherche, statuts (nouvelle, lue, prévue, réalisée, archivée), note interne, réponse directe dans les notifications de l'élève et compteur de nouveautés dans le menu. Un interrupteur permet de désactiver le bandeau à tout moment. Protections : limite d'envois par heure, champ piège anti-robots, textes nettoyés, doublons ignorés.
+
+## [1.54.0] — 2026-12-10
+
+### Ajouté
+- **2 nouvelles épreuves pour « Algèbre linéaire » (IG1)** : « Sous-espaces vectoriels et diagonalisation » et « Matrices, systèmes et changement de base », inspirées d'épreuves réelles d'IG1 du recueil (intersection/somme de sous-espaces, diagonalisation d'une matrice 3×3 et réduction d'une forme quadratique, vrai/faux justifiés, système linéaire appliqué, changement de base par comatrice, sous-espace des matrices de trace nulle). Le module compte désormais 4 épreuves d'entraînement.
+
+## [1.53.0] — 2026-12-10
+
+### Ajouté
+- **Message urgent plein écran** : depuis le Centre de contrôle (Communication), l'administrateur peut diffuser un message qui s'affiche immédiatement (sondage toutes les 15 s) en plein écran, fond bleu, chez tous les élèves connectés, et qui ne peut être refermé qu'en cliquant sur « J'ai compris ». Pensé pour les informations qui ne doivent pas être manquées, en complément de la bannière globale et de la diffusion en boîte de réception déjà existantes.
+
+## [1.52.0] — 2026-12-09
+
+### Ajouté
+- **Nouveau module de 2ᵉ année IG : « Réseaux informatiques »** (`reseaux-ig2`). 9 chapitres sur les fondamentaux (notions, architectures, topologies, supports et équipements, protocoles et modèles OSI/TCP/IP, adressage IP par classes, Internet et Web, exercices corrigés, méthode d'examen), 86 QCM, 46 cartes, 2 épreuves d'entraînement, 3 formations et 3 missions.
+
+### Amélioré
+- **Module « Algèbre linéaire » (IG1) aligné sur le cours effectivement suivi à l'ENEAM**, à partir du support de cours fourni. Les chapitres existants (matrices, systèmes et Gauss, espaces vectoriels) sont enrichis (matrices élémentaires, rang d'un système, exemples hors de Rⁿ), et deux nouveaux chapitres rejoignent le module : « Applications linéaires » (noyau, image, injectivité/surjectivité, théorème du rang, matrice d'une application linéaire) et « Déterminants » (déterminant 2×2/3×3, cofacteurs, propriétés, critère d'inversibilité, règle de Cramer). Le module passe de 4 à 6 chapitres, de 14 à 24 QCM, de 12 à 22 cartes, et gagne une seconde épreuve d'entraînement dédiée aux deux nouveaux chapitres.
+
+### Corrigé
+- Module « Programmation évènementielle en Python » : les bonnes réponses des formations et des missions n'étaient plus toujours en première position ; elles sont maintenant réparties.
+
+## [1.51.0] — 2026-12-09
+
+### Ajouté
+- **Nouveau module de 1ʳᵉ année IG : « Mathématiques pour l'informatique »** (`mathematiques-informatique-ig1`). 6 chapitres (logique propositionnelle et raisonnement, théorie des ensembles, relations et fonctions, dénombrement et combinatoire, arithmétique et congruences, introduction aux graphes), 25 QCM, 28 cartes et 1 épreuve d'entraînement corrigée. Ce module pose le socle formel (logique, ensembles, dénombrement, arithmétique modulaire, graphes) utile aux modules d'algorithmique, de bases de données et de cryptographie.
+
+## [1.50.0] — 2026-12-09
+
+### Ajouté
+- **Nouveau module de 2ᵉ année IG : « Programmation évènementielle en Python »** (`evenementielle-python-ig2`). 10 chapitres tirés des cours 1 à 6 (paradigmes séquentiel et évènementiel, rappel de POO, Tkinter avec widgets, `command`/`bind` et `grid`, SQLite avec CRUD et sécurité, projet gestionnaire de bibliothèque, méthode d'examen), 83 QCM, 50 cartes, 2 épreuves d'entraînement corrigées, 3 formations (POO, Tkinter et évènements, SQLite CRUD) et 3 missions (formulaire client bancaire, fiche d'inscription en grille, couche données d'une bibliothèque).
+- **Deux nouveaux modules de 1ʳᵉ année IG : « Statistiques descriptives » et « Comptabilité générale »** (`statistiques-descriptives-ig1`, `comptabilite-generale-ig1`). Statistiques descriptives (5 chapitres : vocabulaire statistique, tableaux et représentations, tendance centrale, dispersion, statistique bivariée) avec 22 QCM, 21 cartes et 1 épreuve d'entraînement corrigée. Comptabilité générale (6 chapitres : patrimoine et bilan, le compte et la partie double, journal/grand livre/balance, achats-ventes et TVA, amortissements et inventaire, compte de résultat) avec 24 QCM, 30 cartes et 1 épreuve d'entraînement corrigée.
+
+## [1.49.0] — 2026-12-08
+
+### Modifié
+- **Onglet « Formations » d'un module repensé** : la vignette-carrousel unique est remplacée par une liste complète des formations du module, chacune avec son badge, sa progression et un accès direct à la discussion avec Nimbo. Nimbo flotte maintenant en permanence à l'écran et commente la formation survolée (ou activée au clavier) avec un petit effet de frappe, plutôt que de se contenter d'annoncer un titre qui change tout seul.
+
+## [1.48.0] — 2026-12-07
+
+### Ajouté
+- **Formations et missions pour tout le module Intelligence Artificielle (IG3)**, jusqu'ici limité à 3 formations et aucune mission. 5 nouvelles formations guidées comblent chaque partie qui en manquait : espaces d'états et modélisation (Tours de Hanoï, touristes et terroristes, bidons d'eau, monde des 4 pions, coloration de carte, Taquin), recherche non informée (DFS, BFS, UCS), jeux à deux joueurs et algorithmes génétiques (Min-Max, Alpha-Bêta, croisement et mutation sur f(x)=x²+1 et le voyageur de commerce), programmation en logique avec Prolog (clauses de Horn, termes, faits, règles, récursivité et listes), et introduction au Machine Learning (objectifs, supervisé/non supervisé, généralisation, matrice de confusion). 9 nouvelles missions couvrent désormais l'intégralité du module, y compris les parties qui avaient déjà une formation : un plan d'évacuation à modéliser, une tournée de coursiers à router (DFS/BFS/UCS), un taxi guidé par A*, un Morpion rendu imbattable (Min-Max/Alpha-Bêta), une tournée de camions optimisée par algorithme génétique, un audit d'une base de règles d'admission, un règlement intérieur traduit en logique des prédicats, un annuaire Prolog à débugger, et un modèle d'octroi de crédit à évaluer.
+
+## [1.47.0] — 2026-12-07
+
+### Ajouté
+- **Nouveau chapitre « Programmation en logique : le langage Prolog »** (5.5) dans le module Intelligence Artificielle (IG3), à la suite du chapitre sur la logique des prédicats : clauses de Horn, termes et variables, faits et règles, interrogation d'un programme (`consult`, `setof`), récursivité et listes en Prolog.
+
+## [1.46.0] — 2026-12-07
+
+### Ajouté
+- **Un vrai simulateur d'exécution pour le pseudo-code** (module initiation à l'algorithme) : le code tapé par l'élève est désormais réellement exécuté par un mini-interpréteur (boucles, conditions, fonctions récursives, tableaux, Lire/Ecrire), avec une trace ligne par ligne façon terminal, au lieu d'une simple revue par motif de texte. Les 3 missions du module en profitent directement.
+- **Un tableau de bord de classement pour l'économie générale** : certaines étapes (agents économiques, flux/stock, écoles de pensée) se répondent maintenant en rangeant des éléments dans des catégories d'un clic, plutôt qu'en tapant une réponse en texte libre.
+- **Un décor visuel propre à chaque module de mission** : la couleur d'accent et l'icône du module s'appliquent désormais à l'environnement de mission (algèbre linéaire, analyse mathématique, initiation à l'algorithme, économie générale, et tous les autres modules).
+
+## [1.45.0] — 2026-12-07
+
+### Ajouté
+- **Formations et missions pour les 4 modules de 1ʳᵉ année IG** (algèbre linéaire, analyse mathématique, initiation à l'algorithme, économie générale), jusqu'ici limités aux chapitres, QCM et cartes. Chaque module reçoit une formation guidée complète (4 à 5 leçons) et 3 nouvelles missions ancrées dans des situations concrètes : en algèbre linéaire, un inventaire d'atelier de menuiserie (matrices, systèmes), une étude de charpente (espaces vectoriels) et un essai de matériaux (diagonalisation) ; en analyse mathématique, l'optimisation de la production d'une savonnerie (limites, dérivées), la cartographie de température d'une serre (fonctions à plusieurs variables) et le dimensionnement d'un réservoir d'irrigation (intégrales, équations différentielles) ; en initiation à l'algorithme, l'admission d'un centre de formation (conditions), les statistiques d'un examen blanc (boucles, tableaux) et une boîte à outils de fonctions réutilisables (factorielle, combinaisons), avec un pseudo-code écrit et vérifié automatiquement ; en économie générale, un diagnostic d'un petit commerce (agents, flux), une hausse de prix du cacao décryptée selon plusieurs écoles de pensée, et un débat sur la relance d'une zone industrielle (Keynes et nouveaux classiques).
+
 ## [1.44.1] — 2026-12-06
 
 ### Corrigé

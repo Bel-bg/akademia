@@ -1,0 +1,163 @@
+{
+  "id": "cryptographie-symetrique-moderne",
+  "order": 5,
+  "title": "Cryptographie symétrique moderne",
+  "tagline": "DES, AES, modes opératoires et les attaques qui vont avec — de Feistel au chiffrement authentifié.",
+  "emoji": "🔐",
+  "color": "#7E22CE",
+  "level": "Intermédiaire",
+  "minutes": 17,
+  "pitch": [
+    "Bienvenue dans **« Cryptographie symétrique moderne »** 🔐.",
+    "Après les chiffrements historiques, place aux algorithmes réellement utilisés aujourd'hui : **DES** et son réseau de Feistel, puis **AES**, le standard mondial depuis 2001.",
+    "Mais un algorithme de chiffrement par blocs ne sert à rien sans **mode opératoire** : vous verrez pourquoi ECB est à proscrire, comment CBC et CTR fonctionnent, et pourquoi GCM est aujourd'hui recommandé.",
+    "On termine par les attaques (force brute, canaux auxiliaires, mauvaise utilisation des modes) et les bonnes pratiques d'implémentation — exactement ce qui tombe à l'examen."
+  ],
+  "benefits": [
+    "Distinguer chiffrement par blocs et par flux, et citer les tailles de bloc/clé de DES et AES",
+    "Expliquer la structure de Feistel (DES) et le réseau substitution-permutation (AES)",
+    "Choisir le bon mode opératoire (ECB, CBC, CTR, GCM) selon le besoin de parallélisme et d'intégrité",
+    "Calculer un ordre de grandeur du temps nécessaire à une attaque par force brute",
+    "Appliquer les règles d'or d'une implémentation AES sûre (nonce unique, mode authentifié, bibliothèque standard)"
+  ],
+  "lessons": [
+    {
+      "id": "blocs-flux-des-aes",
+      "title": "Par blocs, par flux, DES et AES",
+      "emoji": "🧱",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Les chiffrements symétriques modernes se répartissent en deux familles. Le chiffrement **par blocs** découpe le message en blocs de taille fixe (64 ou 128 bits) chiffrés avec la même clé ; il a besoin d'un **mode opératoire** et de **bourrage**. Le chiffrement **par flux** génère un **flux pseudo-aléatoire (keystream)** combiné par **XOR** avec le message ; il a besoin d'un **nonce/IV unique**, jamais réutilisé. Un chiffrement de flux est **malléable** : modifier un bit du chiffré modifie le même bit du clair, sans connaître la clé. Le chiffrement seul **ne garantit donc pas l'intégrité**."
+        },
+        {
+          "type": "choice",
+          "q": "Qu'est-ce que l'« effet d'avalanche », lié aux principes de confusion et diffusion de Shannon ?",
+          "options": [
+            "Changer 1 bit en entrée change en moyenne la moitié des bits de sortie",
+            "Chiffrer deux fois le même message accélère le calcul",
+            "Un chiffrement par blocs devient automatiquement un chiffrement par flux"
+          ],
+          "answer": 0,
+          "explain": "La diffusion répand l'influence de chaque bit du clair sur beaucoup de bits du chiffré. Un bon chiffre a l'effet d'avalanche : 1 bit changé en entrée modifie en moyenne la moitié des bits en sortie. La confusion, elle, complexifie la relation entre la clé et le chiffré (substitutions, S-boxes)."
+        },
+        {
+          "type": "say",
+          "text": "**DES** (1977) utilise un bloc de **64 bits** et une clé de **64 bits dont 8 de parité, soit 56 bits effectifs**, dans un **réseau de Feistel à 16 tours** : à chaque tour, L' = R et R' = L ⊕ F(R, K_tour). Cette structure est toujours inversible, même si F ne l'est pas : il suffit d'appliquer les sous-clés dans l'ordre inverse pour déchiffrer — même circuit pour chiffrer et déchiffrer. **56 bits**, c'est 2⁵⁶ ≈ 7,2 × 10¹⁶ clés : cassé par force brute en 1998 (Deep Crack, environ 56 heures), DES est aujourd'hui **mort**. Le **3DES** (EDE, trois applications) prolonge sa vie avec une sécurité effective d'environ **112 bits**, mais reste trois fois plus lent et est déprécié par le NIST."
+        },
+        {
+          "type": "exercise",
+          "q": "Pourquoi le « 2DES » (chiffrer deux fois avec deux clés de 56 bits) n'offre-t-il pas 112 bits de sécurité en pratique ?",
+          "hints": [
+            "Pense à l'attaque meet-in-the-middle.",
+            "Elle ramène l'effort à environ 2⁵⁷ opérations, à peine mieux que DES simple."
+          ],
+          "accept": [
+            "a cause de l'attaque meet in the middle qui ramene l'effort a environ 2^57",
+            "l'attaque par rencontre au milieu casse le 2des en environ 2^57 operations",
+            "meet in the middle rend le 2des a peine plus sur que le des simple"
+          ],
+          "solution": "L'attaque meet-in-the-middle ramène l'effort à environ 2⁵⁷ opérations, à peine mieux que DES simple — d'où les trois passes du 3DES.",
+          "explain": "C'est pour résister au meet-in-the-middle que 3DES utilise trois applications (EDE) plutôt que deux : la sécurité effective passe alors à environ 112 bits."
+        },
+        {
+          "type": "code",
+          "title": "AES : structure et tailles de clé",
+          "sql": "AES-128 : bloc 128 bits, clé 128 bits, 10 tours\nAES-192 : bloc 128 bits, clé 192 bits, 12 tours\nAES-256 : bloc 128 bits, clé 256 bits, 14 tours\n\nChaque tour (réseau substitution-permutation, SPN) :\n1. SubBytes    -> S-box (GF(2^8)), confusion, seule opération non linéaire\n2. ShiftRows   -> décalage cyclique des lignes, diffusion entre colonnes\n3. MixColumns  -> multiplication par une matrice fixe dans GF(2^8) (absente au dernier tour)\n4. AddRoundKey -> XOR avec la sous-clé de tour\n\nÉtat = matrice 4x4 d'octets (16 octets = 128 bits)",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "AES est choisi par le NIST en 2000 (standardisé en 2001, FIPS 197) sous le nom de l'algorithme retenu. Quel est cet algorithme, et qui l'a conçu ?",
+          "hints": [
+            "Un nom qui évoque un pays européen précis.",
+            "Deux concepteurs belges."
+          ],
+          "accept": [
+            "rijndael, concu par joan daemen et vincent rijmen",
+            "rijndael",
+            "l'algorithme rijndael de daemen et rijmen"
+          ],
+          "solution": "Rijndael, conçu par les Belges Joan Daemen et Vincent Rijmen, retenu après un concours public international conforme au principe de Kerckhoffs.",
+          "explain": "AES = Rijndael standardisé. Le choix via concours public illustre le principe de Kerckhoffs : la sécurité ne repose pas sur le secret de l'algorithme."
+        },
+        {
+          "type": "say",
+          "text": "Aucune attaque pratique connue ne casse AES complet ; la meilleure attaque théorique (biclique) ne gagne qu'un facteur d'environ 4 sur la force brute. AES-128 offre déjà 2¹²⁸ clés, hors de portée de toute force brute ; AES-256 vise la résistance à long terme, y compris face au quantique. Les processeurs modernes intègrent des instructions dédiées (**AES-NI**) pour un chiffrement très rapide. D'autres algorithmes existent : Blowfish/Twofish (Feistel), IDEA, et côté flux, RC4 (abandonné, faiblesse du WEP) et **ChaCha20** (avec Poly1305), très utilisé dans TLS 1.3 et sur mobile."
+        }
+      ]
+    },
+    {
+      "id": "modes-attaques",
+      "title": "Modes opératoires et attaques",
+      "emoji": "🧩",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "AES ne sait chiffrer qu'**un seul bloc de 128 bits** : pour un fichier entier, il faut un **mode opératoire** — un choix aussi important que l'algorithme lui-même. Si la longueur du message n'est pas un multiple de la taille de bloc, on **complète** le dernier bloc (**bourrage PKCS#7** : on ajoute *n* octets de valeur *n* ; si le message tombe pile, on ajoute un bloc entier de `10`). Les modes à flux (CTR, GCM) n'ont pas besoin de bourrage."
+        },
+        {
+          "type": "say",
+          "text": "**ECB** chiffre chaque bloc indépendamment (Cᵢ = E_K(Pᵢ)) : simple et parallélisable, mais **déterministe** — deux blocs clairs identiques donnent deux blocs chiffrés identiques, d'où une fuite de structure (« le pingouin ECB »). **À ne jamais utiliser.** **CBC** XORe chaque bloc clair avec le chiffré précédent avant de chiffrer (Cᵢ = E_K(Pᵢ ⊕ Cᵢ₋₁)), avec un **IV aléatoire et unique** pour le premier bloc ; le chiffrement est séquentiel, le déchiffrement est parallélisable, et le mode est sensible aux **attaques par oracle de bourrage**."
+        },
+        {
+          "type": "choice",
+          "q": "En mode CBC, que se passe-t-il si l'IV est prévisible ou réutilisé pour deux messages différents ?",
+          "options": [
+            "La sécurité du mode est affaiblie : la propriété d'unicité/imprévisibilité de l'IV, essentielle à CBC, est violée",
+            "Rien, l'IV n'a aucune importance en CBC puisqu'il n'est pas secret",
+            "Le bourrage PKCS#7 devient automatiquement inutile"
+          ],
+          "answer": 0,
+          "explain": "L'IV n'est pas secret (il est transmis avec le chiffré), mais il doit être aléatoire/imprévisible et unique à chaque message : c'est ce qui garantit que deux blocs clairs identiques donnent des chiffrés différents selon les messages."
+        },
+        {
+          "type": "code",
+          "title": "CTR et GCM : les modes modernes",
+          "sql": "CTR (Counter) : Ci = Pi XOR E_K(nonce || i)\n  -> parallélisable, accès aléatoire, pas de bourrage\n  -> règle d'or : ne jamais réutiliser un couple (clé, nonce)\n\nGCM (Galois/Counter Mode) = CTR + authentification (GHASH)\n  -> AEAD : confidentialité ET intégrité en une seule opération\n  -> AES-GCM (ou ChaCha20-Poly1305) : choix par défaut de TLS 1.3",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Parmi ECB, CBC, CTR et GCM, lequel est aujourd'hui le mode recommandé par défaut, et pourquoi ?",
+          "hints": [
+            "Un seul mode du tableau assure à la fois confidentialité et intégrité.",
+            "C'est aussi celui que TLS 1.3 utilise par défaut."
+          ],
+          "accept": [
+            "gcm, car il assure confidentialite et integrite en une seule operation (aead)",
+            "gcm parce que c'est du chiffrement authentifie",
+            "gcm, recommande, choix par defaut de tls 1.3"
+          ],
+          "solution": "GCM, car c'est un mode de chiffrement authentifié (AEAD) : il garantit confidentialité et intégrité en une seule opération, et c'est le choix par défaut de TLS 1.3.",
+          "explain": "Hors GCM (et assimilés), un attaquant peut modifier un chiffré sans être détecté (par exemple bit-flipping en CBC) : il faut alors ajouter un MAC séparé (Encrypt-then-MAC). GCM règle les deux problèmes en une seule passe."
+        },
+        {
+          "type": "say",
+          "text": "Côté attaques : la **force brute** (essayer les 2ⁿ clés) reste toujours possible en théorie — DES (56 bits) tombe en quelques dizaines d'heures, AES-128 demanderait environ 10¹⁹ années (un milliard de fois l'âge de l'univers), AES-256 est inimaginable. Chaque bit de clé supplémentaire **double** l'effort. S'y ajoutent la **cryptanalyse différentielle/linéaire** (DES y est sensible, AES conçu pour y résister), le **meet-in-the-middle** (contre le double chiffrement), les **attaques par canaux auxiliaires** (temps de calcul, consommation, caches — parade : implémentations à temps constant, AES-NI), les **attaques sur le mode** (réutilisation d'IV/nonce, oracle de bourrage) et les **attaques sur la gestion des clés** (clé en dur, dérivée d'un mot de passe faible)."
+        },
+        {
+          "type": "exercise",
+          "q": "Citez trois bonnes pratiques pour implémenter AES de façon sûre en production.",
+          "hints": [
+            "Pense à la bibliothèque utilisée, au générateur de clé, et au nonce.",
+            "Et si la clé vient d'un mot de passe ?"
+          ],
+          "accept": [
+            "ne jamais reimplementer aes soi meme, utiliser une bibliotheque eprouvee, generer la cle avec un generateur cryptographiquement sur, nonce unique a chaque chiffrement",
+            "bibliotheque standard, cle generee avec un csprng, nonce jamais reutilise, mode authentifie comme gcm",
+            "utiliser openssl ou libsodium, deriver la cle d'un mot de passe avec pbkdf2 scrypt ou argon2, proteger les cles"
+          ],
+          "solution": "Par exemple : ne jamais réimplémenter AES soi-même (utiliser OpenSSL, libsodium...) ; choisir un mode authentifié (AES-GCM ou ChaCha20-Poly1305) ; générer la clé avec un générateur cryptographiquement sûr (jamais rand()) ; utiliser un nonce/IV unique à chaque chiffrement ; dériver une clé de mot de passe avec PBKDF2/scrypt/Argon2 ; vérifier l'authenticité avant de déchiffrer.",
+          "explain": "Ces règles couvrent l'essentiel : algorithme public et éprouvé, clé bien générée et protégée, mode authentifié, nonce jamais réutilisé — c'est exactement ce que résume le cours : « Algorithme public, clé longue et secrète, mode authentifié, nonce jamais réutilisé, bibliothèque standard »."
+        },
+        {
+          "type": "say",
+          "text": "Vous savez maintenant choisir un algorithme symétrique et surtout **le bon mode opératoire** — c'est souvent là que se joue la sécurité réelle d'un système. Prochaine étape : la cryptographie **asymétrique**, avec RSA, Diffie-Hellman, ElGamal et les courbes elliptiques, où la clé de chiffrement n'est plus secrète du tout."
+        }
+      ]
+    }
+  ]
+}

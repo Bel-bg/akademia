@@ -1,0 +1,1346 @@
+[
+  {
+    "id": "ps2-q001",
+    "chapter": "1-1-variables-aleatoires",
+    "difficulty": 1,
+    "q": "Quelle est la différence entre une variable aléatoire discrète et continue ?",
+    "options": [
+      "La discrète prend des valeurs isolées, la continue prend toutes les valeurs d'un intervalle",
+      "La discrète est toujours négative",
+      "Il n'y a aucune différence",
+      "La continue ne peut pas avoir d'espérance"
+    ],
+    "answer": 0,
+    "explain": "Exemples : nombre d'appels (discrète), durée de vie (continue)."
+  },
+  {
+    "id": "ps2-q002",
+    "chapter": "1-1-variables-aleatoires",
+    "difficulty": 1,
+    "q": "Pour une variable aléatoire continue, que vaut P(X = a) ?",
+    "options": [
+      "0",
+      "La valeur de la densité en a",
+      "1/2",
+      "1"
+    ],
+    "answer": 0,
+    "explain": "Seules les probabilités d'intervalles sont non nulles : P(a ≤ X ≤ b) = ∫ f."
+  },
+  {
+    "id": "ps2-q003",
+    "chapter": "1-1-variables-aleatoires",
+    "difficulty": 1,
+    "q": "Quelle est la somme des probabilités d'une loi discrète ?",
+    "options": [
+      "0",
+      "1",
+      "100",
+      "Elle dépend de la loi"
+    ],
+    "answer": 1,
+    "explain": "C'est le premier contrôle à faire sur un tableau de loi."
+  },
+  {
+    "id": "ps2-q004",
+    "chapter": "1-1-variables-aleatoires",
+    "difficulty": 1,
+    "q": "Comment calcule-t-on l'espérance d'une variable discrète ?",
+    "options": [
+      "E(X) = Σ xᵢ²",
+      "E(X) = Σ xᵢ pᵢ",
+      "E(X) = Σ pᵢ",
+      "E(X) = xmax − xmin"
+    ],
+    "answer": 1,
+    "explain": "C'est la moyenne pondérée des valeurs par leurs probabilités."
+  },
+  {
+    "id": "ps2-q005",
+    "chapter": "1-1-variables-aleatoires",
+    "difficulty": 2,
+    "q": "Quelle formule de la variance est correcte ?",
+    "options": [
+      "V(X) = E(X) − E(X²)",
+      "V(X) = [E(X)]²",
+      "V(X) = E(X²) + [E(X)]²",
+      "V(X) = E(X²) − [E(X)]²"
+    ],
+    "answer": 3,
+    "explain": "Variance = moyenne des carrés moins carré de la moyenne."
+  },
+  {
+    "id": "ps2-q006",
+    "chapter": "1-1-variables-aleatoires",
+    "difficulty": 2,
+    "q": "Que vaut V(aX + b) ?",
+    "options": [
+      "V(X) + b",
+      "a V(X) + b",
+      "a V(X)",
+      "a² V(X)"
+    ],
+    "answer": 3,
+    "explain": "Ajouter une constante ne change pas la dispersion ; multiplier par a multiplie la variance par a²."
+  },
+  {
+    "id": "ps2-q007",
+    "chapter": "1-1-variables-aleatoires",
+    "difficulty": 2,
+    "q": "Pour deux variables indépendantes X et Y, que vaut V(X + Y) ?",
+    "options": [
+      "V(X) + V(Y)",
+      "V(X) − V(Y)",
+      "σ(X) + σ(Y)",
+      "V(X) × V(Y)"
+    ],
+    "answer": 0,
+    "explain": "Les variances s'ajoutent, pas les écarts-types."
+  },
+  {
+    "id": "ps2-q008",
+    "chapter": "1-1-variables-aleatoires",
+    "difficulty": 2,
+    "q": "Pour un tirage de 3 boules dans 10 boules dont 6 blanches, que vaut P(Y = 0) (aucune boule blanche) ?",
+    "options": [
+      "0,3",
+      "1/30",
+      "4/10",
+      "1/3"
+    ],
+    "answer": 1,
+    "explain": "C(6,0)·C(4,3)/C(10,3) = 4/120 = 1/30."
+  },
+  {
+    "id": "ps2-q009",
+    "chapter": "1-1-variables-aleatoires",
+    "difficulty": 3,
+    "q": "Dans l'urne de 6 blanches et 4 noires (tirage de 3), que vaut E(Y) ?",
+    "options": [
+      "1,8",
+      "2",
+      "1,5",
+      "0,56"
+    ],
+    "answer": 0,
+    "explain": "E(Y) = 0×1/30 + 1×0,3 + 2×0,5 + 3×1/6 = 1,8 (et V(Y) = 0,56)."
+  },
+  {
+    "id": "ps2-q010",
+    "chapter": "1-1-variables-aleatoires",
+    "difficulty": 3,
+    "q": "Que vaut C(52, 5), le nombre de mains de 5 cartes ?",
+    "options": [
+      "2 598 960",
+      "311 875 200",
+      "259 896",
+      "10 400 600"
+    ],
+    "answer": 0,
+    "explain": "C(52,5) = 52!/(5! 47!) = 2 598 960."
+  },
+  {
+    "id": "ps2-q011",
+    "chapter": "1-2-lois-discretes",
+    "difficulty": 1,
+    "q": "Quelle loi modélise le nombre de succès sur n épreuves indépendantes identiques ?",
+    "options": [
+      "La loi uniforme",
+      "La loi binomiale B(n, p)",
+      "La loi exponentielle",
+      "La loi de Poisson"
+    ],
+    "answer": 1,
+    "explain": "On compte les succès sur n essais de probabilité de succès p."
+  },
+  {
+    "id": "ps2-q012",
+    "chapter": "1-2-lois-discretes",
+    "difficulty": 1,
+    "q": "Quelle est l'espérance d'une loi binomiale B(n, p) ?",
+    "options": [
+      "p",
+      "npq",
+      "np",
+      "n/p"
+    ],
+    "answer": 2,
+    "explain": "Et sa variance est npq."
+  },
+  {
+    "id": "ps2-q013",
+    "chapter": "1-2-lois-discretes",
+    "difficulty": 1,
+    "q": "Quelle loi utilise-t-on pour un tirage sans remise dans une population finie ?",
+    "options": [
+      "La loi binomiale",
+      "La loi hypergéométrique",
+      "La loi exponentielle",
+      "La loi normale"
+    ],
+    "answer": 1,
+    "explain": "Les épreuves ne sont plus indépendantes."
+  },
+  {
+    "id": "ps2-q014",
+    "chapter": "1-2-lois-discretes",
+    "difficulty": 1,
+    "q": "Quelle est l'espérance d'une loi de Poisson P(λ) ?",
+    "options": [
+      "λ²",
+      "e^(−λ)",
+      "1/λ",
+      "λ"
+    ],
+    "answer": 3,
+    "explain": "Espérance et variance valent toutes deux λ."
+  },
+  {
+    "id": "ps2-q015",
+    "chapter": "1-2-lois-discretes",
+    "difficulty": 2,
+    "q": "Pour B(4 ; 0,5), que vaut P(Y ≥ 2) ?",
+    "options": [
+      "0,5",
+      "0,9375",
+      "0,6875",
+      "0,3125"
+    ],
+    "answer": 2,
+    "explain": "P(Y ≥ 2) = 1 − (0,0625 + 0,25) = 0,6875."
+  },
+  {
+    "id": "ps2-q016",
+    "chapter": "1-2-lois-discretes",
+    "difficulty": 2,
+    "q": "Dans un jeu de 52 cartes, quelle est la probabilité de n'avoir aucun as dans une main de 5 cartes ?",
+    "options": [
+      "0,2995",
+      "0,3412",
+      "0,6588",
+      "0,0399"
+    ],
+    "answer": 2,
+    "explain": "C(48,5)/C(52,5) = 1 712 304/2 598 960."
+  },
+  {
+    "id": "ps2-q017",
+    "chapter": "1-2-lois-discretes",
+    "difficulty": 2,
+    "q": "Quelle est la probabilité d'avoir au moins un as dans une main de 5 cartes ?",
+    "options": [
+      "0,6588",
+      "0,2995",
+      "0,3412",
+      "0,0399"
+    ],
+    "answer": 2,
+    "explain": "Au moins un = 1 − aucun."
+  },
+  {
+    "id": "ps2-q018",
+    "chapter": "1-2-lois-discretes",
+    "difficulty": 2,
+    "q": "Un centre d'appels reçoit 4 appels par minute (Poisson). Que vaut P(X = 6) ?",
+    "options": [
+      "0,2",
+      "0,1954",
+      "0,1042",
+      "0,0183"
+    ],
+    "answer": 2,
+    "explain": "P(X = 6) = e⁻⁴ · 4⁶/6!."
+  },
+  {
+    "id": "ps2-q019",
+    "chapter": "1-2-lois-discretes",
+    "difficulty": 2,
+    "q": "Un standard reçoit 108 appels par heure. Quel est λ pour une durée de 2 minutes ?",
+    "options": [
+      "7,2",
+      "3,6",
+      "1,8",
+      "108"
+    ],
+    "answer": 1,
+    "explain": "108/60 = 1,8 appels par minute, donc 3,6 pour 2 minutes."
+  },
+  {
+    "id": "ps2-q020",
+    "chapter": "1-2-lois-discretes",
+    "difficulty": 2,
+    "q": "Avec λ = 3 (Poisson), que vaut P(X ≥ 2) ?",
+    "options": [
+      "0,8009",
+      "0,2240",
+      "0,1992",
+      "0,4232"
+    ],
+    "answer": 0,
+    "explain": "P(X ≥ 2) = 1 − (0,0498 + 0,1494)."
+  },
+  {
+    "id": "ps2-q021",
+    "chapter": "1-2-lois-discretes",
+    "difficulty": 2,
+    "q": "Quelle écriture est correcte pour P(X ≥ 2) en Poisson ?",
+    "options": [
+      "1 − [P(X=0) − P(X=1)]",
+      "P(X=0) + P(X=1)",
+      "1 − P(X=2)",
+      "1 − [P(X=0) + P(X=1)]"
+    ],
+    "answer": 3,
+    "explain": "On additionne les probabilités exclues avant de passer au complémentaire."
+  },
+  {
+    "id": "ps2-q022",
+    "chapter": "1-2-lois-discretes",
+    "difficulty": 2,
+    "q": "Quelles conditions autorisent l'approximation de B(n, p) par une loi de Poisson ?",
+    "options": [
+      "n petit et p proche de 1",
+      "n = 2 uniquement",
+      "n grand et p petit, avec λ = np",
+      "p = 0,5 toujours"
+    ],
+    "answer": 2,
+    "explain": "Critères du cours : n > 30 et p < 0,1."
+  },
+  {
+    "id": "ps2-q023",
+    "chapter": "1-2-lois-discretes",
+    "difficulty": 3,
+    "q": "Sérum : p = 0,001, n = 2 000. Quelle est la probabilité qu'au plus 3 personnes réagissent mal (Poisson λ = 2) ?",
+    "options": [
+      "0,8571",
+      "0,1804",
+      "0,6767",
+      "0,9473"
+    ],
+    "answer": 0,
+    "explain": "P(X ≤ 3) = 0,1353 + 0,2707 + 0,2707 + 0,1804."
+  },
+  {
+    "id": "ps2-q024",
+    "chapter": "1-2-lois-discretes",
+    "difficulty": 3,
+    "q": "Un décorateur répond à 12 questions par heure. Quelle probabilité d'avoir 3 questions ou plus en 10 minutes ?",
+    "options": [
+      "0,2707",
+      "0,3233",
+      "0,1804",
+      "0,6767"
+    ],
+    "answer": 1,
+    "explain": "λ = 2 pour 10 minutes ; P(X ≥ 3) = 1 − 0,6767."
+  },
+  {
+    "id": "ps2-q025",
+    "chapter": "1-3-lois-continues",
+    "difficulty": 1,
+    "q": "Quelle est la densité d'une loi uniforme sur [a, b] ?",
+    "options": [
+      "1/(a + b)",
+      "b − a",
+      "1/2",
+      "1/(b − a) sur [a, b]"
+    ],
+    "answer": 3,
+    "explain": "L'aire totale du rectangle vaut 1."
+  },
+  {
+    "id": "ps2-q026",
+    "chapter": "1-3-lois-continues",
+    "difficulty": 1,
+    "q": "Que valent E(X) et V(X) pour X uniforme sur [2, 5] ?",
+    "options": [
+      "E = 3,5 et V = 0,75",
+      "E = 7 et V = 0,25",
+      "E = 3,5 et V = 9",
+      "E = 3 et V = 1"
+    ],
+    "answer": 0,
+    "explain": "E = (a+b)/2 et V = (b−a)²/12 = 9/12."
+  },
+  {
+    "id": "ps2-q027",
+    "chapter": "1-3-lois-continues",
+    "difficulty": 1,
+    "q": "Quelle loi continue modélise un temps d'attente entre deux événements aléatoires ?",
+    "options": [
+      "La loi exponentielle",
+      "La loi uniforme discrète",
+      "La loi hypergéométrique",
+      "La loi binomiale"
+    ],
+    "answer": 0,
+    "explain": "Elle est liée à la loi de Poisson."
+  },
+  {
+    "id": "ps2-q028",
+    "chapter": "1-3-lois-continues",
+    "difficulty": 2,
+    "q": "Pour une loi exponentielle d'espérance 10 ans, que vaut λ ?",
+    "options": [
+      "1",
+      "0,01",
+      "0,1",
+      "10"
+    ],
+    "answer": 2,
+    "explain": "E(X) = 1/λ."
+  },
+  {
+    "id": "ps2-q029",
+    "chapter": "1-3-lois-continues",
+    "difficulty": 2,
+    "q": "Pour une loi exponentielle de paramètre λ, que vaut P(X > x) ?",
+    "options": [
+      "λ e^(−λx)",
+      "e^(λx)",
+      "e^(−λx)",
+      "1 − e^(−λx)"
+    ],
+    "answer": 2,
+    "explain": "1 − F(x) = e^(−λx)."
+  },
+  {
+    "id": "ps2-q030",
+    "chapter": "1-3-lois-continues",
+    "difficulty": 2,
+    "q": "Pour une loi exponentielle d'espérance 10 ans, que vaut P(X > 5) ?",
+    "options": [
+      "0,6321",
+      "0,6065",
+      "0,3679",
+      "0,3935"
+    ],
+    "answer": 1,
+    "explain": "P(X > 5) = e^(−0,5)."
+  },
+  {
+    "id": "ps2-q031",
+    "chapter": "1-3-lois-continues",
+    "difficulty": 2,
+    "q": "Que dit la propriété « sans mémoire » ?",
+    "options": [
+      "L'espérance est nulle",
+      "P(X > s+t | X > s) = P(X > t)",
+      "P(X > s+t) = P(X > s)",
+      "La variance est infinie"
+    ],
+    "answer": 1,
+    "explain": "Un composant qui a fonctionné 8 ans a la même chance de survivre 5 ans de plus qu'un neuf."
+  },
+  {
+    "id": "ps2-q032",
+    "chapter": "1-3-lois-continues",
+    "difficulty": 2,
+    "q": "Pour une exponentielle d'espérance 10 ans, que vaut P(X > 13 | X > 8) ?",
+    "options": [
+      "0,8",
+      "0,2387",
+      "0,6065",
+      "0,3679"
+    ],
+    "answer": 2,
+    "explain": "Elle est égale à P(X > 5) = e^(−0,5)."
+  },
+  {
+    "id": "ps2-q033",
+    "chapter": "1-3-lois-continues",
+    "difficulty": 3,
+    "q": "Quel est l'écart-type d'une loi exponentielle de paramètre λ ?",
+    "options": [
+      "1/λ²",
+      "1/λ",
+      "λ",
+      "√λ"
+    ],
+    "answer": 1,
+    "explain": "Espérance et écart-type sont égaux."
+  },
+  {
+    "id": "ps2-q034",
+    "chapter": "1-3-lois-continues",
+    "difficulty": 3,
+    "q": "Quel lien relie les lois de Poisson et exponentielle ?",
+    "options": [
+      "Poisson modélise la durée de vie",
+      "Si le nombre d'événements suit Poisson, le temps entre deux événements suit l'exponentielle",
+      "Aucun",
+      "L'exponentielle compte les événements"
+    ],
+    "answer": 1,
+    "explain": "Poisson compte, l'exponentielle mesure l'attente."
+  },
+  {
+    "id": "ps2-q035",
+    "chapter": "1-4-loi-normale",
+    "difficulty": 1,
+    "q": "Quelle est la forme de la densité de la loi normale ?",
+    "options": [
+      "Une exponentielle décroissante",
+      "Une courbe en cloche symétrique autour de μ",
+      "Un rectangle",
+      "Une droite"
+    ],
+    "answer": 1,
+    "explain": "Elle est symétrique et centrée en μ."
+  },
+  {
+    "id": "ps2-q036",
+    "chapter": "1-4-loi-normale",
+    "difficulty": 1,
+    "q": "Que vaut Π(−t) en fonction de Π(t) ?",
+    "options": [
+      "Π(t)",
+      "2Π(t)",
+      "1 − Π(t)",
+      "−Π(t)"
+    ],
+    "answer": 2,
+    "explain": "Symétrie de la loi centrée réduite."
+  },
+  {
+    "id": "ps2-q037",
+    "chapter": "1-4-loi-normale",
+    "difficulty": 1,
+    "q": "Quelle transformation ramène X ~ N(μ, σ) à la loi N(0, 1) ?",
+    "options": [
+      "T = (X − σ)/μ",
+      "T = X/σ",
+      "T = (X − μ)/σ",
+      "T = (X + μ)/σ"
+    ],
+    "answer": 2,
+    "explain": "C'est la standardisation."
+  },
+  {
+    "id": "ps2-q038",
+    "chapter": "1-4-loi-normale",
+    "difficulty": 2,
+    "q": "Quelle est la valeur de h telle que P(|T| ≤ h) = 0,95 ?",
+    "options": [
+      "0,95",
+      "2,576",
+      "1,96",
+      "1,645"
+    ],
+    "answer": 2,
+    "explain": "Π(h) = 0,975, donc h = 1,96."
+  },
+  {
+    "id": "ps2-q039",
+    "chapter": "1-4-loi-normale",
+    "difficulty": 2,
+    "q": "Comment s'écrit P(|T| > t) ?",
+    "options": [
+      "Π(t) − 1",
+      "1 − 2Π(t)",
+      "2Π(t)",
+      "2(1 − Π(t))"
+    ],
+    "answer": 3,
+    "explain": "Les deux queues sont symétriques."
+  },
+  {
+    "id": "ps2-q040",
+    "chapter": "1-4-loi-normale",
+    "difficulty": 2,
+    "q": "Que vaut P(−1 < T < 1) environ ?",
+    "options": [
+      "0,5",
+      "0,9973",
+      "0,683",
+      "0,95"
+    ],
+    "answer": 2,
+    "explain": "2Π(1) − 1 ≈ 0,6827."
+  },
+  {
+    "id": "ps2-q041",
+    "chapter": "1-4-loi-normale",
+    "difficulty": 2,
+    "q": "X ~ N(12 ; 3). Que vaut P(X > 15) ?",
+    "options": [
+      "0,5",
+      "0,8413",
+      "0,0228",
+      "0,1587"
+    ],
+    "answer": 3,
+    "explain": "t = (15 − 12)/3 = 1, donc 1 − Π(1)."
+  },
+  {
+    "id": "ps2-q042",
+    "chapter": "1-4-loi-normale",
+    "difficulty": 2,
+    "q": "Si X₁ ~ N(μ₁, σ₁) et X₂ ~ N(μ₂, σ₂) sont indépendantes, que vaut l'écart-type de X₁ + X₂ ?",
+    "options": [
+      "σ₁ × σ₂",
+      "σ₁ + σ₂",
+      "√(σ₁² + σ₂²)",
+      "|σ₁ − σ₂|"
+    ],
+    "answer": 2,
+    "explain": "Ce sont les variances qui s'ajoutent."
+  },
+  {
+    "id": "ps2-q043",
+    "chapter": "1-4-loi-normale",
+    "difficulty": 3,
+    "q": "Deux ateliers indépendants (2000 ± 150 t et 3000 ± 200 t). Quel est l'écart-type de la production totale ?",
+    "options": [
+      "62 500 t",
+      "250 t",
+      "350 t",
+      "175 t"
+    ],
+    "answer": 1,
+    "explain": "√(150² + 200²) = √62 500 = 250."
+  },
+  {
+    "id": "ps2-q044",
+    "chapter": "1-4-loi-normale",
+    "difficulty": 3,
+    "q": "Dans cet exercice, que vaut P(production totale ≤ 5200 t) ?",
+    "options": [
+      "0,5",
+      "0,7881",
+      "0,9772",
+      "0,6915"
+    ],
+    "answer": 1,
+    "explain": "Π((5200 − 5000)/250) = Π(0,8)."
+  },
+  {
+    "id": "ps2-q045",
+    "chapter": "1-4-loi-normale",
+    "difficulty": 3,
+    "q": "Environ quelle proportion de valeurs normales se trouve dans [μ − 3σ, μ + 3σ] ?",
+    "options": [
+      "68 %",
+      "99,7 %",
+      "50 %",
+      "95 %"
+    ],
+    "answer": 1,
+    "explain": "Règle des 68–95–99,7."
+  },
+  {
+    "id": "ps2-q046",
+    "chapter": "2-1-echantillonnage",
+    "difficulty": 1,
+    "q": "Qu'est-ce qu'un paramètre ?",
+    "options": [
+      "Le nombre d'individus de l'échantillon",
+      "Un graphique",
+      "Une valeur calculée sur l'échantillon",
+      "Une valeur inconnue qui décrit la population"
+    ],
+    "answer": 3,
+    "explain": "μ, σ et p sont des paramètres ; x̄, s et p̂ sont des statistiques."
+  },
+  {
+    "id": "ps2-q047",
+    "chapter": "2-1-echantillonnage",
+    "difficulty": 1,
+    "q": "Dans un échantillonnage aléatoire simple :",
+    "options": [
+      "Chaque échantillon possible a la même probabilité d'être choisi",
+      "On choisit les plus proches",
+      "Les échantillons sont triés",
+      "Le premier élément est toujours retenu"
+    ],
+    "answer": 0,
+    "explain": "C'est la définition de l'EAS."
+  },
+  {
+    "id": "ps2-q048",
+    "chapter": "2-1-echantillonnage",
+    "difficulty": 1,
+    "q": "Combien d'échantillons sans remise de taille 2 dans une population de 5 éléments ?",
+    "options": [
+      "25",
+      "10",
+      "20",
+      "5"
+    ],
+    "answer": 1,
+    "explain": "C(5,2) = 10."
+  },
+  {
+    "id": "ps2-q049",
+    "chapter": "2-1-echantillonnage",
+    "difficulty": 2,
+    "q": "Quelle est la probabilité de chaque échantillon de taille 2 parmi 5 éléments ?",
+    "options": [
+      "1/10",
+      "1/5",
+      "1/25",
+      "1/2"
+    ],
+    "answer": 0,
+    "explain": "Dix échantillons équiprobables."
+  },
+  {
+    "id": "ps2-q050",
+    "chapter": "2-1-echantillonnage",
+    "difficulty": 2,
+    "q": "Avec 8 0 5 7 5 3 2 (1→A … 5→E), quel échantillon sans remise de taille 2 obtient-on ?",
+    "options": [
+      "{C, E}",
+      "{A, B}",
+      "{D, E}",
+      "{E, E}"
+    ],
+    "answer": 0,
+    "explain": "On ignore 8, 0, 7 et la répétition de 5 : on retient 5 (E) et 3 (C)."
+  },
+  {
+    "id": "ps2-q051",
+    "chapter": "2-1-echantillonnage",
+    "difficulty": 2,
+    "q": "Que vaut E(X̄) ?",
+    "options": [
+      "σ",
+      "nμ",
+      "σ/√n",
+      "μ"
+    ],
+    "answer": 3,
+    "explain": "La moyenne d'échantillon est un estimateur sans biais de μ."
+  },
+  {
+    "id": "ps2-q052",
+    "chapter": "2-1-echantillonnage",
+    "difficulty": 2,
+    "q": "Quel est l'écart-type de X̄ (population infinie) ?",
+    "options": [
+      "σ/n",
+      "σ√n",
+      "σ²/n",
+      "σ/√n"
+    ],
+    "answer": 3,
+    "explain": "Il diminue quand n augmente."
+  },
+  {
+    "id": "ps2-q053",
+    "chapter": "2-1-echantillonnage",
+    "difficulty": 2,
+    "q": "Que dit le théorème central limite ?",
+    "options": [
+      "La population est toujours normale",
+      "X̄ est toujours uniforme",
+      "Pour n assez grand (≥ 30), X̄ suit à peu près N(μ, σ/√n)",
+      "X̄ suit une loi de Poisson"
+    ],
+    "answer": 2,
+    "explain": "Quelle que soit la loi de la population."
+  },
+  {
+    "id": "ps2-q054",
+    "chapter": "2-1-echantillonnage",
+    "difficulty": 2,
+    "q": "μ = 40 mm, σ = 1 mm, n = 100. Quel est σ(X̄) ?",
+    "options": [
+      "0,01 mm",
+      "1 mm",
+      "10 mm",
+      "0,1 mm"
+    ],
+    "answer": 3,
+    "explain": "σ/√n = 1/10."
+  },
+  {
+    "id": "ps2-q055",
+    "chapter": "2-1-echantillonnage",
+    "difficulty": 2,
+    "q": "Dans le même exercice, que vaut P(X̄ ≥ 40) ?",
+    "options": [
+      "0",
+      "0,5",
+      "1",
+      "0,95"
+    ],
+    "answer": 1,
+    "explain": "40 est la moyenne de la loi de X̄."
+  },
+  {
+    "id": "ps2-q056",
+    "chapter": "2-1-echantillonnage",
+    "difficulty": 3,
+    "q": "Quel est l'écart-type de p̂ pour p = 0,04 et n = 1000 ?",
+    "options": [
+      "0,04",
+      "0,031",
+      "0,0062",
+      "0,0016"
+    ],
+    "answer": 2,
+    "explain": "√(p(1−p)/n)."
+  },
+  {
+    "id": "ps2-q057",
+    "chapter": "2-1-echantillonnage",
+    "difficulty": 3,
+    "q": "p = 0,04 et n = 1000 : quelle probabilité que p̂ soit inférieur à 5 % ?",
+    "options": [
+      "0,947",
+      "0,5",
+      "0,0526",
+      "0,99"
+    ],
+    "answer": 0,
+    "explain": "z = (0,05 − 0,04)/0,0062 ≈ 1,61."
+  },
+  {
+    "id": "ps2-q058",
+    "chapter": "2-1-echantillonnage",
+    "difficulty": 3,
+    "q": "Quelles conditions permettent d'approcher la loi de p̂ par une loi normale ?",
+    "options": [
+      "n ≥ 30, np ≥ 5 et n(1 − p) ≥ 5",
+      "n < 30",
+      "p = 0",
+      "np < 1"
+    ],
+    "answer": 0,
+    "explain": "Pour que la binomiale soit bien approchée par la normale."
+  },
+  {
+    "id": "ps2-q059",
+    "chapter": "2-2-estimation",
+    "difficulty": 1,
+    "q": "Que signifie un intervalle de confiance à 95 % ?",
+    "options": [
+      "Le paramètre est certain à 100 %",
+      "Le paramètre varie dans 95 % des cas",
+      "95 % des individus sont dans l'intervalle",
+      "Un intervalle construit par une méthode qui contient le paramètre dans 95 % des échantillons"
+    ],
+    "answer": 3,
+    "explain": "C'est la procédure qui est fiable à 95 %."
+  },
+  {
+    "id": "ps2-q060",
+    "chapter": "2-2-estimation",
+    "difficulty": 1,
+    "q": "Quelle est la valeur z pour un intervalle de confiance à 95 % ?",
+    "options": [
+      "1",
+      "2,576",
+      "1,96",
+      "1,645"
+    ],
+    "answer": 2,
+    "explain": "z₀,₉₇₅ = 1,96."
+  },
+  {
+    "id": "ps2-q061",
+    "chapter": "2-2-estimation",
+    "difficulty": 1,
+    "q": "Quelle est la valeur z pour un intervalle de confiance à 90 % ?",
+    "options": [
+      "1,28",
+      "1,645",
+      "2,576",
+      "1,96"
+    ],
+    "answer": 1,
+    "explain": "z₀,₉₅ = 1,645."
+  },
+  {
+    "id": "ps2-q062",
+    "chapter": "2-2-estimation",
+    "difficulty": 2,
+    "q": "Par quoi divise-t-on pour estimer sans biais la variance d'une population ?",
+    "options": [
+      "n − 1",
+      "n",
+      "n + 1",
+      "n²"
+    ],
+    "answer": 0,
+    "explain": "s² = Σ(xᵢ − x̄)²/(n − 1)."
+  },
+  {
+    "id": "ps2-q063",
+    "chapter": "2-2-estimation",
+    "difficulty": 2,
+    "q": "n = 100, x̄ = 10, s = 3,01. Quelle est la marge d'erreur à 95 % ?",
+    "options": [
+      "3,01",
+      "1,96",
+      "0,59",
+      "0,301"
+    ],
+    "answer": 2,
+    "explain": "1,96 × 3,01/10."
+  },
+  {
+    "id": "ps2-q064",
+    "chapter": "2-2-estimation",
+    "difficulty": 2,
+    "q": "Dans ce même exercice, quel est l'intervalle de confiance à 95 % ?",
+    "options": [
+      "[9 ; 11]",
+      "[9,70 ; 10,30]",
+      "[9,41 ; 10,59]",
+      "[7 ; 13]"
+    ],
+    "answer": 2,
+    "explain": "10 ± 0,59."
+  },
+  {
+    "id": "ps2-q065",
+    "chapter": "2-2-estimation",
+    "difficulty": 2,
+    "q": "Un risque plus faible (par exemple 1 % au lieu de 5 %) donne un intervalle :",
+    "options": [
+      "Plus étroit",
+      "Identique",
+      "Vide",
+      "Plus large"
+    ],
+    "answer": 3,
+    "explain": "On gagne en certitude mais on perd en précision."
+  },
+  {
+    "id": "ps2-q066",
+    "chapter": "2-2-estimation",
+    "difficulty": 2,
+    "q": "Si on multiplie par 4 la taille de l'échantillon, la largeur de l'intervalle est :",
+    "options": [
+      "Multipliée par 2",
+      "Divisée par 2",
+      "Inchangée",
+      "Divisée par 4"
+    ],
+    "answer": 1,
+    "explain": "La largeur varie en 1/√n."
+  },
+  {
+    "id": "ps2-q067",
+    "chapter": "2-2-estimation",
+    "difficulty": 2,
+    "q": "Sondage : n = 200, p̂ = 0,38. Quelle est l'erreur-type de p̂ ?",
+    "options": [
+      "0,0343",
+      "0,2",
+      "0,0017",
+      "0,38"
+    ],
+    "answer": 0,
+    "explain": "√(0,38 × 0,62/200)."
+  },
+  {
+    "id": "ps2-q068",
+    "chapter": "2-2-estimation",
+    "difficulty": 2,
+    "q": "Dans ce sondage, quel est l'intervalle à 95 % de la proportion ?",
+    "options": [
+      "[35 % ; 41 %]",
+      "[31,3 % ; 44,7 %]",
+      "[38 % ; 45 %]",
+      "[28 % ; 48 %]"
+    ],
+    "answer": 1,
+    "explain": "0,38 ± 1,96 × 0,0343."
+  },
+  {
+    "id": "ps2-q069",
+    "chapter": "2-2-estimation",
+    "difficulty": 3,
+    "q": "Dix notes (12, 15, 14, 10, 13, 14, 16, 11, 12, 15). Que vaut l'écart-type estimé s ?",
+    "options": [
+      "1,83",
+      "3,73",
+      "1,93",
+      "2,04"
+    ],
+    "answer": 2,
+    "explain": "Σ(x − x̄)² = 33,6 donc s = √(33,6/9)."
+  },
+  {
+    "id": "ps2-q070",
+    "chapter": "2-2-estimation",
+    "difficulty": 3,
+    "q": "Quel quantile de Student utilise-t-on pour n = 10 et un niveau de 95 % ?",
+    "options": [
+      "1,96",
+      "2,262 (9 degrés de liberté)",
+      "2,576",
+      "2,228"
+    ],
+    "answer": 1,
+    "explain": "t₀,₀₂₅ ; 9 = 2,262."
+  },
+  {
+    "id": "ps2-q071",
+    "chapter": "2-2-estimation",
+    "difficulty": 3,
+    "q": "Quelle taille d'échantillon pour une marge d'erreur de ±3 points à 95 % pour une proportion (cas le plus défavorable) ?",
+    "options": [
+      "100",
+      "3 000",
+      "384",
+      "1 068"
+    ],
+    "answer": 3,
+    "explain": "n ≥ z²/(4e²) = 3,8416/0,0036."
+  },
+  {
+    "id": "ps2-q072",
+    "chapter": "2-2-estimation",
+    "difficulty": 3,
+    "q": "Quel est l'intervalle de confiance à 95 % de la moyenne des dix notes ?",
+    "options": [
+      "[10 ; 16]",
+      "[11,82 ; 14,58]",
+      "[12 ; 14]",
+      "[11,74 ; 14,66]"
+    ],
+    "answer": 1,
+    "explain": "13,2 ± 2,262 × 1,93/√10."
+  },
+  {
+    "id": "ps2-q073",
+    "chapter": "2-3-lois-derivees",
+    "difficulty": 1,
+    "q": "La loi du khi-deux est définie sur :",
+    "options": [
+      "{0, 1}",
+      "[−1, 1]",
+      "[0, +∞[",
+      "]−∞, +∞["
+    ],
+    "answer": 2,
+    "explain": "C'est une somme de carrés."
+  },
+  {
+    "id": "ps2-q074",
+    "chapter": "2-3-lois-derivees",
+    "difficulty": 1,
+    "q": "La loi de Student est :",
+    "options": [
+      "Asymétrique à droite",
+      "Discrète",
+      "Symétrique autour de 0, comme la normale",
+      "Définie sur [0, 1]"
+    ],
+    "answer": 2,
+    "explain": "Avec des queues plus épaisses."
+  },
+  {
+    "id": "ps2-q075",
+    "chapter": "2-3-lois-derivees",
+    "difficulty": 1,
+    "q": "À quoi sert principalement la loi de Fisher-Snedecor ?",
+    "options": [
+      "À comparer deux variances",
+      "À comparer deux moyennes avec σ connu",
+      "À calculer une espérance",
+      "À estimer une proportion"
+    ],
+    "answer": 0,
+    "explain": "F est un rapport de deux khi-deux divisés par leurs ddl."
+  },
+  {
+    "id": "ps2-q076",
+    "chapter": "2-3-lois-derivees",
+    "difficulty": 2,
+    "q": "Quels sont les degrés de liberté d'un test d'adéquation du khi-deux avec 4 catégories ?",
+    "options": [
+      "4",
+      "5",
+      "3",
+      "2"
+    ],
+    "answer": 2,
+    "explain": "Nombre de catégories moins 1."
+  },
+  {
+    "id": "ps2-q077",
+    "chapter": "2-3-lois-derivees",
+    "difficulty": 2,
+    "q": "Quelle est la valeur critique de χ² à 5 % pour 3 ddl ?",
+    "options": [
+      "7,815",
+      "5,991",
+      "3,841",
+      "9,488"
+    ],
+    "answer": 0,
+    "explain": "Lue dans la table du khi-deux."
+  },
+  {
+    "id": "ps2-q078",
+    "chapter": "2-3-lois-derivees",
+    "difficulty": 2,
+    "q": "Quand n devient grand, la loi de Student tend vers :",
+    "options": [
+      "La loi exponentielle",
+      "La loi de Poisson",
+      "La loi uniforme",
+      "La loi normale N(0, 1)"
+    ],
+    "answer": 3,
+    "explain": "À partir de 30 ddl, les valeurs sont presque identiques."
+  },
+  {
+    "id": "ps2-q079",
+    "chapter": "2-3-lois-derivees",
+    "difficulty": 2,
+    "q": "Pour comparer deux variances avec n₁ = 10 et n₂ = 15, quels sont les degrés de liberté de F ?",
+    "options": [
+      "9 et 14",
+      "25 et 1",
+      "10 et 15",
+      "8 et 13"
+    ],
+    "answer": 0,
+    "explain": "d₁ = n₁ − 1, d₂ = n₂ − 1."
+  },
+  {
+    "id": "ps2-q080",
+    "chapter": "2-3-lois-derivees",
+    "difficulty": 3,
+    "q": "Quelle est l'espérance de χ²ₖ ?",
+    "options": [
+      "2k",
+      "k",
+      "k²",
+      "1"
+    ],
+    "answer": 1,
+    "explain": "Et sa variance vaut 2k."
+  },
+  {
+    "id": "ps2-q081",
+    "chapter": "2-4-tests-hypotheses",
+    "difficulty": 1,
+    "q": "Qu'est-ce que l'hypothèse nulle H₀ ?",
+    "options": [
+      "Une hypothèse impossible",
+      "Ce qu'on veut prouver à tout prix",
+      "Toujours la valeur de l'échantillon",
+      "L'affirmation de départ qu'on cherche à réfuter"
+    ],
+    "answer": 3,
+    "explain": "H₁ est l'alternative que l'on veut mettre en évidence."
+  },
+  {
+    "id": "ps2-q082",
+    "chapter": "2-4-tests-hypotheses",
+    "difficulty": 1,
+    "q": "Qu'est-ce qu'une erreur de première espèce ?",
+    "options": [
+      "Garder H₀ alors qu'elle est fausse",
+      "Ne pas avoir de données",
+      "Se tromper de table",
+      "Rejeter H₀ alors qu'elle est vraie"
+    ],
+    "answer": 3,
+    "explain": "Sa probabilité est α."
+  },
+  {
+    "id": "ps2-q083",
+    "chapter": "2-4-tests-hypotheses",
+    "difficulty": 1,
+    "q": "Qu'est-ce qu'une erreur de seconde espèce ?",
+    "options": [
+      "Ne pas rejeter H₀ alors qu'elle est fausse",
+      "Rejeter H₀ alors qu'elle est vraie",
+      "Une erreur de calcul",
+      "Un échantillon biaisé"
+    ],
+    "answer": 0,
+    "explain": "Sa probabilité est β."
+  },
+  {
+    "id": "ps2-q084",
+    "chapter": "2-4-tests-hypotheses",
+    "difficulty": 2,
+    "q": "Si la statistique de test dépasse la valeur critique :",
+    "options": [
+      "On change α",
+      "On refait l'échantillon",
+      "On rejette H₀",
+      "On accepte H₀ comme prouvée"
+    ],
+    "answer": 2,
+    "explain": "La statistique est dans la zone de rejet."
+  },
+  {
+    "id": "ps2-q085",
+    "chapter": "2-4-tests-hypotheses",
+    "difficulty": 2,
+    "q": "Si p-valeur < α :",
+    "options": [
+      "On ne rejette pas H₀",
+      "Le test est invalide",
+      "α est faux",
+      "On rejette H₀"
+    ],
+    "answer": 3,
+    "explain": "Le résultat est trop improbable sous H₀."
+  },
+  {
+    "id": "ps2-q086",
+    "chapter": "2-4-tests-hypotheses",
+    "difficulty": 2,
+    "q": "Fleurs : O = 50, 30, 20, 10 et E = 45, 35, 20, 10. Que vaut χ² ?",
+    "options": [
+      "0,556",
+      "5",
+      "1,27",
+      "7,815"
+    ],
+    "answer": 2,
+    "explain": "0,556 + 0,714 + 0 + 0."
+  },
+  {
+    "id": "ps2-q087",
+    "chapter": "2-4-tests-hypotheses",
+    "difficulty": 2,
+    "q": "Dans cet exercice, quelle est la conclusion au risque de 5 % ?",
+    "options": [
+      "On rejette H₀",
+      "On prouve que H₀ est vraie",
+      "Le test est impossible",
+      "On ne rejette pas H₀ (1,27 < 7,815)"
+    ],
+    "answer": 3,
+    "explain": "Aucune différence significative n'est détectée."
+  },
+  {
+    "id": "ps2-q088",
+    "chapter": "2-4-tests-hypotheses",
+    "difficulty": 2,
+    "q": "Quelle est la statistique du test de Fisher pour comparer deux variances ?",
+    "options": [
+      "Le produit des variances",
+      "Le rapport des variances s₁²/s₂²",
+      "La différence des variances",
+      "Le rapport divisé par d₁/d₂"
+    ],
+    "answer": 1,
+    "explain": "Avec s₁² = 20 et s₂² = 10 on obtient F = 2."
+  },
+  {
+    "id": "ps2-q089",
+    "chapter": "2-4-tests-hypotheses",
+    "difficulty": 2,
+    "q": "Pour s₁² = 20 (n₁ = 10) et s₂² = 10 (n₂ = 15), que conclut-on au risque de 5 % (valeur critique bilatérale 3,21) ?",
+    "options": [
+      "F = 3,11 donc on rejette",
+      "On ne rejette pas H₀ : F = 2 < 3,21",
+      "Le test est impossible",
+      "On rejette H₀"
+    ],
+    "answer": 1,
+    "explain": "Aucune preuve que les variances diffèrent."
+  },
+  {
+    "id": "ps2-q090",
+    "chapter": "2-4-tests-hypotheses",
+    "difficulty": 2,
+    "q": "Sachets de 500 g : n = 36, x̄ = 496, s = 12. Que vaut la statistique z ?",
+    "options": [
+      "−0,33",
+      "−4",
+      "−2",
+      "2"
+    ],
+    "answer": 2,
+    "explain": "z = (496 − 500)/(12/6) = −2."
+  },
+  {
+    "id": "ps2-q091",
+    "chapter": "2-4-tests-hypotheses",
+    "difficulty": 3,
+    "q": "Dans cet exemple, que conclut-on à 5 % (valeur critique 1,96) ?",
+    "options": [
+      "Il faut n > 100",
+      "On rejette H₀ car |z| = 2 > 1,96",
+      "Le test n'est pas bilatéral",
+      "On ne rejette pas H₀"
+    ],
+    "answer": 1,
+    "explain": "Au risque de 1 % (2,576), on ne rejetterait pas."
+  },
+  {
+    "id": "ps2-q092",
+    "chapter": "2-4-tests-hypotheses",
+    "difficulty": 3,
+    "q": "Peut-on dire « on a prouvé que H₀ est vraie » quand on ne la rejette pas ?",
+    "options": [
+      "Oui, toujours",
+      "Oui si α = 5 %",
+      "Oui si n > 30",
+      "Non : les données ne permettent pas de la rejeter"
+    ],
+    "answer": 3,
+    "explain": "Un échantillon peut être trop petit pour détecter un écart."
+  },
+  {
+    "id": "ps2-q093",
+    "chapter": "2-4-tests-hypotheses",
+    "difficulty": 3,
+    "q": "Quel lien entre test bilatéral et intervalle de confiance ?",
+    "options": [
+      "Aucun lien",
+      "On rejette si μ₀ est dedans",
+      "On rejette H₀: μ = μ₀ si μ₀ est hors de l'intervalle de confiance de niveau 1 − α",
+      "L'intervalle ne sert qu'aux proportions"
+    ],
+    "answer": 2,
+    "explain": "Les deux approches sont équivalentes."
+  },
+  {
+    "id": "ps2-q094",
+    "chapter": "3-1-exercices-corriges",
+    "difficulty": 2,
+    "q": "Dans le corrigé du test de Fisher, quelle était l'erreur ?",
+    "options": [
+      "Le rapport des variances avait été divisé par d₁/d₂, donnant 3,11 au lieu de 2",
+      "Les variances étaient égales",
+      "La table de Fisher n'existe pas",
+      "Il manquait un échantillon"
+    ],
+    "answer": 0,
+    "explain": "F est simplement s₁²/s₂²."
+  },
+  {
+    "id": "ps2-q095",
+    "chapter": "3-1-exercices-corriges",
+    "difficulty": 2,
+    "q": "Dans l'exemple Student des dix notes, quelle erreur contenait le corrigé ?",
+    "options": [
+      "Le niveau de confiance était 99 %",
+      "Le quantile de Student était faux",
+      "L'écart-type avait été calculé 2,04 au lieu de 1,93",
+      "La moyenne était 14"
+    ],
+    "answer": 2,
+    "explain": "Le bon intervalle est [11,82 ; 14,58]."
+  },
+  {
+    "id": "ps2-q096",
+    "chapter": "3-1-exercices-corriges",
+    "difficulty": 2,
+    "q": "Pourquoi l'échantillon « ECECEC » est-il une coquille ?",
+    "options": [
+      "Le tirage doit être avec remise",
+      "L'échantillon doit avoir 6 éléments",
+      "Il manque la lettre A",
+      "Un échantillon de taille 2 est {E, C} : l'ordre ne compte pas"
+    ],
+    "answer": 3,
+    "explain": "EC = CE."
+  }
+]

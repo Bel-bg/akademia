@@ -1,0 +1,278 @@
+[
+  {
+    "id": "rx2-f001",
+    "front": "Réseau informatique",
+    "back": "Ordinateurs reliés par des supports de transmission pour partager données et ressources matérielles",
+    "tag": "Notions"
+  },
+  {
+    "id": "rx2-f002",
+    "front": "LAN / MAN / WAN",
+    "back": "Réseau local / métropolitain / étendu (LAN reliés par des routeurs)",
+    "tag": "Notions"
+  },
+  {
+    "id": "rx2-f003",
+    "front": "Internet",
+    "back": "Réseau mondial, réseau des réseaux (WAN)",
+    "tag": "Notions"
+  },
+  {
+    "id": "rx2-f004",
+    "front": "Intranet",
+    "back": "Réseau privé d'organisation utilisant les technologies d'Internet (assimilé à un LAN dans le cours)",
+    "tag": "Notions"
+  },
+  {
+    "id": "rx2-f005",
+    "front": "Réseau hétérogène",
+    "back": "Réseau reliant des machines ou réseaux de types différents",
+    "tag": "Notions"
+  },
+  {
+    "id": "rx2-f006",
+    "front": "Modem",
+    "back": "Modulateur/Démodulateur : convertit numérique ↔ analogique",
+    "tag": "Notions"
+  },
+  {
+    "id": "rx2-f007",
+    "front": "Poste à poste (peer to peer)",
+    "back": "Chaque machine est à la fois client et serveur ; petit réseau, peu coûteux, peu sécurisé",
+    "tag": "Architectures"
+  },
+  {
+    "id": "rx2-f008",
+    "front": "Client-serveur (réseau lourd)",
+    "back": "Serveur central qui dessert les clients ; plus sécurisé et administrable, mais le serveur est un point de défaillance",
+    "tag": "Architectures"
+  },
+  {
+    "id": "rx2-f009",
+    "front": "Rôles d'un serveur réseau",
+    "back": "Gérer le réseau, le protéger, partager ses ressources",
+    "tag": "Architectures"
+  },
+  {
+    "id": "rx2-f010",
+    "front": "Imprimante réseau",
+    "back": "Dotée d'une carte réseau et de sa propre adresse IP",
+    "tag": "Architectures"
+  },
+  {
+    "id": "rx2-f011",
+    "front": "Topologies de base",
+    "back": "Bus, anneau, étoile, arbre, maillée",
+    "tag": "Topologies"
+  },
+  {
+    "id": "rx2-f012",
+    "front": "Panne en étoile",
+    "back": "Si l'équipement central tombe, tout le réseau est en panne",
+    "tag": "Topologies"
+  },
+  {
+    "id": "rx2-f013",
+    "front": "Panne en anneau",
+    "back": "Une machine en panne peut interrompre tout l'anneau simple",
+    "tag": "Topologies"
+  },
+  {
+    "id": "rx2-f014",
+    "front": "Topologie bus",
+    "back": "Câble commun ; la rupture du câble bloque le réseau, pas la panne d'une machine",
+    "tag": "Topologies"
+  },
+  {
+    "id": "rx2-f015",
+    "front": "Topologie maillée",
+    "back": "Chaque machine reliée à plusieurs autres : très fiable ; Internet est maillé",
+    "tag": "Topologies"
+  },
+  {
+    "id": "rx2-f016",
+    "front": "Token Ring",
+    "back": "Anneau à jeton : seule la machine qui détient le jeton émet, donc pas de collision",
+    "tag": "Topologies"
+  },
+  {
+    "id": "rx2-f017",
+    "front": "FDDI / ATM / Ethernet",
+    "back": "FDDI : double anneau sur fibre ; ATM : transfert asynchrone en cellules ; Ethernet : technologie de LAN dominante",
+    "tag": "Topologies"
+  },
+  {
+    "id": "rx2-f018",
+    "front": "UTP vs STP",
+    "back": "UTP : paires non blindées ; STP : écran en aluminium, meilleure protection, plus cher",
+    "tag": "Supports"
+  },
+  {
+    "id": "rx2-f019",
+    "front": "Fibre optique",
+    "back": "Signal lumineux : pas de court-circuit, insensible aux perturbations électromagnétiques",
+    "tag": "Supports"
+  },
+  {
+    "id": "rx2-f020",
+    "front": "Câble coaxial",
+    "back": "Âme = conducteur central qui transporte ; blindage = protection contre les parasites",
+    "tag": "Supports"
+  },
+  {
+    "id": "rx2-f021",
+    "front": "RJ45",
+    "back": "Connecteur de câble à 4 paires torsadées pour Ethernet",
+    "tag": "Supports"
+  },
+  {
+    "id": "rx2-f022",
+    "front": "Routeur",
+    "back": "Relie des réseaux différents et achemine les paquets",
+    "tag": "Équipements"
+  },
+  {
+    "id": "rx2-f023",
+    "front": "Pare-feu",
+    "back": "Protège un réseau des intrusions externes non autorisées",
+    "tag": "Équipements"
+  },
+  {
+    "id": "rx2-f024",
+    "front": "Proxy",
+    "back": "Machine intermédiaire entre le web et le réseau local ; filtre et met en cache",
+    "tag": "Équipements"
+  },
+  {
+    "id": "rx2-f025",
+    "front": "Hub vs switch",
+    "back": "Hub : répète vers tous les ports ; switch : envoie vers le port concerné",
+    "tag": "Équipements"
+  },
+  {
+    "id": "rx2-f026",
+    "front": "Modem-câble",
+    "back": "Deux connexions : coaxial (réseau câblé) et Ethernet RJ45 (carte réseau)",
+    "tag": "Équipements"
+  },
+  {
+    "id": "rx2-f027",
+    "front": "Protocole réseau",
+    "back": "Ensemble de règles et de procédures pour communiquer",
+    "tag": "Protocoles"
+  },
+  {
+    "id": "rx2-f028",
+    "front": "Paquets",
+    "back": "Fragments d'un message, acheminés par des chemins différents et réassemblés à l'arrivée",
+    "tag": "Protocoles"
+  },
+  {
+    "id": "rx2-f029",
+    "front": "OSI vs TCP/IP",
+    "back": "Deux modèles d'interconnexion en couches : OSI 7 couches, TCP/IP 4 couches",
+    "tag": "Protocoles"
+  },
+  {
+    "id": "rx2-f030",
+    "front": "Ports par défaut",
+    "back": "HTTP 80 · HTTPS 443 · FTP 21 · SMTP 25 · DNS 53",
+    "tag": "Protocoles"
+  },
+  {
+    "id": "rx2-f031",
+    "front": "DNS",
+    "back": "Traduit un nom de domaine en adresse IP",
+    "tag": "Protocoles"
+  },
+  {
+    "id": "rx2-f032",
+    "front": "Adresse IPv4",
+    "back": "4 octets (0 à 255) en notation décimale pointée, soit 32 bits",
+    "tag": "Adressage"
+  },
+  {
+    "id": "rx2-f033",
+    "front": "net-id / host-id",
+    "back": "Partie réseau (gauche) / partie machine (droite)",
+    "tag": "Adressage"
+  },
+  {
+    "id": "rx2-f034",
+    "front": "Classe A",
+    "back": "Premier bit 0 ; 1 à 126 ; net-id 1 octet ; masque 255.0.0.0 ; 16 777 214 machines",
+    "tag": "Adressage"
+  },
+  {
+    "id": "rx2-f035",
+    "front": "Classe B",
+    "back": "Bits 10 ; 128 à 191 ; net-id 2 octets ; masque 255.255.0.0 ; 65 534 machines",
+    "tag": "Adressage"
+  },
+  {
+    "id": "rx2-f036",
+    "front": "Classe C",
+    "back": "Bits 110 ; 192 à 223 ; net-id 3 octets ; masque 255.255.255.0 ; 254 machines",
+    "tag": "Adressage"
+  },
+  {
+    "id": "rx2-f037",
+    "front": "Adresse réseau / diffusion",
+    "back": "Réseau : bits host à 0 ; diffusion : bits host à 1",
+    "tag": "Adressage"
+  },
+  {
+    "id": "rx2-f038",
+    "front": "Boucle locale",
+    "back": "127.0.0.1 : la machine elle-même",
+    "tag": "Adressage"
+  },
+  {
+    "id": "rx2-f039",
+    "front": "Adresses privées",
+    "back": "10.0.0.0/8 · 172.16.0.0/12 · 192.168.0.0/16",
+    "tag": "Adressage"
+  },
+  {
+    "id": "rx2-f040",
+    "front": "Conversion binaire",
+    "back": "Grille 128 64 32 16 8 4 2 1 ; 153 = 10011001",
+    "tag": "Adressage"
+  },
+  {
+    "id": "rx2-f041",
+    "front": "Anatomie d'une URL",
+    "back": "protocole://FQDN:port/chemin",
+    "tag": "Internet"
+  },
+  {
+    "id": "rx2-f042",
+    "front": "FQDN",
+    "back": "Nom d'hôte + nom de domaine (www.google.fr)",
+    "tag": "Internet"
+  },
+  {
+    "id": "rx2-f043",
+    "front": "Nom de domaine",
+    "back": "Nom de l'organisation + classification (google.fr)",
+    "tag": "Internet"
+  },
+  {
+    "id": "rx2-f044",
+    "front": "Internet vs Web",
+    "back": "Internet = infrastructure ; Web = service sur Internet",
+    "tag": "Internet"
+  },
+  {
+    "id": "rx2-f045",
+    "front": "À / CC / CCI",
+    "back": "À : destinataire ; CC : copie visible ; CCI : copie invisible aux autres destinataires",
+    "tag": "Internet"
+  },
+  {
+    "id": "rx2-f046",
+    "front": "Opérateurs de recherche",
+    "back": "\"…\" expression exacte ; - exclut ; * troncature ; site: ; filetype:",
+    "tag": "Internet"
+  }
+]

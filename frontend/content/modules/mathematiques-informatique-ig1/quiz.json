@@ -1,0 +1,227 @@
+[
+  {
+    "id": "mathinfo-q001",
+    "chapter": "1-1-logique-propositionnelle",
+    "difficulty": 1,
+    "q": "Quelle est la valeur de vérité de p ⇒ q lorsque p est faux ?",
+    "options": ["Toujours fausse", "Toujours vraie", "Cela dépend de q", "Indéterminée"],
+    "answer": 1,
+    "explain": "p ⇒ q n'est fausse que si p est vrai et q est faux. Dès que p est faux, l'implication est automatiquement vraie."
+  },
+  {
+    "id": "mathinfo-q002",
+    "chapter": "1-1-logique-propositionnelle",
+    "difficulty": 2,
+    "q": "Quelle est la négation de « p et q » selon les lois de De Morgan ?",
+    "options": ["(non p) et (non q)", "(non p) ou (non q)", "p ou q", "p et (non q)"],
+    "answer": 1,
+    "explain": "¬(p ∧ q) ≡ (¬p) ∨ (¬q) : nier une conjonction donne la disjonction des négations."
+  },
+  {
+    "id": "mathinfo-q003",
+    "chapter": "1-1-logique-propositionnelle",
+    "difficulty": 2,
+    "q": "La contraposée de p ⇒ q est-elle toujours équivalente à p ⇒ q ?",
+    "options": ["Oui, toujours", "Non, jamais", "Seulement si p et q sont vraies", "Seulement pour la réciproque"],
+    "answer": 0,
+    "explain": "La contraposée (¬q) ⇒ (¬p) est toujours équivalente à l'implication de départ, contrairement à la réciproque."
+  },
+  {
+    "id": "mathinfo-q004",
+    "chapter": "1-1-logique-propositionnelle",
+    "difficulty": 2,
+    "q": "Dans un raisonnement par récurrence, que doit-on établir lors de l'étape d'hérédité ?",
+    "options": ["Que P(n0) est vraie", "Que si P(n) est vraie, alors P(n+1) l'est aussi", "Que P(n) est fausse pour tout n", "Que P(n0) est fausse"],
+    "answer": 1,
+    "explain": "L'hérédité consiste à montrer que la propriété se transmet d'un rang au suivant, en complément de l'initialisation."
+  },
+  {
+    "id": "mathinfo-q005",
+    "chapter": "1-2-ensembles",
+    "difficulty": 1,
+    "q": "Si E a 4 éléments, combien d'éléments contient P(E), l'ensemble des parties de E ?",
+    "options": ["4", "8", "16", "24"],
+    "answer": 2,
+    "explain": "|P(E)| = 2^n avec n=4, soit 2^4 = 16."
+  },
+  {
+    "id": "mathinfo-q006",
+    "chapter": "1-2-ensembles",
+    "difficulty": 2,
+    "q": "Soit A={2,4,6,8} et B={1,2,3,4}. Que vaut A ∩ B ?",
+    "options": ["{1,2,3,4,6,8}", "{2,4}", "{6,8}", "∅"],
+    "answer": 1,
+    "explain": "A ∩ B contient les éléments communs aux deux ensembles : 2 et 4."
+  },
+  {
+    "id": "mathinfo-q007",
+    "chapter": "1-2-ensembles",
+    "difficulty": 2,
+    "q": "Dans une classe de 40 élèves, 22 aiment le foot, 18 aiment le basket, et 8 aiment les deux. Combien aiment au moins un des deux sports ?",
+    "options": ["22", "32", "40", "48"],
+    "answer": 1,
+    "explain": "|A∪B| = |A|+|B|-|A∩B| = 22+18-8 = 32."
+  },
+  {
+    "id": "mathinfo-q008",
+    "chapter": "1-2-ensembles",
+    "difficulty": 1,
+    "q": "Si |A|=3 et |B|=5, combien d'éléments contient A × B ?",
+    "options": ["8", "15", "243", "125"],
+    "answer": 1,
+    "explain": "|A×B| = |A| × |B| = 3 × 5 = 15."
+  },
+  {
+    "id": "mathinfo-q009",
+    "chapter": "1-3-relations-fonctions",
+    "difficulty": 1,
+    "q": "Quelles trois propriétés définissent une relation d'équivalence ?",
+    "options": ["Réflexive, antisymétrique, transitive", "Symétrique, antisymétrique, transitive", "Réflexive, symétrique, transitive", "Réflexive, symétrique, antisymétrique"],
+    "answer": 2,
+    "explain": "Une relation d'équivalence est réflexive, symétrique et transitive ; elle partitionne l'ensemble en classes."
+  },
+  {
+    "id": "mathinfo-q010",
+    "chapter": "1-3-relations-fonctions",
+    "difficulty": 1,
+    "q": "Quelles trois propriétés définissent une relation d'ordre ?",
+    "options": ["Réflexive, antisymétrique, transitive", "Réflexive, symétrique, transitive", "Symétrique, antisymétrique, transitive", "Antisymétrique, transitive uniquement"],
+    "answer": 0,
+    "explain": "Une relation d'ordre est réflexive, antisymétrique et transitive (totale ou partielle selon que tous les éléments sont comparables ou non)."
+  },
+  {
+    "id": "mathinfo-q011",
+    "chapter": "1-3-relations-fonctions",
+    "difficulty": 2,
+    "q": "La fonction f : ℕ → ℕ définie par f(n) = n² est-elle surjective ?",
+    "options": ["Oui, tout entier naturel est un carré", "Non, par exemple 2 n'a aucun antécédent", "Oui, car elle est injective", "On ne peut pas savoir"],
+    "answer": 1,
+    "explain": "f est injective mais pas surjective sur ℕ → ℕ : 2 n'est le carré d'aucun entier naturel, donc n'a pas d'antécédent."
+  },
+  {
+    "id": "mathinfo-q012",
+    "chapter": "1-3-relations-fonctions",
+    "difficulty": 2,
+    "q": "Quelle condition caractérise une relation d'ordre total ?",
+    "options": ["Tous les éléments ont le même degré", "Deux éléments quelconques sont toujours comparables", "La relation est symétrique", "La relation n'a pas de classes d'équivalence"],
+    "answer": 1,
+    "explain": "Un ordre total impose que deux éléments quelconques de l'ensemble soient toujours comparables (contrairement à un ordre partiel)."
+  },
+  {
+    "id": "mathinfo-q013",
+    "chapter": "1-4-denombrement-combinatoire",
+    "difficulty": 1,
+    "q": "Un mot de passe utilise 3 lettres (26 possibles) suivies de 2 chiffres (10 possibles). Combien de mots de passe sont possibles ?",
+    "options": ["36 × 5", "26³ × 10²", "26 × 3 + 10 × 2", "(26+10)⁵"],
+    "answer": 1,
+    "explain": "Principe multiplicatif : 26 × 26 × 26 × 10 × 10 = 26³ × 10²."
+  },
+  {
+    "id": "mathinfo-q014",
+    "chapter": "1-4-denombrement-combinatoire",
+    "difficulty": 1,
+    "q": "Combien y a-t-il de façons de ranger 4 objets distincts en ligne ?",
+    "options": ["4", "16", "24", "256"],
+    "answer": 2,
+    "explain": "Le nombre de permutations de 4 objets est 4! = 4×3×2×1 = 24."
+  },
+  {
+    "id": "mathinfo-q015",
+    "chapter": "1-4-denombrement-combinatoire",
+    "difficulty": 2,
+    "q": "On choisit un président et un secrétaire (deux rôles distincts) parmi 10 personnes. Combien de duos ordonnés sont possibles ?",
+    "options": ["C(10,2) = 45", "A(10,2) = 90", "10! = 3 628 800", "10 × 2 = 20"],
+    "answer": 1,
+    "explain": "Les rôles sont distincts donc l'ordre compte : c'est un arrangement A(10,2) = 10 × 9 = 90."
+  },
+  {
+    "id": "mathinfo-q016",
+    "chapter": "1-4-denombrement-combinatoire",
+    "difficulty": 2,
+    "q": "On choisit un comité de 3 personnes (sans rôle distinct) parmi 10. Combien de comités sont possibles ?",
+    "options": ["A(10,3) = 720", "C(10,3) = 120", "10³ = 1000", "3! = 6"],
+    "answer": 1,
+    "explain": "L'ordre ne compte pas : c'est une combinaison C(10,3) = 10!/(3!×7!) = 120."
+  },
+  {
+    "id": "mathinfo-q017",
+    "chapter": "1-4-denombrement-combinatoire",
+    "difficulty": 3,
+    "q": "Quel est le coefficient de a²b dans le développement de (a+b)³ ?",
+    "options": ["1", "2", "3", "6"],
+    "answer": 2,
+    "explain": "(a+b)³ = a³ + 3a²b + 3ab² + b³ : le coefficient devant a²b est C(3,1) = 3."
+  },
+  {
+    "id": "mathinfo-q018",
+    "chapter": "1-5-arithmetique-congruences",
+    "difficulty": 1,
+    "q": "Quel est le reste de la division euclidienne de 47 par 6 ?",
+    "options": ["7", "5", "6", "0"],
+    "answer": 1,
+    "explain": "47 = 6 × 7 + 5, donc le reste est 5."
+  },
+  {
+    "id": "mathinfo-q019",
+    "chapter": "1-5-arithmetique-congruences",
+    "difficulty": 2,
+    "q": "Quel est le PGCD de 252 et 198 (par l'algorithme d'Euclide) ?",
+    "options": ["6", "9", "18", "36"],
+    "answer": 2,
+    "explain": "252=198×1+54 ; 198=54×3+36 ; 54=36×1+18 ; 36=18×2+0. Le dernier reste non nul est 18."
+  },
+  {
+    "id": "mathinfo-q020",
+    "chapter": "1-5-arithmetique-congruences",
+    "difficulty": 2,
+    "q": "Si PGCD(a,b) × PPCM(a,b) = a × b, et PGCD(12,18)=6, que vaut PPCM(12,18) ?",
+    "options": ["18", "36", "72", "216"],
+    "answer": 1,
+    "explain": "PPCM = (a×b)/PGCD = (12×18)/6 = 216/6 = 36."
+  },
+  {
+    "id": "mathinfo-q021",
+    "chapter": "1-5-arithmetique-congruences",
+    "difficulty": 2,
+    "q": "Deux entiers premiers entre eux ont-ils nécessairement un PGCD égal à 1 ?",
+    "options": ["Oui, par définition", "Non, leur PGCD peut être n'importe quel nombre", "Seulement s'ils sont tous les deux premiers", "Seulement s'ils sont pairs"],
+    "answer": 0,
+    "explain": "« Premiers entre eux » signifie par définition que leur PGCD vaut 1, même si chacun des deux nombres n'est pas lui-même premier."
+  },
+  {
+    "id": "mathinfo-q022",
+    "chapter": "1-5-arithmetique-congruences",
+    "difficulty": 3,
+    "q": "Sachant que 2⁴ ≡ 1 (mod 5), quel est le reste de 2¹⁰ dans la division par 5 ?",
+    "options": ["1", "2", "4", "3"],
+    "answer": 2,
+    "explain": "2¹⁰ = 2⁸ × 2² ≡ 1 × 4 = 4 (mod 5)."
+  },
+  {
+    "id": "mathinfo-q023",
+    "chapter": "1-6-graphes-introduction",
+    "difficulty": 1,
+    "q": "Dans un graphe non orienté, que vaut la somme des degrés de tous les sommets si le graphe a 7 arêtes ?",
+    "options": ["7", "14", "49", "Cela dépend du nombre de sommets"],
+    "answer": 1,
+    "explain": "La somme des degrés vaut toujours 2 fois le nombre d'arêtes : 2 × 7 = 14."
+  },
+  {
+    "id": "mathinfo-q024",
+    "chapter": "1-6-graphes-introduction",
+    "difficulty": 2,
+    "q": "Un graphe non orienté possède deux composantes connexes séparées. Est-il connexe ?",
+    "options": ["Oui, car chaque composante l'est", "Non, car il n'existe pas de chemin entre les deux composantes", "Oui, par définition", "Cela dépend du nombre de sommets"],
+    "answer": 1,
+    "explain": "Un graphe est connexe seulement si un chemin relie toute paire de sommets ; deux composantes séparées empêchent cela."
+  },
+  {
+    "id": "mathinfo-q025",
+    "chapter": "1-6-graphes-introduction",
+    "difficulty": 2,
+    "q": "La matrice d'adjacence d'un graphe orienté est-elle toujours symétrique ?",
+    "options": ["Oui, toujours", "Non : un arc de i vers j n'implique pas un arc de j vers i", "Oui, seulement si le graphe est connexe", "Non, jamais, même pour un graphe non orienté"],
+    "answer": 1,
+    "explain": "Pour un graphe orienté, rien n'impose la réciprocité des arcs, donc la matrice n'est pas nécessairement symétrique (contrairement à un graphe non orienté)."
+  }
+]

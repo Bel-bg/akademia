@@ -1,0 +1,84 @@
+{
+ "id": "recherche-non-informee",
+ "order": 2,
+ "title": "Recherche non informée : DFS, BFS, UCS",
+ "tagline": "Les 4 critères de performance, la pile LIFO de DFS, la file FIFO de BFS, et la file de priorité d'UCS.",
+ "emoji": "🧭",
+ "color": "#7C3AED",
+ "level": "Débutant",
+ "minutes": 82,
+ "pitch": [
+  "Salut ! Je te présente **« Recherche non informée »** 🧭.",
+  "Une fois l'espace d'états posé, il faut l'explorer. On commence par les 4 critères qui servent à juger **tout** algorithme de recherche, puis on déroule à la main les trois stratégies aveugles de référence : **DFS** (pile), **BFS** (file) et **UCS** (file de priorité).",
+  "On termine en comparant les trois sur un même tableau, pour que tu saches laquelle choisir — et pourquoi — face à un problème donné."
+ ],
+ "benefits": [
+  "Citer et définir complétude, optimalité, complexité en temps et en espace",
+  "Distinguer le rôle des structures Q (frontière), C (fermés) et S (successeurs)",
+  "Dérouler DFS et BFS à la main sur un petit arbre et prédire l'ordre de visite",
+  "Savoir quand UCS est nécessaire et pourquoi BFS seul ne suffit pas avec des coûts variables"
+ ],
+ "lessons": [
+  {
+   "id": "criteres",
+   "title": "Les 4 critères de performance",
+   "emoji": "📏",
+   "minutes": 14,
+   "steps": [
+    {"type": "say", "text": "Résoudre un problème dans un espace d'états génère un **arbre de recherche** : des nœuds (états + chemin parcouru) reliés par des arcs (opérateurs appliqués). Deux familles d'algorithmes explorent cet arbre : les **non informés** (aveugles) et les **informés** (heuristiques, vus plus loin)."},
+    {"type": "say", "text": "Pour juger un algorithme de recherche, on utilise 4 critères universels : **complétude**, **optimalité**, **complexité en temps**, **complexité en espace**."},
+    {"type": "choice", "q": "Un algorithme est dit « complet ». Que garantit-il exactement ?", "options": ["Qu'il trouve LA meilleure solution", "Qu'il trouve une solution si il en existe une", "Qu'il explore le moins de nœuds possible"], "answer": 1, "explain": "Complétude = garantie de trouver une solution (pas nécessairement optimale) si elle existe."},
+    {"type": "choice", "q": "Un algorithme peut-il être complet sans être optimal ?", "options": ["Non, les deux vont toujours ensemble", "Oui : il peut garantir de trouver UNE solution sans garantir que c'est la MEILLEURE", "Non, optimal implique complet uniquement"], "answer": 1, "explain": "C'est exactement le cas de DFS : il trouve une solution (sous conditions) mais pas forcément la moins coûteuse."},
+    {"type": "say", "text": "Pour exprimer les complexités, on utilise 3 notations : **b** (facteur de branchement), **d** (profondeur de la solution la moins profonde), **m** (profondeur maximale de l'arbre, éventuellement infinie)."},
+    {"type": "exercise", "q": "Quelles sont les 3 structures de données fondamentales utilisées par les algorithmes de parcours, et que contient chacune (frontière à explorer / déjà explorés / successeurs temporaires) ?", "hints": ["Ce sont les lettres Q, C et S"], "accept": ["q c s", "q, c, s", "q et c et s"], "solution": "Q = frontière des nœuds à explorer, C = ensemble des nœuds déjà explorés (fermés), S = successeurs générés temporairement.", "explain": "Q évite d'oublier des nœuds, C évite les boucles et réexplorations, S est la liste temporaire des enfants du nœud courant.", "placeholder": "Les 3 lettres et leur rôle"},
+    {"type": "choice", "q": "À quoi sert concrètement l'ensemble C (les « fermés ») ?", "options": ["À stocker la solution finale", "À éviter de réexplorer un état déjà traité (et donc d'éventuelles boucles infinies)", "À trier les opérateurs par coût"], "answer": 1, "explain": "Sans C, un graphe avec cycles peut enfermer un algorithme de recherche dans une boucle infinie."}
+   ]
+  },
+  {
+   "id": "dfs",
+   "title": "DFS : la pile LIFO",
+   "emoji": "🕳️",
+   "minutes": 17,
+   "steps": [
+    {"type": "say", "text": "**DFS** (Depth First Search) explore en priorité un chemin le plus profondément possible. Impasse ? On remonte (backtracking) et on explore l'alternative suivante."},
+    {"type": "code", "sql": "Function Recherche-DFS(Noeud-initial)\n    Q = [Noeud-initial]\n    REPEAT\n        n ← first(Q)\n        Q ← rest(Q)\n        IF (n est un noeud but) THEN RETURN n\n        S = succ(n)\n        Q = append(S, Q)   // insère S EN TÊTE de Q (pile LIFO)\n    UNTIL Q = []\n    RETURN ECHEC", "lang": "pseudo-code", "title": "Algorithme DFS"},
+    {"type": "choice", "q": "Dans DFS, les nouveaux successeurs sont insérés…", "options": ["à la fin de Q (FIFO)", "en tête de Q (LIFO, comme une pile)", "triés par coût croissant"], "answer": 1, "explain": "append(S, Q) place S devant Q : la structure se comporte comme une pile, d'où l'exploration en profondeur."},
+    {"type": "say", "text": "Arbre : A a pour enfants B et C ; B a pour enfants D et E ; D a pour enfants H et I ; E a pour enfant J ; C a pour enfants F et G."},
+    {"type": "exercise", "q": "Quel est l'ordre de visite de DFS sur cet arbre (A en racine, B avant C, D avant E, etc.) ?", "hints": ["DFS descend toujours au premier enfant avant de revenir aux frères"], "accept": ["a,b,d,h,i,e,j,c,f,g", "a b d h i e j c f g", "a, b, d, h, i, e, j, c, f, g"], "solution": "A, B, D, H, I, E, J, C, F, G", "explain": "DFS s'enfonce dans la première branche (A→B→D→H), remonte au prochain frère non exploré (I), etc.", "placeholder": "Liste l'ordre, séparé par des virgules"},
+    {"type": "say", "text": "⚠️ Pour un graphe quelconque (avec cycles), il FAUT ajouter : si un état est déjà dans C, on ne l'explore plus — sinon DFS peut boucler indéfiniment."},
+    {"type": "exercise", "q": "DFS a une excellente complexité en espace : O(b·m). Pourquoi — que mémorise-t-il réellement à chaque instant ?", "hints": ["Pense à ce qu'une pile garde en mémoire : le chemin courant, pas tout l'arbre"], "accept": ["le chemin courant et les freres non explores", "le chemin de la racine au noeud courant et ses freres non explores", "seulement le chemin courant"], "solution": "Seulement le chemin reliant la racine au nœud courant, plus les frères pas encore explorés le long de ce chemin.", "explain": "C'est linéaire par rapport à la profondeur maximale m, contrairement à BFS qui garde tout un niveau.", "placeholder": "Explique en une phrase"},
+    {"type": "choice", "q": "DFS est-il optimal ?", "options": ["Oui, toujours", "Non : il retourne la première solution trouvée, pas forcément la moins coûteuse", "Oui, seulement si les coûts sont égaux"], "answer": 1, "explain": "DFS peut trouver une solution profonde et coûteuse alors qu'une solution optimale existait ailleurs, à faible profondeur."}
+   ]
+  },
+  {
+   "id": "bfs",
+   "title": "BFS : la file FIFO",
+   "emoji": "🌊",
+   "minutes": 17,
+   "steps": [
+    {"type": "say", "text": "**BFS** (Breadth First Search) explore niveau par niveau : tous les nœuds de profondeur 1, puis tous ceux de profondeur 2, etc."},
+    {"type": "code", "sql": "Function Recherche-BFS(Noeud-initial)\n    Q = [Noeud-initial]\n    REPEAT\n        n ← first(Q)\n        Q ← rest(Q)\n        IF (n est noeud But) THEN RETURN n\n        S = succ(n)\n        Q = append(Q, S)   // insère S EN FIN de Q (file FIFO)\n    UNTIL Q = []\n    RETURN ECHEC", "lang": "pseudo-code", "title": "Algorithme BFS"},
+    {"type": "choice", "q": "Quelle est LA différence formelle entre l'algorithme de DFS et celui de BFS ?", "options": ["BFS n'utilise pas de structure Q", "L'ordre d'insertion des successeurs dans Q : append(S,Q) pour DFS vs append(Q,S) pour BFS", "BFS n'explore jamais les cycles"], "answer": 1, "explain": "Un seul changement dans l'algorithme — l'ordre d'insertion — transforme complètement la stratégie d'exploration."},
+    {"type": "exercise", "q": "Avec le même arbre qu'à la leçon précédente (A→B,C ; B→D,E ; D→H,I ; E→J ; C→F,G), quel est l'ordre de visite en BFS ?", "hints": ["Niveau par niveau : d'abord profondeur 0, puis 1, puis 2, puis 3"], "accept": ["a,b,c,d,e,f,g,h,i,j", "a b c d e f g h i j", "a, b, c, d, e, f, g, h, i, j"], "solution": "A, B, C, D, E, F, G, H, I, J", "explain": "BFS visite d'abord A (niveau 0), puis B,C (niveau 1), puis D,E,F,G (niveau 2), puis H,I,J (niveau 3).", "placeholder": "Liste l'ordre, séparé par des virgules"},
+    {"type": "choice", "q": "BFS est-il complet, si le facteur de branchement b est fini ?", "options": ["Non, il peut boucler", "Oui, il explore exhaustivement chaque profondeur sans s'enfoncer prématurément", "Seulement si les coûts sont unitaires"], "answer": 1, "explain": "BFS explore chaque niveau en entier avant de passer au suivant : il ne peut pas « rater » une branche solution."},
+    {"type": "exercise", "q": "BFS est-il optimal quand les coûts des actions sont tous égaux (unitaires) ? Et si les coûts diffèrent ?", "hints": ["Compare profondeur minimale et coût minimal"], "accept": ["oui si couts egaux, non sinon", "oui avec couts unitaires, non avec couts variables", "oui sinon non"], "solution": "Optimal si les coûts sont égaux (la solution la moins profonde est alors la moins coûteuse) ; pas optimal si les coûts diffèrent.", "explain": "Avec des coûts variables, une solution plus profonde peut être moins chère qu'une solution moins profonde.", "placeholder": "Oui/non dans chaque cas"},
+    {"type": "exercise", "q": "Pour b=10 et d=6, BFS doit garder environ combien d'états en mémoire au pire (ordre de grandeur) ?", "hints": ["C'est O(b^d)"], "accept": ["1 million", "10^6", "1000000", "environ 1 million"], "solution": "Environ 1 million (10⁶) d'états : c'est le goulot d'étranglement mémoire majeur de BFS.", "explain": "O(b^d) = 10^6 : c'est pour cela que BFS devient vite impraticable malgré sa complétude.", "placeholder": "Un ordre de grandeur"}
+   ]
+  },
+  {
+   "id": "ucs-comparaison",
+   "title": "UCS et comparaison des trois stratégies",
+   "emoji": "⚖️",
+   "minutes": 20,
+   "steps": [
+    {"type": "say", "text": "Quand les coûts des transitions **varient**, BFS n'est plus optimal. On passe à la **recherche à coût uniforme** (UCS) : Q devient une **file de priorité**, triée par g(n) = somme des coûts depuis l'origine jusqu'à n."},
+    {"type": "choice", "q": "À chaque itération, quel nœud UCS extrait-il de Q ?", "options": ["Le premier inséré (FIFO)", "Le dernier inséré (LIFO)", "Celui dont g(n) est le plus faible"], "answer": 2, "explain": "UCS extrait systématiquement le nœud de coût accumulé g(n) minimal : c'est une file de priorité, pas une simple file."},
+    {"type": "exercise", "q": "UCS est-il complet et optimal pour n'importe quelle fonction de coût ? Sous quelle condition ?", "hints": ["Pense à un coût qui pourrait être nul ou négatif"], "accept": ["oui si cout minimal positif", "oui si les couts sont positifs avec un epsilon minimal", "oui a condition qu'il existe un cout minimal strictement positif"], "solution": "Oui, à condition qu'il existe un coût minimal de transition ε > 0 (coûts strictement positifs).", "explain": "Si un coût pouvait être nul, un chemin infini de coût nul pourrait empêcher UCS de terminer.", "placeholder": "Oui/non + condition"},
+    {"type": "say", "text": "Tableau récapitulatif :\n\n| Algo | Q | Complet | Optimal | Temps | Espace |\n|---|---|---|---|---|---|\n| DFS | Pile LIFO | Non (en général) | Non | O(b^m) | O(b·m) |\n| BFS | File FIFO | Oui (b fini) | Oui (coûts égaux) | O(b^d) | O(b^d) |\n| UCS | File priorité sur g(n) | Oui (coûts ≥ ε>0) | Oui (toujours) | ≈O(b^d) | ≈O(b^d) |"},
+    {"type": "choice", "q": "Quel algorithme choisir si la mémoire est très limitée et qu'une solution approximative suffit ?", "options": ["DFS, pour sa faible consommation mémoire O(b·m)", "BFS, pour sa complétude", "UCS, pour son optimalité"], "answer": 0, "explain": "DFS est le seul des trois à offrir une complexité en espace linéaire en la profondeur."},
+    {"type": "choice", "q": "Quel algorithme choisir si les coûts des actions varient fortement et qu'il faut absolument la solution la moins chère ?", "options": ["DFS", "BFS", "UCS"], "answer": 2, "explain": "Seul UCS garantit l'optimalité dès que les coûts diffèrent."},
+    {"type": "exercise", "q": "Pourquoi dit-on que BFS est « un cas particulier » d'UCS ?", "hints": ["Que devient g(n) si tous les coûts valent 1 ?"], "accept": ["car avec des couts unitaires g(n) = profondeur, bfs = ucs", "parce que si tous les couts sont egaux a 1, g(n) correspond a la profondeur", "quand tous les couts sont egaux ucs se comporte comme bfs"], "solution": "Si tous les coûts sont unitaires (=1), g(n) devient exactement la profondeur de n : trier par g(n) revient alors à explorer niveau par niveau, comme BFS.", "explain": "UCS généralise BFS : la file de priorité sur g(n) redevient une simple file FIFO quand les coûts sont uniformes.", "placeholder": "Explique en une phrase"}
+   ]
+  }
+ ]
+}

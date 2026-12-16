@@ -1,28 +1,81 @@
 {
   "id": "initiation-algorithme-ig1",
   "title": "Initiation à l'algorithmique",
-  "subtitle": "Variables, conditions, boucles, tableaux et fonctions · ENEAM · IG1",
-  "description": "Un parcours de première année pour concevoir, tracer et tester des algorithmes avec un pseudo-code structuré. Les notions et exercices couvrent les variables, les choix, les répétitions, les tableaux et les sous-programmes, thèmes présents dans les épreuves IG1 consultées.",
+  "subtitle": "De la variable à l'expert : conditions, boucles, tableaux, tris, récursivité, complexité et stratégies · ENEAM · IG1",
+  "description": "Un parcours complet de première année pour concevoir, tracer, prouver et optimiser des algorithmes en pseudo-code. Il couvre les bases (variables, choix, boucles, tableaux, fonctions), puis les recherches et tris, la récursivité, la complexité, les invariants, les chaînes, les matrices, les piles et files, les grandes stratégies de conception et l'arithmétique algorithmique, avec des centaines de questions et d'épreuves corrigées pour atteindre un niveau expert.",
   "emoji": "🧩",
   "color": "#7C3AED",
   "level": "Licence 1",
-  "estimatedHours": 10,
-  "cursus": ["IG1"],
+  "estimatedHours": 19,
+  "cursus": [
+    "IG1"
+  ],
   "parts": [
     {
       "id": "p1",
       "title": "Partie 1 · Bases et instructions",
-      "chapters": ["1-1-notions-fondamentales", "1-2-instructions-expressions"]
+      "chapters": [
+        "1-1-notions-fondamentales",
+        "1-2-instructions-expressions"
+      ]
     },
     {
       "id": "p2",
       "title": "Partie 2 · Contrôle du déroulement",
-      "chapters": ["1-3-conditions", "1-4-boucles"]
+      "chapters": [
+        "1-3-conditions",
+        "1-4-boucles"
+      ]
     },
     {
       "id": "p3",
       "title": "Partie 3 · Données et décomposition",
-      "chapters": ["1-5-tableaux", "1-6-fonctions-procedures"]
+      "chapters": [
+        "1-5-tableaux",
+        "1-6-fonctions-procedures"
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Partie 4 · Chercher et trier",
+      "chapters": [
+        "1-7-recherche",
+        "1-8-tris"
+      ]
+    },
+    {
+      "id": "p5",
+      "title": "Partie 5 · Récursivité, complexité et preuves",
+      "chapters": [
+        "1-9-recursivite",
+        "1-10-complexite",
+        "1-11-correction-tests"
+      ]
+    },
+    {
+      "id": "p6",
+      "title": "Partie 6 · Structures de données",
+      "chapters": [
+        "1-12-chaines",
+        "1-13-matrices-enregistrements",
+        "1-14-piles-files-listes"
+      ]
+    },
+    {
+      "id": "p7",
+      "title": "Partie 7 · Stratégies et arithmétique",
+      "chapters": [
+        "1-15-strategies-conception",
+        "1-16-arithmetique"
+      ]
+    },
+    {
+      "id": "p8",
+      "title": "Partie 8 · Mémento, méthode et cas pratique",
+      "chapters": [
+        "a-memento-pseudo-code",
+        "b-methode-et-cas-pratique"
+      ]
     }
   ],
   "chapters": [
@@ -30,49 +83,145 @@
       "id": "1-1-notions-fondamentales",
       "number": "1.1",
       "title": "Algorithme, variables et types",
-      "summary": "Définition d'un algorithme, données, résultats, identificateurs, variables, constantes et types simples.",
-      "minutes": 10,
+      "summary": "Définition d'un algorithme et ses qualités, démarche de résolution, squelette d'un algorithme, variables, constantes, identificateurs et types.",
+      "minutes": 14,
       "file": "1-1-notions-fondamentales.md"
     },
     {
       "id": "1-2-instructions-expressions",
       "number": "1.2",
       "title": "Instructions et expressions",
-      "summary": "Entrées-sorties, affectation, calculs, division entière, modulo et traçage manuel.",
-      "minutes": 10,
+      "summary": "Entrées-sorties, affectation, opérateurs et priorités, DIV et MOD, traçage en tableau, permutation et erreurs fréquentes.",
+      "minutes": 14,
       "file": "1-2-instructions-expressions.md"
     },
     {
       "id": "1-3-conditions",
       "number": "1.3",
       "title": "Conditions et choix",
-      "summary": "Tests simples et composés, branches, cas limites et menus de choix.",
-      "minutes": 10,
+      "summary": "Tests simples et composés, De Morgan, imbrication, cas limites, équation du second degré, menus avec SELON.",
+      "minutes": 15,
       "file": "1-3-conditions.md"
     },
     {
       "id": "1-4-boucles",
       "number": "1.4",
       "title": "Boucles et répétitions",
-      "summary": "Boucles POUR, TANT QUE et RÉPÉTER, compteurs, accumulateurs, sentinelles et validations.",
-      "minutes": 12,
+      "summary": "POUR, TANT QUE et RÉPÉTER, compteurs, accumulateurs, sentinelles, boucles imbriquées, schémas classiques et terminaison.",
+      "minutes": 18,
       "file": "1-4-boucles.md"
     },
     {
       "id": "1-5-tableaux",
       "number": "1.5",
       "title": "Tableaux et statistiques",
-      "summary": "Tableaux à taille fixe, parcours, contrôles de saisie et calcul de statistiques.",
-      "minutes": 12,
+      "summary": "Déclaration, parcours, statistiques, insertion et suppression, motifs tous/au moins un, indices et tableaux parallèles.",
+      "minutes": 18,
       "file": "1-5-tableaux.md"
     },
     {
       "id": "1-6-fonctions-procedures",
       "number": "1.6",
       "title": "Fonctions et procédures",
-      "summary": "Sous-programmes, paramètres, valeurs retournées, réutilisation et décomposition d'un problème.",
-      "minutes": 12,
+      "summary": "Décomposition, paramètres par valeur et par référence, portée, spécification par pré/postconditions, fonctions utiles.",
+      "minutes": 18,
       "file": "1-6-fonctions-procedures.md"
+    },
+    {
+      "id": "1-7-recherche",
+      "number": "1.7",
+      "title": "Recherche et parcours",
+      "summary": "Recherche séquentielle, extrema, deuxième maximum, dichotomie avec traçage, fusion de tableaux triés.",
+      "minutes": 18,
+      "file": "1-7-recherche.md"
+    },
+    {
+      "id": "1-8-tris",
+      "number": "1.8",
+      "title": "Tris élémentaires",
+      "summary": "Tris par sélection, insertion et à bulles avec traçage, comparaison, stabilité, tri selon un critère.",
+      "minutes": 18,
+      "file": "1-8-tris.md"
+    },
+    {
+      "id": "1-9-recursivite",
+      "number": "1.9",
+      "title": "Récursivité",
+      "summary": "Cas de base et appel récursif, pile d'appels, PGCD, Fibonacci, tri fusion, tri rapide et tours de Hanoï.",
+      "minutes": 20,
+      "file": "1-9-recursivite.md"
+    },
+    {
+      "id": "1-10-complexite",
+      "number": "1.10",
+      "title": "Complexité des algorithmes",
+      "summary": "Opérations élémentaires, notation O, classes usuelles, calcul sur des boucles, récurrences simples.",
+      "minutes": 20,
+      "file": "1-10-complexite.md"
+    },
+    {
+      "id": "1-11-correction-tests",
+      "number": "1.11",
+      "title": "Correction, preuves et tests",
+      "summary": "Spécification, invariants de boucle, variants, jeux d'essai, débogage méthodique, programmation défensive.",
+      "minutes": 18,
+      "file": "1-11-correction-tests.md"
+    },
+    {
+      "id": "1-12-chaines",
+      "number": "1.12",
+      "title": "Chaînes de caractères",
+      "summary": "Primitives, parcours, palindromes, anagrammes, codes ASCII, chiffrement de César, recherche de motif, compression RLE.",
+      "minutes": 18,
+      "file": "1-12-chaines.md"
+    },
+    {
+      "id": "1-13-matrices-enregistrements",
+      "number": "1.13",
+      "title": "Matrices et enregistrements",
+      "summary": "Tableaux à deux dimensions, transposition, produit de matrices, triangle de Pascal, enregistrements et tableaux d'enregistrements.",
+      "minutes": 18,
+      "file": "1-13-matrices-enregistrements.md"
+    },
+    {
+      "id": "1-14-piles-files-listes",
+      "number": "1.14",
+      "title": "Piles, files et listes chaînées",
+      "summary": "Types abstraits, pile LIFO, file FIFO circulaire, liste chaînée, parenthèses bien formées, notation postfixée.",
+      "minutes": 20,
+      "file": "1-14-piles-files-listes.md"
+    },
+    {
+      "id": "1-15-strategies-conception",
+      "number": "1.15",
+      "title": "Stratégies de conception",
+      "summary": "Force brute, glouton, diviser pour régner, programmation dynamique et retour sur trace avec contre-exemples.",
+      "minutes": 22,
+      "file": "1-15-strategies-conception.md"
+    },
+    {
+      "id": "1-16-arithmetique",
+      "number": "1.16",
+      "title": "Arithmétique algorithmique",
+      "summary": "PGCD d'Euclide, nombres premiers, crible, facteurs premiers, changements de base, Syracuse, Newton.",
+      "minutes": 20,
+      "file": "1-16-arithmetique.md"
+    },
+    {
+      "id": "a-memento-pseudo-code",
+      "number": "A",
+      "title": "Mémento du pseudo-code",
+      "summary": "Syntaxe, opérateurs, schémas à connaître par cœur, complexités et formules utiles.",
+      "minutes": 10,
+      "file": "a-memento-pseudo-code.md"
+    },
+    {
+      "id": "b-methode-et-cas-pratique",
+      "number": "B",
+      "title": "Méthode d'épreuve et cas pratique corrigé",
+      "summary": "Démarche en sept étapes, attentes du correcteur et programme complet de gestion de notes décomposé en sous-programmes.",
+      "minutes": 20,
+      "file": "b-methode-et-cas-pratique.md"
     }
   ],
   "features": {
@@ -80,5 +229,6 @@
     "blitz": true,
     "exams": true,
     "flashcards": true
-  }
+  },
+  "updatedAt": "2026-12-06"
 }

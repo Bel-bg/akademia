@@ -1,0 +1,94 @@
+{
+  "n": 9,
+  "title": "Épreuve · Complexité et correction d'algorithmes",
+  "durationMinutes": 120,
+  "points": 20,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "Exercice 1 · Calculer des complexités",
+      "points": 5,
+      "intro": "Donne la complexité en fonction de `n` de chacun des fragments.",
+      "questions": [
+        {
+          "id": "algo-e09-p1-q1",
+          "q": "Fragment A : `POUR i DE 1 À n : POUR j DE 1 À n : c ← c + 1`. Fragment B : `POUR i DE 1 À n : POUR j DE 1 À i : c ← c + 1`.",
+          "points": 2,
+          "a": "A : n × n passages, soit O(n²). B : 1 + 2 + … + n = n(n + 1)/2 passages, soit aussi O(n²) (mais environ deux fois moins d'opérations que A)."
+        },
+        {
+          "id": "algo-e09-p1-q2",
+          "q": "Fragment C : `TANT QUE n > 1 : n ← n DIV 2`. Fragment D : `POUR i DE 1 À n : TANT QUE j > 1 : j ← j DIV 2` avec `j ← n` avant chaque tour de la boucle POUR.",
+          "points": 2,
+          "a": "C : la taille est divisée par 2 à chaque passage, soit O(log n) (9 passages pour n = 1000). D : n tours de la boucle POUR, chacun faisant log₂ n passages, soit O(n log n)."
+        },
+        {
+          "id": "algo-e09-p1-q3",
+          "q": "Fragment E : une boucle POUR de 1 à n suivie d'une double boucle de 1 à n × de 1 à n.",
+          "points": 1,
+          "a": "On additionne : n + n² ; le terme dominant est n², donc O(n²)."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Exercice 2 · Preuve par invariant",
+      "points": 5,
+      "intro": "On analyse l'algorithme : `s ← 0 ; POUR i DE 1 À n : s ← s + T[i]`.",
+      "questions": [
+        {
+          "id": "algo-e09-p2-q1",
+          "q": "Énonce un invariant de boucle qui prouve que `s` est la somme de `T[1..n]` à la fin.",
+          "points": 3,
+          "a": "Invariant : avant le passage `i`, `s` = T[1] + … + T[i − 1].\n- *Initialisation* : avant le premier passage (i = 1), `s = 0`, somme d'une suite vide.\n- *Conservation* : le passage ajoute `T[i]` : `s` devient la somme de T[1..i].\n- *Terminaison* : à la sortie (i = n + 1), `s` est la somme de T[1..n]."
+        },
+        {
+          "id": "algo-e09-p2-q2",
+          "q": "Quel variant garantit la terminaison ? Donne le nombre exact d'additions effectuées.",
+          "points": 2,
+          "a": "Variant : `n − i + 1`, le nombre de passages restants, qui décroît de 1 à chaque passage et reste positif. Le nombre d'additions vaut n, donc O(n)."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Exercice 3 · Jeux d'essai",
+      "points": 5,
+      "intro": "On écrit une fonction `SecondMax(T, n)` qui retourne le deuxième plus grand élément distinct d'un tableau (précondition : au moins deux valeurs distinctes).",
+      "questions": [
+        {
+          "id": "algo-e09-p3-q1",
+          "q": "Propose au moins cinq jeux d'essai qui couvrent les cas ordinaires et limites.",
+          "points": 3,
+          "a": "- [3, 9, 5] → 5 : cas ordinaire\n- [9, 3, 5] → 5 : maximum en première position\n- [3, 5, 9] → 5 : maximum en dernière position\n- [7, 7, 4] → 4 : doublon du maximum (le deuxième maximum **distinct** est 4)\n- [2, 1] → 1 : deux éléments seulement\n- [-5, -2, -9] → -5 : valeurs toutes négatives (piège d'une initialisation à 0)"
+        },
+        {
+          "id": "algo-e09-p3-q2",
+          "q": "Quelle erreur d'initialisation un de ces essais détecte-t-il ?",
+          "points": 2,
+          "a": "Si `max1` et `max2` sont initialisés à 0, le tableau [-5, -2, -9] renvoie 0 qui n'appartient pas au tableau. On initialise donc avec les deux premières valeurs (après comparaison) ou avec une valeur plus petite que tout élément."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Exercice 4 · Comparer deux algorithmes",
+      "points": 5,
+      "intro": "On veut savoir si un tableau de `n` entiers contient un doublon.",
+      "questions": [
+        {
+          "id": "algo-e09-p4-q1",
+          "q": "Algorithme 1 : comparer chaque paire d'éléments. Donne le nombre de comparaisons et la complexité.",
+          "points": 2,
+          "a": "n(n − 1)/2 comparaisons au pire, soit O(n²). Pour n = 100 000 : 4999950000 comparaisons (près de 5 milliards)."
+        },
+        {
+          "id": "algo-e09-p4-q2",
+          "q": "Algorithme 2 : trier le tableau (tri fusion) puis comparer chaque élément à son voisin. Donne la complexité et compare pour `n = 100 000`.",
+          "points": 3,
+          "a": "Tri fusion O(n log n) + un parcours O(n) : O(n log n) au total. Pour n = 100 000 : environ n × log₂ n ≈ 1,7 million d'opérations, soit près de 3 000 fois moins que l'algorithme 1. Prix à payer : mémoire supplémentaire O(n) pour le tri fusion."
+        }
+      ]
+    }
+  ]
+}

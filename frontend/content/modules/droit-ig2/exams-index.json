@@ -1,0 +1,18 @@
+[
+  {
+    "n": 1,
+    "title": "Épreuve n° 1 · Entraînement : règle de droit, droits, actes et personnes",
+    "scenario": "Règle de droit, droits, actes et personnes",
+    "cas": "Chapitres 1.1 à 1.6",
+    "durationMinutes": 90,
+    "points": 20
+  },
+  {
+    "n": 2,
+    "title": "Épreuve n° 2 · Entraînement : droit numérique",
+    "scenario": "Droit numérique",
+    "cas": "Chapitres 2.1 et 2.2 : droits numériques, APDP, ANSSI, souveraineté",
+    "durationMinutes": 90,
+    "points": 20
+  }
+]

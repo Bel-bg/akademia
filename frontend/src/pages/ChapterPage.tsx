@@ -10,6 +10,7 @@ import { Mascot } from '@/components/Mascot';
 import { ConfettiBackdrop, HexStarMedal } from '@/components/Decor';
 import { fireConfetti } from '@/components/Celebrations';
 import { renderWithAnimatedEmojis } from '@/components/AnimatedEmoji';
+import { StarRatingPrompt } from '@/components/StarRating';
 
 interface Head {
   id: string;
@@ -223,6 +224,7 @@ export default function ChapterPage() {
                       </button>
                     )}
                   </div>
+                  <StarRatingPrompt moduleId={m.id} type="chapter" itemId={c.id} />
                 </div>
               ) : (
                 <div className="flex flex-col items-center">

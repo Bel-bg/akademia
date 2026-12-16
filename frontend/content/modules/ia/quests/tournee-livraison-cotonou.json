@@ -1,0 +1,103 @@
+{
+  "id": "tournee-livraison-cotonou",
+  "order": 2,
+  "title": "Comparer DFS, BFS et UCS sur une tournée",
+  "ticket": "IA-102",
+  "priority": "Normale",
+  "client": "Coursiers Express Cotonou",
+  "minutes": 30,
+  "level": "Débutant",
+  "chapters": ["2-1-criteres-recherche-non-informee", "2-2-dfs-profondeur-d-abord", "2-3-bfs-largeur-et-cout-uniforme"],
+  "context": [
+    "L'entreprise de coursiers veut automatiser le choix d'itinéraire entre deux points de la ville. Avant d'implémenter quoi que ce soit, le responsable technique veut comprendre lequel des 3 algorithmes aveugles convient à leur cas.",
+    "{user}, il te montre un petit graphe de test et te pose des questions précises sur chaque stratégie."
+  ],
+  "objectives": [
+    "Distinguer les rôles des structures Q, C et S",
+    "Dérouler l'ordre de visite de DFS et BFS sur un même graphe",
+    "Justifier pourquoi BFS seul ne suffit pas si les trajets ont des durées différentes",
+    "Choisir le bon algorithme selon la contrainte dominante (mémoire ou optimalité)"
+  ],
+  "reference": [
+    { "title": "DFS", "sql": "Q = pile LIFO : append(S, Q). Excellent en mémoire O(b·m), pas optimal." },
+    { "title": "BFS", "sql": "Q = file FIFO : append(Q, S). Complet, optimal si coûts égaux, mémoire O(b^d)." },
+    { "title": "UCS", "sql": "Q = file de priorité sur g(n). Toujours optimal si coûts > 0." }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "kind": "choice",
+      "title": "Le rôle de C",
+      "task": "Le graphe des rues de la ville contient des carrefours qui bouclent sur eux-mêmes (ronds-points desservant plusieurs itinéraires). Pourquoi l'ensemble C est-il indispensable ici ?",
+      "options": [
+        "Pour éviter de réexplorer indéfiniment un carrefour déjà traité, ce qui bloquerait l'algorithme dans une boucle infinie",
+        "Pour trier les carrefours par ordre alphabétique",
+        "C n'a aucune utilité tant que le graphe reste petit"
+      ],
+      "answer": 0,
+      "explain": "Dès qu'un graphe comporte des cycles (ronds-points, routes à double sens), omettre C expose DFS (et même BFS) à des boucles ou des redondances coûteuses."
+    },
+    {
+      "id": "s2",
+      "kind": "fields",
+      "title": "Ordre de visite",
+      "task": "Un petit graphe : Dépôt → {Quartier A, Quartier B} ; Quartier A → {Client 1, Client 2} ; Quartier B → {Client 3}. Donne l'ordre de visite en DFS, puis en BFS (Dépôt en premier dans les deux cas).",
+      "fields": [
+        { "id": "dfs", "label": "Ordre DFS", "answer": "Dépôt, Quartier A, Client 1, Client 2, Quartier B, Client 3", "accept": ["depot, quartier a, client 1, client 2, quartier b, client 3"] },
+        { "id": "bfs", "label": "Ordre BFS", "answer": "Dépôt, Quartier A, Quartier B, Client 1, Client 2, Client 3", "accept": ["depot, quartier a, quartier b, client 1, client 2, client 3"] }
+      ],
+      "solution": "DFS s'enfonce dans la première branche avant de revenir : Dépôt, A, Client 1, Client 2, B, Client 3. BFS explore niveau par niveau : Dépôt, puis A et B, puis les 3 clients.",
+      "explain": "C'est la seule différence entre les deux algorithmes : l'ordre d'insertion dans Q (LIFO pour DFS, FIFO pour BFS) change complètement l'ordre de visite."
+    },
+    {
+      "id": "s3",
+      "kind": "choice",
+      "title": "Les trajets ont des durées différentes",
+      "task": "Le responsable précise que les trajets entre carrefours n'ont PAS tous la même durée (embouteillages, distances variables). BFS garantit-il encore de trouver l'itinéraire le plus RAPIDE ?",
+      "options": [
+        "Oui, BFS reste optimal quelle que soit la variation des coûts",
+        "Non : BFS n'est optimal que si tous les coûts sont égaux ; avec des durées variables, il faut passer à UCS",
+        "Non, et aucun des 3 algorithmes ne peut résoudre ce cas"
+      ],
+      "answer": 1,
+      "explain": "BFS garantit la profondeur minimale, pas le coût minimal. Dès que les durées diffèrent, seul UCS (file de priorité sur g(n)) garantit l'itinéraire le moins coûteux en temps."
+    },
+    {
+      "id": "s4",
+      "kind": "fields",
+      "title": "Mémoire ou optimalité : le bon choix",
+      "task": "Le véhicule du coursier n'a qu'un petit GPS embarqué avec très peu de mémoire, et une solution approximative suffit pour un dépannage rapide. Quel algorithme choisir ? Et si au contraire il faut absolument l'itinéraire le moins coûteux avec des durées variables ?",
+      "fields": [
+        { "id": "memoire", "label": "Cas mémoire limitée, solution approximative OK", "answer": "DFS" },
+        { "id": "optimal", "label": "Cas coûts variables, optimalité exigée", "answer": "UCS" }
+      ],
+      "solution": "Mémoire limitée → DFS (O(b·m), le plus économe). Optimalité avec coûts variables → UCS (seul à garantir le coût minimal dans ce cas).",
+      "explain": "Le choix d'algorithme dépend toujours de la contrainte dominante du problème réel : ici mémoire embarquée contre exigence d'optimalité."
+    },
+    {
+      "id": "s5",
+      "kind": "choice",
+      "title": "Pourquoi BFS est un cas particulier d'UCS",
+      "task": "Le responsable demande : « Si on remplaçait toutes les durées par un coût unitaire (1 pour chaque trajet), est-ce qu'UCS se comporterait exactement comme BFS ? »",
+      "options": [
+        "Oui : avec des coûts tous égaux à 1, g(n) devient exactement la profondeur de n, et trier par g(n) revient à explorer niveau par niveau comme BFS",
+        "Non, UCS resterait fondamentalement différent de BFS même avec des coûts unitaires",
+        "Non, car UCS n'utilise jamais de file de priorité"
+      ],
+      "answer": 0,
+      "explain": "C'est exactement la relation entre les deux algorithmes : BFS est le cas particulier d'UCS où tous les coûts valent 1."
+    }
+  ],
+  "debrief": [
+    "C évite les boucles et réexplorations dès qu'un graphe comporte des cycles.",
+    "DFS (pile) et BFS (file) ne diffèrent que par l'ordre d'insertion dans Q, ce qui change tout l'ordre de visite.",
+    "BFS n'est optimal que si les coûts sont égaux ; sinon, UCS (file de priorité sur g(n)) est indispensable.",
+    "Le choix d'algorithme se fait selon la contrainte dominante : mémoire (DFS), complétude simple (BFS), ou optimalité avec coûts variables (UCS)."
+  ],
+  "teaser": "Un graphe de rues, trois algorithmes aveugles, et un responsable technique à convaincre du bon choix.",
+  "dialogue": [
+    "{user}, avant qu'on code quoi que ce soit, j'ai besoin de comprendre ce que chaque algorithme garantit vraiment.",
+    "Montre-moi sur ce petit graphe, et dis-moi lequel utiliser selon nos contraintes."
+  ],
+  "outro": "Le choix est justifié et documenté : l'équipe peut maintenant implémenter la bonne stratégie en confiance."
+}

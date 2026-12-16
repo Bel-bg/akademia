@@ -1,12 +1,12 @@
 {
   "id": "algebre-lineaire-ig1",
   "title": "Algèbre linéaire",
-  "subtitle": "Matrices, systèmes linéaires et espaces vectoriels · ENEAM · IG1",
-  "description": "Un parcours de première année sur les opérations matricielles, la résolution de systèmes par élimination de Gauss, les bases et les sous-espaces, puis les valeurs propres et les formes quadratiques. Les exercices s'inspirent des thèmes du recueil d'épreuves IG1 consulté, sans en reprendre les sujets.",
+  "subtitle": "Matrices, espaces vectoriels, applications linéaires et déterminants · ENEAM · IG1",
+  "description": "Un parcours de première année sur les opérations matricielles, la résolution de systèmes par élimination de Gauss, les espaces vectoriels (sous-espaces, bases, dimension), les applications linéaires (noyau, image, théorème du rang), les déterminants (cofacteurs, propriétés, règle de Cramer), puis les valeurs propres et les formes quadratiques. Le plan et les exemples suivent d'assez près le cours d'algèbre linéaire effectivement enseigné en 1ʳᵉ année IG à l'ENEAM.",
   "emoji": "📐",
   "color": "#2563EB",
   "level": "Licence 1",
-  "estimatedHours": 8,
+  "estimatedHours": 14,
   "cursus": ["IG1"],
   "parts": [
     {
@@ -16,8 +16,13 @@
     },
     {
       "id": "p2",
-      "title": "Partie 2 · Espaces vectoriels et diagonalisation",
-      "chapters": ["1-3-espaces-vectoriels", "1-4-valeurs-propres-formes"]
+      "title": "Partie 2 · Espaces vectoriels et applications linéaires",
+      "chapters": ["1-3-espaces-vectoriels", "1-5-applications-lineaires"]
+    },
+    {
+      "id": "p3",
+      "title": "Partie 3 · Déterminants et diagonalisation",
+      "chapters": ["1-6-determinants", "1-4-valeurs-propres-formes"]
     }
   ],
   "chapters": [
@@ -25,16 +30,16 @@
       "id": "1-1-matrices",
       "number": "1.1",
       "title": "Matrices et opérations",
-      "summary": "Dimensions, addition, produit matriciel, transposée, matrice identité et propriétés utiles.",
-      "minutes": 10,
+      "summary": "Dimensions, addition, produit matriciel, matrices élémentaires, transposée, matrice identité et propriétés utiles.",
+      "minutes": 12,
       "file": "1-1-matrices.md"
     },
     {
       "id": "1-2-systemes-gauss",
       "number": "1.2",
       "title": "Systèmes linéaires et méthode de Gauss",
-      "summary": "Écriture AX = B, opérations élémentaires sur les lignes et résolution d'un système par échelonnement.",
-      "minutes": 12,
+      "summary": "Écriture AX = B, opérations élémentaires sur les lignes, rang d'un système et résolution par échelonnement.",
+      "minutes": 14,
       "file": "1-2-systemes-gauss.md"
     },
     {
@@ -46,8 +51,24 @@
       "file": "1-3-espaces-vectoriels.md"
     },
     {
-      "id": "1-4-valeurs-propres-formes",
+      "id": "1-5-applications-lineaires",
       "number": "1.4",
+      "title": "Applications linéaires",
+      "summary": "Définition, noyau et image, injectivité et surjectivité, théorème du rang, matrice d'une application linéaire.",
+      "minutes": 14,
+      "file": "1-5-applications-lineaires.md"
+    },
+    {
+      "id": "1-6-determinants",
+      "number": "1.5",
+      "title": "Déterminants",
+      "summary": "Déterminant 2×2 et 3×3, développement par cofacteurs, propriétés, critère d'inversibilité, règle de Cramer.",
+      "minutes": 14,
+      "file": "1-6-determinants.md"
+    },
+    {
+      "id": "1-4-valeurs-propres-formes",
+      "number": "1.6",
       "title": "Valeurs propres et formes quadratiques",
       "summary": "Valeurs et vecteurs propres, diagonalisation et réduction d'une forme quadratique symétrique.",
       "minutes": 12,

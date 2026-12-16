@@ -1,0 +1,343 @@
+{
+  "id": "arithmetique-algorithmique",
+  "order": 8,
+  "title": "Arithmétique algorithmique",
+  "tagline": "PGCD d'Euclide, nombres premiers, crible, changements de base, Horner, Syracuse et Newton.",
+  "emoji": "🔢",
+  "color": "#14B8A6",
+  "level": "Intermédiaire",
+  "minutes": 46,
+  "pitch": [
+    "Bonjour ! Je te propose **« Arithmétique algorithmique »** 🔢.",
+    "Beaucoup d'exercices classiques reposent sur des propriétés des nombres. Tu apprends à les transformer en algorithmes rapides : au lieu de tout essayer, on utilise la mathématique.",
+    "PGCD et PPCM, primalité jusqu'à √n, crible d'Ératosthène, conversion binaire et hexadécimale, décomposition en facteurs premiers, racine carrée de Newton."
+  ],
+  "benefits": [
+    "Calculer PGCD et PPCM avec l'algorithme d'Euclide",
+    "Tester la primalité en O(√n) et construire un crible",
+    "Changer de base avec les divisions successives et la méthode de Horner",
+    "Décomposer un entier en facteurs premiers",
+    "Approcher une racine carrée par la méthode de Newton"
+  ],
+  "prerequisites": [
+    {
+      "formation": "logique-algorithmique-pseudo-code",
+      "why": "Elle pose la grammaire de base : affectation, conditions, boucles, tableaux et fonctions."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "pgcd-ppcm",
+      "title": "PGCD et PPCM",
+      "emoji": "🤝",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "L'algorithme d'**Euclide** repose sur `PGCD(a, b) = PGCD(b, a MOD b)` avec `PGCD(a, 0) = a`. Le **PPCM** s'en déduit : `PPCM(a, b) = (a DIV PGCD(a, b)) × b`."
+        },
+        {
+          "type": "code",
+          "title": "PGCD itératif",
+          "sql": "TANT QUE b ≠ 0 FAIRE\n    r ← a MOD b\n    a ← b\n    b ← r\nFINTANTQUE\n// PGCD = a",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Que vaut PGCD(252, 105) ?",
+          "hints": [
+            "252 MOD 105 = 42.",
+            "105 MOD 42 = 21.",
+            "42 MOD 21 = 0."
+          ],
+          "accept": [
+            "21"
+          ],
+          "solution": "21",
+          "explain": "(252,105) → (105,42) → (42,21) → (21,0) : le PGCD vaut 21.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "exercise",
+          "q": "Que vaut PPCM(12, 18) ?",
+          "hints": [
+            "PGCD(12, 18) = 6.",
+            "12 × 18 / 6."
+          ],
+          "accept": [
+            "36"
+          ],
+          "solution": "36",
+          "explain": "PPCM = (12 DIV 6) × 18 = 36.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi calcule-t-on `(a DIV PGCD) * b` plutôt que `(a * b) DIV PGCD` ?",
+          "options": [
+            "Parce que DIV est plus rapide que *",
+            "Pour obtenir un résultat différent",
+            "Parce que le PGCD est toujours impair",
+            "Pour éviter un dépassement de capacité sur le produit a × b"
+          ],
+          "answer": 3,
+          "explain": "Le résultat est le même, mais le produit intermédiaire reste petit."
+        }
+      ]
+    },
+    {
+      "id": "premiers",
+      "title": "Nombres premiers et crible",
+      "emoji": "🔍",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Un entier `n ≥ 2` est **premier** s'il n'a pas d'autre diviseur que 1 et lui-même. Il suffit de tester les diviseurs `d` tels que `d × d ≤ n` : un diviseur supérieur à √n a un partenaire inférieur à √n."
+        },
+        {
+          "type": "code",
+          "title": "Test de primalité",
+          "sql": "FONCTION EstPremier(n : Entier) : Booléen\n    SI n < 2 ALORS RETOURNER FAUX FINSI\n    d ← 2\n    TANT QUE d * d <= n FAIRE\n        SI n MOD d = 0 ALORS RETOURNER FAUX FINSI\n        d ← d + 1\n    FINTANTQUE\n    RETOURNER VRAI\nFINFONCTION",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de diviseurs candidats `d` la fonction teste-t-elle pour n = 97 (qui est premier) ?",
+          "hints": [
+            "d prend les valeurs 2, 3, 4, … tant que d × d ≤ 97.",
+            "10 × 10 = 100 > 97."
+          ],
+          "accept": [
+            "8"
+          ],
+          "solution": "8",
+          "explain": "d = 2, 3, …, 9 : 8 tests au lieu de 95. La complexité est O(√n).",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "say",
+          "text": "Le **crible d'Ératosthène** barre, pour chaque `p` encore premier avec `p × p ≤ N`, tous ses multiples à partir de `p × p`."
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de nombres premiers y a-t-il entre 2 et 30 ?",
+          "hints": [
+            "2, 3, 5, 7, 11, 13, 17, 19, 23, 29."
+          ],
+          "accept": [
+            "10"
+          ],
+          "solution": "10",
+          "explain": "Dix nombres premiers : 2, 3, 5, 7, 11, 13, 17, 19, 23, 29.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Quel est le seul nombre premier pair ?",
+          "options": [
+            "4",
+            "0",
+            "1",
+            "2"
+          ],
+          "answer": 3,
+          "explain": "Tout autre nombre pair est divisible par 2. 0 et 1 ne sont pas premiers."
+        }
+      ]
+    },
+    {
+      "id": "bases",
+      "title": "Changements de base",
+      "emoji": "🔟",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Pour passer du décimal à une base `B`, on **divise** successivement par `B` et on lit les restes **à l'envers**. Pour l'inverse, la méthode de **Horner** : `v ← v × B + chiffre`, de gauche à droite."
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est l'écriture binaire de 45 ?",
+          "hints": [
+            "45 = 22 × 2 + 1.",
+            "Les restes successifs sont 1, 0, 1, 1, 0, 1 : lis-les à l'envers."
+          ],
+          "accept": [
+            "101101"
+          ],
+          "solution": "101101",
+          "explain": "45 = 32 + 8 + 4 + 1 = 101101₂.",
+          "placeholder": "écriture binaire"
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est la valeur décimale du nombre binaire 1011 ?",
+          "hints": [
+            "Horner : 1, 1×2+0 = 2, 2×2+1 = 5, 5×2+1 = ?"
+          ],
+          "accept": [
+            "11"
+          ],
+          "solution": "11",
+          "explain": "1, 2, 5, 11 : 1011₂ = 8 + 2 + 1 = 11.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "exercise",
+          "q": "Quelle est la valeur décimale de 2F en hexadécimal ? (A = 10 … F = 15)",
+          "hints": [
+            "2 × 16 + F."
+          ],
+          "accept": [
+            "47"
+          ],
+          "solution": "47",
+          "explain": "2 × 16 + 15 = 47.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Combien de chiffres binaires faut-il pour écrire 255 ?",
+          "options": [
+            "7",
+            "255",
+            "9",
+            "8"
+          ],
+          "answer": 3,
+          "explain": "255 = 11111111₂ : huit bits. 2⁸ − 1 = 255."
+        }
+      ]
+    },
+    {
+      "id": "facteurs",
+      "title": "Décomposition en facteurs premiers",
+      "emoji": "🧱",
+      "minutes": 8,
+      "steps": [
+        {
+          "type": "say",
+          "text": "On divise `n` par 2, puis par 3, etc., tant que le diviseur divise `n`. On s'arrête quand `d × d > n` : ce qui reste (s'il est supérieur à 1) est lui-même premier."
+        },
+        {
+          "type": "code",
+          "title": "Facteurs premiers",
+          "sql": "d ← 2\nTANT QUE d * d <= n FAIRE\n    TANT QUE n MOD d = 0 FAIRE\n        Ecrire(d)\n        n ← n DIV d\n    FINTANTQUE\n    d ← d + 1\nFINTANTQUE\nSI n > 1 ALORS Ecrire(n) FINSI",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Combien de facteurs premiers (avec répétitions) a 360 ?",
+          "hints": [
+            "360 = 2 × 2 × 2 × 3 × 3 × 5."
+          ],
+          "accept": [
+            "6"
+          ],
+          "solution": "6",
+          "explain": "360 = 2³ × 3² × 5 : 3 + 2 + 1 = 6 facteurs.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "exercise",
+          "q": "Décompose 91 en produit de deux nombres premiers. (écris-les séparés par ×)",
+          "hints": [
+            "91 n'est pas divisible par 2, 3, 5.",
+            "Essaie 7."
+          ],
+          "accept": [
+            "7 × 13",
+            "7×13",
+            "7 x 13",
+            "13 × 7",
+            "13×7"
+          ],
+          "solution": "7 × 13",
+          "explain": "91 = 7 × 13 : on teste d = 2, 3, 5 sans succès, puis d = 7 divise 91, le reste 13 est premier.",
+          "placeholder": "produit"
+        },
+        {
+          "type": "choice",
+          "q": "Pourquoi s'arrête-t-on quand d × d > n ?",
+          "options": [
+            "Parce qu'on a déjà trouvé tous les facteurs",
+            "Parce que d est trop grand pour la mémoire",
+            "Parce que n devient pair",
+            "Parce que le reste de n est alors premier"
+          ],
+          "answer": 3,
+          "explain": "Si n avait un diviseur d' ≥ d avec d'² > n, son partenaire serait < d et aurait déjà été divisé."
+        }
+      ]
+    },
+    {
+      "id": "suites-newton",
+      "title": "Suites et approximations",
+      "emoji": "🌱",
+      "minutes": 9,
+      "steps": [
+        {
+          "type": "say",
+          "text": "La **suite de Syracuse** applique `u ← u DIV 2` si `u` est pair, `u ← 3u + 1` sinon, jusqu'à 1. On conjecture qu'on atteint toujours 1 (jamais démontré)."
+        },
+        {
+          "type": "exercise",
+          "q": "Combien d'étapes compte la suite de Syracuse depuis 6 pour atteindre 1 ?",
+          "hints": [
+            "6, 3, 10, 5, 16, 8, 4, 2, 1."
+          ],
+          "accept": [
+            "8"
+          ],
+          "solution": "8",
+          "explain": "6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1 : 8 étapes.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "say",
+          "text": "**Newton** : pour approcher √a, on répète `x ← (x + a / x) / 2`. La précision double presque à chaque étape."
+        },
+        {
+          "type": "exercise",
+          "q": "Pour a = 2 en partant de x = 1, quelle est la valeur de x après la première itération ?",
+          "hints": [
+            "(1 + 2 / 1) / 2."
+          ],
+          "accept": [
+            "1,5",
+            "1.5"
+          ],
+          "solution": "1,5",
+          "explain": "(1 + 2) / 2 = 1,5. Puis 1,41667, 1,41422, 1,41421 : on converge vers √2 ≈ 1,41421.",
+          "placeholder": "nombre"
+        },
+        {
+          "type": "choice",
+          "q": "Comment compare-t-on deux réels dans un algorithme ?",
+          "options": [
+            "On ne peut pas les comparer",
+            "Avec =",
+            "Avec une tolérance : |a − b| < 0,000001",
+            "Avec DIV"
+          ],
+          "answer": 2,
+          "explain": "Les réels sont des approximations : on teste si leur écart est assez petit."
+        },
+        {
+          "type": "choice",
+          "q": "Qu'est-ce qu'un nombre parfait ?",
+          "options": [
+            "Un nombre égal à la somme de ses diviseurs propres (6, 28…)",
+            "Un carré",
+            "Un nombre premier pair",
+            "Un nombre divisible par 10"
+          ],
+          "answer": 0,
+          "explain": "6 = 1 + 2 + 3 et 28 = 1 + 2 + 4 + 7 + 14."
+        }
+      ]
+    }
+  ],
+  "publishedAt": "2026-12-08T08:00:00.000Z"
+}
