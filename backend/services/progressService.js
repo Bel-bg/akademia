@@ -311,6 +311,7 @@ async function isUsernameTakenSupabase(username, excludeUserId = null) {
 }
 
 async function upsertSupabaseProfile(accessToken, { id, username, filiere, programme, annee, xp, level, streak }) {
+  const writeToken = getSupabaseConfig()?.serviceRoleKey ? null : accessToken;
   const now = new Date().toISOString();
   const spec = normalizeFiliere(filiere);
   const payload = {
@@ -326,7 +327,7 @@ async function upsertSupabaseProfile(accessToken, { id, username, filiere, progr
     updated_at: now,
   };
   try {
-    await supabaseRequest('/rest/v1/profiles?on_conflict=id', accessToken, {
+    await supabaseRequest('/rest/v1/profiles?on_conflict=id', writeToken, {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify(payload),
@@ -334,7 +335,7 @@ async function upsertSupabaseProfile(accessToken, { id, username, filiere, progr
   } catch {
     // Colonne manquante (schéma pas encore migré) : on réessaie sans filière, année ni programme.
     const { filiere: _omit, annee: _omitAnnee, programme: _omitProgramme, ...fallbackPayload } = payload;
-    await supabaseRequest('/rest/v1/profiles?on_conflict=id', accessToken, {
+    await supabaseRequest('/rest/v1/profiles?on_conflict=id', writeToken, {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify(fallbackPayload),
@@ -463,7 +464,7 @@ async function signUpUser({ email, password, username, filiere, annee, programme
     });
 
     if (userId && (accessToken || cfg.serviceRoleKey)) {
-      const authBearer = accessToken || cfg.serviceRoleKey;
+      const authBearer = cfg.serviceRoleKey || accessToken;
       try {
         await upsertSupabaseProfile(authBearer, {
           id: userId,
@@ -1058,6 +1059,7 @@ async function loadProgress(accessToken, userId) {
 
 async function saveProgress(accessToken, userId, state) {
   if (isSupabaseConfigured()) {
+    const writeToken = getSupabaseConfig()?.serviceRoleKey ? null : accessToken;
     const profile = await getProfile(accessToken, userId).catch(() => null);
     const identity = identityOf({
       programme: profile?.programme,
@@ -1069,7 +1071,7 @@ async function saveProgress(accessToken, userId, state) {
     normalized.theme = identity.theme;
     const now = new Date().toISOString();
 
-    await supabaseRequest('/rest/v1/user_state?on_conflict=user_id', accessToken, {
+    await supabaseRequest('/rest/v1/user_state?on_conflict=user_id', writeToken, {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify({
@@ -1093,7 +1095,7 @@ async function saveProgress(accessToken, userId, state) {
         updated_at: now,
       };
       try {
-        await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, accessToken, {
+        await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, writeToken, {
           method: 'PATCH',
           headers: { Prefer: 'return=minimal' },
           body: JSON.stringify(patchBody),
@@ -1101,14 +1103,14 @@ async function saveProgress(accessToken, userId, state) {
       } catch {
         const { character_id: _omitChar, badge_tier: _omitTier, ...withoutCosmetics } = patchBody;
         try {
-          await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, accessToken, {
+          await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, writeToken, {
             method: 'PATCH',
             headers: { Prefer: 'return=minimal' },
             body: JSON.stringify(withoutCosmetics),
           });
         } catch {
           const { filiere: _omit, ...fallbackPatch } = withoutCosmetics;
-          await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, accessToken, {
+          await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, writeToken, {
             method: 'PATCH',
             headers: { Prefer: 'return=minimal' },
             body: JSON.stringify(fallbackPatch),
@@ -1119,7 +1121,7 @@ async function saveProgress(accessToken, userId, state) {
       const authUser = await verifyAccessToken(accessToken);
       const fallbackUsername =
         authUser?.username || `etudiant_${String(userId).replace(/-/g, '').slice(0, 6)}`;
-      await upsertSupabaseProfile(accessToken, {
+      await upsertSupabaseProfile(writeToken, {
         id: userId,
         username: fallbackUsername,
         filiere: normalized.filiere || authUser?.filiere || undefined,

@@ -92,35 +92,30 @@ alter table public.profiles   enable row level security;
 alter table public.user_state enable row level security;
 alter table public.battles    enable row level security;
 
--- Politiques profiles
+-- Politiques profiles (lecture pour authenticated/anon, écriture gérée exclusivement via backend/service_role)
 drop policy if exists "profiles_select" on public.profiles;
 create policy "profiles_select" on public.profiles for select to authenticated using (true);
 
 drop policy if exists "profiles_insert_own" on public.profiles;
-create policy "profiles_insert_own" on public.profiles for insert to authenticated with check (auth.uid() = id);
-
 drop policy if exists "profiles_update_own" on public.profiles;
-create policy "profiles_update_own" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
 
--- Politiques user_state
+-- Politiques user_state (lecture de son propre état, écriture gérée exclusivement via backend/service_role)
 drop policy if exists "state_select_own" on public.user_state;
 create policy "state_select_own" on public.user_state for select to authenticated using (auth.uid() = user_id);
 
 drop policy if exists "state_insert_own" on public.user_state;
-create policy "state_insert_own" on public.user_state for insert to authenticated with check (auth.uid() = user_id);
-
 drop policy if exists "state_update_own" on public.user_state;
-create policy "state_update_own" on public.user_state for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
 -- Politiques battles (lecture pour tous, écriture gérée via backend/service role)
 drop policy if exists "battles_select" on public.battles;
 create policy "battles_select" on public.battles for select to authenticated using (true);
 
--- Permissions de base pour les rôles authenticated et anon
+-- Permissions de base pour les rôles authenticated et anon (lecture seule sur progression/profils)
 grant usage on schema public to anon, authenticated;
-grant select on public.profiles to anon;
-grant select, insert, update on public.profiles to authenticated;
-grant select, insert, update on public.user_state to authenticated;
+grant select on public.profiles to anon, authenticated;
+revoke insert, update, delete on public.profiles from anon, authenticated;
+grant select on public.user_state to authenticated;
+revoke insert, update, delete on public.user_state from anon, authenticated;
 grant select on public.battles to anon, authenticated;
 grant select on public.filiere_scores to anon, authenticated;
 

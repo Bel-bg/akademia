@@ -45,6 +45,10 @@ const XP = {
   dailyBonus: 20,
   base: { 1: 10, 2: 15, 3: 20 },
 };
+// Plafonds journaliers anti-farm sur les actions répétables (XP brute avant multiplicateur d'événement).
+const DAILY_QUIZ_XP_CAP = 2000;
+const DAILY_CARDS_XP_CAP = 200;
+const DAILY_EXAM_PARTICIPATION_CAP = 5;
 const BOX_DAYS = { 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
 
 // Personnages de profil : débloqués par palier d'XP totale (jamais retirée, jamais « dépensée » — voir
@@ -136,13 +140,36 @@ function defaultState() {
   };
 }
 
+function sanitizeDaily(rawDaily, today = todayKey()) {
+  const src = rawDaily && typeof rawDaily === 'object' && !Array.isArray(rawDaily) ? rawDaily : {};
+  const date = typeof src.date === 'string' ? src.date : today;
+  if (date !== today) {
+    return { date: today, xp: 0, quizXp: 0, cardsXp: 0, examParticipation: 0, rewardedQuizIds: [], rewardedCardIds: [] };
+  }
+  const cleanIds = (list) =>
+    Array.isArray(list) ? [...new Set(list.filter((id) => typeof id === 'string' && id.length <= 160))].slice(-2000) : [];
+  return {
+    date,
+    xp: Math.max(0, Math.floor(Number(src.xp) || 0)),
+    quizXp: Math.max(0, Math.floor(Number(src.quizXp) || 0)),
+    cardsXp: Math.max(0, Math.floor(Number(src.cardsXp) || 0)),
+    examParticipation: Math.max(0, Math.floor(Number(src.examParticipation) || 0)),
+    rewardedQuizIds: cleanIds(src.rewardedQuizIds),
+    rewardedCardIds: cleanIds(src.rewardedCardIds),
+  };
+}
+
 function normalizeState(raw) {
   const base = defaultState();
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
   const state = { ...base, ...raw };
+  state.xp = Math.max(0, Math.floor(Number(raw.xp) || 0));
+  state.streak = Math.max(0, Math.floor(Number(raw.streak) || 0));
+  state.bestStreak = Math.max(state.streak, Math.floor(Number(raw.bestStreak) || 0));
   state.filiere = normalizeFiliere(raw.filiere);
   state.theme = themeForFiliere(state.filiere);
-  state.daily = { ...base.daily, ...(raw.daily || {}) };
+  state.daily = { ...base.daily, ...(raw.daily && typeof raw.daily === 'object' ? raw.daily : {}) };
+  state.daily.xp = Math.max(0, Math.floor(Number(state.daily.xp) || 0));
   state.counters = { ...base.counters, ...(raw.counters || {}) };
   for (const key of ['chaptersRead', 'formations', 'quests', 'studySprints', 'archivedModules', 'attempts', 'badges', 'review', 'chapterStats', 'examBest']) {
     if (!raw[key] || typeof raw[key] !== 'object') state[key] = base[key];
@@ -174,7 +201,7 @@ function badgeIds(state, modules) {
 function touch(state, gain) {
   const today = todayKey();
   const streak = state.lastActive === today ? state.streak : state.lastActive && dayDifference(state.lastActive, today) === 1 ? state.streak + 1 : 1;
-  const daily = state.daily.date === today ? { ...state.daily } : { date: today, xp: 0 };
+  const daily = sanitizeDaily(state.daily, today);
   const goalReached = daily.xp < state.dailyGoal && daily.xp + gain >= state.dailyGoal;
   const total = state.xp + gain + (goalReached ? XP.dailyBonus : 0);
   daily.xp += gain + (goalReached ? XP.dailyBonus : 0);
@@ -298,34 +325,50 @@ function applyQuiz(state, modules, input, content) {
   const module = requireModule(input.moduleId, content);
   if (!['qcm', 'blitz', 'review'].includes(input.kind) || !Array.isArray(input.results) || input.results.length > 100) throw new Error('Tentative invalide');
   const questions = new Map(content.getQuiz(input.moduleId).map((question) => [question.id, question]));
+  const today = todayKey();
+  const daily = sanitizeDaily(state.daily, today);
+  const rewardedSet = new Set(daily.rewardedQuizIds);
   const ids = new Set();
   let combo = 0;
   let maxCombo = 0;
   let answerXp = 0;
+  let newlyRewardedCount = 0;
   const results = input.results.map((result) => {
     const question = questions.get(result.id);
     if (!question || ids.has(result.id) || !Number.isInteger(result.answerIndex) || result.answerIndex < 0 || result.answerIndex >= question.options.length) throw new Error('Réponse invalide');
     ids.add(result.id);
     const correct = result.answerIndex === question.answer;
     const elapsedSeconds = Math.max(0, Math.min(60, Number(result.elapsedSeconds) || 0));
+    const qKey = `${input.moduleId}:${question.id}`;
     if (correct) {
       combo += 1;
       maxCombo = Math.max(maxCombo, combo);
-      answerXp += Math.round(XP.base[question.difficulty] * (1 + Math.min(combo - 1, 4) * 0.25)) + (elapsedSeconds < 6 ? 3 : 0);
+      if (!rewardedSet.has(qKey)) {
+        rewardedSet.add(qKey);
+        newlyRewardedCount += 1;
+        answerXp += Math.round(XP.base[question.difficulty] * (1 + Math.min(combo - 1, 4) * 0.25)) + (elapsedSeconds < 6 ? 3 : 0);
+      }
     } else combo = 0;
     return { id: question.id, chapter: question.chapter, correct };
   });
   const correctCount = results.filter((result) => result.correct).length;
   const total = results.length;
   const perfect = total >= 5 && correctCount === total;
-  const lines = [];
-  if (answerXp > 0) lines.push({ label: `${correctCount} bonne${correctCount > 1 ? 's' : ''} réponse${correctCount > 1 ? 's' : ''}`, xp: answerXp });
   let bonus = 0;
-  if (input.kind !== 'blitz') {
-    if (perfect) { bonus = XP.perfectQuiz; lines.push({ label: 'Sans faute !', xp: bonus }); }
-    else if (total >= 5 && correctCount / total >= 0.8) { bonus = XP.goodQuiz; lines.push({ label: 'Plus de 80 %', xp: bonus }); }
+  if (input.kind !== 'blitz' && newlyRewardedCount > 0) {
+    if (perfect && newlyRewardedCount === total) bonus = XP.perfectQuiz;
+    else if (total >= 5 && correctCount / total >= 0.8 && newlyRewardedCount >= Math.ceil(total * 0.8)) bonus = XP.goodQuiz;
   }
-  const today = todayKey();
+  const remainingQuizCap = Math.max(0, DAILY_QUIZ_XP_CAP - daily.quizXp);
+  const cappedTotal = Math.min(remainingQuizCap, answerXp + bonus);
+  const cappedAnswerXp = Math.min(answerXp, cappedTotal);
+  const cappedBonus = Math.max(0, cappedTotal - cappedAnswerXp);
+  const lines = [];
+  if (cappedAnswerXp > 0) lines.push({ label: `${newlyRewardedCount} bonne${newlyRewardedCount > 1 ? 's' : ''} réponse${newlyRewardedCount > 1 ? 's' : ''}`, xp: cappedAnswerXp });
+  if (cappedBonus === XP.perfectQuiz) lines.push({ label: 'Sans faute !', xp: cappedBonus });
+  else if (cappedBonus === XP.goodQuiz) lines.push({ label: 'Plus de 80 %', xp: cappedBonus });
+  else if (cappedBonus > 0) lines.push({ label: 'Bonus quiz', xp: cappedBonus });
+
   const review = { ...state.review };
   const chapterStats = { ...state.chapterStats };
   for (const result of results) {
@@ -340,6 +383,11 @@ function applyQuiz(state, modules, input, content) {
   }
   const next = {
     ...state,
+    daily: {
+      ...daily,
+      quizXp: daily.quizXp + cappedTotal,
+      rewardedQuizIds: [...rewardedSet].slice(-2000),
+    },
     review,
     chapterStats,
     counters: {
@@ -350,8 +398,8 @@ function applyQuiz(state, modules, input, content) {
       maxCombo: Math.max(state.counters.maxCombo, maxCombo),
     },
   };
-  const attempted = addAttempt(next, { moduleId: module.id, kind: input.kind, label: String(input.label || (input.kind === 'blitz' ? 'Défi éclair' : 'QCM')).slice(0, 120), score: correctCount, max: total, xp: answerXp + bonus });
-  return { ...finish(attempted, modules, { score: correctCount, max: total }, lines, answerXp + bonus), results };
+  const attempted = addAttempt(next, { moduleId: module.id, kind: input.kind, label: String(input.label || (input.kind === 'blitz' ? 'Défi éclair' : 'QCM')).slice(0, 120), score: correctCount, max: total, xp: cappedTotal });
+  return { ...finish(attempted, modules, { score: correctCount, max: total }, lines, cappedTotal), results };
 }
 
 function applyExam(state, modules, input, content) {
@@ -360,15 +408,28 @@ function applyExam(state, modules, input, content) {
   const exam = Number.isInteger(examNumber) && examNumber > 0 ? content.getExam(module.id, examNumber) : null;
   const score = Number(input.score);
   if (!exam || !Number.isFinite(score) || score < 0 || score > exam.points) throw new Error('Note invalide');
+  const today = todayKey();
+  const daily = sanitizeDaily(state.daily, today);
   const key = `${module.id}:${exam.n}`;
   const previous = state.examBest[key];
-  const gain = previous ? 10 + Math.max(0, Math.round(((score - previous.score) / exam.points) * 200)) : Math.round((score / exam.points) * 200);
+  let participationXp = 0;
+  let nextParticipationCount = daily.examParticipation;
+  if (previous && daily.examParticipation < DAILY_EXAM_PARTICIPATION_CAP) {
+    participationXp = 10;
+    nextParticipationCount += 1;
+  }
+  const improvementXp = previous ? Math.max(0, Math.round(((score - previous.score) / exam.points) * 200)) : Math.round((score / exam.points) * 200);
+  const gain = previous ? participationXp + improvementXp : improvementXp;
   const lines = previous
-    ? [{ label: 'Participation', xp: 10 }, ...(gain > 10 ? [{ label: 'Progression sur ton meilleur score', xp: gain - 10 }] : [])]
+    ? [
+        ...(participationXp ? [{ label: 'Participation', xp: participationXp }] : []),
+        ...(improvementXp > 0 ? [{ label: 'Progression sur ton meilleur score', xp: improvementXp }] : []),
+      ]
     : [{ label: `Première tentative : ${Math.round(score * 100) / 100}/${exam.points}`, xp: gain }];
   const best = !previous || score > previous.score ? { score, max: exam.points } : previous;
   const next = {
     ...state,
+    daily: { ...daily, examParticipation: nextParticipationCount },
     examBest: { ...state.examBest, [key]: best },
     counters: { ...state.counters, exams: state.counters.exams + 1 },
   };
@@ -384,17 +445,34 @@ function applyCards(state, modules, input, content) {
   const unknown = [...new Set(input.unknown)];
   if ([...known, ...unknown].some((id) => !cards.has(id)) || known.some((id) => unknown.includes(id))) throw new Error('Carte invalide');
   const today = todayKey();
+  const daily = sanitizeDaily(state.daily, today);
+  const rewardedCards = new Set(daily.rewardedCardIds);
   const review = { ...state.review };
+  let newKnownCount = 0;
   for (const id of known) {
     const key = `${module.id}:fc:${id}`;
+    if (!rewardedCards.has(key)) {
+      rewardedCards.add(key);
+      newKnownCount += 1;
+    }
     const current = review[key];
     if (current) { const next = promote(current, today); if (next) review[key] = next; else delete review[key]; }
     else review[key] = { box: 2, due: dateOffset(today, 3), seen: 1, ivl: 3, ease: 2.5, lapses: 0 };
   }
   for (const id of unknown) review[`${module.id}:fc:${id}`] = demote(review[`${module.id}:fc:${id}`], today);
-  const gain = Math.min(XP.cardCap, known.length * XP.cardKnown);
-  const lines = gain ? [{ label: `${known.length} carte${known.length > 1 ? 's' : ''} maîtrisée${known.length > 1 ? 's' : ''}`, xp: gain }] : [];
-  const next = { ...state, review, counters: { ...state.counters, cardsKnown: state.counters.cardsKnown + known.length } };
+  const rawGain = Math.min(XP.cardCap, newKnownCount * XP.cardKnown);
+  const gain = Math.min(Math.max(0, DAILY_CARDS_XP_CAP - daily.cardsXp), rawGain);
+  const lines = gain ? [{ label: `${newKnownCount} carte${newKnownCount > 1 ? 's' : ''} maîtrisée${newKnownCount > 1 ? 's' : ''}`, xp: gain }] : [];
+  const next = {
+    ...state,
+    daily: {
+      ...daily,
+      cardsXp: daily.cardsXp + gain,
+      rewardedCardIds: [...rewardedCards].slice(-2000),
+    },
+    review,
+    counters: { ...state.counters, cardsKnown: state.counters.cardsKnown + known.length },
+  };
   const attempted = addAttempt(next, { moduleId: module.id, kind: 'cards', label: 'Cartes mémoire', score: known.length, max: known.length + unknown.length, xp: gain });
   return finish(attempted, modules, { score: known.length, max: known.length + unknown.length }, lines, gain);
 }

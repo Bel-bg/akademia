@@ -58,6 +58,7 @@ app.use('/api', limiter(60 * 1000, 300, 'Trop de requêtes, réessayez dans une 
 app.use('/api', controlService.gate);
 const authLimiter = limiter(15 * 60 * 1000, 20, 'Trop de tentatives, réessayez dans quelques minutes.');
 const writeLimiter = limiter(60 * 1000, 60, 'Vous publiez trop vite, patientez un instant.');
+const progressLimiter = limiter(60 * 1000, 60, 'Trop d’actions enregistrées, patientez un instant.');
 app.use((req, _res, next) => {
   progressService.runWithRequestContext(req.headers, next);
 });
@@ -809,7 +810,20 @@ app.get('/api/progress', requireUser, async (req, res, next) => {
   }
 });
 
-app.post('/api/progress/actions', requireUser, async (req, res, next) => {
+// Verrou par utilisateur : sérialise les mutations de progression pour empêcher les courses concurrentes (race conditions).
+const userProgressLocks = new Map();
+function withUserProgressLock(userId, task) {
+  const prev = userProgressLocks.get(userId) || Promise.resolve();
+  const next = prev.then(task, task);
+  const cleanup = next.then(
+    () => { if (userProgressLocks.get(userId) === cleanup) userProgressLocks.delete(userId); },
+    () => { if (userProgressLocks.get(userId) === cleanup) userProgressLocks.delete(userId); },
+  );
+  userProgressLocks.set(userId, cleanup);
+  return next;
+}
+
+app.post('/api/progress/actions', requireUser, progressLimiter, async (req, res, next) => {
   try {
     const rawActionId = req.body?.actionId;
     if (
@@ -821,54 +835,58 @@ app.post('/api/progress/actions', requireUser, async (req, res, next) => {
       return res.status(400).json({ error: 'Identifiant d’action invalide.' });
     }
     const actionId = rawActionId || crypto.randomUUID();
-    if (rawActionId) {
-      const previousResult = await progressService.getActionReceipt(
+    const { finalResult, leaderboardBefore, cached } = await withUserProgressLock(req.auth.user.id, async () => {
+      if (rawActionId) {
+        const previousResult = await progressService.getActionReceipt(
+          req.auth.accessToken,
+          req.auth.user.id,
+          actionId,
+        );
+        if (previousResult) return { finalResult: previousResult, leaderboardBefore: null, cached: true };
+      }
+
+      let lbBefore = null;
+      if (notificationService.storageConfigured()) {
+        try {
+          // « Dépassé » s'entend dans le classement de sa propre année.
+          lbBefore = await progressService.getLeaderboard(
+            req.auth.accessToken,
+            1000,
+            { classe: cursus.classCode(req.auth.user.programme, req.auth.user.annee) },
+          );
+        } catch {
+          /* les notifications ne bloquent pas la progression */
+        }
+      }
+      const current = await progressService.loadProgress(req.auth.accessToken, req.auth.user.id);
+      const action = req.body?.action || req.body;
+      const result = progressionService.applyAction(
+        current || progressionService.defaultState(),
+        action,
+        contentService,
+      );
+      const savedState = await progressService.saveProgress(
+        req.auth.accessToken,
+        req.auth.user.id,
+        result.state,
+      );
+      const computedResult = {
+        ...result,
+        state: savedState,
+        filiere: savedState.filiere,
+        theme: savedState.theme,
+      };
+      await progressService.saveActionReceipt(
         req.auth.accessToken,
         req.auth.user.id,
         actionId,
+        computedResult,
       );
-      if (previousResult) return res.json(previousResult);
-    }
+      return { finalResult: computedResult, leaderboardBefore: lbBefore, cached: false };
+    });
 
-    let leaderboardBefore = null;
-    if (notificationService.storageConfigured()) {
-      try {
-        // « Dépassé » s'entend dans le classement de sa propre année.
-        leaderboardBefore = await progressService.getLeaderboard(
-          req.auth.accessToken,
-          1000,
-          { classe: cursus.classCode(req.auth.user.programme, req.auth.user.annee) },
-        );
-      } catch {
-        /* les notifications ne bloquent pas la progression */
-      }
-    }
-    const current = await progressService.loadProgress(req.auth.accessToken, req.auth.user.id);
-    const action = req.body?.action || req.body;
-    const result = progressionService.applyAction(
-      current || progressionService.defaultState(),
-      action,
-      contentService,
-    );
-    const savedState = await progressService.saveProgress(
-      req.auth.accessToken,
-      req.auth.user.id,
-      result.state,
-    );
-    const finalResult = {
-      ...result,
-      state: savedState,
-      filiere: savedState.filiere,
-      theme: savedState.theme,
-    };
-    await progressService.saveActionReceipt(
-      req.auth.accessToken,
-      req.auth.user.id,
-      actionId,
-      finalResult,
-    );
     res.json(finalResult);
-    if (leaderboardBefore) {
+    if (!cached && leaderboardBefore) {
       void (async () => {
         try {
           const leaderboardAfter = await progressService.getLeaderboard(
@@ -902,42 +920,54 @@ app.post('/api/progress/actions', requireUser, async (req, res, next) => {
   }
 });
 
-app.post('/api/progress/import', requireUser, async (req, res, next) => {
+app.post('/api/progress/import', requireUser, progressLimiter, async (req, res, next) => {
   try {
-    const current = await progressService.loadProgress(req.auth.accessToken, req.auth.user.id);
-    const isFresh =
-      !current ||
-      (current.xp === 0 &&
-        (!Array.isArray(current.attempts) || current.attempts.length === 0) &&
-        Object.keys(current.chaptersRead || {}).length === 0);
-    if (!isFresh) return res.status(409).json({ error: 'Une progression existe déjà.' });
-    const state = progressionService.importLegacyState(req.body?.state, contentService);
-    const saved = await progressService.saveProgress(req.auth.accessToken, req.auth.user.id, state);
-    return res.json({ state: saved });
+    const outcome = await withUserProgressLock(req.auth.user.id, async () => {
+      const current = await progressService.loadProgress(req.auth.accessToken, req.auth.user.id);
+      const isFresh =
+        !current ||
+        (current.xp === 0 &&
+          (!Array.isArray(current.attempts) || current.attempts.length === 0) &&
+          Object.keys(current.chaptersRead || {}).length === 0 &&
+          Object.keys(current.formations || {}).length === 0 &&
+          Object.keys(current.quests || {}).length === 0);
+      if (!isFresh) return { conflict: true };
+      const state = progressionService.importLegacyState(req.body?.state, contentService);
+      const saved = await progressService.saveProgress(req.auth.accessToken, req.auth.user.id, state);
+      return { conflict: false, state: saved };
+    });
+    if (outcome.conflict) return res.status(409).json({ error: 'Une progression existe déjà.' });
+    return res.json({ state: outcome.state });
   } catch (error) {
     return next(error);
   }
 });
 
-app.post('/api/progress/sync', requireUser, async (req, res, next) => {
+// Synchronisation : ne fait JAMAIS confiance à l'XP, aux badges ni aux compteurs envoyés par le client.
+// L'état calculé par le serveur via /api/progress/actions reste l'unique source de vérité.
+app.post('/api/progress/sync', requireUser, progressLimiter, async (req, res, next) => {
   try {
-    if (!req.body?.state || typeof req.body.state !== 'object') {
+    if (!req.body?.state || typeof req.body.state !== 'object' || Array.isArray(req.body.state)) {
       return res.status(400).json({ error: 'État de progression invalide.' });
     }
-    const current = await progressService.loadProgress(req.auth.accessToken, req.auth.user.id);
-    const incoming = progressionService.normalizeState(req.body.state);
-    const currentXp = Number(current?.xp) || 0;
-    const incomingXp = Math.max(0, Math.min(500000, Number(incoming.xp) || 0));
-    if (current && currentXp > incomingXp) {
-      return res.json({ state: current });
-    }
-    incoming.xp = incomingXp;
-    const saved = await progressService.saveProgress(
-      req.auth.accessToken,
-      req.auth.user.id,
-      incoming,
-    );
-    return res.json({ state: saved });
+    const responseState = await withUserProgressLock(req.auth.user.id, async () => {
+      const current = await progressService.loadProgress(req.auth.accessToken, req.auth.user.id);
+      const base = current ? progressionService.normalizeState(current) : progressionService.defaultState();
+      const rawGoal = Number(req.body.state.dailyGoal);
+      const nextGoal = Number.isInteger(rawGoal) && rawGoal >= 20 && rawGoal <= 500 ? rawGoal : base.dailyGoal;
+      const incomingFiliere = progressionService.normalizeFiliere(req.body.state.filiere);
+      const nextFiliere = base.filiere || incomingFiliere || null;
+      const changed = !current || nextGoal !== base.dailyGoal || nextFiliere !== base.filiere;
+      const safeState = {
+        ...base,
+        dailyGoal: nextGoal,
+        filiere: nextFiliere,
+        theme: progressionService.themeForFiliere(nextFiliere),
+      };
+      if (!changed) return safeState;
+      return progressService.saveProgress(req.auth.accessToken, req.auth.user.id, safeState);
+    });
+    return res.json({ state: responseState });
   } catch (error) {
     return next(error);
   }
@@ -945,21 +975,23 @@ app.post('/api/progress/sync', requireUser, async (req, res, next) => {
 
 async function handleResetProgress(req, res, next) {
   try {
-    const current = await progressService.loadProgress(req.auth.accessToken, req.auth.user.id);
-    const state = {
-      ...progressionService.defaultState(),
-      filiere: progressionService.normalizeFiliere(current?.filiere),
-      theme: current?.theme ?? progressionService.DEFAULT_THEME,
-    };
-    const saved = await progressService.saveProgress(req.auth.accessToken, req.auth.user.id, state);
+    const saved = await withUserProgressLock(req.auth.user.id, async () => {
+      const current = await progressService.loadProgress(req.auth.accessToken, req.auth.user.id);
+      const state = {
+        ...progressionService.defaultState(),
+        filiere: progressionService.normalizeFiliere(current?.filiere),
+        theme: current?.theme ?? progressionService.DEFAULT_THEME,
+      };
+      return progressService.saveProgress(req.auth.accessToken, req.auth.user.id, state);
+    });
     res.json({ ok: true, state: saved });
   } catch (error) {
     next(error);
   }
 }
 
-app.delete('/api/progress', requireUser, handleResetProgress);
-app.post('/api/progress/reset', requireUser, handleResetProgress);
+app.delete('/api/progress', requireUser, progressLimiter, handleResetProgress);
+app.post('/api/progress/reset', requireUser, progressLimiter, handleResetProgress);
 
 app.use((err, _req, res, _next) => {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Corps de requête JSON invalide' });
