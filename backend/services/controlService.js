@@ -13,7 +13,10 @@ const MAX_AUDIT = 200;
 
 let state = { ...DEFAULTS };
 let audit = [];
+let frozenLeaderboard = null; // Tableau complet de tous les scores capturés à l'instant du gel
+let frozenBattle = null; // État Battle capturé à l'instant du gel
 const snapshots = new Map();
+const FREEZE_KV_KEY = 'leaderboard-freeze';
 
 function validUrgentMessage(value) {
   return value && typeof value === 'object' && typeof value.id === 'string' && typeof value.text === 'string' && typeof value.createdAt === 'string' ? value : null;
@@ -30,6 +33,8 @@ function load() {
       urgentMessage: validUrgentMessage(raw.controls?.urgentMessage),
     };
     audit = Array.isArray(raw.audit) ? raw.audit.slice(0, MAX_AUDIT) : [];
+    frozenLeaderboard = state.leaderboardFrozen && Array.isArray(raw.frozenLeaderboard) ? raw.frozenLeaderboard : null;
+    frozenBattle = state.leaderboardFrozen && raw.frozenBattle && typeof raw.frozenBattle === 'object' ? raw.frozenBattle : null;
   } catch {
     /* fichier absent ou corrompu : valeurs par défaut */
   }
@@ -37,7 +42,7 @@ function load() {
 
 function persist() {
   try {
-    fs.writeFileSync(FILE, JSON.stringify({ controls: state, audit }), 'utf8');
+    fs.writeFileSync(FILE, JSON.stringify({ controls: state, audit, frozenLeaderboard, frozenBattle }), 'utf8');
   } catch {
     /* disque en lecture seule : l'état reste en mémoire */
   }
@@ -122,7 +127,14 @@ function update(patch) {
       log('controle', text ? `Message urgent diffusé : « ${text} »` : 'Message urgent retiré');
       continue;
     }
-    if (key === 'leaderboardFrozen') snapshots.clear();
+    if (key === 'leaderboardFrozen') {
+      snapshots.clear();
+      if (!value) {
+        frozenLeaderboard = null;
+        frozenBattle = null;
+        void Promise.resolve().then(() => require('./kvStore').set(FREEZE_KV_KEY, null)).catch(() => {});
+      }
+    }
     log('controle', key === 'banner' ? (value ? `Bannière publiée : « ${value} »` : 'Bannière retirée') : key === 'leaderboardFrozen' ? `Classement ${value ? 'gelé' : 'dégelé'}` : `${key} : ${value ? 'activé' : 'désactivé'}`);
     state[key] = value;
   }
@@ -130,7 +142,57 @@ function update(patch) {
   return get();
 }
 
-// Classement gelé : la première lecture après le gel est conservée et resservie telle quelle à tous.
+// Capture immédiate en mémoire (et dans kvStore) de TOUS les scores à l'instant où le gel est activé.
+async function freezeLeaderboard({ leaderboard, battle } = {}) {
+  frozenLeaderboard = Array.isArray(leaderboard) ? leaderboard.map((row) => ({ ...row })) : [];
+  frozenBattle = battle && typeof battle === 'object' ? JSON.parse(JSON.stringify(battle)) : null;
+  snapshots.clear();
+  persist();
+  try {
+    await require('./kvStore').set(FREEZE_KV_KEY, {
+      capturedAt: new Date().toISOString(),
+      leaderboard: frozenLeaderboard,
+      battle: frozenBattle,
+    });
+  } catch {
+    /* kvStore optionnel */
+  }
+  return { count: frozenLeaderboard.length };
+}
+
+async function ensureFrozenLoaded() {
+  if (!state.leaderboardFrozen) return false;
+  if (frozenLeaderboard !== null) return true;
+  try {
+    const saved = await require('./kvStore').get(FREEZE_KV_KEY);
+    if (saved && Array.isArray(saved.leaderboard)) {
+      frozenLeaderboard = saved.leaderboard;
+      frozenBattle = saved.battle && typeof saved.battle === 'object' ? saved.battle : null;
+      return true;
+    }
+  } catch {
+    /* ignore */
+  }
+  return false;
+}
+
+async function getFrozenLeaderboard({ limit = 50, classe, annee, parseClasse } = {}) {
+  if (!state.leaderboardFrozen) return null;
+  if (!(await ensureFrozenLoaded())) return null;
+  const safeLimit = Math.min(1000, Math.max(1, Number.parseInt(limit, 10) || 50));
+  const wanted = typeof parseClasse === 'function' ? parseClasse(classe, annee) : null;
+  return frozenLeaderboard
+    .filter((row) => !wanted || (row.programme === wanted.programme && row.annee === wanted.annee))
+    .slice(0, safeLimit);
+}
+
+async function getFrozenBattle() {
+  if (!state.leaderboardFrozen) return null;
+  if (!(await ensureFrozenLoaded())) return null;
+  return frozenBattle;
+}
+
+// Classement gelé : si une capture immédiate existe, elle est servie en priorité ; sinon la première lecture est conservée.
 async function leaderboardSnapshot(key, loader) {
   if (!state.leaderboardFrozen) return loader();
   if (snapshots.has(key)) return snapshots.get(key);
@@ -161,4 +223,4 @@ function gate(req, res, next) {
 
 load();
 
-module.exports = { get, getAudit, publicStatus, update, log, gate, effectiveXpMultiplier, leaderboardSnapshot, DEFAULTS };
+module.exports = { get, getAudit, publicStatus, update, log, gate, effectiveXpMultiplier, freezeLeaderboard, getFrozenLeaderboard, getFrozenBattle, leaderboardSnapshot, DEFAULTS };

@@ -58,8 +58,6 @@ const DB_DIR = path.resolve(__dirname, '../data');
 const DB_FILE = path.join(DB_DIR, 'db.json');
 
 const requestContext = new AsyncLocalStorage();
-let cachedRuntimeSupabaseUrl = null;
-let cachedRuntimeSupabaseAnonKey = null;
 
 function isValidSupabaseUrl(url) {
   return (
@@ -84,20 +82,14 @@ function getSupabaseConfig() {
     return { url: envUrl, anonKey: envAnonKey, serviceRoleKey };
   }
 
+  // Sécurité : un URL/clé fourni par en-tête HTTP n'est jamais mis en cache globalement
+  // et ne reçoit JAMAIS la clé privilégiée `serviceRoleKey` (anti-SSRF).
   const store = requestContext.getStore();
   if (store?.supabaseUrl && store?.supabaseAnonKey) {
     return {
       url: store.supabaseUrl,
       anonKey: store.supabaseAnonKey,
-      serviceRoleKey,
-    };
-  }
-
-  if (cachedRuntimeSupabaseUrl && cachedRuntimeSupabaseAnonKey) {
-    return {
-      url: cachedRuntimeSupabaseUrl,
-      anonKey: cachedRuntimeSupabaseAnonKey,
-      serviceRoleKey,
+      serviceRoleKey: null,
     };
   }
 
@@ -110,8 +102,6 @@ function runWithRequestContext(headers, fn) {
     .replace(/\/+$/, '');
   const rawKey = String(headers?.['x-supabase-anon-key'] || '').trim();
   if (isValidSupabaseUrl(rawUrl) && rawKey.length > 20) {
-    cachedRuntimeSupabaseUrl = rawUrl;
-    cachedRuntimeSupabaseAnonKey = rawKey;
     return requestContext.run({ supabaseUrl: rawUrl, supabaseAnonKey: rawKey }, fn);
   }
   return fn();
@@ -1281,7 +1271,8 @@ function parseClasse(classe, anneeLegacy) {
 }
 
 async function getLeaderboard(accessToken, limit = 50, filter = {}) {
-  const safeLimit = Math.min(1000, Math.max(1, Number.parseInt(limit, 10) || 50));
+  const maxLimit = accessToken ? 1000 : 5000;
+  const safeLimit = Math.min(maxLimit, Math.max(1, Number.parseInt(limit, 10) || 50));
   const wanted = parseClasse(filter?.classe, filter?.annee);
   const toRow = (r) => {
     const identity = identityOf(r);
