@@ -1,0 +1,124 @@
+{
+  "id": "patrimoine-bilan-partie-double",
+  "order": 1,
+  "title": "Patrimoine, bilan et partie double",
+  "tagline": "La photo du patrimoine de l'entreprise, et l'outil qui permet de ne pas la refaire après chaque opération : le compte, débit à gauche, crédit à droite.",
+  "emoji": "🧾",
+  "color": "#B91C1C",
+  "level": "Débutant",
+  "minutes": 20,
+  "pitch": [
+    "Bienvenue dans **« Patrimoine, bilan et partie double »** 🧾.",
+    "Tout part d'une idée simple : le **bilan** est une photo du patrimoine de l'entreprise à un instant donné, avec un actif (ce qu'elle possède) toujours égal à un passif (qui a financé tout ça).",
+    "Refaire cette photo après chaque opération serait ingérable : vous découvrirez le **compte** (débit/crédit) et le **principe de la partie double**, qui permettent d'enregistrer au jour le jour sans jamais perdre l'équilibre du bilan.",
+    "C'est le socle de toute la comptabilité générale — tout le reste du module s'appuie dessus."
+  ],
+  "benefits": [
+    "Distinguer actif et passif, et les grandes masses de chaque côté du bilan",
+    "Calculer la situation nette (capitaux propres) d'une entreprise à partir de son actif et de ses dettes",
+    "Dire si un compte augmente au débit ou au crédit selon sa nature (actif, passif, charge, produit)",
+    "Appliquer le principe de la partie double sur une opération simple à deux ou trois comptes"
+  ],
+  "lessons": [
+    {
+      "id": "patrimoine-bilan",
+      "title": "Le patrimoine et le bilan",
+      "emoji": "⚖️",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "La comptabilité générale enregistre, classe et résume les opérations qui affectent le **patrimoine** d'une entreprise : ce qu'elle possède (ses **biens**) et ce qu'elle doit (ses **dettes**). Ce patrimoine est photographié au moins une fois par an, à la clôture de l'**exercice comptable**, dans un document appelé **bilan**."
+        },
+        {
+          "type": "code",
+          "title": "Les deux colonnes du bilan",
+          "sql": "ACTIF (emplois)                    PASSIF (ressources)\n--------------------------         --------------------------\nActif immobilisé                   Capitaux propres\n  terrains, bâtiments, matériel       capital, réserves, résultat\nActif circulant                    Dettes\n  stocks, créances, disponibilités    emprunts, fournisseurs, État\n\nTotal Actif  =  Total Passif        (toujours égal)",
+          "lang": "text"
+        },
+        {
+          "type": "choice",
+          "q": "Que représente le passif d'un bilan ?",
+          "options": [
+            "L'origine des ressources : qui a financé ce que possède l'entreprise (capitaux propres et dettes)",
+            "La liste des biens matériels de l'entreprise",
+            "Le chiffre d'affaires réalisé pendant l'exercice"
+          ],
+          "answer": 0,
+          "explain": "L'actif répond à « que possède l'entreprise ? » (ses emplois) ; le passif répond à « qui a financé ces emplois ? » (ses ressources : capitaux propres et dettes). Un même euro apparaît une fois à l'actif, une fois à l'origine correspondante au passif."
+        },
+        {
+          "type": "exercise",
+          "q": "Une entreprise possède un local (8 000 000 F), du matériel (2 000 000 F), des stocks (1 500 000 F) et 500 000 F en caisse. Elle doit 3 000 000 F à sa banque et 1 000 000 F à un fournisseur. Calculez le total actif et la situation nette (capitaux propres).",
+          "hints": [
+            "Le total actif est la somme de tout ce que l'entreprise possède.",
+            "Situation nette = Actif − Dettes."
+          ],
+          "accept": [
+            "actif 12000000 et situation nette 8000000",
+            "total actif 12 millions, capitaux propres 8 millions"
+          ],
+          "solution": "Total actif = 8 000 000 + 2 000 000 + 1 500 000 + 500 000 = 12 000 000 F. Total dettes = 3 000 000 + 1 000 000 = 4 000 000 F. Situation nette = 12 000 000 − 4 000 000 = 8 000 000 F.",
+          "explain": "La situation nette mesure la richesse réelle de l'entreprise après déduction de ses dettes — c'est exactement ce que représentent les capitaux propres au passif."
+        },
+        {
+          "type": "say",
+          "text": "Le bilan est **toujours équilibré** par construction : chaque ressource financière (passif) a nécessairement été employée quelque part (actif). S'ils ne s'équilibrent pas, c'est le signe d'une erreur d'enregistrement. Attention : le bilan est une **photo** à une date donnée, contrairement au compte de résultat (chapitre 1.6) qui retrace toute la durée de l'exercice."
+        }
+      ]
+    },
+    {
+      "id": "compte-partie-double",
+      "title": "Le compte et la partie double",
+      "emoji": "📒",
+      "minutes": 10,
+      "steps": [
+        {
+          "type": "say",
+          "text": "Refaire un bilan complet après chaque opération serait ingérable. La comptabilité utilise le **compte** : un tableau à deux colonnes, **débit** (gauche) et **crédit** (droite), qui retrace les mouvements d'un même élément. Le sens dans lequel une opération augmente ou diminue un compte dépend de sa **nature**."
+        },
+        {
+          "type": "code",
+          "title": "Qui augmente où ?",
+          "sql": "Compte d'actif (immobilisations, stocks, créances, trésorerie)  -> augmente au DÉBIT\nCompte de charge (achats, salaires, impôts...)                  -> augmente au DÉBIT\nCompte de passif (capitaux propres, dettes)                     -> augmente au CRÉDIT\nCompte de produit (ventes, prestations...)                      -> augmente au CRÉDIT\n\nMnémo : Actif et chArge au débit (le « a » = à gauche)\n        Passif et Produit au crédit (le « p » = à droite)",
+          "lang": "text"
+        },
+        {
+          "type": "exercise",
+          "q": "Un compte « Fournisseurs » (une dette, donc un compte de passif) reçoit une facture d'achat de 200 000 F non encore payée. Ce compte est-il débité ou crédité ?",
+          "hints": [
+            "Fournisseurs est un compte de passif : la dette augmente."
+          ],
+          "accept": [
+            "credite, car un compte de passif augmente au credit",
+            "crédité"
+          ],
+          "solution": "Crédité. Fournisseurs est un compte de passif : la dette augmente (l'entreprise doit maintenant 200 000 F de plus), et un compte de passif augmente au crédit.",
+          "explain": "Débit/crédit ne veulent pas dire « bien » ou « mal » : ce sont juste les noms des deux colonnes. Leur sens dépend entièrement du type de compte."
+        },
+        {
+          "type": "say",
+          "text": "Toute opération comptable s'enregistre dans **au moins deux comptes**, pour un total identique au débit et au crédit : c'est le **principe de la partie double**. ∑ Débits = ∑ Crédits, pour chaque opération. Cette règle traduit une idée simple : chaque opération a une double nature — une ressource (d'où vient la valeur) et un emploi (où elle va)."
+        },
+        {
+          "type": "exercise",
+          "q": "Une entreprise achète des marchandises pour 300 000 F, payées pour moitié comptant (banque) et pour moitié à crédit (fournisseur). Donnez les comptes débités/crédités et leurs montants.",
+          "hints": [
+            "Un compte de charge (Achats) augmente toujours au débit.",
+            "Deux comptes sont crédités ici, pour la moitié chacun."
+          ],
+          "accept": [
+            "debit achats de marchandises 300000, credit banque 150000 et credit fournisseurs 150000",
+            "achats debite de 300000, banque creditee de 150000, fournisseurs credite de 150000"
+          ],
+          "solution": "On débite « Achats de marchandises » de 300 000 F ; on crédite « Banque » de 150 000 F et « Fournisseurs » de 150 000 F. Total débit (300 000) = total crédit (150 000 + 150 000).",
+          "explain": "C'est l'exemple type d'une opération à trois comptes : une seule ligne au débit peut correspondre à plusieurs lignes au crédit, tant que les deux totaux restent égaux."
+        },
+        {
+          "type": "say",
+          "text": "Pour s'y retrouver parmi des centaines de comptes, le **plan comptable OHADA** (utilisé en Afrique francophone) les classe en 8 classes numérotées : 1 à 5 alimentent le **bilan** (ressources durables, immobilisations, stocks, tiers, trésorerie), 6 et 7 alimentent le **compte de résultat** (charges et produits). Vous retrouverez cette numérotation partout dans la suite du module. Direction la partie 2 : **enregistrer les opérations** au journal, au grand livre, et gérer la TVA."
+        }
+      ]
+    }
+  ]
+}
