@@ -2,7 +2,8 @@ import { FormEvent, ReactNode, useCallback, useEffect, useState } from 'react';
 import { Mascot } from '@/components/Mascot';
 import { AdminAuthError, ActivityAccount, ActivityJournal, AnalyticsReport, StorageStatus, AdminStats, Partner, PartnerInput, AdminUserDetail, AuditEntry, Controls, ControlsPatch, UserQuery, UsersPage, adminApi, downloadAccountsCsv } from '@/lib/adminApi';
 
-const KEY = 'akademia:admin-pw';
+const KEY = 'akademia:admin-token';
+const LEGACY_KEY = 'akademia:admin-pw';
 const POLL_MS = 20_000;
 const nf = new Intl.NumberFormat('fr-FR');
 const fmtDuration = (s: number) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${String(s % 60).padStart(2, '0')} s` : ''}` : `${Math.floor(s / 3600)} h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')} min`);
@@ -28,7 +29,13 @@ type Ask = { title: string; body?: string; confirm: string; danger?: boolean; fi
 type Ctx = { activityFocus: { id: string; username: string } | null; openActivity: (u: { id: string; username: string }) => void; pw: string; stats: AdminStats; controls: Controls; audit: AuditEntry[]; busy: boolean; say: Say; ask: (a: Ask) => void; patch: (c: ControlsPatch, ok: string) => Promise<void>; reload: () => Promise<void> };
 
 function readPassword(): string {
-  try { return sessionStorage.getItem(KEY) || ''; } catch { return ''; }
+  try {
+    sessionStorage.removeItem(LEGACY_KEY);
+    const saved = sessionStorage.getItem(KEY) || '';
+    return saved.startsWith('adm.') ? saved : '';
+  } catch {
+    return '';
+  }
 }
 
 const Card = ({ title, action, children, className = '' }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) => (
@@ -733,6 +740,8 @@ function AuditSection({ audit }: Ctx) {
 export default function AdminCenterPage() {
   const [pw, setPw] = useState(readPassword);
   const [draft, setDraft] = useState('');
+  const [totpDraft, setTotpDraft] = useState('');
+  const [totpRequired, setTotpRequired] = useState<boolean | null>(null);
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [controls, setControls] = useState<Controls | null>(null);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
@@ -747,10 +756,14 @@ export default function AdminCenterPage() {
     window.setTimeout(() => setToast((t) => (t && t.text === text ? null : t)), 4500);
   }, []);
   const logout = useCallback((message?: string) => {
-    try { sessionStorage.removeItem(KEY); } catch { /* ignore */ }
-    setPw(''); setStats(null); setControls(null);
+    if (pw) void adminApi.logout(pw);
+    try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(LEGACY_KEY); } catch { /* ignore */ }
+    setPw(''); setTotpDraft(''); setStats(null); setControls(null);
     if (message) say(message, true);
-  }, [say]);
+  }, [pw, say]);
+  useEffect(() => {
+    adminApi.authStatus().then((s) => setTotpRequired(s.totpRequired)).catch(() => {});
+  }, [pw]);
   const load = useCallback(async () => {
     if (!pw) return;
     try {
@@ -787,11 +800,13 @@ export default function AdminCenterPage() {
     if (!draft) return;
     setBusy(true);
     try {
-      await adminApi.stats(draft);
-      try { sessionStorage.setItem(KEY, draft); } catch { /* ignore */ }
-      setPw(draft); setDraft(''); setToast(null);
+      const session = await adminApi.login(draft, totpDraft.trim());
+      try { sessionStorage.setItem(KEY, session.token); } catch { /* ignore */ }
+      setTotpRequired(session.totpRequired);
+      setPw(session.token); setDraft(''); setTotpDraft(''); setToast(null);
     } catch (err) {
-      say(err instanceof AdminAuthError ? 'Mot de passe incorrect.' : err instanceof Error ? err.message : 'Connexion impossible', true);
+      if (err instanceof AdminAuthError && err.totpRequired) setTotpRequired(true);
+      say(err instanceof Error ? err.message : 'Connexion impossible', true);
     } finally {
       setBusy(false);
     }
@@ -807,9 +822,25 @@ export default function AdminCenterPage() {
         <form onSubmit={onLogin} className="card w-full max-w-sm p-7 text-center shadow-pop">
           <div className="grid place-items-center"><Mascot mood="thinking" size={110} /></div>
           <h1 className="h-display mt-1 text-2xl">Centre de contrôle</h1>
-          <p className="mb-4 mt-1 text-sm font-bold text-muted">Accès réservé à l’administrateur d’Akademia.</p>
+          <p className="mb-4 mt-1 text-sm font-bold text-muted">
+            {totpRequired ? 'Double authentification requise (mot de passe + code 2FA).' : 'Accès réservé à l’administrateur d’Akademia.'}
+          </p>
           <input className={FIELD} type="password" autoComplete="current-password" aria-label="Mot de passe administrateur" placeholder="Mot de passe administrateur" value={draft} onChange={(e) => setDraft(e.target.value)} />
-          <button type="submit" className="btn btn-primary btn-lg mt-4 w-full" disabled={busy || !draft}>Entrer</button>
+          {totpRequired !== false && (
+            <input
+              className={`${FIELD} mt-3 text-center tracking-[0.25em]`}
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9\s]*"
+              maxLength={8}
+              autoComplete="one-time-code"
+              aria-label="Code 2FA à 6 chiffres"
+              placeholder={totpRequired ? 'Code 2FA (6 chiffres)' : 'Code 2FA (si activé)'}
+              value={totpDraft}
+              onChange={(e) => setTotpDraft(e.target.value.replace(/[^\d\s]/g, ''))}
+            />
+          )}
+          <button type="submit" className="btn btn-primary btn-lg mt-4 w-full" disabled={busy || !draft || (totpRequired === true && totpDraft.replace(/\s+/g, '').length !== 6)}>Entrer</button>
         </form>
         {toastEl}
       </div>
@@ -840,6 +871,11 @@ export default function AdminCenterPage() {
           <button type="button" className="btn btn-ghost !px-4 !py-2 text-xs" onClick={() => logout()}>Déconnexion</button>
         </header>
         <main className="p-4 lg:p-8">
+          {totpRequired === false && (
+            <div className="mb-5 rounded-2xl border-2 border-accent/60 bg-accent/15 px-4 py-3 text-sm font-bold text-ink">
+              Double authentification inactive : définis <code className="font-mono">ADMIN_TOTP_SECRET</code> sur le serveur (Render) pour exiger un code 2FA à 6 chiffres à chaque connexion sur <code className="font-mono">/centre</code>.
+            </div>
+          )}
           {!ctx ? <p className="text-sm font-bold text-muted" role="status">Chargement des données…</p>
             : section === 'overview' ? <Overview {...ctx} setSection={setSection} />
             : section === 'users' ? <UsersSection {...ctx} />

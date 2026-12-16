@@ -40,16 +40,70 @@ async function adminRequest(path, options = {}) {
   try { return JSON.parse(body); } catch { return null; }
 }
 
+function isBlockedPushHost(hostname) {
+  const host = String(hostname || '').toLowerCase().replace(/\.$/, '');
+  if (!host) return true;
+  if (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    host.endsWith('.arpa')
+  ) {
+    return true;
+  }
+  if (host.startsWith('[') || host.includes(':')) return true; // bloque IPv6 littérales (::1, fe80::, fc00::…)
+  const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4) {
+    const [a, b] = [Number(ipv4[1]), Number(ipv4[2])];
+    if (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      a >= 224 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 100 && b >= 64 && b <= 127)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function assertValidPushEndpoint(endpoint) {
+  let url;
+  try {
+    url = new URL(String(endpoint || ''));
+  } catch {
+    url = null;
+  }
+  if (
+    !url ||
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    (url.port && url.port !== '443') ||
+    String(endpoint).length > 2048 ||
+    isBlockedPushHost(url.hostname)
+  ) {
+    const error = new Error('Abonnement push invalide.');
+    error.status = 400;
+    throw error;
+  }
+}
+
 async function saveSubscription(userId, subscription) {
   if (!subscription || typeof subscription !== 'object'
     || typeof subscription.endpoint !== 'string'
-    || !subscription.endpoint.startsWith('https://')
     || typeof subscription.keys?.auth !== 'string'
     || typeof subscription.keys?.p256dh !== 'string') {
     const error = new Error('Abonnement push invalide.');
     error.status = 400;
     throw error;
   }
+  assertValidPushEndpoint(subscription.endpoint);
   const endpoint = subscription.endpoint;
   await adminRequest('/rest/v1/push_subscriptions?on_conflict=endpoint', {
     method: 'POST',
@@ -59,11 +113,7 @@ async function saveSubscription(userId, subscription) {
 }
 
 async function removeSubscription(userId, endpoint) {
-  if (typeof endpoint !== 'string' || !endpoint.startsWith('https://')) {
-    const error = new Error('Abonnement push invalide.');
-    error.status = 400;
-    throw error;
-  }
+  assertValidPushEndpoint(endpoint);
   const query = new URLSearchParams({ user_id: `eq.${userId}`, endpoint: `eq.${endpoint}` });
   await adminRequest(`/rest/v1/push_subscriptions?${query}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
 }

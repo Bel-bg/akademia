@@ -17,6 +17,7 @@ const pushService = require('./services/pushService');
 const notificationService = require('./services/notificationService');
 const cursus = require('./services/cursus');
 const adminService = require('./services/adminService');
+const adminAuthService = require('./services/adminAuthService');
 const controlService = require('./services/controlService');
 const adminUserService = require('./services/adminUserService');
 const warningService = require('./services/warningService');
@@ -92,30 +93,61 @@ app.get('/api/theme', (req, res) => {
 });
 
 // ==================== ADMINISTRATION & MONITORING FRONTEND ====================
-// Accès réservé : mot de passe ADMIN_PASSWORD (Basic dans le navigateur, ou « Authorization: Bearer <mot de passe> »).
-// Sans variable définie, l'administration est désactivée (refus par défaut).
-const sha = (v) => crypto.createHash('sha256').update(String(v)).digest();
+// Accès réservé : jeton de session signé obtenu via POST /api/admin/login (mot de passe + 2FA TOTP si ADMIN_TOTP_SECRET est défini).
+// Sans ADMIN_PASSWORD défini, l'administration est désactivée (refus par défaut).
 function requireAdmin(req, res, next) {
   res.set('Cache-Control', 'no-store');
-  const secret = process.env.ADMIN_PASSWORD;
-  if (!secret) return res.status(503).json({ error: 'Administration désactivée : définissez ADMIN_PASSWORD sur le serveur.' });
-  const header = req.headers.authorization || '';
-  let provided = '';
-  const basic = header.match(/^Basic\s+(.+)$/i);
-  const bearer = header.match(/^Bearer\s+(.+)$/i);
-  if (basic) {
-    const decoded = Buffer.from(basic[1], 'base64').toString('utf8');
-    provided = decoded.slice(decoded.indexOf(':') + 1);
-  } else if (bearer) {
-    provided = bearer[1];
+  const auth = adminAuthService.verifyRequestAuth(req.headers.authorization);
+  if (auth.ok) {
+    req.adminToken = auth.token;
+    return next();
   }
-  if (provided && crypto.timingSafeEqual(sha(provided), sha(secret))) return next();
-  return res
-    .set('WWW-Authenticate', 'Basic realm="Akademia administration", charset="UTF-8"')
-    .status(401)
-    .json({ error: 'Accès administrateur requis' });
+  if (auth.status === 401 && !auth.totpRequired) {
+    res.set('WWW-Authenticate', 'Basic realm="Akademia administration", charset="UTF-8"');
+  }
+  return res.status(auth.status).json({
+    error: auth.error,
+    ...(auth.totpRequired !== undefined ? { totpRequired: auth.totpRequired } : {}),
+  });
 }
 const adminLimiter = limiter(15 * 60 * 1000, 30, 'Trop de tentatives, réessayez plus tard.', { skipSuccessfulRequests: true });
+const adminLoginLimiter = limiter(15 * 60 * 1000, 15, 'Trop de tentatives de connexion admin, réessayez plus tard.', { skipSuccessfulRequests: true });
+
+app.get('/api/admin/auth/status', (_req, res) => {
+  res.set('Cache-Control', 'no-store').json({
+    configured: adminAuthService.isConfigured(),
+    totpRequired: adminAuthService.isTotpRequired(),
+  });
+});
+
+app.post('/api/admin/login', adminLoginLimiter, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const result = adminAuthService.login({
+      password: req.body?.password,
+      totp: req.body?.totp,
+      ip: req.ip,
+    });
+    controlService.log('securite', `Connexion au Centre de contrôle${result.totpRequired ? ' (2FA TOTP vérifiée)' : ''}`);
+    return res.json(result);
+  } catch (error) {
+    if (error.retryAfterSec) res.set('Retry-After', String(error.retryAfterSec));
+    if (error.status === 429) {
+      controlService.log('securite', 'Tentatives répétées bloquées sur la connexion admin');
+    }
+    return res.status(error.status || 401).json({
+      error: error.message,
+      ...(error.totpRequired ? { totpRequired: true } : {}),
+    });
+  }
+});
+
+app.post('/api/admin/logout', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const bearer = String(req.headers.authorization || '').match(/^Bearer\s+(.+)$/i);
+  if (bearer) adminAuthService.revokeSessionToken(bearer[1].trim());
+  res.json({ ok: true });
+});
 
 app.get('/api/admin/stats', adminLimiter, requireAdmin, async (_req, res, next) => {
   try {
@@ -499,7 +531,7 @@ app.get('/api/me', requireUser, async (req, res, next) => {
   }
 });
 
-app.patch('/api/me', requireUser, async (req, res, next) => {
+app.patch('/api/me', requireUser, writeLimiter, async (req, res, next) => {
   try {
     const updated = await progressService.updateProfile(req.auth.accessToken, req.auth.user.id, {
       username: req.body?.username,
@@ -546,7 +578,7 @@ app.get('/api/partners/:id/click', async (req, res, next) => {
 
 // Journal d'activité : le navigateur envoie par lots les pages visitées et le temps actif passé dessus.
 // L'identifiant du compte vient toujours du jeton vérifié, jamais du contenu de la requête.
-app.post('/api/me/activity', requireUser, async (req, res, next) => {
+app.post('/api/me/activity', requireUser, writeLimiter, async (req, res, next) => {
   try {
     await activityService.record(req.auth.user.id, req.body?.visits);
     res.status(204).end();
@@ -559,7 +591,7 @@ app.post('/api/me/activity', requireUser, async (req, res, next) => {
 app.get('/api/me/warnings', requireUser, (req, res) => {
   res.set('Cache-Control', 'no-store').json({ warnings: warningService.pending(req.auth.user.moderation) });
 });
-app.post('/api/me/warnings/ack', requireUser, async (req, res, next) => {
+app.post('/api/me/warnings/ack', requireUser, writeLimiter, async (req, res, next) => {
   try {
     const ids = Array.isArray(req.body?.ids) ? req.body.ids.slice(0, 20).map(String) : null;
     res.json({ warnings: await warningService.acknowledge(req.auth.user.id, req.auth.user.moderation, ids) });
@@ -599,7 +631,7 @@ app.get('/api/push/config', (_req, res) => {
   });
 });
 
-app.post('/api/push/subscriptions', requireUser, async (req, res, next) => {
+app.post('/api/push/subscriptions', requireUser, writeLimiter, async (req, res, next) => {
   try {
     await pushService.saveSubscription(req.auth.user.id, req.body?.subscription);
     res.json({ ok: true });
@@ -608,7 +640,7 @@ app.post('/api/push/subscriptions', requireUser, async (req, res, next) => {
   }
 });
 
-app.delete('/api/push/subscriptions', requireUser, async (req, res, next) => {
+app.delete('/api/push/subscriptions', requireUser, writeLimiter, async (req, res, next) => {
   try {
     await pushService.removeSubscription(req.auth.user.id, req.body?.endpoint);
     res.json({ ok: true });

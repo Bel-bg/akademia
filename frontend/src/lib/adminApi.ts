@@ -1,4 +1,4 @@
-// Client du Centre de contrôle : toutes les routes /api/admin/* attendent le mot de passe administrateur (Bearer).
+// Client du Centre de contrôle : toutes les routes /api/admin/* attendent le jeton de session signé (obtenu via /admin/login).
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim().replace(/\/+$/, '') || '/api';
 
 export type Controls = {
@@ -64,22 +64,54 @@ export type ActivityJournal = {
   topPages: { path: string; seconds: number }[];
 };
 
-export class AdminAuthError extends Error {}
+export class AdminAuthError extends Error {
+  totpRequired?: boolean;
+  constructor(message: string, totpRequired?: boolean) {
+    super(message);
+    this.totpRequired = totpRequired;
+  }
+}
 
-async function call<T>(path: string, password: string, init: RequestInit = {}): Promise<T> {
+export type AdminAuthStatus = { configured: boolean; totpRequired: boolean };
+export type AdminLoginResponse = { token: string; expiresAt: string; totpRequired: boolean };
+
+async function call<T>(path: string, token: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${password}`, ...(init.headers || {}) },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(init.headers || {}) },
   });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 || (res.status === 503 && /ADMIN_PASSWORD/.test(String(data?.error)))) {
-    throw new AdminAuthError(String(data?.error || 'Accès administrateur requis'));
+    throw new AdminAuthError(String(data?.error || 'Accès administrateur requis'), Boolean(data?.totpRequired));
   }
   if (!res.ok) throw new Error(String(data?.error || `Erreur ${res.status}`));
   return data as T;
 }
 
 export const adminApi = {
+  authStatus: async (): Promise<AdminAuthStatus> => {
+    const res = await fetch(`${API_BASE}/admin/auth/status`, { cache: 'no-store' });
+    const data = await res.json().catch(() => ({}));
+    return { configured: Boolean(data?.configured), totpRequired: Boolean(data?.totpRequired) };
+  },
+  login: async (password: string, totp = ''): Promise<AdminLoginResponse> => {
+    const res = await fetch(`${API_BASE}/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password, ...(totp ? { totp } : {}) }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 || res.status === 503) {
+      throw new AdminAuthError(String(data?.error || 'Accès administrateur requis'), Boolean(data?.totpRequired));
+    }
+    if (!res.ok) throw new Error(String(data?.error || `Erreur ${res.status}`));
+    return data as AdminLoginResponse;
+  },
+  logout: (token: string) =>
+    fetch(`${API_BASE}/admin/logout`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    }).catch(() => undefined),
   stats: (pw: string) => call<AdminStats>('/admin/stats', pw),
   controls: (pw: string) => call<{ controls: Controls; audit: AuditEntry[] }>('/admin/controls', pw),
   patchControls: (pw: string, patch: ControlsPatch) =>

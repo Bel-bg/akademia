@@ -600,16 +600,22 @@ function importLegacyState(rawState, content) {
   const filiere = normalizeFiliere(rawState.filiere);
   let state = { ...defaultState(), filiere, theme: themeForFiliere(filiere) };
   const readEntries = Object.entries(rawState.chaptersRead || {});
-  if (readEntries.length > 100) throw new Error('Progression à importer trop volumineuse');
+  if (readEntries.length > 20) throw new Error('Progression à importer trop volumineuse');
+  let importedChapters = 0;
   for (const [moduleId, chapterIds] of readEntries) {
     if (!Array.isArray(chapterIds)) continue;
-    for (const chapterId of [...new Set(chapterIds)].slice(0, 100)) {
-      try { state = applyChapterRead(state, modules, moduleId, chapterId, content).state; } catch { /* ignore unknown legacy content */ }
+    for (const chapterId of [...new Set(chapterIds)].slice(0, 20)) {
+      if (importedChapters >= 20) break;
+      try {
+        const next = applyChapterRead(state, modules, moduleId, chapterId, content).state;
+        if (next.xp > state.xp) importedChapters += 1;
+        state = next;
+      } catch { /* ignore unknown legacy content */ }
     }
   }
   const examEntries = Object.entries(rawState.examBest || {});
-  if (examEntries.length > 100) throw new Error('Progression à importer trop volumineuse');
-  for (const [key, best] of examEntries) {
+  if (examEntries.length > 5) throw new Error('Progression à importer trop volumineuse');
+  for (const [key, best] of examEntries.slice(0, 5)) {
     const match = key.match(/^([a-z0-9-]+):(\d+)$/i);
     if (!match || !best || typeof best !== 'object') continue;
     const exam = content.getExam(match[1], Number(match[2]));
