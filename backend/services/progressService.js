@@ -1271,7 +1271,8 @@ function parseClasse(classe, anneeLegacy) {
 }
 
 async function getLeaderboard(accessToken, limit = 50, filter = {}) {
-  const safeLimit = Math.min(1000, Math.max(1, Number.parseInt(limit, 10) || 50));
+  const maxLimit = accessToken ? 1000 : 5000;
+  const safeLimit = Math.min(maxLimit, Math.max(1, Number.parseInt(limit, 10) || 50));
   const wanted = parseClasse(filter?.classe, filter?.annee);
   const toRow = (r) => {
     const identity = identityOf(r);

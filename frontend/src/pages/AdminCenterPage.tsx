@@ -405,7 +405,7 @@ function XpSection({ stats, controls, busy, ask, patch }: Ctx) {
           </div>
         </Card>
         <Card title="Classement" action={<Pill tone={controls.leaderboardFrozen ? 'warn' : 'good'}>{controls.leaderboardFrozen ? 'Gelé' : 'En direct'}</Pill>}>
-          <Setting title="Geler le classement" text="Chaque classement reste figé tel qu’à sa première lecture, jusqu’au dégel.">
+          <Setting title="Geler le classement" text="Capture immédiatement tous les scores actuels et fige le classement jusqu’au dégel.">
             <Switch label="Geler le classement" checked={controls.leaderboardFrozen} disabled={busy}
               onChange={() => controls.leaderboardFrozen ? void patch({ leaderboardFrozen: false }, 'Classement dégelé') : ask({ title: 'Geler le classement ?', body: 'Les élèves ne verront plus les changements de rang.', confirm: 'Geler', danger: true, run: () => void patch({ leaderboardFrozen: true }, 'Classement gelé') })} />
           </Setting>

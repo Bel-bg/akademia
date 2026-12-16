@@ -211,9 +211,17 @@ app.get('/api/admin/controls', adminLimiter, requireAdmin, (_req, res) => {
   res.json({ controls: controlService.get(), audit: controlService.getAudit(60) });
 });
 
-app.patch('/api/admin/controls', adminLimiter, requireAdmin, (req, res, next) => {
+app.patch('/api/admin/controls', adminLimiter, requireAdmin, async (req, res, next) => {
   try {
+    const wasFrozen = controlService.get().leaderboardFrozen;
     const controls = controlService.update(req.body || {});
+    if (controls.leaderboardFrozen && !wasFrozen) {
+      const [leaderboard, battle] = await Promise.all([
+        progressService.getLeaderboard(null, 5000).catch(() => []),
+        progressService.getBattleData(new Date()).catch(() => null),
+      ]);
+      await controlService.freezeLeaderboard({ leaderboard, battle });
+    }
     res.json({ controls, audit: controlService.getAudit(60) });
   } catch (error) {
     if (error.status) return res.status(error.status).json({ error: error.message });
@@ -602,8 +610,16 @@ app.post('/api/me/warnings/ack', requireUser, writeLimiter, async (req, res, nex
 
 app.get('/api/leaderboard', requireUser, async (req, res, next) => {
   try {
+    res.set('Cache-Control', 'no-store');
+    const frozen = await controlService.getFrozenLeaderboard({
+      limit: req.query.limit,
+      classe: req.query.classe,
+      annee: req.query.annee,
+      parseClasse: progressService.parseClasse,
+    });
+    if (frozen !== null) return res.json(frozen);
     const key = JSON.stringify([req.query.limit, req.query.classe, req.query.annee]);
-    res.json(
+    return res.json(
       await controlService.leaderboardSnapshot(key, () =>
         progressService.getLeaderboard(req.auth.accessToken, req.query.limit, {
           classe: req.query.classe,
@@ -612,15 +628,18 @@ app.get('/api/leaderboard', requireUser, async (req, res, next) => {
       ),
     );
   } catch (error) {
-    next(error);
+    return next(error);
   }
 });
 
 app.get('/api/battle', async (req, res, next) => {
   try {
-    res.json(await progressService.getBattleData(new Date(), req.query.annee));
+    res.set('Cache-Control', 'no-store');
+    const frozenBattle = await controlService.getFrozenBattle();
+    if (frozenBattle !== null) return res.json(frozenBattle);
+    return res.json(await progressService.getBattleData(new Date(), req.query.annee));
   } catch (error) {
-    next(error);
+    return next(error);
   }
 });
 
@@ -878,7 +897,7 @@ app.post('/api/progress/actions', requireUser, progressLimiter, async (req, res,
       }
 
       let lbBefore = null;
-      if (notificationService.storageConfigured()) {
+      if (notificationService.storageConfigured() && !controlService.get().leaderboardFrozen) {
         try {
           // « Dépassé » s'entend dans le classement de sa propre année.
           lbBefore = await progressService.getLeaderboard(
