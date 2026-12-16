@@ -137,6 +137,8 @@ function translateAuthError(msg = '') {
     return 'Confirme ton e-mail (lien reçu par courriel) avant de te connecter.';
   if (m.includes('rate limit') || m.includes('too many requests'))
     return 'Trop de tentatives. Réessaie dans quelques minutes.';
+  if (m.includes('otp') || m.includes('token has expired') || m.includes('token is invalid') || m.includes('invalid token'))
+    return 'Code invalide ou expiré. Redemande un code.';
   if (m.includes('username') || m.includes('profiles'))
     return 'Ce pseudo est déjà pris. Choisis-en un autre.';
   return msg || 'Opération impossible.';
@@ -309,6 +311,7 @@ async function isUsernameTakenSupabase(username, excludeUserId = null) {
 }
 
 async function upsertSupabaseProfile(accessToken, { id, username, filiere, programme, annee, xp, level, streak }) {
+  const writeToken = getSupabaseConfig()?.serviceRoleKey ? null : accessToken;
   const now = new Date().toISOString();
   const spec = normalizeFiliere(filiere);
   const payload = {
@@ -324,7 +327,7 @@ async function upsertSupabaseProfile(accessToken, { id, username, filiere, progr
     updated_at: now,
   };
   try {
-    await supabaseRequest('/rest/v1/profiles?on_conflict=id', accessToken, {
+    await supabaseRequest('/rest/v1/profiles?on_conflict=id', writeToken, {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify(payload),
@@ -332,7 +335,7 @@ async function upsertSupabaseProfile(accessToken, { id, username, filiere, progr
   } catch {
     // Colonne manquante (schéma pas encore migré) : on réessaie sans filière, année ni programme.
     const { filiere: _omit, annee: _omitAnnee, programme: _omitProgramme, ...fallbackPayload } = payload;
-    await supabaseRequest('/rest/v1/profiles?on_conflict=id', accessToken, {
+    await supabaseRequest('/rest/v1/profiles?on_conflict=id', writeToken, {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify(fallbackPayload),
@@ -461,7 +464,7 @@ async function signUpUser({ email, password, username, filiere, annee, programme
     });
 
     if (userId && (accessToken || cfg.serviceRoleKey)) {
-      const authBearer = accessToken || cfg.serviceRoleKey;
+      const authBearer = cfg.serviceRoleKey || accessToken;
       try {
         await upsertSupabaseProfile(authBearer, {
           id: userId,
@@ -759,7 +762,13 @@ async function signOutUser(accessToken) {
   }
 }
 
-async function resetUserPassword({ email, newPassword }) {
+// Mot de passe oublié, étape 1/2 : un code à 6 chiffres est envoyé par e-mail (jamais un lien).
+// On répond toujours { ok: true }, qu'un compte existe ou non pour cette adresse, afin de ne
+// jamais révéler quelles adresses sont inscrites.
+const PASSWORD_RESET_OTP_TTL_MS = 10 * 60 * 1000;
+const PASSWORD_RESET_OTP_MAX_ATTEMPTS = 5;
+
+async function startPasswordReset(email) {
   const cleanEmail = String(email || '').trim().toLowerCase();
   if (!cleanEmail) {
     const err = new Error('Adresse e-mail requise.');
@@ -769,6 +778,8 @@ async function resetUserPassword({ email, newPassword }) {
 
   const cfg = getSupabaseConfig();
   if (cfg) {
+    // Le modèle d'e-mail « Reset Password » du projet Supabase doit inclure {{ .Token }}
+    // (le code à 6 chiffres) : c'est ce que /auth/v1/verify (type=recovery) vérifiera ensuite.
     const res = await fetch(`${cfg.url}/auth/v1/recover`, {
       method: 'POST',
       headers: {
@@ -781,23 +792,149 @@ async function resetUserPassword({ email, newPassword }) {
     return { ok: true };
   }
 
+  // Secours local (hors Supabase, dev/tests uniquement) : aucun service d'e-mail n'est câblé ici,
+  // la production utilise toujours Supabase. Le code est journalisé côté serveur pour pouvoir tester
+  // le parcours complet hors-ligne.
   const db = loadDb();
   const user = findUserByEmail(db, cleanEmail);
-  if (!user) {
-    const err = new Error('Aucun compte trouvé avec cette adresse e-mail.');
-    err.status = 404;
+  if (user) {
+    const code = String(crypto.randomInt(100000, 1000000));
+    user.passwordResetOtp = {
+      codeHash: hashPassword(code),
+      expiresAt: Date.now() + PASSWORD_RESET_OTP_TTL_MS,
+      attempts: 0,
+    };
+    saveDb(db);
+    console.log(`[DEV] Code de réinitialisation pour ${cleanEmail} : ${code} (expire dans 10 min)`);
+  }
+  return { ok: true };
+}
+
+// Mot de passe oublié, étape 2/2 : vérifie le code reçu par e-mail et applique le nouveau mot de
+// passe. En cas de succès, une session est ouverte directement (même forme de réponse que signin).
+async function confirmPasswordReset({ email, code, newPassword }) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanCode = String(code || '').trim();
+  const cleanPassword = String(newPassword || '');
+
+  if (!cleanEmail || !cleanCode) {
+    const err = new Error('Adresse e-mail et code requis.');
+    err.status = 400;
     throw err;
   }
-  const pass = String(newPassword || 'akademia123');
-  if (pass.length < 6) {
+  if (cleanPassword.length < 6) {
     const err = new Error('Le mot de passe doit contenir au moins 6 caractères.');
     err.status = 400;
     throw err;
   }
-  user.passwordHash = hashPassword(pass);
+
+  const invalidCodeError = () => {
+    const err = new Error('Code invalide ou expiré. Redemande un code.');
+    err.status = 400;
+    return err;
+  };
+
+  const cfg = getSupabaseConfig();
+  if (cfg) {
+    const verifyRes = await fetch(`${cfg.url}/auth/v1/verify`, {
+      method: 'POST',
+      headers: {
+        apikey: cfg.anonKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ type: 'recovery', email: cleanEmail, token: cleanCode }),
+    });
+    let verified;
+    try {
+      verified = await readResponse(verifyRes);
+    } catch {
+      throw invalidCodeError();
+    }
+    const accessToken = verified?.access_token;
+    const authUser = verified?.user;
+    if (!accessToken || !authUser) throw invalidCodeError();
+
+    const updateRes = await fetch(`${cfg.url}/auth/v1/user`, {
+      method: 'PUT',
+      headers: {
+        apikey: cfg.anonKey,
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ password: cleanPassword }),
+    });
+    await readResponse(updateRes);
+
+    const [profile, loadedState] = await Promise.all([
+      getProfile(accessToken, authUser.id).catch(() => null),
+      loadProgress(accessToken, authUser.id).catch(() => null),
+    ]);
+    const identity = identityOf({
+      programme: profile?.programme ?? authUser?.user_metadata?.programme,
+      annee: profile?.annee ?? authUser?.user_metadata?.annee,
+      filiere: loadedState?.filiere ?? profile?.filiere ?? authUser?.user_metadata?.filiere,
+    });
+    const username =
+      profile?.username ||
+      authUser?.user_metadata?.username ||
+      (authUser?.email ? authUser.email.split('@')[0] : 'Étudiant');
+    const state = normalizeState({
+      ...(loadedState || defaultState()),
+      filiere: identity.filiere,
+      theme: identity.theme,
+    });
+
+    return {
+      token: accessToken,
+      refreshToken: verified.refresh_token,
+      user: {
+        id: authUser.id,
+        email: authUser.email || cleanEmail,
+        username,
+        programme: identity.programme,
+        filiere: identity.filiere,
+        annee: identity.annee,
+        theme: identity.theme,
+      },
+      state,
+    };
+  }
+
+  // Secours local (hors Supabase, dev/tests uniquement)
+  const db = loadDb();
+  const user = findUserByEmail(db, cleanEmail);
+  const otp = user?.passwordResetOtp;
+  if (!user || !otp) throw invalidCodeError();
+  if (Date.now() > otp.expiresAt) {
+    delete user.passwordResetOtp;
+    saveDb(db);
+    throw invalidCodeError();
+  }
+  if (otp.attempts >= PASSWORD_RESET_OTP_MAX_ATTEMPTS) {
+    delete user.passwordResetOtp;
+    saveDb(db);
+    throw invalidCodeError();
+  }
+  if (!verifyPassword(cleanCode, otp.codeHash)) {
+    otp.attempts += 1;
+    saveDb(db);
+    throw invalidCodeError();
+  }
+
+  user.passwordHash = hashPassword(cleanPassword);
   user.updatedAt = new Date().toISOString();
+  delete user.passwordResetOtp;
+  user.state = normalizeState(user.state);
+  const token = crypto.randomBytes(32).toString('hex');
+  db.sessions[token] = { userId: user.id, createdAt: new Date().toISOString() };
   saveDb(db);
-  return { ok: true };
+
+  return {
+    token,
+    refreshToken: token,
+    user: sanitizeUser(user),
+    state: user.state,
+  };
 }
 
 async function verifyAccessToken(accessToken) {
@@ -922,6 +1059,7 @@ async function loadProgress(accessToken, userId) {
 
 async function saveProgress(accessToken, userId, state) {
   if (isSupabaseConfigured()) {
+    const writeToken = getSupabaseConfig()?.serviceRoleKey ? null : accessToken;
     const profile = await getProfile(accessToken, userId).catch(() => null);
     const identity = identityOf({
       programme: profile?.programme,
@@ -933,7 +1071,7 @@ async function saveProgress(accessToken, userId, state) {
     normalized.theme = identity.theme;
     const now = new Date().toISOString();
 
-    await supabaseRequest('/rest/v1/user_state?on_conflict=user_id', accessToken, {
+    await supabaseRequest('/rest/v1/user_state?on_conflict=user_id', writeToken, {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify({
@@ -957,7 +1095,7 @@ async function saveProgress(accessToken, userId, state) {
         updated_at: now,
       };
       try {
-        await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, accessToken, {
+        await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, writeToken, {
           method: 'PATCH',
           headers: { Prefer: 'return=minimal' },
           body: JSON.stringify(patchBody),
@@ -965,14 +1103,14 @@ async function saveProgress(accessToken, userId, state) {
       } catch {
         const { character_id: _omitChar, badge_tier: _omitTier, ...withoutCosmetics } = patchBody;
         try {
-          await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, accessToken, {
+          await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, writeToken, {
             method: 'PATCH',
             headers: { Prefer: 'return=minimal' },
             body: JSON.stringify(withoutCosmetics),
           });
         } catch {
           const { filiere: _omit, ...fallbackPatch } = withoutCosmetics;
-          await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, accessToken, {
+          await supabaseRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, writeToken, {
             method: 'PATCH',
             headers: { Prefer: 'return=minimal' },
             body: JSON.stringify(fallbackPatch),
@@ -983,7 +1121,7 @@ async function saveProgress(accessToken, userId, state) {
       const authUser = await verifyAccessToken(accessToken);
       const fallbackUsername =
         authUser?.username || `etudiant_${String(userId).replace(/-/g, '').slice(0, 6)}`;
-      await upsertSupabaseProfile(accessToken, {
+      await upsertSupabaseProfile(writeToken, {
         id: userId,
         username: fallbackUsername,
         filiere: normalized.filiere || authUser?.filiere || undefined,
@@ -1647,7 +1785,8 @@ module.exports = {
   overtakenPlayerIds,
   readResponse,
   refreshUserSession,
-  resetUserPassword,
+  startPasswordReset,
+  confirmPasswordReset,
   runWithRequestContext,
   saveActionReceipt,
   saveProgress,

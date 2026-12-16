@@ -1,24 +1,34 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 // Contrôles d'exploitation modifiables à chaud par l'administrateur (Centre de contrôle).
 // Persistance « au mieux » dans un fichier JSON : sur un hébergeur à disque éphémère (Render gratuit),
 // l'état revient aux valeurs par défaut au redémarrage, ce qui est le comportement sûr.
 const FILE = process.env.CONTROLS_FILE || path.resolve(__dirname, '../.controls.json');
-const DEFAULTS = Object.freeze({ maintenance: false, readOnly: false, signupsOpen: true, banner: '', xpMultiplier: 1, xpBoostUntil: null, leaderboardFrozen: false });
+const DEFAULTS = Object.freeze({ maintenance: false, readOnly: false, signupsOpen: true, banner: '', xpMultiplier: 1, xpBoostUntil: null, leaderboardFrozen: false, urgentMessage: null });
 const BOOLEANS = ['maintenance', 'readOnly', 'signupsOpen', 'leaderboardFrozen'];
-const SETTABLE = [...BOOLEANS, 'banner', 'xpMultiplier', 'xpBoostMinutes'];
+const SETTABLE = [...BOOLEANS, 'banner', 'xpMultiplier', 'xpBoostMinutes', 'urgentMessage'];
 const MAX_AUDIT = 200;
 
 let state = { ...DEFAULTS };
 let audit = [];
 const snapshots = new Map();
 
+function validUrgentMessage(value) {
+  return value && typeof value === 'object' && typeof value.id === 'string' && typeof value.text === 'string' && typeof value.createdAt === 'string' ? value : null;
+}
+
 function load() {
   try {
     if (!fs.existsSync(FILE)) return;
     const raw = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-    state = { ...DEFAULTS, ...pick(raw.controls), xpBoostUntil: typeof raw.controls?.xpBoostUntil === 'string' ? raw.controls.xpBoostUntil : null };
+    state = {
+      ...DEFAULTS,
+      ...pick(raw.controls),
+      xpBoostUntil: typeof raw.controls?.xpBoostUntil === 'string' ? raw.controls.xpBoostUntil : null,
+      urgentMessage: validUrgentMessage(raw.controls?.urgentMessage),
+    };
     audit = Array.isArray(raw.audit) ? raw.audit.slice(0, MAX_AUDIT) : [];
   } catch {
     /* fichier absent ou corrompu : valeurs par défaut */
@@ -41,6 +51,9 @@ function pick(input) {
   if (typeof input.xpMultiplier === 'number' && Number.isFinite(input.xpMultiplier)) {
     out.xpMultiplier = Math.round(Math.min(5, Math.max(1, input.xpMultiplier)) * 10) / 10;
   }
+  // urgentMessage : une chaîne (nouveau texte à diffuser) ou null (retrait) ; l'objet {id, text, createdAt} est construit dans update().
+  if (typeof input.urgentMessage === 'string') out.urgentMessage = input.urgentMessage.trim().slice(0, 400);
+  else if (input.urgentMessage === null) out.urgentMessage = null;
   return out;
 }
 
@@ -82,6 +95,7 @@ function publicStatus() {
     signupsOpen: state.signupsOpen,
     banner: state.banner,
     xpBoost: state.xpMultiplier > 1 ? { multiplier: state.xpMultiplier, until: state.xpBoostUntil } : null,
+    urgentMessage: state.urgentMessage,
   };
 }
 
@@ -100,6 +114,12 @@ function update(patch) {
       state.xpMultiplier = value;
       state.xpBoostUntil = value > 1 ? new Date(Date.now() + minutes * 60_000).toISOString() : null;
       log('controle', value > 1 ? `Multiplicateur d’XP ×${value} pendant ${minutes} min` : 'Multiplicateur d’XP retiré');
+      continue;
+    }
+    if (key === 'urgentMessage') {
+      const text = typeof value === 'string' ? value.trim() : '';
+      state.urgentMessage = text ? { id: crypto.randomUUID(), text, createdAt: new Date().toISOString() } : null;
+      log('controle', text ? `Message urgent diffusé : « ${text} »` : 'Message urgent retiré');
       continue;
     }
     if (key === 'leaderboardFrozen') snapshots.clear();

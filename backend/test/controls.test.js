@@ -13,7 +13,7 @@ async function withServer(fn) {
     await fn(`http://127.0.0.1:${server.address().port}`);
   } finally {
     server.close();
-    controlService.update({ maintenance: false, readOnly: false, signupsOpen: true, banner: '', xpMultiplier: 1, leaderboardFrozen: false });
+    controlService.update({ maintenance: false, readOnly: false, signupsOpen: true, banner: '', xpMultiplier: 1, leaderboardFrozen: false, urgentMessage: null });
   }
 }
 
@@ -35,7 +35,22 @@ test('PATCH valide les contrôles, journalise et refuse les clés inconnues', as
     assert.equal(data.controls.banner, 'Maintenance ce soir');
     assert.match(data.audit[0].detail, /Bannière publiée/);
     const status = await (await fetch(`${base}/api/status`)).json();
-    assert.deepEqual(Object.keys(status).sort(), ['banner', 'maintenance', 'readOnly', 'signupsOpen', 'xpBoost']);
+    assert.deepEqual(Object.keys(status).sort(), ['banner', 'maintenance', 'readOnly', 'signupsOpen', 'urgentMessage', 'xpBoost']);
+  });
+});
+
+test('message urgent : diffusion, apparition dans /api/status, puis retrait', async () => {
+  await withServer(async (base) => {
+    const sent = await fetch(`${base}/api/admin/controls`, { method: 'PATCH', headers: AUTH, body: JSON.stringify({ urgentMessage: '  Épreuve surprise annulée  ' }) });
+    assert.equal(sent.status, 200);
+    const data = await sent.json();
+    assert.equal(data.controls.urgentMessage.text, 'Épreuve surprise annulée');
+    assert.ok(data.controls.urgentMessage.id);
+    assert.match(data.audit[0].detail, /Message urgent diffusé/);
+    const status = await (await fetch(`${base}/api/status`)).json();
+    assert.equal(status.urgentMessage.text, 'Épreuve surprise annulée');
+    const cleared = await fetch(`${base}/api/admin/controls`, { method: 'PATCH', headers: AUTH, body: JSON.stringify({ urgentMessage: null }) });
+    assert.equal((await cleared.json()).controls.urgentMessage, null);
   });
 });
 
