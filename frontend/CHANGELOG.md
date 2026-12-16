@@ -5,6 +5,8 @@ Les nouveautés en cours s'écrivent sous « Non publié » ; la commande `npm r
 
 ## [Non publié]
 
+## [1.71.0] — 2026-12-16
+
 ### Ajouté
 - **3 formations pour le module Comptabilité générale (IG1)**, une par partie du cours (patrimoine/bilan/partie double, enregistrer les opérations avec journal/grand livre/TVA, clôture de l'exercice avec amortissements et compte de résultat) : le module n'avait ni formation ni quête jusqu'ici, c'est sa première couche d'apprentissage guidé.
 
